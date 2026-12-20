@@ -41,6 +41,8 @@ class OpenAlexSource:
 
     def __init__(self, work: dict[str, Any] | None) -> None:
         self.work = work or {}
+        raw_date = self.work.get("publication_date")
+        self.published_date = raw_date.strip() if isinstance(raw_date, str) and raw_date.strip() else None
 
     async def collect(self, doi: str) -> list[RawLocation]:
         if not self.work:
@@ -95,6 +97,7 @@ class OpenAlexSource:
                     landing_page_url=landing_page_url,
                     is_best=best_key != (None, None)
                     and _location_key(location) == best_key,
+                    published_date=location.get("published_date") or self.published_date,
                 )
             )
         return results

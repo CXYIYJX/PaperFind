@@ -335,6 +335,30 @@
     return button;
   }
 
+  function copyActionButton(text, labelText, ariaLabel) {
+    const label = make("span", { text: labelText });
+    const button = make(
+      "button",
+      {
+        className: "btn btn--outline btn--sm",
+        attrs: { type: "button", "aria-label": ariaLabel || labelText },
+      },
+      [icon("copy"), label]
+    );
+    button.addEventListener("click", async () => {
+      try {
+        await copyToClipboard(text);
+        label.textContent = "已复制求助信息";
+      } catch (error) {
+        label.textContent = "复制失败";
+      }
+      window.setTimeout(() => {
+        label.textContent = labelText;
+      }, 1800);
+    });
+    return button;
+  }
+
   function isVerified(candidate) {
     return Boolean(
       candidate &&
@@ -747,12 +771,19 @@
       })
     );
 
-    const metaGrid = make("div", { className: "pdf-meta-grid" }, [
+    const metaItems = [
       metaItem("来源名称", sourceLine),
-      metaItem("论文版本", candidate.version_label || "版本未知"),
+      metaItem("论文版本", candidate.version_label || "其他公开版本"),
       metaItem("开放获取状态", candidate.oa_status_label || "开放获取状态未知"),
       metaItem("可直接访问", "是，已验证 PDF", { ok: true }),
-    ]);
+    ];
+    if (candidate.published_date) {
+      metaItems.push(metaItem("发表日期", String(candidate.published_date)));
+    }
+    if (candidate.has_tei) {
+      metaItems.push(metaItem("TEI XML", "可获取（用于文本分析）"));
+    }
+    const metaGrid = make("div", { className: "pdf-meta-grid" }, metaItems);
     hero.append(metaGrid);
 
     const pdfRow = renderUrlRow("PDF 地址", candidate.pdf_url);
@@ -808,14 +839,24 @@
 
     const accessText = verified ? "是，已验证 PDF" : "否";
     const licenseText = candidate.license ? shortLicense(candidate.license) : "未标注";
-    const metaGrid = make("div", { className: "source-card__meta-grid" }, [
+    const metaItems = [
       sourceMetaItem("来源名称", `${candidate.provider_label || candidate.provider}${candidate.host_name ? " · " + candidate.host_name : ""}`),
-      sourceMetaItem("论文版本", candidate.version_label || "版本未知"),
+      sourceMetaItem("论文版本", candidate.version_label || "其他公开版本"),
       sourceMetaItem("开放获取状态", candidate.oa_status_label || "开放获取状态未知"),
       sourceMetaItem("可直接访问", accessText, { title: candidate.check_message || "" }),
       sourceMetaItem("最后检查", formatDateTime(candidate.last_checked_at)),
       sourceMetaItem("许可证", licenseText, { title: candidate.license || "来源未标注许可证" }),
-    ]);
+    ];
+    if (candidate.published_date) {
+      metaItems.push(sourceMetaItem("发表日期", String(candidate.published_date)));
+    }
+    if (candidate.is_cached) {
+      metaItems.push(sourceMetaItem("获取方式", "OpenAlex 存档，通过 PaperFind 按需代理"));
+    }
+    if (candidate.has_tei) {
+      metaItems.push(sourceMetaItem("TEI XML", "有（OpenAlex 解析文本）"));
+    }
+    const metaGrid = make("div", { className: "source-card__meta-grid" }, metaItems);
 
     const msgVariant = messageVariant(checkStatus);
     const message = make("div", { className: `source-card__message source-card__message--${msgVariant}` }, [
@@ -827,8 +868,17 @@
 
     const urls = make("div", { className: "source-card__urls" });
     if (candidate.pdf_url) {
-      const pdfRow = renderUrlRow(verified ? "PDF 地址" : "PDF 地址（未通过检查）", candidate.pdf_url);
-      if (pdfRow) urls.append(pdfRow);
+      if (candidate.is_cached) {
+        urls.append(
+          make("div", { className: "url-row" }, [
+            make("span", { className: "url-row__label", text: "PDF 地址" }),
+            make("span", { className: "url-row__note", text: "OpenAlex 存档接口（需要 API Key，由 PaperFind 服务端代理访问）" }),
+          ])
+        );
+      } else {
+        const pdfRow = renderUrlRow(verified ? "PDF 地址" : "PDF 地址（未通过检查）", candidate.pdf_url);
+        if (pdfRow) urls.append(pdfRow);
+      }
     }
     if (candidate.landing_page_url && candidate.landing_page_url !== candidate.pdf_url) {
       const landingRow = renderUrlRow("来源页面", candidate.landing_page_url);
@@ -950,6 +1000,107 @@
     return details;
   }
 
+  function renderVersionGroups(data) {
+    const groups = Array.isArray(data.version_groups) ? data.version_groups : [];
+    if (!groups.length) return null;
+    const row = make("div", { className: "version-groups", attrs: { "aria-label": "全文版本分布" } }, [
+      make("span", { className: "version-groups__label", text: "版本分布" }),
+    ]);
+    groups.forEach((group) => {
+      const summary = `${group.label} · ${group.count} 个记录（已验证 ${group.verified_count || 0}）`;
+      row.append(
+        make("span", {
+          className: "version-chip",
+          text: summary,
+          attrs: { title: Array.isArray(group.sources) && group.sources.length ? `来源：${group.sources.join("、")}` : "" },
+        })
+      );
+    });
+    return row;
+  }
+
+  function renderSourceStatuses(data) {
+    const statuses = Array.isArray(data.source_statuses) ? data.source_statuses : [];
+    if (!statuses.length) return null;
+    const labels = {
+      ok: "已返回",
+      empty: "无公开结果",
+      skipped: "已跳过",
+      error: "查询失败",
+      timeout: "查询超时",
+    };
+    const variants = { ok: "ok", empty: "neutral", skipped: "info", error: "fail", timeout: "warn" };
+    const list = make("div", { className: "source-status-list" });
+    statuses.forEach((status) => {
+      const state = status.status || "empty";
+      const meta = [];
+      if (state === "ok" || state === "empty") {
+        meta.push(`${status.candidates || 0} 个候选`);
+        if (status.verified) meta.push(`${status.verified} 个已验证`);
+        if (status.duration_ms) meta.push(`${status.duration_ms} ms`);
+      }
+      if (status.cached) meta.push("缓存命中");
+      list.append(
+        make("div", { className: `source-status-row source-status-row--${state}` }, [
+          make("div", { className: "source-status-row__head" }, [
+            make("strong", { text: status.provider_label || status.provider }),
+            tag(labels[state] || state, variants[state] || "neutral"),
+          ]),
+          make("span", {
+            className: "source-status-row__detail",
+            text: [status.message, meta.join(" · ")].filter(Boolean).join(" — "),
+          }),
+        ])
+      );
+    });
+    const details = make("details", { className: "source-statuses" }, [
+      make("summary", { text: `来源检索状态（${statuses.length} 个来源）` }),
+      list,
+    ]);
+    if (statuses.some((item) => ["error", "timeout"].includes(item.status))) details.open = true;
+    return details;
+  }
+
+  function renderAccessOptions(data) {
+    const options = data.access_options;
+    if (!options || !options.help_text) return null;
+    const card = make("article", { className: "access-options", attrs: { "aria-label": "正规获取渠道" } });
+    const hasFreeFulltext = Number(data.verified_pdf_count || 0) > 0;
+    const head = make("div", { className: "access-options__head" }, [
+      make("div", {}, [
+        make("div", { className: "eyebrow" }, [
+          make("span", { className: "eyebrow__line", attrs: { "aria-hidden": "true" } }),
+          "ACCESS ASSIST",
+        ]),
+        make("h3", {
+          text: hasFreeFulltext
+            ? "需要其他版本或机构获取渠道？"
+            : "没有找到免费全文？可通过科研通等正规渠道求助",
+        }),
+      ]),
+      tag("正规获取", "info"),
+    ]);
+    const desc = make("p", {
+      className: "access-options__desc",
+      text: hasFreeFulltext
+        ? "如果当前免费版本不满足你的需要，可以复制下面的论文信息前往科研通官网，由你本人登录并发布求助。"
+        : "以下求助信息根据当前论文自动整理，已包含标题、作者、期刊、年份、DOI 和出版商链接。复制后前往科研通官网，由你本人登录并发布求助。",
+    });
+    const pre = make("pre", { className: "access-options__text", text: options.help_text });
+    const actions = make("div", { className: "access-options__actions" }, [
+      copyActionButton(options.help_text, "一键复制求助信息", "复制科研通文献求助信息"),
+      externalLink(options.entry_url, options.entry_label || "前往科研通官网", {
+        className: "btn btn--primary btn--sm",
+      }),
+    ]);
+    const note = make("p", {
+      className: "access-options__note",
+      text: "PaperFind 不登录、不爬取科研通，也不保存科研通用户资料或应助文件；请遵守科研通规则和版权许可。",
+    });
+    card.append(head, desc, pre, actions, note);
+    return card;
+  }
+
   function renderResults(data) {
     clear(resultsContent);
     state.activeData = data;
@@ -963,6 +1114,8 @@
 
     const section = make("section", { className: "fulltext-section", attrs: { "aria-label": "免费全文检索结果" } });
     section.append(renderFulltextHead(verified.length));
+    const versionGroups = renderVersionGroups(data);
+    if (versionGroups) section.append(versionGroups);
 
     if (verified.length > 0 && recommended) {
       section.append(renderPdfHero(recommended, data));
@@ -982,7 +1135,13 @@
       }
     }
 
+    const accessOptions = renderAccessOptions(data);
+    if (accessOptions) section.append(accessOptions);
+
     resultsContent.append(section);
+
+    const sourceStatuses = renderSourceStatuses(data);
+    if (sourceStatuses) resultsContent.append(sourceStatuses);
 
     const warnings = Array.isArray(data.warnings) ? data.warnings : [];
     if (warnings.length) {

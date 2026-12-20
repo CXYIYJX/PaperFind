@@ -12,10 +12,12 @@ OA_STATUS_LABELS = {
 
 VERSION_LABELS = {
     "publishedVersion": "出版社正式版",
-    "acceptedVersion": "作者接受稿（同行评审后）",
-    "submittedVersion": "作者投稿稿 / 预印本",
-    "unknown": "版本未知",
+    "acceptedVersion": "作者接受稿",
+    "submittedVersion": "预印本",
+    "unknown": "其他公开版本",
 }
+
+VERSION_ORDER = ("publishedVersion", "acceptedVersion", "submittedVersion", "unknown")
 
 HOST_TYPE_LABELS = {
     "publisher": "出版社",
@@ -25,7 +27,15 @@ HOST_TYPE_LABELS = {
 
 PROVIDER_LABELS = {
     "openalex": "OpenAlex",
+    "openalex_content": "OpenAlex 全文存档",
     "unpaywall": "Unpaywall",
+    "europepmc": "Europe PMC",
+    "pmc": "PubMed Central",
+    "doaj": "DOAJ",
+    "core": "CORE",
+    "arxiv": "arXiv",
+    "biorxiv": "bioRxiv",
+    "medrxiv": "medRxiv",
 }
 
 CHECK_STATUS_LABELS = {
@@ -49,6 +59,16 @@ def version_label(version: str | None) -> str:
     if not version:
         return VERSION_LABELS["unknown"]
     return VERSION_LABELS.get(version, f"版本：{version}")
+
+
+def version_group(version: str | None) -> str:
+    if version in {"publishedVersion", "acceptedVersion", "submittedVersion"}:
+        return version
+    return "unknown"
+
+
+def version_group_label(version: str | None) -> str:
+    return VERSION_LABELS[version_group(version)]
 
 
 def host_type_label(host_type: str | None) -> str:

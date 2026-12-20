@@ -8,11 +8,12 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from typing import AsyncIterator, Iterable
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 import httpx
 
 from app.errors import PDFUnavailableError
+from app.services.cache import TTLCache
 from app.services.clock import utc_now_iso
 from app.services.http_client import HttpClient
 from app.services.urls import canonicalize_url, clean_http_url, host_of
@@ -228,11 +229,29 @@ class PdfService:
         check_timeout: float = 8.0,
         resolve_dns: bool = True,
         max_redirects: int = 5,
+        openalex_api_key: str | None = None,
+        check_cache_ttl_seconds: int = 300,
     ) -> None:
         self.http = http
         self.check_timeout = float(check_timeout)
         self.resolve_dns = bool(resolve_dns)
         self.max_redirects = max(1, int(max_redirects))
+        self.openalex_api_key = (openalex_api_key or "").strip() or None
+        self._check_cache = TTLCache(ttl_seconds=check_cache_ttl_seconds, max_items=512)
+
+    def _auth_url(self, url: str) -> str:
+        """Attach provider credentials server-side; never expose them in tokens."""
+
+        if not self.openalex_api_key:
+            return url
+        parts = urlsplit(url)
+        host = (parts.hostname or "").lower()
+        if host != "content.openalex.org":
+            return url
+        query = dict(parse_qsl(parts.query, keep_blank_values=True))
+        if "api_key" not in query:
+            query["api_key"] = self.openalex_api_key
+        return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
 
     @asynccontextmanager
     async def _stream_following(
@@ -247,10 +266,11 @@ class PdfService:
         limit = self.max_redirects if max_redirects is None else max_redirects
         for _ in range(limit + 1):
             await ensure_public_url(current, resolve_dns=self.resolve_dns)
+            request_url = self._auth_url(current)
 
             async with self.http.stream(
                 "GET",
-                current,
+                request_url,
                 headers=headers,
                 follow_redirects=False,
                 timeout=timeout,
@@ -348,6 +368,16 @@ class PdfService:
         if not cleaned:
             return self._result("unreachable", "PDF 链接格式无效。")
 
+        cached = self._check_cache.get(cleaned)
+        if isinstance(cached, PdfCheckResult):
+            return cached
+
+        result = await self._check_pdf_uncached(cleaned)
+        if result.status not in {"timeout"}:
+            self._check_cache.set(cleaned, result)
+        return result
+
+    async def _check_pdf_uncached(self, cleaned: str) -> PdfCheckResult:
         headers = {
             "Range": "bytes=0-2047",
             "Accept": "application/pdf,*/*;q=0.8",

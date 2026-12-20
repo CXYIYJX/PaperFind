@@ -17,16 +17,18 @@
 - 元数据聚合：Crossref + OpenAlex 交叉补全标题、作者、期刊、年份、卷期页码、摘要、出版商。
 - 医学文献检索：接入 NCBI PubMed E-utilities，支持 PMID 精确查询以及标题/关键词/作者检索中的医学文献补充。
 - 多方式检索结果：Crossref、OpenAlex、NCBI PubMed 合并去重，按相关度排序并分页；每条结果展示标题、作者、期刊、年份、DOI/PMID、开放获取状态和是否有免费 PDF 线索。
-- 选中论文后：继续复用原有 DOI 检索流程，调用 Crossref、OpenAlex、Unpaywall 寻找并验证合法开放获取 PDF。
-- 统一全文来源检索：OpenAlex 与 Unpaywall 的开放获取位置统一转换为 `RawLocation`，自动去重、排序，并标记来源、论文版本、开放获取状态。
+- 选中论文后：继续复用原有 DOI 检索流程，多来源寻找并验证合法开放获取 PDF。
+- 多来源全文检索：OpenAlex OA 位置、Unpaywall、Europe PMC、PubMed Central、DOAJ、CORE、OpenAlex 全文存档（需 Key）、arXiv、bioRxiv / medRxiv；统一转换为 `RawLocation`，并发查询、超时隔离、缓存、去重与排序。
+- 全文版本管理：区分出版社正式版、作者接受稿、预印本、其他公开版本，展示来源、许可、发布日期与验证状态。
+- 科研通正规获取助手：无可用免费全文时自动生成包含标题、作者、期刊、年份、DOI 与出版商链接的求助文本，支持一键复制并跳转科研通官网；不爬取科研通数据。
 - PDF 可靠性检查：检查 HTTP 状态、重定向链、`Content-Type`、`%PDF-` 文件头，识别登录/付费页、普通 HTML 与失效链接；仅有来源页面时尝试从公开落地页发现明确暴露的 PDF 直链。
-- 在线预览与下载：通过 HMAC 签名令牌代理已验证 PDF，防止开放代理；非 PDF 内容不会进入下载。
-- 检索统计：`data/stats.jsonl` 记录总检索次数、找到/未找到全文数量、来源命中情况与失效链接数量，`GET /api/stats` 查看汇总。
-- 健壮性：统一超时、重试、并发上限、入站限流、安全响应头与清晰的错误提示。
+- 在线预览与下载：通过 HMAC 签名令牌代理已验证 PDF，防止开放代理；OpenAlex API Key 仅在服务端按需附加，不会暴露给前端；非 PDF 内容不会进入下载。
+- 检索统计：`data/stats.jsonl` 记录总检索次数、来源命中情况、各来源成功率/失败原因/耗时与失效链接数量，`GET /api/stats` 查看汇总。
+- 健壮性：统一超时、重试、并发上限、缓存、入站限流、安全响应头与清晰的错误提示。
 
 ## 技术栈
 
-Python 3.13 · FastAPI · Jinja2 · 原生 HTML / CSS / JavaScript · Crossref API · OpenAlex API · Unpaywall API · pytest
+Python 3.13 · FastAPI · Jinja2 · 原生 HTML / CSS / JavaScript · Crossref API · OpenAlex API · Unpaywall API · Europe PMC API · PubMed Central API · DOAJ API · CORE API · arXiv API · bioRxiv / medRxiv API · pytest
 
 ## 本地运行
 
@@ -52,7 +54,7 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-测试使用 `httpx.MockTransport` 模拟 Crossref、OpenAlex、Unpaywall 与 PDF 站点，不依赖外部网络。
+测试使用 `httpx.MockTransport` 模拟外部数据源与 PDF 站点，不依赖外部网络。
 
 ## 环境变量
 
@@ -60,6 +62,9 @@ Copy-Item .env.example .env
 | --- | --- |
 | `UNPAYWALL_EMAIL` | Unpaywall 必填的有效联系邮箱；只放环境变量，不写进代码或仓库 |
 | `CROSSREF_MAILTO` / `OPENALEX_MAILTO` | 可选 polite pool 邮箱，默认复用 `UNPAYWALL_EMAIL` |
+| `OPENALEX_API_KEY` | 可选；配置后启用 OpenAlex 全文存档（PDF / TEI XML）按需下载与验证；未配置时跳过该来源 |
+| `CORE_API_KEY` | 可选；配置后启用 CORE 来源；未配置时跳过该来源 |
+| `SOURCE_CACHE_TTL_SECONDS` / `PDF_CHECK_CACHE_TTL_SECONDS` | 来源结果与 PDF 检查缓存秒数，默认 300 |
 | `APP_SECRET_KEY` | 签名 PDF 预览/下载链接的密钥；生产环境务必设置 |
 | `REQUEST_TIMEOUT_SECONDS` | 一般上游请求超时，默认 10 秒 |
 | `PDF_CHECK_TIMEOUT_SECONDS` | PDF 检查/流式连接超时，默认 8 秒 |

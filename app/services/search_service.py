@@ -5,16 +5,25 @@ import logging
 from typing import Any
 
 from app.errors import DOINotFoundError, PaperFindError, UpstreamError, UpstreamTimeoutError
-from app.schemas import OpenAccessInfo, PaperMetadata, SearchResponse
+from app.schemas import OpenAccessInfo, PaperMetadata, SearchResponse, VersionGroup
 from app.security import PdfTokenSigner
+from app.services.access_assistant import build_access_options
 from app.services.clock import utc_now_iso
 from app.services.crossref import CrossrefService
 from app.services.doi import doi_url, normalize_doi
 from app.services.fulltext.aggregator import FullTextAggregator
+from app.services.fulltext.arxiv_source import ArxivSource
 from app.services.fulltext.base import FullTextSource
+from app.services.fulltext.biorxiv_source import BiorxivSource
+from app.services.fulltext.core_source import CoreSource
+from app.services.fulltext.doaj_source import DoajSource
+from app.services.fulltext.europepmc_source import EuropePmcSource
+from app.services.fulltext.openalex_content_source import OpenAlexContentSource
 from app.services.fulltext.openalex_source import OpenAlexSource
+from app.services.fulltext.pmc_source import PmcSource
 from app.services.fulltext.unpaywall_source import UnpaywallSource
-from app.services.labels import oa_status_label
+from app.services.http_client import HttpClient
+from app.services.labels import VERSION_ORDER, oa_status_label, version_group, version_label
 from app.services.openalex import OpenAlexService
 from app.services.records import MetadataRecord
 from app.services.stats import StatsStore
@@ -33,6 +42,11 @@ class SearchService:
         aggregator: FullTextAggregator,
         stats: StatsStore,
         signer: PdfTokenSigner,
+        http: HttpClient | None = None,
+        openalex_api_key: str | None = None,
+        core_api_key: str | None = None,
+        contact_email: str | None = None,
+        source_cache_ttl_seconds: int = 300,
     ) -> None:
         self.crossref = crossref
         self.openalex = openalex
@@ -40,6 +54,11 @@ class SearchService:
         self.aggregator = aggregator
         self.stats = stats
         self.signer = signer
+        self.http = http
+        self.openalex_api_key = (openalex_api_key or "").strip() or None
+        self.core_api_key = (core_api_key or "").strip() or None
+        self.contact_email = (contact_email or "").strip() or None
+        self.source_cache_ttl_seconds = source_cache_ttl_seconds
 
     async def _record_safely(self, event: dict[str, Any]) -> None:
         try:
@@ -247,8 +266,22 @@ class SearchService:
         sources: list[FullTextSource] = []
         if openalex_work is not None:
             sources.append(OpenAlexSource(openalex_work))
+            sources.append(
+                OpenAlexContentSource(
+                    openalex_work,
+                    enabled=bool(self.openalex_api_key),
+                )
+            )
         if unpaywall_data is not None:
             sources.append(UnpaywallSource(unpaywall_data))
+        if self.http is not None:
+            sources.append(EuropePmcSource(self.http))
+            sources.append(PmcSource(self.http, email=self.contact_email))
+            sources.append(DoajSource(self.http))
+            sources.append(CoreSource(self.http, api_key=self.core_api_key))
+            if metadata.title and metadata.title != "标题暂缺":
+                sources.append(ArxivSource(self.http, title=metadata.title))
+            sources.append(BiorxivSource(self.http))
 
         try:
             aggregation = await self.aggregator.search(doi, sources, oa_status=oa_info.status)
@@ -262,6 +295,7 @@ class SearchService:
         candidate_count = aggregation.candidate_count if aggregation is not None else 0
         broken_links = aggregation.broken_links if aggregation is not None else 0
         source_hits = aggregation.source_verified_hits if aggregation is not None else {}
+        source_statuses = aggregation.source_statuses if aggregation is not None else []
 
         if aggregation is not None:
             warnings.extend(aggregation.errors)
@@ -275,12 +309,22 @@ class SearchService:
         fallback_message: str | None = None
         if verified_count == 0:
             if not pdf_sources:
-                fallback_message = "暂未发现合法的开放获取全文记录。可通过出版社页面或学校图书馆等正规渠道获取。"
+                fallback_message = "暂未发现合法的开放获取全文记录。可通过科研通、出版社页面或学校图书馆等正规渠道获取。"
             else:
                 fallback_message = (
                     "发现了开放获取记录，但当前没有通过 PDF 可靠性检查、可直接访问的全文。"
-                    "可以尝试打开来源页面，或通过出版社及学校图书馆等正规渠道获取。"
+                    "可以尝试打开来源页面，或通过科研通、出版社及学校图书馆等正规渠道获取。"
                 )
+
+        version_groups = self._version_groups(pdf_sources)
+        access_options = build_access_options(
+            doi=doi,
+            title=metadata.title,
+            authors=[author.name for author in metadata.authors],
+            journal=metadata.journal,
+            year=metadata.year,
+            publisher_url=metadata.publisher_url,
+        )
 
         await self._record_safely(
             {
@@ -293,6 +337,7 @@ class SearchService:
                 "broken_links": broken_links,
                 "source_verified_hits": source_hits,
                 "warning_count": len(warnings),
+                "source_statuses": [status.model_dump() for status in source_statuses],
             }
         )
 
@@ -306,4 +351,24 @@ class SearchService:
             fallback_message=fallback_message,
             warnings=warnings,
             scanned_at=utc_now_iso(),
+            source_statuses=source_statuses,
+            version_groups=version_groups,
+            access_options=access_options,
         )
+
+    @staticmethod
+    def _version_groups(candidates: list[Any]) -> list[VersionGroup]:
+        grouped: dict[str, VersionGroup] = {}
+        for candidate in candidates:
+            key = version_group(getattr(candidate, "version", None))
+            if key not in grouped:
+                grouped[key] = VersionGroup(version=key, label=version_label(key))
+            group = grouped[key]
+            group.count += 1
+            if getattr(candidate, "direct_access", False):
+                group.verified_count += 1
+            provider = getattr(candidate, "provider", None)
+            if provider and provider not in group.sources:
+                group.sources.append(provider)
+        ordered_keys = [key for key in VERSION_ORDER if key in grouped]
+        return [grouped[key] for key in ordered_keys]

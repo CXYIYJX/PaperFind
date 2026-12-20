@@ -35,6 +35,8 @@ class UnpaywallSource:
 
         journal_name = self.data.get("journal_name")
         journal_name = journal_name.strip() if isinstance(journal_name, str) and journal_name.strip() else None
+        fallback_date = self.data.get("published_date") or self.data.get("oa_date")
+        fallback_date = fallback_date.strip() if isinstance(fallback_date, str) and fallback_date.strip() else None
 
         results: list[RawLocation] = []
         for location in raw_locations:
@@ -57,6 +59,12 @@ class UnpaywallSource:
                 if isinstance(license_value, str) and license_value.strip()
                 else None
             )
+            published_date = location.get("published_date") or location.get("oa_date") or fallback_date
+            published_date = (
+                published_date.strip()
+                if isinstance(published_date, str) and published_date.strip()
+                else None
+            )
 
             results.append(
                 RawLocation(
@@ -69,6 +77,7 @@ class UnpaywallSource:
                     pdf_url=pdf_url,
                     landing_page_url=landing_page_url,
                     is_best=bool(location.get("is_best")),
+                    published_date=published_date,
                 )
             )
         return results

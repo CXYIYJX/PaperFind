@@ -17,6 +17,9 @@ class RawLocation:
     pdf_url: str | None = None
     landing_page_url: str | None = None
     is_best: bool = False
+    published_date: str | None = None
+    is_cached: bool = False
+    has_tei: bool = False
 
 
 class FullTextSource(Protocol):

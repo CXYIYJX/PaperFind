@@ -44,13 +44,18 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
         http,
         check_timeout=settings.pdf_check_timeout,
         resolve_dns=settings.enable_dns_guard,
+        openalex_api_key=settings.openalex_api_key,
+        check_cache_ttl_seconds=settings.pdf_check_cache_ttl_seconds,
     )
     crossref = CrossrefService(http, mailto=settings.crossref_mailto)
     openalex = OpenAlexService(http, mailto=settings.openalex_mailto)
     unpaywall = UnpaywallService(http, email=settings.unpaywall_email)
     pubmed = PubMedService(http, email=settings.contact_email)
     stats = StatsStore(settings.stats_file)
-    aggregator = FullTextAggregator(pdf_service)
+    aggregator = FullTextAggregator(
+        pdf_service,
+        source_cache_ttl_seconds=settings.source_cache_ttl_seconds,
+    )
     search = SearchService(
         crossref=crossref,
         openalex=openalex,
@@ -58,6 +63,11 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
         aggregator=aggregator,
         stats=stats,
         signer=signer,
+        http=http,
+        openalex_api_key=settings.openalex_api_key,
+        core_api_key=settings.core_api_key,
+        contact_email=settings.contact_email,
+        source_cache_ttl_seconds=settings.source_cache_ttl_seconds,
     )
     multi_search = MultiSearchService(
         crossref=crossref,

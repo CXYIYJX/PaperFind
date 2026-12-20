@@ -38,10 +38,13 @@ class PdfSource(BaseModel):
     host_type: str = "unknown"
     host_type_label: str = "其他来源"
     version: str | None = None
-    version_label: str = "版本未知"
+    version_label: str = "其他公开版本"
     oa_status: str | None = None
     oa_status_label: str = "开放获取状态未知"
     license: str | None = None
+    published_date: str | None = None
+    is_cached: bool = False
+    has_tei: bool = False
     pdf_url: str | None = None
     landing_page_url: str | None = None
     final_url: str | None = None
@@ -56,6 +59,38 @@ class PdfSource(BaseModel):
     download_path: str | None = None
 
 
+class SourceStatus(BaseModel):
+    provider: str
+    provider_label: str
+    status: str = "empty"  # ok | empty | skipped | error | timeout
+    message: str | None = None
+    candidates: int = 0
+    verified: int = 0
+    duration_ms: int = 0
+    cached: bool = False
+
+
+class VersionGroup(BaseModel):
+    version: str
+    label: str
+    count: int = 0
+    verified_count: int = 0
+    sources: list[str] = Field(default_factory=list)
+
+
+class AccessField(BaseModel):
+    label: str
+    value: str
+
+
+class AccessOptions(BaseModel):
+    provider: str = "科研通"
+    entry_url: str
+    entry_label: str = "前往科研通发布求助"
+    help_text: str
+    fields: list[AccessField] = Field(default_factory=list)
+
+
 class SearchResponse(BaseModel):
     query_doi: str
     metadata: PaperMetadata
@@ -66,6 +101,9 @@ class SearchResponse(BaseModel):
     fallback_message: str | None = None
     warnings: list[str] = Field(default_factory=list)
     scanned_at: str
+    source_statuses: list[SourceStatus] = Field(default_factory=list)
+    version_groups: list[VersionGroup] = Field(default_factory=list)
+    access_options: AccessOptions | None = None
 
 
 class PaperSearchItem(BaseModel):

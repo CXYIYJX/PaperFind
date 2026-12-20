@@ -1,14 +1,18 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import logging
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.schemas import PdfSource
+from app.errors import PaperFindError, UpstreamTimeoutError
+from app.schemas import PdfSource, SourceStatus
+from app.services.cache import TTLCache
 from app.services.clock import utc_now_iso
 from app.services.fulltext.base import FullTextSource, RawLocation
-from app.services.labels import host_type_label, oa_status_label, version_label
+from app.services.labels import host_type_label, oa_status_label, version_group_label, version_label
 from app.services.pdf_service import PdfCheckResult, PdfService
 from app.services.urls import canonicalize_url
 
@@ -23,6 +27,7 @@ class AggregationResult:
     broken_links: int = 0
     source_verified_hits: dict[str, int] = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)
+    source_statuses: list[SourceStatus] = field(default_factory=list)
 
 
 @dataclass(slots=True)
@@ -49,6 +54,18 @@ def _raw_score(raw: RawLocation) -> int:
         score += 8
     elif raw.provider == "openalex":
         score += 6
+    elif raw.provider == "openalex_content":
+        score += 7
+    elif raw.provider == "europepmc":
+        score += 5
+    elif raw.provider == "pmc":
+        score += 4
+    elif raw.provider in {"arxiv", "biorxiv", "medrxiv"}:
+        score += 4
+    elif raw.provider == "doaj":
+        score += 3
+    elif raw.provider == "core":
+        score += 2
     if raw.host_type == "publisher":
         score += 6
     if raw.version == "publishedVersion":
@@ -60,6 +77,8 @@ def _raw_score(raw: RawLocation) -> int:
     if raw.pdf_url:
         score += 5
     if raw.host_name:
+        score += 1
+    if raw.published_date:
         score += 1
     return score
 
@@ -76,6 +95,8 @@ def _location_keys(raw: RawLocation) -> set[str]:
 def _merge_raw(target: RawLocation, incoming: RawLocation) -> None:
     if not target.pdf_url and incoming.pdf_url:
         target.pdf_url = incoming.pdf_url
+        if target.host_name == "OpenAlex" and incoming.provider != "openalex_content":
+            target.is_cached = False
     if not target.landing_page_url and incoming.landing_page_url:
         target.landing_page_url = incoming.landing_page_url
     if not target.host_name and incoming.host_name:
@@ -86,6 +107,10 @@ def _merge_raw(target: RawLocation, incoming: RawLocation) -> None:
         target.version = incoming.version
     if not target.license and incoming.license:
         target.license = incoming.license
+    if not target.published_date and incoming.published_date:
+        target.published_date = incoming.published_date
+    if incoming.has_tei:
+        target.has_tei = True
     if incoming.is_best:
         target.is_best = True
 
@@ -93,17 +118,73 @@ def _merge_raw(target: RawLocation, incoming: RawLocation) -> None:
 class FullTextAggregator:
     """Collects OA locations from every source, verifies PDFs, deduplicates and ranks them."""
 
-    def __init__(self, pdf_service: PdfService, *, max_candidates: int = 10, check_concurrency: int = 4) -> None:
+    def __init__(
+        self,
+        pdf_service: PdfService,
+        *,
+        max_candidates: int = 20,
+        check_concurrency: int = 4,
+        source_cache_ttl_seconds: int = 300,
+    ) -> None:
         self.pdf_service = pdf_service
         self.max_candidates = max(1, int(max_candidates))
         self._check_semaphore = asyncio.Semaphore(max(1, int(check_concurrency)))
+        self._source_cache = TTLCache(ttl_seconds=source_cache_ttl_seconds, max_items=256)
 
-    async def _collect_one(self, source: FullTextSource, doi: str) -> tuple[list[RawLocation], str | None]:
+    async def _collect_one(self, source: FullTextSource, doi: str) -> tuple[list[RawLocation], SourceStatus, str | None]:
+        label = getattr(source, "provider_label", source.name)
+        if not getattr(source, "configured", True):
+            message = getattr(source, "skip_message", "当前来源未配置，已跳过。")
+            return [], SourceStatus(
+                provider=source.name,
+                provider_label=label,
+                status="skipped",
+                message=message,
+            ), None
+
+        cache_key = f"source:{source.name}:{doi.lower()}"
+        cached = self._source_cache.get(cache_key)
+        if isinstance(cached, tuple) and len(cached) == 2:
+            locations, status = copy.deepcopy(cached)
+            status.cached = True
+            status.duration_ms = 0
+            return locations, status, None
+
+        started = time.perf_counter()
         try:
-            return await source.collect(doi), None
+            locations = await source.collect(doi)
         except Exception as exc:  # one broken source must never break the whole search
+            elapsed_ms = int((time.perf_counter() - started) * 1000)
             logger.warning("Full-text source %s failed: %s", source.name, exc)
-            return [], f"{source.provider_label} 全文来源暂时不可用：{exc}"
+            timeout = isinstance(exc, UpstreamTimeoutError)
+            if timeout:
+                message = f"{label} 响应超时。"
+            elif isinstance(exc, PaperFindError):
+                message = f"{label} 暂时不可用：{exc.message}"
+            else:
+                message = f"{label} 全文来源暂时不可用。"
+            status = SourceStatus(
+                provider=source.name,
+                provider_label=label,
+                status="timeout" if timeout else "error",
+                message=message,
+                duration_ms=elapsed_ms,
+            )
+            return [], status, message
+
+        elapsed_ms = int((time.perf_counter() - started) * 1000)
+        locations = [item for item in locations if isinstance(item, RawLocation)]
+        status = SourceStatus(
+            provider=source.name,
+            provider_label=label,
+            status="ok" if locations else "empty",
+            message="返回公开全文候选位置。" if locations else "未发现公开全文记录。",
+            candidates=len(locations),
+            duration_ms=elapsed_ms,
+        )
+        if locations:
+            self._source_cache.set(cache_key, (copy.deepcopy(locations), status.model_copy(deep=True)))
+        return locations, status, None
 
     def _deduplicate(self, locations: list[RawLocation]) -> list[RawLocation]:
         ordered = sorted(locations, key=_raw_score, reverse=True)
@@ -215,8 +296,10 @@ class FullTextAggregator:
         collected = await asyncio.gather(*(self._collect_one(source, doi) for source in sources))
         raw_locations: list[RawLocation] = []
         errors: list[str] = []
-        for locations, error in collected:
+        source_statuses: list[SourceStatus] = []
+        for locations, status, error in collected:
             raw_locations.extend(locations)
+            source_statuses.append(status)
             if error:
                 errors.append(error)
 
@@ -275,6 +358,9 @@ class FullTextAggregator:
                     oa_status=oa_status,
                     oa_status_label=oa_status_label(oa_status),
                     license=raw.license,
+                    published_date=raw.published_date,
+                    is_cached=raw.is_cached,
+                    has_tei=raw.has_tei,
                     pdf_url=state.pdf_url,
                     landing_page_url=state.landing_page_url or raw.landing_page_url,
                     final_url=state.final_url,
@@ -288,6 +374,17 @@ class FullTextAggregator:
                 )
             )
 
+        verified_by_provider: dict[str, int] = {}
+        for candidate in candidates:
+            if candidate.direct_access:
+                verified_by_provider[candidate.provider] = verified_by_provider.get(candidate.provider, 0) + 1
+        for status in source_statuses:
+            status.verified = sum(
+                count
+                for provider, count in verified_by_provider.items()
+                if provider == status.provider or provider.startswith(status.provider + "_")
+            )
+
         return AggregationResult(
             candidates=candidates,
             verified_count=verified_count,
@@ -295,4 +392,5 @@ class FullTextAggregator:
             broken_links=broken_links,
             source_verified_hits=source_verified_hits,
             errors=errors,
+            source_statuses=source_statuses,
         )

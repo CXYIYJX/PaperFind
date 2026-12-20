@@ -49,6 +49,8 @@ class Settings:
     unpaywall_email: str | None = None
     crossref_mailto: str | None = None
     openalex_mailto: str | None = None
+    openalex_api_key: str | None = None
+    core_api_key: str | None = None
     app_secret_key: str | None = None
     http_timeout: float = 10.0
     pdf_check_timeout: float = 8.0
@@ -58,6 +60,8 @@ class Settings:
     stats_file: Path = BASE_DIR / "data" / "stats.jsonl"
     pdf_token_ttl_seconds: int = 6 * 60 * 60
     enable_dns_guard: bool = True
+    source_cache_ttl_seconds: int = 300
+    pdf_check_cache_ttl_seconds: int = 300
 
     @property
     def contact_email(self) -> str | None:
@@ -82,6 +86,8 @@ class Settings:
             unpaywall_email=unpaywall,
             crossref_mailto=crossref,
             openalex_mailto=openalex,
+            openalex_api_key=_clean(os.getenv("OPENALEX_API_KEY")),
+            core_api_key=_clean(os.getenv("CORE_API_KEY")),
             app_secret_key=_clean(os.getenv("APP_SECRET_KEY")),
             http_timeout=max(2.0, _float_env("REQUEST_TIMEOUT_SECONDS", 10.0)),
             pdf_check_timeout=max(2.0, _float_env("PDF_CHECK_TIMEOUT_SECONDS", 8.0)),
@@ -91,4 +97,6 @@ class Settings:
             stats_file=stats_path,
             pdf_token_ttl_seconds=max(300, _int_env("PDF_TOKEN_TTL_SECONDS", 6 * 60 * 60)),
             enable_dns_guard=_bool_env("ENABLE_DNS_GUARD", True),
+            source_cache_ttl_seconds=max(0, _int_env("SOURCE_CACHE_TTL_SECONDS", 300)),
+            pdf_check_cache_ttl_seconds=max(0, _int_env("PDF_CHECK_CACHE_TTL_SECONDS", 300)),
         )
