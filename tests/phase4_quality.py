@@ -481,10 +481,10 @@ def api_checks(base_url: str, label: str, email: str, password: str, do_restart:
                     login = after.post("/api/auth/login", json={"email": context["user_a_email"], "password": context["password"]})
                     ok_login = login.status_code == 200 and login.json().get("authenticated") is True
                     favorites = after.get("/api/library/favorites").json() if ok_login else {}
-                    notes = after.get("/api/library/notes").json() if ok_login else {}
+                    notes_data = after.get("/api/library/notes").json() if ok_login else {}
                     collections = after.get("/api/library/collections").json() if ok_login else {}
                     fav_ok = any(i.get("paper", {}).get("doi") == OA_DOI for i in favorites.get("items", []))
-                    note_ok = any(i.get("content") == context.get("note_marker") for i in notes.get("items", []))
+                    note_ok = any(i.get("content") == context.get("note_marker") for i in notes_data.get("items", []))
                     col_ok = any(c.get("name") == "毕业论文" for c in collections.get("items", []))
                     status = healthy.get("status", {})
                     ok = ok_login and fav_ok and note_ok and col_ok and status.get("database", {}).get("connected") is True
@@ -501,7 +501,7 @@ def api_checks(base_url: str, label: str, email: str, password: str, do_restart:
                         "database": status.get("database"),
                         "redis": {k: status.get("redis", {}).get(k) for k in ("backend", "connected", "hits", "errors")},
                         "favorites_total": favorites.get("total"),
-                        "notes_total": notes.get("total"),
+                        "notes_total": notes_data.get("total"),
                     }
                     if not ok:
                         restart_entry["failure_reason"] = "重启后登录/收藏/笔记/分类校验未全部通过"

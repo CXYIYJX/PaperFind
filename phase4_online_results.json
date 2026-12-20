@@ -1,0 +1,973 @@
+{
+  "label": "online",
+  "base_url": "https://paperfind-production.up.railway.app",
+  "started_at": "2026-12-20T16:36:56+00:00",
+  "finished_at": "2026-12-20T16:38:07+00:00",
+  "summary": {
+    "total": 53,
+    "passed": 53,
+    "failed": 0
+  },
+  "notes": [],
+  "cases": [
+    {
+      "name": "health",
+      "kind": "api",
+      "method": "GET",
+      "path": "/health",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 831,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "status": "ok",
+        "service": "paperfind",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "name": "system_status",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/system/status",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 342,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "database": {
+          "configured": true,
+          "connected": true,
+          "dialect": "postgresql",
+          "migration_revision": "0001_phase4",
+          "persistence_enabled": true
+        },
+        "redis": {
+          "configured": true,
+          "connected": true,
+          "backend": "redis",
+          "fallback": false,
+          "hits": 1,
+          "misses": 0,
+          "sets": 0,
+          "errors": 0
+        },
+        "cache_ttls": {
+          "doi_seconds": 604800,
+          "title_search_seconds": 43200,
+          "author_search_seconds": 43200,
+          "author_detail_seconds": 86400,
+          "citation_seconds": 86400,
+          "pdf_verified_seconds": 86400,
+          "pdf_invalid_seconds": 3600,
+          "source_status_seconds": 300
+        }
+      }
+    },
+    {
+      "name": "home_page_with_library_nav",
+      "kind": "api",
+      "method": "GET",
+      "path": "/",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 334,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "bytes": 18628
+      }
+    },
+    {
+      "name": "library_page_route",
+      "kind": "api",
+      "method": "GET",
+      "path": "/library",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 317,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "bytes": 14537
+      }
+    },
+    {
+      "name": "old_doi_search_oa_paper",
+      "kind": "regression",
+      "method": "GET",
+      "path": "/api/search",
+      "input": {
+        "doi": "10.1371/journal.pone.0261234"
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 445,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "title": "Expanding the utility of the ROX index among patients with acute hypoxemic respiratory failure",
+        "result_state": "free_pdf",
+        "verified_pdf_count": 1,
+        "pdf_candidates": 2
+      }
+    },
+    {
+      "name": "old_pdf_preview",
+      "kind": "regression",
+      "method": "GET",
+      "path": "/api/pdf/view?token=eyJ1IjoiaHR0cHM6Ly9qb3VybmFscy5wbG9zLm9yZy9wbG9zb25lL2FydGljbGUvZmlsZT9pZD0xMC4xMzcxL2pvdXJuYWwucG9uZS4wMjYxMjM0JnR5cGU9cHJpbnRhYmxlIiwiZSI6MTc5NzgwNjIxN30.2HW5J6muNEADAd9feaOZv21pCDY7C2SBRyZ4qZL_xsc",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 1664,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "content_type": "application/pdf",
+        "bytes": 717584
+      }
+    },
+    {
+      "name": "old_pdf_download",
+      "kind": "regression",
+      "method": "GET",
+      "path": "/api/pdf/download?token=eyJ1IjoiaHR0cHM6Ly9qb3VybmFscy5wbG9zLm9yZy9wbG9zb25lL2FydGljbGUvZmlsZT9pZD0xMC4xMzcxL2pvdXJuYWwucG9uZS4wMjYxMjM0JnR5cGU9cHJpbnRhYmxlIiwiZSI6MTc5NzgwNjIxN30.2HW5J6muNEADAd9feaOZv21pCDY7C2SBRyZ4qZL_xsc",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 549,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "content_disposition": "attachment; filename=\"paperfind-preview.pdf\"",
+        "bytes": 717584
+      }
+    },
+    {
+      "name": "old_title_multi_search",
+      "kind": "regression",
+      "method": "GET",
+      "path": "/api/search/multi",
+      "input": {
+        "mode": "title",
+        "q": "webpage layout aesthetic evaluation",
+        "page": 1,
+        "page_size": 5
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 511,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "total": 76,
+        "returned": 5
+      }
+    },
+    {
+      "name": "old_advanced_search",
+      "kind": "regression",
+      "method": "POST",
+      "path": "/api/search/advanced",
+      "input": {
+        "conditions": [
+          {
+            "field": "title",
+            "value": "Artificial Intelligence",
+            "operator": "AND",
+            "match": "contains"
+          }
+        ],
+        "page_size": 5
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 3895,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "total": 217,
+        "returned": 5
+      }
+    },
+    {
+      "name": "old_author_search",
+      "kind": "regression",
+      "method": "GET",
+      "path": "/api/authors/search",
+      "input": {
+        "q": "Geoffrey Hinton",
+        "page_size": 5
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 386,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "total": 7,
+        "returned": 5
+      }
+    },
+    {
+      "name": "old_author_detail",
+      "kind": "regression",
+      "method": "GET",
+      "path": "/api/authors/A5108093963",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 907,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "name": "Geoffrey E. Hinton",
+        "works_total": 412
+      }
+    },
+    {
+      "name": "old_citation_search",
+      "kind": "regression",
+      "method": "GET",
+      "path": "/api/citations/paper",
+      "input": {
+        "doi": "10.1016/j.ins.2021.06.071",
+        "page_size": 5
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 1363,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "doi": "10.1016/j.ins.2021.06.071",
+        "references": 50,
+        "cited_by_total": 35
+      }
+    },
+    {
+      "name": "fulltext_check_oa",
+      "kind": "fulltext",
+      "method": "POST",
+      "path": "/api/fulltext/check",
+      "input": {
+        "doi": "10.1371/journal.pone.0261234"
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 322,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "status": "A",
+        "verified_pdf_count": 1,
+        "candidate_count": 2,
+        "cached": true
+      }
+    },
+    {
+      "name": "fulltext_check_closed_paper",
+      "kind": "fulltext",
+      "method": "POST",
+      "path": "/api/fulltext/check",
+      "input": {
+        "doi": "10.1016/j.ins.2021.06.071"
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 303,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "status": "C",
+        "verified_pdf_count": 0,
+        "candidate_count": 0
+      }
+    },
+    {
+      "name": "auth_me_anonymous",
+      "kind": "auth",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 749,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "authenticated": false,
+        "user": null,
+        "database_configured": true
+      }
+    },
+    {
+      "name": "library_requires_login_anonymous",
+      "kind": "auth",
+      "method": "GET",
+      "path": "/api/library/favorites",
+      "input": null,
+      "expected_status": 401,
+      "http_status": 401,
+      "duration_ms": 303,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{'error': {'code': 'not_authenticated', 'message': '请先登录后再访问个人文献数据。'}}"
+    },
+    {
+      "name": "auth_register_user_a",
+      "kind": "auth",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "input": {
+        "email": "phase4-online-9fe87f7d@example.com",
+        "password": "P4-quality-pass-9fe87f7d",
+        "display_name": "Phase4 Quality A"
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 525,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "user_id": 4,
+        "email": "phase4-online-9fe87f7d@example.com",
+        "set_cookie_httponly": true,
+        "set_cookie_secure": true
+      }
+    },
+    {
+      "name": "auth_me_after_register",
+      "kind": "auth",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 316,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "authenticated": true
+      }
+    },
+    {
+      "name": "library_create_collection",
+      "kind": "library",
+      "method": "POST",
+      "path": "/api/library/collections",
+      "input": {
+        "name": "毕业论文",
+        "description": "第四阶段质量测试分类"
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 327,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "id": 3,
+        "name": "毕业论文"
+      }
+    },
+    {
+      "name": "library_duplicate_collection_rejected",
+      "kind": "library",
+      "method": "POST",
+      "path": "/api/library/collections",
+      "input": {
+        "name": "毕业论文"
+      },
+      "expected_status": [
+        400,
+        409
+      ],
+      "http_status": 400,
+      "duration_ms": 317,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{'error': {'code': 'invalid_search_query', 'message': '分类名称已存在，请换一个名称。'}}"
+    },
+    {
+      "name": "library_add_favorite_by_doi",
+      "kind": "library",
+      "method": "POST",
+      "path": "/api/library/favorites",
+      "input": {
+        "doi": "10.1371/journal.pone.0261234"
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 358,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "favorite_id": 3,
+        "title": "Expanding the utility of the ROX index among patients with acute hypoxemic respiratory failure",
+        "reading_status": "unread"
+      }
+    },
+    {
+      "name": "library_update_favorite_status_and_collection",
+      "kind": "library",
+      "method": "PATCH",
+      "path": "/api/library/favorites/3",
+      "input": {
+        "reading_status": "key",
+        "collection_id": 3
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 342,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "reading_status": "key",
+        "collection_id": 3,
+        "collection_name": "毕业论文"
+      }
+    },
+    {
+      "name": "library_save_note",
+      "kind": "library",
+      "method": "POST",
+      "path": "/api/library/notes",
+      "input": {
+        "doi": "10.1371/journal.pone.0261234",
+        "content": "phase4-online-note-cbb9ae58"
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 471,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "note_id": 3,
+        "content": "phase4-online-note-cbb9ae58"
+      }
+    },
+    {
+      "name": "library_update_note",
+      "kind": "library",
+      "method": "PATCH",
+      "path": "/api/library/notes/3",
+      "input": {
+        "content": "phase4-online-note-cbb9ae58-v2"
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 330,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "note_id": 3,
+        "updated_at": "2026-12-20T16:37:11.379597+00:00"
+      }
+    },
+    {
+      "name": "library_overview",
+      "kind": "library",
+      "method": "GET",
+      "path": "/api/library/overview",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 336,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "favorites": 1,
+        "collections": 1,
+        "notes": 1,
+        "history": 1
+      }
+    },
+    {
+      "name": "library_filter_favorites",
+      "kind": "library",
+      "method": "GET",
+      "path": "/api/library/favorites",
+      "input": {
+        "reading_status": "key"
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 341,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "total": 1
+      }
+    },
+    {
+      "name": "library_export_bibtex",
+      "kind": "library",
+      "method": "GET",
+      "path": "/api/library/export",
+      "input": {
+        "format": "bibtex"
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 343,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "bytes": 788,
+        "preview": "@article{Li2022101371journalpone0261234,\n  title = {Expanding the utility of the ROX index among patients with acute hyp"
+      }
+    },
+    {
+      "name": "library_export_ris",
+      "kind": "library",
+      "method": "GET",
+      "path": "/api/library/export",
+      "input": {
+        "format": "ris"
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 324,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "bytes": 760
+      }
+    },
+    {
+      "name": "library_import_dois_mixed",
+      "kind": "library",
+      "method": "POST",
+      "path": "/api/library/import",
+      "input": {
+        "text": "10.1371/journal.pone.0261234\nnot-a-valid-doi",
+        "collection_id": 3
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 361,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "succeeded": 1,
+        "failed": 1,
+        "results": [
+          {
+            "doi": "10.1371/journal.pone.0261234",
+            "status": "ok",
+            "message": "已加入收藏"
+          },
+          {
+            "doi": "not-a-valid-doi",
+            "status": "error",
+            "message": "DOI 格式不正确。正确示例：10.1016/j.ins.2021.06.071，也可以粘贴 https://doi.org/10.1016/j.ins.2021.06.071。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "library_history",
+      "kind": "library",
+      "method": "GET",
+      "path": "/api/library/history",
+      "input": {
+        "limit": 20
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 325,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "total": 2,
+        "first": {
+          "id": 7,
+          "query_type": "doi",
+          "query_text": "10.1371/journal.pone.0261234",
+          "result_count": 1,
+          "created_at": "2026-12-20T16:37:13.087715+00:00"
+        }
+      }
+    },
+    {
+      "name": "isolation_register_user_b",
+      "kind": "isolation",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "input": {
+        "email": "phase4-online-b-5ee1dab5@example.com",
+        "password": "P4-quality-pass-9fe87f7d",
+        "display_name": "Phase4 Quality B"
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 931,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "email": "phase4-online-b-5ee1dab5@example.com"
+      }
+    },
+    {
+      "name": "isolation_b_favorites_empty",
+      "kind": "isolation",
+      "method": "GET",
+      "path": "/api/library/favorites",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 319,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "total": 0
+      }
+    },
+    {
+      "name": "isolation_b_notes_empty",
+      "kind": "isolation",
+      "method": "GET",
+      "path": "/api/library/notes",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 312,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "total": 0
+      }
+    },
+    {
+      "name": "isolation_b_cannot_update_a_favorite",
+      "kind": "isolation",
+      "method": "PATCH",
+      "path": "/api/library/favorites/3",
+      "input": {
+        "reading_status": "read"
+      },
+      "expected_status": 404,
+      "http_status": 404,
+      "duration_ms": 329,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{'error': {'code': 'not_found', 'message': '收藏不存在，或无权修改该收藏。'}}"
+    },
+    {
+      "name": "isolation_b_cannot_delete_a_favorite",
+      "kind": "isolation",
+      "method": "DELETE",
+      "path": "/api/library/favorites/3",
+      "input": null,
+      "expected_status": 404,
+      "http_status": 404,
+      "duration_ms": 323,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{'error': {'code': 'not_found', 'message': '收藏不存在，或无权删除该收藏。'}}"
+    },
+    {
+      "name": "isolation_b_cannot_read_a_note_via_update",
+      "kind": "isolation",
+      "method": "PATCH",
+      "path": "/api/library/notes/3",
+      "input": {
+        "content": "hacked"
+      },
+      "expected_status": 404,
+      "http_status": 404,
+      "duration_ms": 325,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{'error': {'code': 'not_found', 'message': '笔记不存在，或无权修改该笔记。'}}"
+    },
+    {
+      "name": "isolation_b_cannot_delete_a_note",
+      "kind": "isolation",
+      "method": "DELETE",
+      "path": "/api/library/notes/3",
+      "input": null,
+      "expected_status": 404,
+      "http_status": 404,
+      "duration_ms": 312,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{'error': {'code': 'not_found', 'message': '笔记不存在，或无权删除该笔记。'}}"
+    },
+    {
+      "name": "isolation_b_cannot_update_a_collection",
+      "kind": "isolation",
+      "method": "PATCH",
+      "path": "/api/library/collections/3",
+      "input": {
+        "name": "篡改"
+      },
+      "expected_status": 404,
+      "http_status": 404,
+      "duration_ms": 362,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{'error': {'code': 'not_found', 'message': '分类不存在、无权修改，或名称与已有分类重复。'}}"
+    },
+    {
+      "name": "isolation_b_cannot_delete_a_collection",
+      "kind": "isolation",
+      "method": "DELETE",
+      "path": "/api/library/collections/3",
+      "input": null,
+      "expected_status": 404,
+      "http_status": 404,
+      "duration_ms": 317,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{'error': {'code': 'not_found', 'message': '分类不存在，或无权删除该分类。'}}"
+    },
+    {
+      "name": "isolation_a_data_intact",
+      "kind": "isolation",
+      "method": "GET",
+      "path": "/api/library/favorites",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 324,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "total": 1
+      }
+    },
+    {
+      "name": "auth_logout",
+      "kind": "auth",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 300,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "ok": true
+      }
+    },
+    {
+      "name": "library_after_logout_401",
+      "kind": "auth",
+      "method": "GET",
+      "path": "/api/library/favorites",
+      "input": null,
+      "expected_status": 401,
+      "http_status": 401,
+      "duration_ms": 301,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{'error': {'code': 'not_authenticated', 'message': '请先登录后再访问个人文献数据。'}}"
+    },
+    {
+      "name": "auth_login_user_a",
+      "kind": "auth",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "input": {
+        "email": "phase4-online-9fe87f7d@example.com",
+        "password": "P4-quality-pass-9fe87f7d"
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 483,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "email": "phase4-online-9fe87f7d@example.com"
+      }
+    },
+    {
+      "name": "online_redis_cache_hits_after_searches",
+      "kind": "cache",
+      "method": "GET",
+      "path": "/api/system/status",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 783,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "configured": true,
+        "connected": true,
+        "backend": "redis",
+        "fallback": false,
+        "hits": 10,
+        "misses": 0,
+        "sets": 0,
+        "deletes": 0,
+        "errors": 0,
+        "last_error": null
+      }
+    },
+    {
+      "name": "online_railway_restart_persistence",
+      "kind": "persistence",
+      "method": "RAILWAY",
+      "path": "deploymentRestart + re-login",
+      "input": {
+        "service": "paperfind",
+        "email": "phase4-online-9fe87f7d@example.com"
+      },
+      "http_status": 200,
+      "duration_ms": 23085,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "deployment_id": "ae3f89cb-e47a-4dd4-a862-8a0c70e3b001",
+        "restart_requested_at": "2026-12-20T16:37:22+00:00",
+        "healthy_attempts": 4,
+        "login_after_restart": true,
+        "favorite_persisted": true,
+        "note_persisted": true,
+        "collection_persisted": true,
+        "database": {
+          "configured": true,
+          "connected": true,
+          "dialect": "postgresql",
+          "migration_revision": "0001_phase4",
+          "persistence_enabled": true,
+          "error": null
+        },
+        "redis": {
+          "backend": "redis",
+          "connected": true,
+          "hits": 0,
+          "errors": 0
+        },
+        "favorites_total": 1,
+        "notes_total": 1
+      }
+    },
+    {
+      "name": "browser_register_and_dashboard",
+      "kind": "browser",
+      "method": "PLAYWRIGHT",
+      "path": "/library",
+      "http_status": null,
+      "duration_ms": 4731,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "auth_form_visible": true,
+        "user_name": "UI online"
+      },
+      "screenshot": null
+    },
+    {
+      "name": "browser_create_collection",
+      "kind": "browser",
+      "method": "PLAYWRIGHT",
+      "path": "/library",
+      "http_status": null,
+      "duration_ms": 0,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "collection": "待阅读"
+      },
+      "screenshot": null
+    },
+    {
+      "name": "browser_add_favorite_by_doi",
+      "kind": "browser",
+      "method": "PLAYWRIGHT",
+      "path": "/library",
+      "http_status": null,
+      "duration_ms": 0,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "card_excerpt": "Expanding the utility of the ROX index among patients with acute hypoxemic respiratory failure |  | Andrew Li · Matthew Edward Cove · Jason Phua · Ser Hon Puah · Vicky Ng · Amit Kansal 等 · PLOS ONE · 2022 · DOI：10.1371/journal.pone.0261234 |  | 阅读状态：未阅读 | 收藏于 2026/12/21"
+      },
+      "screenshot": null
+    },
+    {
+      "name": "browser_update_reading_status",
+      "kind": "browser",
+      "method": "PLAYWRIGHT",
+      "path": "/library",
+      "http_status": null,
+      "duration_ms": 0,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "reading_status": "重点文献"
+      },
+      "screenshot": null
+    },
+    {
+      "name": "browser_save_note",
+      "kind": "browser",
+      "method": "PLAYWRIGHT",
+      "path": "/library",
+      "http_status": null,
+      "duration_ms": 0,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "note_length": 27
+      },
+      "screenshot": null
+    },
+    {
+      "name": "browser_library_persisted_after_reload",
+      "kind": "browser",
+      "method": "PLAYWRIGHT",
+      "path": "/library",
+      "http_status": null,
+      "duration_ms": 0,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "favorite_visible": true,
+        "note_persisted": true,
+        "screenshot": "phase4_evidence\\online_library.png"
+      },
+      "screenshot": "phase4_evidence\\online_library.png"
+    },
+    {
+      "name": "browser_logout_and_login",
+      "kind": "browser",
+      "method": "PLAYWRIGHT",
+      "path": "/library",
+      "http_status": null,
+      "duration_ms": 0,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "email": "phase4-ui-online-9fe87f7d@example.com"
+      },
+      "screenshot": null
+    },
+    {
+      "name": "browser_home_result_favorite_button",
+      "kind": "browser",
+      "method": "PLAYWRIGHT",
+      "path": "/library",
+      "http_status": null,
+      "duration_ms": 3441,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "button_text": "已收藏 ✓",
+        "screenshot": "phase4_evidence\\online_home_favorite.png"
+      },
+      "screenshot": "phase4_evidence\\online_home_favorite.png"
+    }
+  ]
+}
