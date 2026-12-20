@@ -4,6 +4,12 @@
 
 > 仅检索公开的开放获取来源，不绕过付费墙、不规避登录或访问控制、不伪造下载链接。
 
+## 线上访问
+
+当前线上地址：<https://paperfind-production.up.railway.app>
+
+线上部署在 Railway 免费计划（Dockerfile 构建、8080 端口、健康检查 `/health`）。
+
 ## 核心功能
 
 - DOI 单篇检索：支持裸 DOI、`doi:` 前缀与 `https://doi.org/...` 链接。
@@ -50,7 +56,7 @@ Copy-Item .env.example .env
 | --- | --- |
 | `UNPAYWALL_EMAIL` | Unpaywall 必填的有效联系邮箱；只放环境变量，不写进代码或仓库 |
 | `CROSSREF_MAILTO` / `OPENALEX_MAILTO` | 可选 polite pool 邮箱，默认复用 `UNPAYWALL_EMAIL` |
-| `APP_SECRET_KEY` | 签名 PDF 预览/下载链接的密钥；生产环境务必设置，Render 蓝图会自动生成 |
+| `APP_SECRET_KEY` | 签名 PDF 预览/下载链接的密钥；生产环境务必设置 |
 | `REQUEST_TIMEOUT_SECONDS` | 一般上游请求超时，默认 10 秒 |
 | `PDF_CHECK_TIMEOUT_SECONDS` | PDF 检查/流式连接超时，默认 8 秒 |
 | `UPSTREAM_MAX_RETRIES` | 上游 429/5xx/网络错误重试次数，默认 1 |
@@ -117,13 +123,26 @@ PaperFind/
 ├─ .env.example
 ├─ .gitignore
 ├─ .python-version
+├─ Dockerfile                  # Railway / 容器部署
+├─ .dockerignore
 ├─ requirements.txt
 ├─ requirements-dev.txt
-├─ render.yaml
+├─ render.yaml                 # Render 蓝图（备用，需绑卡时未启用）
 └─ README.md
 ```
 
-## 部署到 Render
+## 部署到 Railway（当前线上方案）
+
+1. 将代码推送到 GitHub 仓库（`.env`、`.venv`、`data/*.jsonl` 已被忽略）。
+2. 在 Railway 新建项目并连接 GitHub 仓库 `CXYIYJX/PaperFind`，分支 `main`。
+3. Builder 选择 Dockerfile，Build Command 留空或保持 `pip install -r requirements.txt`，Start Command 设为 `uvicorn app.main:app --host 0.0.0.0 --port 8080`。
+4. 在 Variables 中配置 `UNPAYWALL_EMAIL`（真实有效邮箱）、`APP_SECRET_KEY`（随机长字符串）、`APP_ENV=production`、`RATE_LIMIT_PER_MINUTE=20`、`PDF_RATE_LIMIT_PER_MINUTE=30`、`ENABLE_DNS_GUARD=true`。
+5. Public Networking 生成域名后，把 Target port 设为 `8080`；Healthcheck Path 设为 `/health`。
+6. 部署完成后访问 `/health` 确认，再用测试 DOI 做线上验收。
+
+> Railway 免费计划：无需绑卡，每月含 $5 使用额度；服务闲置 5–10 分钟后会休眠，下一次请求会自动唤醒（首次访问可能慢一些）。免费实例的文件系统是临时的，`data/stats.jsonl` 可能在重启或重新部署后重置。
+
+## 部署到 Render（备用）
 
 1. 将代码推送到 GitHub 仓库（`.env`、`.venv`、`data/*.jsonl` 已被忽略）。
 2. Render 新建 Web Service 并关联该仓库，或使用仓库中的 `render.yaml` 创建 Blueprint。
