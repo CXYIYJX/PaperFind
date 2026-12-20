@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <div class="eyebrow hero__eyebrow">
+        <span class="eyebrow__line" aria-hidden="true"></span>
+        FREE ACADEMIC PAPER SEARCH
+      </div>
+
+      <h1 id="hero-title" class="hero__title">
+        <span class="hero__title-main">免费文献检索平台</span>
+        <span class="hero__title-sub">从 DOI 出发，找到<em>合法可读</em>的全文。</span>
+      </h1>
+
+      <p class="hero__lead">
+        输入 DOI，先核实论文的标题、作者、期刊与开放获取状态，再跨来源寻找可免费阅读的合法 PDF。每一条全文链接都要通过真实性与文件类型检查。
+      </p>
+
+      <form id="doi-form" class="search-card" novalidate autocomplete="off" aria-label="DOI 文献检索">
+        <label for="doi-input" class="search-card__label">DOI / 论文标识符</label>
+        <div class="search-card__row">
+          <span class="search-card__icon" aria-hidden="true">
+            <svg class="icon"><use href="#icon-search"></use></svg>
+          </span>
+          <input
+            id="doi-input"
+            name="doi"
+            type="text"
+            inputmode="url"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="10.1016/j.ins.2021.06.071"
+            aria-describedby="doi-hint"
+            maxlength="300"
+            required
+          >
+          <button id="search-button" type="submit" class="btn btn--primary search-card__button">
+            <span class="btn__label">搜索文献</span>
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+          </button>
+        </div>
+        <p id="doi-hint" class="search-card__hint">支持直接粘贴 DOI，或粘贴 https://doi.org/... 链接</p>
+
+        <div id="search-error" class="inline-error" role="alert" hidden></div>
+
+        <div class="search-card__samples" aria-label="示例 DOI">
+          <span class="search-card__samples-label">试试示例</span>
+          <button type="button" class="sample-chip" data-doi="{{ sample_doi }}" title="{{ sample_doi }}">
+            <i class="sample-chip__dot sample-chip__dot--closed" aria-hidden="true"></i>
+            样本 DOI · 无免费全文
+          </button>
+          <button type="button" class="sample-chip" data-doi="{{ oa_sample_doi }}" title="{{ oa_sample_doi }}">
+            <i class="sample-chip__dot sample-chip__dot--oa" aria-hidden="true"></i>
+            开放获取样本 · 可预览
+          </button>
+        </div>
+      </form>
+
+      <ul class="hero__features" aria-label="平台能力">
+        <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>免费检索</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>开放获取 PDF</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>论文信息查询</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>不绕过付费墙</li>
+      </ul>
+    </div>
+
+    <aside class="hero__visual" aria-label="PaperFind 检索流程示意">
+      <div class="audit-card">
+        <div class="audit-card__top">
+          <span class="audit-card__eyebrow">VERIFICATION PATH</span>
+          <span class="audit-card__live"><i aria-hidden="true"></i>LIVE SOURCES</span>
+        </div>
+        <h2 class="audit-card__title">一条链接不够，<br>每条来源都要核验。</h2>
+        <p class="audit-card__desc">从 DOI 到 PDF，四道检查依次完成，结果透明可追溯。</p>
+
+        <ol class="audit-steps">
+          <li>
+            <span class="audit-steps__num">01</span>
+            <div><strong>DOI 格式校验</strong><span>识别裸 DOI、doi: 前缀与 doi.org 链接</span></div>
+            <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+          </li>
+          <li>
+            <span class="audit-steps__num">02</span>
+            <div><strong>论文元数据聚合</strong><span>Crossref × OpenAlex 交叉补全信息</span></div>
+            <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+          </li>
+          <li>
+            <span class="audit-steps__num">03</span>
+            <div><strong>开放获取全文定位</strong><span>OpenAlex × Unpaywall 汇总、去重与排序</span></div>
+            <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+          </li>
+          <li>
+            <span class="audit-steps__num">04</span>
+            <div><strong>PDF 可靠性预检</strong><span>HTTP 状态、重定向、Content-Type 与文件头</span></div>
+            <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+          </li>
+        </ol>
+
+        <div class="audit-card__footer" aria-label="数据来源">
+          <span>Crossref</span>
+          <span>OpenAlex</span>
+          <span>Unpaywall</span>
+          <span>PDF Check</span>
+        </div>
+      </div>
+
+      <div class="float-tag float-tag--one">
+        <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
+        <div><strong>PDF 真实性检查</strong><span>状态码 · 文件头 · 登录页识别</span></div>
+      </div>
+      <div class="float-tag float-tag--two">
+        <svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>
+        <div><strong>多来源汇总</strong><span>自动去重与推荐排序</span></div>
+      </div>
+      <div class="hero__seal" aria-hidden="true">
+        <span>OA</span>
+        <small>LEGAL<br>FULL TEXT</small>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="results" class="results" hidden>
+  <div class="container">
+    <div id="results-content" class="results__content" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="how-it-works" class="section section--mechanism" aria-labelledby="mechanism-title">
+  <div class="container">
+    <div class="section-heading">
+      <div class="eyebrow">
+        <span class="eyebrow__line" aria-hidden="true"></span>
+        HOW PAPERFIND WORKS
+      </div>
+      <h2 id="mechanism-title">不是简单的 DOI 查询，<br>而是一条可核验的全文路径。</h2>
+      <p>检索结果不是“丢给你一个链接”就结束。每条候选全文都会标明来源、版本、开放获取状态与最近检查结果。</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card feature-card--dark">
+        <div class="feature-card__top">
+          <span class="feature-card__num">01</span>
+          <span class="feature-card__icon"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg></span>
+        </div>
+        <h3>多来源同时检索</h3>
+        <p>同时检查 OpenAlex 与 Unpaywall 公开的开放获取位置，把出版社正式版、机构知识库版本与作者预印本汇总到同一张结果清单里，自动去重并优先推荐更可靠的来源。</p>
+        <div class="feature-card__chips" aria-label="支持的来源类型">
+          <span>出版社 OA</span>
+          <span>机构知识库</span>
+          <span>预印本</span>
+          <span>作者公开版本</span>
+        </div>
+      </article>
+
+      <article class="feature-card feature-card--paper">
+        <div class="feature-card__top">
+          <span class="feature-card__num">02</span>
+          <span class="feature-card__icon"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg></span>
+        </div>
+        <h3>PDF 可靠性预检</h3>
+        <p>不只看链接后缀。请求返回后还会检查状态码、最终跳转地址、内容类型与文件头，避免把登录页、付费页或普通网页误当成 PDF。</p>
+        <ul class="check-list">
+          <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>HTTP 200 / 206 状态检查</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>Content-Type 与 <code>%PDF-</code> 文件头</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>识别登录、订阅或购买拦截页</li>
+        </ul>
+      </article>
+
+      <article class="feature-card feature-card--amber">
+        <div class="feature-card__top">
+          <span class="feature-card__num">03</span>
+          <span class="feature-card__icon"><svg class="icon" aria-hidden="true"><use href="#icon-book"></use></svg></span>
+        </div>
+        <h3>来源与版本透明</h3>
+        <p>每个候选全文都标注：PDF 地址、来源名称、论文版本、开放获取状态、是否可直接访问、最后检查时间。</p>
+        <div class="mini-result" aria-hidden="true">
+          <span class="tag tag--ok">已验证 PDF</span>
+          <div><strong>出版社正式版</strong><span>可直接访问 · 刚刚检查</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="principles" class="section section--principles" aria-labelledby="principles-title">
+  <div class="container principles-grid">
+    <div class="principles-copy">
+      <div class="eyebrow eyebrow--light">
+        <span class="eyebrow__line" aria-hidden="true"></span>
+        OPEN ACCESS FIRST
+      </div>
+      <h2 id="principles-title">免费，不等于<br>绕过付费墙。</h2>
+      <p class="principles-lead">PaperFind 只寻找作者、出版社或机构依法公开的开放获取版本。找不到合法免费全文时，会明确告诉你原因，并给出正规获取入口。</p>
+
+      <ul class="principle-list">
+        <li>
+          <span class="principle-list__num">01</span>
+          <div><strong>只使用公开合法来源</strong><p>只读取公开的开放获取元数据、机构知识库页面与出版社开放获取链接。</p></div>
+        </li>
+        <li>
+          <span class="principle-list__num">02</span>
+          <div><strong>不规避访问控制</strong><p>不绕过付费墙，不破解、不盗用账户，也不抓取需要授权的内容。</p></div>
+        </li>
+        <li>
+          <span class="principle-list__num">03</span>
+          <div><strong>没有全文，就不伪造下载</strong><p>只有通过可靠性检查的 PDF 才会出现“在线预览”和“下载 PDF”按钮。</p></div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="principles-panel">
+      <div class="principles-panel__header">
+        <span>RESULT LEGEND</span>
+        <span>结果标记说明</span>
+      </div>
+      <div class="legend-list">
+        <div class="legend-item">
+          <span class="tag tag--ok">已验证 PDF</span>
+          <p>状态码、内容类型与 <code>%PDF-</code> 文件头均通过检查，可直接预览和下载。</p>
+        </div>
+        <div class="legend-item">
+          <span class="tag tag--info">仅来源页面</span>
+          <p>开放获取记录只有落地页，没有可直接访问的 PDF 直链，保留来源页入口。</p>
+        </div>
+        <div class="legend-item">
+          <span class="tag tag--warn">需要登录或受限</span>
+          <p>跳转到登录、订阅或购买页面，不计为可直接访问的免费全文。</p>
+        </div>
+        <div class="legend-item">
+          <span class="tag tag--fail">不是 PDF / 链接失效</span>
+          <p>返回网页、接口数据、HTML 登录页或链接已失效，不会提供下载按钮。</p>
+        </div>
+      </div>
+      <div class="principles-panel__note">
+        <svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg>
+        <span>链接状态会随时间变化，结果卡片会显示最后一次检查时间。</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="pdf-modal" id="pdf-modal" hidden>
+  <div class="pdf-modal__backdrop" data-modal-close></div>
+  <div class="pdf-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title" aria-describedby="pdf-modal-note">
+    <header class="pdf-modal__head">
+      <div class="pdf-modal__heading">
+        <span class="pdf-modal__icon"><svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg></span>
+        <div>
+          <h2 id="pdf-modal-title">PDF 在线预览</h2>
+          <p id="pdf-modal-source">开放获取全文</p>
+        </div>
+      </div>
+      <div class="pdf-modal__actions">
+        <a id="pdf-modal-newtab" class="btn btn--ghost btn--sm" href="#" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+          <span>新窗口打开</span>
+        </a>
+        <a id="pdf-modal-download" class="btn btn--primary btn--sm" href="#">
+          <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+          <span>下载 PDF</span>
+        </a>
+        <button type="button" class="icon-button" id="pdf-modal-close" aria-label="关闭 PDF 预览">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+    </header>
+    <div class="pdf-modal__body">
+      <div class="pdf-modal__loading" id="pdf-modal-loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>正在加载 PDF 预览…</p>
+      </div>
+      <iframe id="pdf-frame" title="PDF 在线预览"></iframe>
+    </div>
+    <footer class="pdf-modal__foot" id="pdf-modal-note">
+      预览内容来自开放获取来源，版权与许可归原作者及出版方所有。
+    </footer>
+  </div>
+</div>
+{% endblock %}

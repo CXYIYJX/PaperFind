@@ -1,0 +1,309 @@
+from __future__ import annotations
+
+import asyncio
+import logging
+from typing import Any
+
+from app.errors import DOINotFoundError, PaperFindError, UpstreamError, UpstreamTimeoutError
+from app.schemas import OpenAccessInfo, PaperMetadata, SearchResponse
+from app.security import PdfTokenSigner
+from app.services.clock import utc_now_iso
+from app.services.crossref import CrossrefService
+from app.services.doi import doi_url, normalize_doi
+from app.services.fulltext.aggregator import FullTextAggregator
+from app.services.fulltext.base import FullTextSource
+from app.services.fulltext.openalex_source import OpenAlexSource
+from app.services.fulltext.unpaywall_source import UnpaywallSource
+from app.services.labels import oa_status_label
+from app.services.openalex import OpenAlexService
+from app.services.records import MetadataRecord
+from app.services.stats import StatsStore
+from app.services.unpaywall import UnpaywallService
+
+logger = logging.getLogger(__name__)
+
+
+class SearchService:
+    def __init__(
+        self,
+        *,
+        crossref: CrossrefService,
+        openalex: OpenAlexService,
+        unpaywall: UnpaywallService,
+        aggregator: FullTextAggregator,
+        stats: StatsStore,
+        signer: PdfTokenSigner,
+    ) -> None:
+        self.crossref = crossref
+        self.openalex = openalex
+        self.unpaywall = unpaywall
+        self.aggregator = aggregator
+        self.stats = stats
+        self.signer = signer
+
+    async def _record_safely(self, event: dict[str, Any]) -> None:
+        try:
+            await self.stats.record(event)
+        except Exception:
+            logger.exception("Failed to record search statistics")
+
+    @staticmethod
+    def _metadata_from_unpaywall(doi: str, data: dict[str, Any]) -> MetadataRecord:
+        title = data.get("title")
+        title = title.strip() if isinstance(title, str) and title.strip() else None
+        journal = data.get("journal_name")
+        journal = journal.strip() if isinstance(journal, str) and journal.strip() else None
+        publisher = data.get("publisher")
+        publisher = publisher.strip() if isinstance(publisher, str) and publisher.strip() else None
+        year = data.get("year")
+        if not isinstance(year, int) or not (1400 <= year <= 2200):
+            year = None
+
+        landing: str | None = None
+        best = data.get("best_oa_location")
+        if isinstance(best, dict):
+            for key in ("url_for_landing_page", "url"):
+                value = best.get(key)
+                if isinstance(value, str) and value.strip().lower().startswith(("http://", "https://")):
+                    landing = value.strip()
+                    break
+        if not landing:
+            landing = doi_url(doi)
+
+        return MetadataRecord(
+            source="Unpaywall",
+            title=title,
+            journal=journal,
+            year=year,
+            publisher=publisher,
+            landing_page_url=landing,
+            is_oa=data.get("is_oa") if isinstance(data.get("is_oa"), bool) else None,
+            oa_status=data.get("oa_status") if isinstance(data.get("oa_status"), str) else None,
+        )
+
+    @staticmethod
+    def _merge_metadata(
+        doi: str,
+        records: list[MetadataRecord],
+    ) -> PaperMetadata:
+        def first_text(attr: str) -> str | None:
+            for record in records:
+                value = getattr(record, attr)
+                if isinstance(value, str) and value.strip():
+                    return value.strip()
+            return None
+
+        def first_value(attr: str) -> Any:
+            for record in records:
+                value = getattr(record, attr)
+                if value not in (None, "", []):
+                    return value
+            return None
+
+        authors = []
+        for record in records:
+            if record.authors:
+                authors = record.authors
+                break
+
+        abstracts = [record.abstract for record in records if record.abstract]
+        abstract = max(abstracts, key=len) if abstracts else None
+
+        landing = None
+        for record in records:
+            value = record.landing_page_url
+            if isinstance(value, str) and value.strip().lower().startswith(("http://", "https://")):
+                landing = value.strip()
+                break
+
+        return PaperMetadata(
+            doi=doi,
+            title=first_text("title") or "标题暂缺",
+            authors=authors,
+            journal=first_text("journal"),
+            year=first_value("year"),
+            volume=first_text("volume"),
+            issue=first_text("issue"),
+            pages=first_text("pages"),
+            publisher=first_text("publisher"),
+            abstract=abstract,
+            landing_page_url=landing,
+            publisher_url=doi_url(doi),
+            metadata_sources=[record.source for record in records],
+        )
+
+    @staticmethod
+    def _open_access_info(
+        unpaywall_data: dict[str, Any] | None,
+        openalex_work: dict[str, Any] | None,
+    ) -> OpenAccessInfo:
+        def build(raw_is_oa: Any, raw_status: Any, source: str) -> OpenAccessInfo | None:
+            is_oa = raw_is_oa if isinstance(raw_is_oa, bool) else None
+            status = raw_status.strip().lower() if isinstance(raw_status, str) and raw_status.strip() else None
+            if is_oa is None and not status:
+                return None
+            if status:
+                label = oa_status_label(status)
+            elif is_oa is True:
+                label = "开放获取"
+            elif is_oa is False:
+                label = "非开放获取"
+            else:
+                label = "开放获取状态未知"
+            return OpenAccessInfo(is_oa=is_oa, status=status, status_label=label, source=source)
+
+        if isinstance(unpaywall_data, dict):
+            info = build(unpaywall_data.get("is_oa"), unpaywall_data.get("oa_status"), "Unpaywall")
+            if info is not None:
+                return info
+
+        if isinstance(openalex_work, dict) and isinstance(openalex_work.get("open_access"), dict):
+            oa = openalex_work["open_access"]
+            info = build(oa.get("is_oa"), oa.get("oa_status"), "OpenAlex")
+            if info is not None:
+                return info
+
+        return OpenAccessInfo()
+
+    async def search(self, raw_doi: str) -> SearchResponse:
+        doi = normalize_doi(raw_doi)
+        warnings: list[str] = []
+
+        tasks: dict[str, Any] = {
+            "crossref": self.crossref.fetch(doi),
+            "openalex": self.openalex.fetch_work(doi),
+        }
+        if self.unpaywall.configured:
+            tasks["unpaywall"] = self.unpaywall.fetch(doi)
+        else:
+            warnings.append("当前未配置 UNPAYWALL_EMAIL，本次仅使用 OpenAlex 的开放获取信息。")
+
+        task_names = list(tasks.keys())
+        outcomes = await asyncio.gather(*(tasks[name] for name in task_names), return_exceptions=True)
+        values: dict[str, Any] = {}
+        errors: dict[str, Exception] = {}
+
+        for name, outcome in zip(task_names, outcomes):
+            if isinstance(outcome, Exception):
+                if isinstance(outcome, PaperFindError):
+                    errors[name] = outcome
+                else:
+                    logger.exception("Unexpected %s error", name, exc_info=outcome)
+                    errors[name] = UpstreamError(f"{name} 服务处理失败。", service=name)
+            else:
+                values[name] = outcome
+
+        cr_record = values.get("crossref") if isinstance(values.get("crossref"), MetadataRecord) else None
+        openalex_work = values.get("openalex") if isinstance(values.get("openalex"), dict) else None
+        unpaywall_data = values.get("unpaywall") if isinstance(values.get("unpaywall"), dict) else None
+
+        for name, label in (("crossref", "Crossref"), ("openalex", "OpenAlex"), ("unpaywall", "Unpaywall")):
+            error = errors.get(name)
+            if error is None:
+                continue
+            if name == "crossref" and cr_record is None and openalex_work is None and unpaywall_data is None:
+                continue
+            if isinstance(error, UpstreamTimeoutError):
+                warnings.append(f"{label} 响应超时，部分信息可能不完整。")
+            else:
+                warnings.append(f"{label} 暂时不可用：{error.message if isinstance(error, PaperFindError) else '请求失败'}")
+
+        records: list[MetadataRecord] = []
+        if cr_record is not None:
+            records.append(cr_record)
+        if openalex_work is not None:
+            records.append(self.openalex.parse_metadata(doi, openalex_work))
+        if unpaywall_data is not None:
+            records.append(self._metadata_from_unpaywall(doi, unpaywall_data))
+
+        # If metadata providers both failed but Unpaywall responded, we can still show basic data.
+        if not records:
+            if errors:
+                timeout_only = all(isinstance(err, UpstreamTimeoutError) for err in errors.values())
+                if timeout_only:
+                    raise UpstreamTimeoutError("文献检索服务响应超时，请稍后重试。")
+                raise UpstreamError("文献检索服务暂时不可用，请稍后重试。")
+
+            await self._record_safely(
+                {
+                    "event": "search",
+                    "doi": doi,
+                    "metadata_found": False,
+                    "fulltext_found": False,
+                    "verified_pdf_count": 0,
+                    "candidate_count": 0,
+                    "broken_links": 0,
+                    "source_verified_hits": {},
+                    "warning_count": len(warnings),
+                }
+            )
+            raise DOINotFoundError(
+                f"未查询到 DOI「{doi}」对应的论文，请确认 DOI 是否完整、正确。"
+            )
+
+        metadata = self._merge_metadata(doi, records)
+        oa_info = self._open_access_info(unpaywall_data, openalex_work)
+
+        sources: list[FullTextSource] = []
+        if openalex_work is not None:
+            sources.append(OpenAlexSource(openalex_work))
+        if unpaywall_data is not None:
+            sources.append(UnpaywallSource(unpaywall_data))
+
+        try:
+            aggregation = await self.aggregator.search(doi, sources, oa_status=oa_info.status)
+        except Exception:
+            logger.exception("Full-text aggregation failed")
+            aggregation = None
+            warnings.append("全文来源检索时出现异常，本次仅返回论文基本信息。")
+
+        pdf_sources = aggregation.candidates if aggregation is not None else []
+        verified_count = aggregation.verified_count if aggregation is not None else 0
+        candidate_count = aggregation.candidate_count if aggregation is not None else 0
+        broken_links = aggregation.broken_links if aggregation is not None else 0
+        source_hits = aggregation.source_verified_hits if aggregation is not None else {}
+
+        if aggregation is not None:
+            warnings.extend(aggregation.errors)
+
+        for candidate in pdf_sources:
+            if candidate.check_status == "verified_pdf" and candidate.direct_access and candidate.pdf_url:
+                token = self.signer.sign(candidate.pdf_url)
+                candidate.preview_path = f"/api/pdf/view?token={token}"
+                candidate.download_path = f"/api/pdf/download?token={token}"
+
+        fallback_message: str | None = None
+        if verified_count == 0:
+            if not pdf_sources:
+                fallback_message = "暂未发现合法的开放获取全文记录。可通过出版社页面或学校图书馆等正规渠道获取。"
+            else:
+                fallback_message = (
+                    "发现了开放获取记录，但当前没有通过 PDF 可靠性检查、可直接访问的全文。"
+                    "可以尝试打开来源页面，或通过出版社及学校图书馆等正规渠道获取。"
+                )
+
+        await self._record_safely(
+            {
+                "event": "search",
+                "doi": doi,
+                "metadata_found": True,
+                "fulltext_found": verified_count > 0,
+                "verified_pdf_count": verified_count,
+                "candidate_count": candidate_count,
+                "broken_links": broken_links,
+                "source_verified_hits": source_hits,
+                "warning_count": len(warnings),
+            }
+        )
+
+        return SearchResponse(
+            query_doi=doi,
+            metadata=metadata,
+            open_access=oa_info,
+            pdf_sources=pdf_sources,
+            verified_pdf_count=verified_count,
+            publisher_url=doi_url(doi),
+            fallback_message=fallback_message,
+            warnings=warnings,
+            scanned_at=utc_now_iso(),
+        )

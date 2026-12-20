@@ -1,0 +1,61 @@
+from __future__ import annotations
+
+OA_STATUS_LABELS = {
+    "gold": "金色开放获取",
+    "green": "绿色开放获取",
+    "hybrid": "混合开放获取",
+    "bronze": "青铜开放获取",
+    "diamond": "钻石开放获取",
+    "closed": "非开放获取",
+    "unknown": "开放获取状态未知",
+}
+
+VERSION_LABELS = {
+    "publishedVersion": "出版社正式版",
+    "acceptedVersion": "作者接受稿（同行评审后）",
+    "submittedVersion": "作者投稿稿 / 预印本",
+    "unknown": "版本未知",
+}
+
+HOST_TYPE_LABELS = {
+    "publisher": "出版社",
+    "repository": "机构库 / 预印本库",
+    "unknown": "其他来源",
+}
+
+PROVIDER_LABELS = {
+    "openalex": "OpenAlex",
+    "unpaywall": "Unpaywall",
+}
+
+CHECK_STATUS_LABELS = {
+    "verified_pdf": "已验证 PDF",
+    "landing_page_only": "仅来源页面",
+    "not_pdf": "不是 PDF 文件",
+    "blocked": "需要登录或受限",
+    "unreachable": "链接无法访问",
+    "timeout": "检查超时",
+    "unchecked": "尚未检查",
+}
+
+
+def oa_status_label(status: str | None) -> str:
+    if not status:
+        return OA_STATUS_LABELS["unknown"]
+    return OA_STATUS_LABELS.get(status.lower(), f"开放获取状态：{status}")
+
+
+def version_label(version: str | None) -> str:
+    if not version:
+        return VERSION_LABELS["unknown"]
+    return VERSION_LABELS.get(version, f"版本：{version}")
+
+
+def host_type_label(host_type: str | None) -> str:
+    if not host_type:
+        return HOST_TYPE_LABELS["unknown"]
+    return HOST_TYPE_LABELS.get(host_type.lower(), f"来源类型：{host_type}")
+
+
+def provider_label(provider: str) -> str:
+    return PROVIDER_LABELS.get(provider.lower(), provider)

@@ -1,0 +1,68 @@
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+
+class Author(BaseModel):
+    name: str
+    affiliation: str | None = None
+
+
+class PaperMetadata(BaseModel):
+    doi: str
+    title: str
+    authors: list[Author] = Field(default_factory=list)
+    journal: str | None = None
+    year: int | None = None
+    volume: str | None = None
+    issue: str | None = None
+    pages: str | None = None
+    publisher: str | None = None
+    abstract: str | None = None
+    landing_page_url: str | None = None
+    publisher_url: str
+    metadata_sources: list[str] = Field(default_factory=list)
+
+
+class OpenAccessInfo(BaseModel):
+    is_oa: bool | None = None
+    status: str | None = None
+    status_label: str = "开放获取状态未知"
+    source: str | None = None
+
+
+class PdfSource(BaseModel):
+    provider: str
+    provider_label: str
+    host_name: str | None = None
+    host_type: str = "unknown"
+    host_type_label: str = "其他来源"
+    version: str | None = None
+    version_label: str = "版本未知"
+    oa_status: str | None = None
+    oa_status_label: str = "开放获取状态未知"
+    license: str | None = None
+    pdf_url: str | None = None
+    landing_page_url: str | None = None
+    final_url: str | None = None
+    direct_access: bool = False
+    check_status: str = "unchecked"
+    check_message: str = "尚未检查"
+    last_checked_at: str
+    http_status: int | None = None
+    content_type: str | None = None
+    is_recommended: bool = False
+    preview_path: str | None = None
+    download_path: str | None = None
+
+
+class SearchResponse(BaseModel):
+    query_doi: str
+    metadata: PaperMetadata
+    open_access: OpenAccessInfo
+    pdf_sources: list[PdfSource] = Field(default_factory=list)
+    verified_pdf_count: int = 0
+    publisher_url: str
+    fallback_message: str | None = None
+    warnings: list[str] = Field(default_factory=list)
+    scanned_at: str

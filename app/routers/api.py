@@ -1,0 +1,121 @@
+from __future__ import annotations
+
+import logging
+import re
+from collections.abc import AsyncIterator
+
+from fastapi import APIRouter, Query, Request
+from fastapi.responses import StreamingResponse
+
+from app.dependencies import AppDependencies
+from app.errors import PDFUnavailableError, RateLimitExceededError
+from app.schemas import SearchResponse
+from app.services.labels import provider_label
+from app.services.rate_limit import SlidingWindowRateLimiter
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/api")
+
+
+def get_deps(request: Request) -> AppDependencies:
+    return request.app.state.deps
+
+
+def client_key(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        first = forwarded.split(",", 1)[0].strip()
+        if first:
+            return first
+    if request.client and request.client.host:
+        return request.client.host
+    return "unknown"
+
+
+async def enforce_rate_limit(limiter: SlidingWindowRateLimiter, request: Request) -> None:
+    allowed, retry_after = await limiter.check(client_key(request))
+    if not allowed:
+        raise RateLimitExceededError(
+            f"请求过于频繁，请在约 {retry_after} 秒后重试。",
+            retry_after=retry_after,
+        )
+
+
+@router.get("/search", response_model=SearchResponse)
+async def search_paper(
+    request: Request,
+    doi: str = Query(..., description="DOI，例如 10.1016/j.ins.2021.06.071"),
+) -> SearchResponse:
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.search_limiter, request)
+    return await deps.search.search(doi)
+
+
+def _safe_filename(doi: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", doi).strip("._")
+    if not cleaned:
+        cleaned = "paper"
+    return f"paperfind-{cleaned[:80]}.pdf"
+
+
+async def _serve_pdf(request: Request, token: str, *, attachment: bool) -> StreamingResponse:
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.pdf_limiter, request)
+
+    original_url = deps.signer.verify(token)
+    context = deps.pdf.stream_verified(original_url)
+    try:
+        upstream = await context.__aenter__()
+    except PDFUnavailableError:
+        raise
+    except Exception as exc:
+        logger.warning("Failed to open PDF stream: %s", exc)
+        raise PDFUnavailableError("该 PDF 链接当前无法访问，请重新检索或稍后重试。") from exc
+
+    async def body() -> AsyncIterator[bytes]:
+        try:
+            async for chunk in upstream.aiter_bytes(64 * 1024):
+                if chunk:
+                    yield chunk
+        except Exception as exc:
+            logger.warning("PDF stream interrupted: %s", exc)
+        finally:
+            await context.__aexit__(None, None, None)
+
+    doi = getattr(request.state, "doi", None) or "preview"
+    filename = _safe_filename(doi) if attachment else "paperfind-preview.pdf"
+    disposition = "attachment" if attachment else "inline"
+    headers = {
+        "Content-Disposition": f'{disposition}; filename="{filename}"',
+        "Cache-Control": "private, no-store, max-age=0",
+        "X-Content-Type-Options": "nosniff",
+    }
+    return StreamingResponse(body(), media_type="application/pdf", headers=headers)
+
+
+@router.get("/pdf/view")
+async def view_pdf(request: Request, token: str = Query(...)) -> StreamingResponse:
+    return await _serve_pdf(request, token, attachment=False)
+
+
+@router.get("/pdf/download")
+async def download_pdf(
+    request: Request,
+    token: str = Query(...),
+    name: str | None = Query(default=None, max_length=120),
+) -> StreamingResponse:
+    if name:
+        request.state.doi = name
+    return await _serve_pdf(request, token, attachment=True)
+
+
+@router.get("/stats")
+async def stats_summary(request: Request) -> dict:
+    deps = get_deps(request)
+    summary = await deps.stats.summary()
+    providers = set(summary.get("source_hits", {}).keys()) | set(
+        summary.get("source_hit_searches", {}).keys()
+    )
+    summary["source_labels"] = {name: provider_label(name) for name in providers}
+    return summary

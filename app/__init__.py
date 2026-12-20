@@ -1,0 +1,1 @@
+"""PaperFind application package."""

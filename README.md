@@ -1,0 +1,141 @@
+# PaperFind · 免费文献检索与开放获取平台
+
+输入 DOI，查询论文元数据与开放获取状态，跨来源寻找**合法开放获取** PDF，并对每个候选链接做 PDF 可靠性检查。通过检查的全文支持在线预览与下载；找不到时明确说明原因，并给出出版社页面等正规获取入口。
+
+> 仅检索公开的开放获取来源，不绕过付费墙、不规避登录或访问控制、不伪造下载链接。
+
+## 核心功能
+
+- DOI 单篇检索：支持裸 DOI、`doi:` 前缀与 `https://doi.org/...` 链接。
+- 元数据聚合：Crossref + OpenAlex 交叉补全标题、作者、期刊、年份、卷期页码、摘要、出版商。
+- 统一全文来源检索：OpenAlex 与 Unpaywall 的开放获取位置统一转换为 `RawLocation`，自动去重、排序，并标记来源、论文版本、开放获取状态。
+- PDF 可靠性检查：检查 HTTP 状态、重定向链、`Content-Type`、`%PDF-` 文件头，识别登录/付费页、普通 HTML 与失效链接；仅有来源页面时尝试从公开落地页发现明确暴露的 PDF 直链。
+- 在线预览与下载：通过 HMAC 签名令牌代理已验证 PDF，防止开放代理；非 PDF 内容不会进入下载。
+- 检索统计：`data/stats.jsonl` 记录总检索次数、找到/未找到全文数量、来源命中情况与失效链接数量，`GET /api/stats` 查看汇总。
+- 健壮性：统一超时、重试、并发上限、入站限流、安全响应头与清晰的错误提示。
+
+## 技术栈
+
+Python 3.13 · FastAPI · Jinja2 · 原生 HTML / CSS / JavaScript · Crossref API · OpenAlex API · Unpaywall API · pytest
+
+## 本地运行
+
+```powershell
+# 在 PaperFind 目录下
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# 可选：准备本地环境变量
+Copy-Item .env.example .env
+# 编辑 .env，至少填写 UNPAYWALL_EMAIL（真实有效邮箱）
+
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+浏览器打开 <http://127.0.0.1:8000>。
+
+如果未设置 `UNPAYWALL_EMAIL`，应用仍可运行，但只会使用 OpenAlex 的开放获取数据，并在结果中显示提示。
+
+## 测试
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+测试使用 `httpx.MockTransport` 模拟 Crossref、OpenAlex、Unpaywall 与 PDF 站点，不依赖外部网络。
+
+## 环境变量
+
+| 变量 | 说明 |
+| --- | --- |
+| `UNPAYWALL_EMAIL` | Unpaywall 必填的有效联系邮箱；只放环境变量，不写进代码或仓库 |
+| `CROSSREF_MAILTO` / `OPENALEX_MAILTO` | 可选 polite pool 邮箱，默认复用 `UNPAYWALL_EMAIL` |
+| `APP_SECRET_KEY` | 签名 PDF 预览/下载链接的密钥；生产环境务必设置，Render 蓝图会自动生成 |
+| `REQUEST_TIMEOUT_SECONDS` | 一般上游请求超时，默认 10 秒 |
+| `PDF_CHECK_TIMEOUT_SECONDS` | PDF 检查/流式连接超时，默认 8 秒 |
+| `UPSTREAM_MAX_RETRIES` | 上游 429/5xx/网络错误重试次数，默认 1 |
+| `RATE_LIMIT_PER_MINUTE` / `PDF_RATE_LIMIT_PER_MINUTE` | 单 IP 每分钟检索/PDF 请求上限，默认 20 / 30 |
+| `ENABLE_DNS_GUARD` | 是否阻止代理访问本机/私网地址，默认 true |
+| `STATS_FILE` | 统计 JSONL 路径，默认 `data/stats.jsonl` |
+
+## API
+
+| 路径 | 说明 |
+| --- | --- |
+| `GET /` | 网站首页与检索界面（支持 `/?doi=...` 深链） |
+| `GET /health` | 健康检查 |
+| `GET /api/search?doi=...` | 检索论文信息与免费全文 |
+| `GET /api/pdf/view?token=...` | 在线预览已验证 PDF（inline） |
+| `GET /api/pdf/download?token=...&name=...` | 下载已验证 PDF（attachment） |
+| `GET /api/stats` | 免费全文命中率统计汇总 |
+
+错误响应统一为：
+
+```json
+{"error": {"code": "invalid_doi", "message": "中文错误提示"}}
+```
+
+## 目录结构
+
+```text
+PaperFind/
+├─ app/
+│  ├─ main.py                  # FastAPI 应用工厂、异常处理与安全响应头
+│  ├─ config.py                # 环境变量配置
+│  ├─ dependencies.py          # 服务装配
+│  ├─ errors.py                # 统一业务错误
+│  ├─ schemas.py               # API 数据结构
+│  ├─ security.py              # PDF 访问令牌签名与校验
+│  ├─ routers/
+│  │  ├─ pages.py              # 首页
+│  │  └─ api.py                # 检索、PDF 预览/下载、统计接口
+│  ├─ services/
+│  │  ├─ doi.py                # DOI 清洗与校验
+│  │  ├─ http_client.py        # 统一超时、重试、并发限制
+│  │  ├─ crossref.py           # Crossref 元数据
+│  │  ├─ openalex.py           # OpenAlex 元数据与 OA 信息
+│  │  ├─ unpaywall.py          # Unpaywall 开放获取位置
+│  │  ├─ pdf_service.py        # PDF 可靠性检查、落地页解析与流式校验
+│  │  ├─ search_service.py     # 检索流程编排
+│  │  ├─ stats.py              # 命中率统计
+│  │  ├─ rate_limit.py         # 入站滑动窗口限流
+│  │  ├─ urls.py / labels.py / records.py / clock.py
+│  │  └─ fulltext/
+│  │     ├─ base.py            # 统一全文来源协议
+│  │     ├─ aggregator.py      # 汇总、去重、PDF 检查与排序
+│  │     ├─ openalex_source.py
+│  │     └─ unpaywall_source.py
+│  ├─ templates/
+│  │  ├─ base.html
+│  │  └─ index.html
+│  └─ static/
+│     ├─ favicon.svg
+│     ├─ css/style.css
+│     └─ js/main.js
+├─ tests/
+├─ data/                       # 本地统计文件（不提交）
+├─ .env.example
+├─ .gitignore
+├─ .python-version
+├─ requirements.txt
+├─ requirements-dev.txt
+├─ render.yaml
+└─ README.md
+```
+
+## 部署到 Render
+
+1. 将代码推送到 GitHub 仓库（`.env`、`.venv`、`data/*.jsonl` 已被忽略）。
+2. Render 新建 Web Service 并关联该仓库，或使用仓库中的 `render.yaml` 创建 Blueprint。
+3. Build Command：`pip install -r requirements.txt`
+4. Start Command：`uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+5. 在 Environment Variables 中配置 `UNPAYWALL_EMAIL`（真实有效邮箱）、`APP_SECRET_KEY`（随机长字符串），建议设置 `APP_ENV=production` 与 `PYTHON_VERSION=3.13.17`。
+6. 部署完成后访问 `/health` 确认，再用测试 DOI 做线上验收。
+
+> Render 免费实例的文件系统是临时的，`data/stats.jsonl` 可能在重启或重新部署后重置；本地和单次运行期间统计有效，长期持久化可在后续接入数据库或持久磁盘。
+
+## 合法与合规说明
+
+- 只读取公开的开放获取元数据与 PDF 链接，不绕过出版社付费墙或访问控制。
+- 预览/下载接口只代理经签名令牌确认、且通过 PDF 校验的公开链接。
+- 预览和下载前会再次检查链接；如来源链接失效，会返回明确的错误说明。

@@ -1,0 +1,27 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from fastapi import APIRouter, Request
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+
+TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
+templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+
+router = APIRouter()
+
+
+@router.get("/", response_class=HTMLResponse, include_in_schema=False)
+async def home(request: Request) -> HTMLResponse:
+    deps = request.app.state.deps
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={
+            "sample_doi": "10.1016/j.ins.2021.06.071",
+            "oa_sample_doi": "10.1371/journal.pone.0261234",
+            "unpaywall_configured": bool(deps.settings.unpaywall_email),
+            "app_version": "1.0.0",
+        },
+    )

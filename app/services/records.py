@@ -1,0 +1,23 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from app.schemas import Author
+
+
+@dataclass(slots=True)
+class MetadataRecord:
+    source: str
+    title: str | None = None
+    authors: list[Author] = field(default_factory=list)
+    journal: str | None = None
+    year: int | None = None
+    volume: str | None = None
+    issue: str | None = None
+    pages: str | None = None
+    publisher: str | None = None
+    abstract: str | None = None
+    landing_page_url: str | None = None
+    is_oa: bool | None = None
+    oa_status: str | None = None
+    oa_url: str | None = None

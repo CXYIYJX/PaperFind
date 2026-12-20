@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c34">
+  <meta name="description" content="PaperFind 免费文献检索平台：输入 DOI，查询论文信息，自动寻找并核验合法开放获取 PDF，支持在线预览与下载。">
+  <title>{% block title %}PaperFind · 免费文献检索与开放获取平台{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/style.css?v={{ app_version|default('1.0.0') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></symbol>
+    <symbol id="icon-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-2.8 7.8-7 9.5-4.2-1.7-7-5.1-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/></symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14 3.5V8h4"/><path d="M8.8 13h6.4M8.8 16.5h6.4"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11.5L12 16l4.5-4.5"/><path d="M5 20h14"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M13 5h6v6"/><path d="M19 5l-8.5 8.5"/><path d="M10 7H6a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M12 4.2L21 19.5H3z"/><path d="M12 10v4.3"/><circle cx="12" cy="17" r=".7"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3.2 2"/></symbol>
+    <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7L11.4 7"/><path d="M14 10a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7l1.2-1.2"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="M12 3.5l9 4.7-9 4.7-9-4.7z"/><path d="M3 12.2l9 4.7 9-4.7"/><path d="M3 16.2l9 4.7 9-4.7"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M3.8 5.2c2.9-.8 5.7-.3 8.2 1.6 2.5-1.9 5.3-2.4 8.2-1.6v13.1c-2.9-.8-5.7-.3-8.2 1.6-2.5-1.9-5.3-2.4-8.2-1.6z"/><path d="M12 6.8v13.1"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10.3" width="14" height="10" rx="2.2"/><path d="M8.5 10.3V8a3.5 3.5 0 0 1 7 0v2.3"/><circle cx="12" cy="15.2" r="1.1"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M19.5 8.5A8 8 0 1 0 20 15"/><path d="M19.5 4.5v4h-4"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.7 5 5 1.7-5 1.7-1.7 5-1.7-5-5-1.7 5-1.7z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
+  </svg>
+
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__grid"></div>
+    <div class="ambient__glow ambient__glow--one"></div>
+    <div class="ambient__glow ambient__glow--two"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="/" aria-label="PaperFind 首页">
+        <svg class="brand__mark" viewBox="0 0 44 44" aria-hidden="true">
+          <rect x="1" y="1" width="42" height="42" rx="13" fill="currentColor"/>
+          <path d="M11.5 14.2c3.4-.8 6.6-.3 9.5 1.8v13.8c-2.9-1.9-6.1-2.4-9.5-1.6z" fill="#f6f1e7"/>
+          <path d="M32.5 14.2c-3.4-.8-6.6-.3-9.5 1.8v13.8c2.9-1.9 6.1-2.4 9.5-1.6z" fill="#e4bd78"/>
+          <circle cx="29" cy="27.2" r="5" fill="#123c34" stroke="#f6f1e7" stroke-width="2"/>
+          <path d="M32.6 30.8l4 4" stroke="#f6f1e7" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <span class="brand__text">
+          <strong>PaperFind</strong>
+          <small>OPEN ACCESS DISCOVERY</small>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/#how-it-works">检索机制</a>
+        <a href="/#principles">开放获取原则</a>
+        <a href="/api/stats" target="_blank" rel="noopener">运行统计</a>
+      </nav>
+
+      <div class="header-badge" title="只检索公开的开放获取来源，不绕过付费墙">
+        <span class="header-badge__dot" aria-hidden="true"></span>
+        <span class="header-badge__full">仅检索合法开放获取全文</span>
+        <span class="header-badge__short">合法 OA</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-brand__title">PaperFind</div>
+          <p>把 DOI 变成一条清晰、可核验的文献获取路径：先确认论文，再寻找合法开放获取版本，最后检查 PDF 是否真实可读。</p>
+        </div>
+        <div class="footer-col">
+          <h3>数据与全文来源</h3>
+          <ul>
+            <li>Crossref · 论文元数据</li>
+            <li>OpenAlex · 开放获取索引与全文位置</li>
+            <li>Unpaywall · 开放获取全文定位</li>
+            <li>出版社、机构库与预印本公开页面</li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>使用原则</h3>
+          <p>不绕过出版社付费墙，不规避登录或访问控制，不伪造下载链接。没有合法免费全文时，只提供出版社页面等正规获取入口。</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 PaperFind · 免费文献检索平台</span>
+        <span>仅供学习与研究使用，请遵守来源站点的许可与使用条款。</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/main.js?v={{ app_version|default('1.0.0') }}" defer></script>
+</body>
+</html>

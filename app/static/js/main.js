@@ -1,0 +1,1190 @@
+(() => {
+  "use strict";
+
+  const form = document.getElementById("doi-form");
+  const input = document.getElementById("doi-input");
+  const submitButton = document.getElementById("search-button");
+  const submitLabel = submitButton ? submitButton.querySelector(".btn__label") : null;
+  const inlineError = document.getElementById("search-error");
+  const resultsSection = document.getElementById("results");
+  const resultsContent = document.getElementById("results-content");
+
+  const pdfModal = document.getElementById("pdf-modal");
+  const pdfFrame = document.getElementById("pdf-frame");
+  const pdfModalLoading = document.getElementById("pdf-modal-loading");
+  const pdfModalTitle = document.getElementById("pdf-modal-title");
+  const pdfModalSource = document.getElementById("pdf-modal-source");
+  const pdfModalNewTab = document.getElementById("pdf-modal-newtab");
+  const pdfModalDownload = document.getElementById("pdf-modal-download");
+  const pdfModalClose = document.getElementById("pdf-modal-close");
+
+  if (!form || !input || !resultsSection || !resultsContent) {
+    return;
+  }
+
+  const state = {
+    controller: null,
+    stageTimer: null,
+    modalLoadTimer: null,
+    modalTrigger: null,
+    activeData: null,
+    lastDoi: "",
+    previewTarget: "",
+  };
+
+  const CHECK_LABELS = {
+    verified_pdf: "已验证 PDF",
+    landing_page_only: "仅来源页面",
+    not_pdf: "不是 PDF 文件",
+    blocked: "需要登录或受限",
+    unreachable: "链接无法访问",
+    timeout: "检查超时",
+    unchecked: "尚未检查",
+  };
+
+  const CHECK_VARIANTS = {
+    verified_pdf: "ok",
+    landing_page_only: "info",
+    not_pdf: "fail",
+    blocked: "warn",
+    unreachable: "fail",
+    timeout: "fail",
+    unchecked: "neutral",
+  };
+
+  const CHECK_ICONS = {
+    verified_pdf: "check",
+    landing_page_only: "link",
+    not_pdf: "alert",
+    blocked: "lock",
+    unreachable: "alert",
+    timeout: "clock",
+    unchecked: "alert",
+  };
+
+  const STAGES = [
+    "正在校验 DOI 格式…",
+    "正在并行查询 Crossref 与 OpenAlex…",
+    "正在聚合开放获取来源并自动去重…",
+    "正在检查 PDF 状态、重定向与文件头…",
+    "正在整理来源、版本与开放获取状态…",
+  ];
+
+  class ApiError extends Error {
+    constructor(status, code, message) {
+      super(message);
+      this.name = "ApiError";
+      this.status = status;
+      this.code = code;
+    }
+  }
+
+  function make(tag, options = {}, children = []) {
+    const node = document.createElement(tag);
+    if (options.className) node.className = options.className;
+    if (options.text !== undefined && options.text !== null) node.textContent = String(options.text);
+    if (options.attrs) {
+      for (const [name, value] of Object.entries(options.attrs)) {
+        if (value === null || value === undefined || value === false) continue;
+        node.setAttribute(name, value === true ? "" : String(value));
+      }
+    }
+    if (options.props) Object.assign(node, options.props);
+    const list = Array.isArray(children) ? children : [children];
+    for (const child of list) {
+      if (child === null || child === undefined || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  function icon(name, className = "") {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", `icon ${className}`.trim());
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", `#icon-${name}`);
+    svg.append(use);
+    return svg;
+  }
+
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function tag(label, variant = "neutral") {
+    return make("span", { className: `tag tag--${variant}`, text: label });
+  }
+
+  function safeHttpUrl(value) {
+    if (typeof value !== "string" || !value.trim()) return null;
+    try {
+      const parsed = new URL(value.trim(), window.location.origin);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") return parsed.href;
+    } catch (error) {
+      return null;
+    }
+    return null;
+  }
+
+  function safeInternalPath(value) {
+    if (typeof value !== "string") return null;
+    if (!value.startsWith("/api/pdf/")) return null;
+    return value;
+  }
+
+  function appendDoiParam(path, doi) {
+    if (!path || !doi) return path;
+    const separator = path.includes("?") ? "&" : "?";
+    return `${path}${separator}name=${encodeURIComponent(doi)}`;
+  }
+
+  function externalLink(url, text, options = {}) {
+    const safe = safeHttpUrl(url);
+    const label = text || url || "";
+    if (!safe) {
+      return make("span", { className: options.className || "", text: label });
+    }
+    const link = make("a", {
+      className: options.className || "",
+      text: label,
+      attrs: {
+        href: safe,
+        target: "_blank",
+        rel: "noopener noreferrer",
+      },
+    });
+    if (options.title) link.title = options.title;
+    return link;
+  }
+
+  function formatDateTime(iso) {
+    if (!iso) return "刚刚";
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return String(iso);
+    try {
+      return new Intl.DateTimeFormat("zh-CN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(date);
+    } catch (error) {
+      return date.toLocaleString();
+    }
+  }
+
+  function shortLicense(value) {
+    if (!value) return "";
+    try {
+      const parsed = new URL(value);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        const compact = `${parsed.hostname}${parsed.pathname === "/" ? "" : parsed.pathname}`;
+        return compact.length > 34 ? `${compact.slice(0, 31)}…` : compact;
+      }
+    } catch (error) {
+      // Not a URL; show the raw value below.
+    }
+    return value.length > 34 ? `${value.slice(0, 31)}…` : value;
+  }
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function scrollToTop() {
+    const behavior = prefersReducedMotion() ? "auto" : "smooth";
+    const headerOffset = 88;
+    const top = Math.max(0, resultsSection.getBoundingClientRect().top + window.scrollY - headerOffset);
+    window.scrollTo({ top, behavior });
+  }
+
+  function showInlineError(message) {
+    if (!inlineError) return;
+    inlineError.textContent = message;
+    inlineError.hidden = false;
+  }
+
+  function clearInlineError() {
+    if (!inlineError) return;
+    inlineError.textContent = "";
+    inlineError.hidden = true;
+  }
+
+  function setLoadingState(isLoading) {
+    if (!submitButton) return;
+    submitButton.disabled = isLoading;
+    submitButton.setAttribute("aria-busy", isLoading ? "true" : "false");
+    if (submitLabel) submitLabel.textContent = isLoading ? "检索中…" : "搜索文献";
+  }
+
+  function stopStageTimer() {
+    if (state.stageTimer) {
+      window.clearInterval(state.stageTimer);
+      state.stageTimer = null;
+    }
+  }
+
+  async function copyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    helper.setAttribute("readonly", "");
+    helper.style.position = "fixed";
+    helper.style.opacity = "0";
+    helper.style.pointerEvents = "none";
+    document.body.append(helper);
+    helper.select();
+    const ok = document.execCommand("copy");
+    helper.remove();
+    if (!ok) throw new Error("copy failed");
+  }
+
+  function copyButton(text) {
+    const label = make("span", { text: "复制" });
+    const button = make(
+      "button",
+      { className: "copy-button", attrs: { type: "button", "aria-label": "复制 DOI" } },
+      [icon("copy"), label]
+    );
+    button.addEventListener("click", async () => {
+      try {
+        await copyToClipboard(text);
+        label.textContent = "已复制";
+      } catch (error) {
+        label.textContent = "复制失败";
+      }
+      window.setTimeout(() => {
+        label.textContent = "复制";
+      }, 1600);
+    });
+    return button;
+  }
+
+  function isVerified(candidate) {
+    return Boolean(
+      candidate &&
+        candidate.check_status === "verified_pdf" &&
+        candidate.direct_access === true &&
+        safeInternalPath(candidate.preview_path) &&
+        safeInternalPath(candidate.download_path)
+    );
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Loading / error views
+   * ------------------------------------------------------------------ */
+
+  function renderLoading(doi) {
+    clear(resultsContent);
+    resultsSection.setAttribute("aria-busy", "true");
+
+    const bar = make("div", { className: "result-bar" }, [
+      make("div", { className: "result-bar__left" }, [
+        make("span", { className: "result-bar__label", text: "正在检索" }),
+        make("span", { className: "result-bar__doi", text: doi }),
+      ]),
+    ]);
+
+    const stageText = make("span", { text: STAGES[0] });
+    const stage = make("div", { className: "loading-stage" }, [
+      make("span", { className: "spinner", attrs: { "aria-hidden": "true" } }),
+      stageText,
+    ]);
+
+    const panel = make("div", { className: "loading-panel" }, [
+      make("div", { className: "loading-panel__head" }, [
+        make("span", { className: "loading-orbit", attrs: { "aria-hidden": "true" } }),
+        make("div", {}, [
+          make("h2", { text: "正在检索这篇论文" }),
+          make("p", {}, [
+            "正在核对文献信息与合法开放获取来源 ",
+            make("span", { className: "loading-panel__doi", text: doi }),
+          ]),
+        ]),
+      ]),
+      stage,
+      make("div", { className: "loading-skeleton", attrs: { "aria-hidden": "true" } }, [
+        make("div", { className: "skeleton-line skeleton-line--lg" }),
+        make("div", { className: "skeleton-line skeleton-line--md" }),
+        make("div", { className: "skeleton-line" }),
+        make("div", { className: "skeleton-line" }),
+        make("div", { className: "skeleton-line skeleton-line--sm" }),
+        make("div", { className: "skeleton-card" }),
+      ]),
+    ]);
+
+    resultsContent.append(bar, panel);
+
+    let index = 0;
+    stopStageTimer();
+    state.stageTimer = window.setInterval(() => {
+      index = Math.min(index + 1, STAGES.length - 1);
+      stageText.textContent = STAGES[index];
+    }, 1300);
+  }
+
+  function renderError(error, doi) {
+    clear(resultsContent);
+    resultsSection.removeAttribute("aria-busy");
+
+    const isApi = error instanceof ApiError;
+    const status = isApi ? error.status : 0;
+    const rawMessage = error && error.message ? error.message : "";
+    let title = "检索没有完成";
+    let message = rawMessage || "请稍后重试。";
+    let tips = ["请稍后点击“重试”。"];
+    let codeLabel = isApi ? `错误代码 ${error.code || "error"}` : "网络连接错误";
+
+    if (status === 400) {
+      title = "DOI 格式不正确";
+      codeLabel = "HTTP 400 · DOI 格式错误";
+      const detail = rawMessage.replace(/^DOI 格式不正确[。：:]?\s*/, "");
+      message = detail || "请检查 DOI 是否完整，例如 10.1016/j.ins.2021.06.071。";
+      tips = [
+        "DOI 通常以 10. 开头，例如 10.1016/j.ins.2021.06.071",
+        "可以直接粘贴 https://doi.org/... 链接",
+        "检查复制时是否带入了多余文字或缺少字符",
+      ];
+    } else if (status === 404) {
+      title = "没有找到这篇论文";
+      codeLabel = "HTTP 404 · DOI 未收录";
+      message = rawMessage || "没有查询到该 DOI 对应的论文，请检查 DOI 是否正确。";
+      tips = [
+        "确认 DOI 是否完整，尤其是斜杠后的字符",
+        "新发表或未被 Crossref / OpenAlex 收录的论文可能暂时查不到",
+        "可以复制 DOI 到 doi.org 或出版社页面核对",
+      ];
+    } else if (status === 429) {
+      title = "请求有点频繁";
+      codeLabel = "HTTP 429 · 已触发限流";
+      message = rawMessage || "请稍等片刻后再试。";
+      tips = ["等待提示的时间后再点击重试", "避免连续快速点击搜索按钮"];
+    } else if (status === 502 || status === 503 || status === 504) {
+      title = "文献服务暂时不可用";
+      codeLabel = `HTTP ${status} · 上游服务异常`;
+      message = rawMessage || "Crossref、OpenAlex 或 Unpaywall 暂时没有正常响应，请稍后重试。";
+      tips = [
+        "外部文献服务可能正在限流或短暂维护",
+        "稍等几十秒后点击“重试”",
+        "如果只缺少部分信息，稍后重新检索通常可以恢复",
+      ];
+    } else if (!isApi) {
+      title = "网络连接失败";
+      codeLabel = "NETWORK ERROR";
+      message = rawMessage || "无法连接到 PaperFind 检索服务，请检查网络连接后重试。";
+      tips = ["确认设备已经联网", "如果正在本地运行，请确认服务窗口仍在运行", "稍后点击“重试”"];
+    }
+
+    const panel = make("div", { className: "error-panel", attrs: { role: "alert" } });
+    panel.append(
+      make("div", { className: "error-panel__code" }, [icon("alert"), codeLabel]),
+      make("h2", { text: title }),
+      make("p", { text: message })
+    );
+    if (doi) panel.append(make("span", { className: "error-panel__doi", text: doi }));
+    panel.append(
+      make(
+        "ul",
+        { className: "error-panel__tips" },
+        tips.map((tip) => make("li", { text: tip }))
+      )
+    );
+
+    const retryButton = make(
+      "button",
+      { className: "btn btn--primary", attrs: { type: "button" } },
+      [icon("refresh"), "重试"]
+    );
+    retryButton.addEventListener("click", () => {
+      runSearch(state.lastDoi || doi || input.value, { pushHistory: true });
+    });
+
+    const editButton = make(
+      "button",
+      { className: "btn btn--ghost", attrs: { type: "button" } },
+      [icon("search"), "修改 DOI"]
+    );
+    editButton.addEventListener("click", () => {
+      input.focus();
+      input.select();
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    });
+
+    const actions = make("div", { className: "error-panel__actions" }, [retryButton, editButton]);
+    if (status === 400) {
+      // A syntactically invalid DOI cannot succeed by simply retrying it.
+      actions.replaceChildren(editButton);
+    } else if (status === 404) {
+      actions.replaceChildren(editButton, retryButton);
+    }
+    panel.append(actions);
+    resultsContent.append(panel);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Result rendering
+   * ------------------------------------------------------------------ */
+
+  function renderResultBar(data) {
+    const left = make("div", { className: "result-bar__left" }, [
+      make("span", { className: "result-bar__label", text: "检索结果" }),
+      make("span", { className: "result-bar__doi", text: data.query_doi }),
+    ]);
+
+    const retry = make(
+      "button",
+      { className: "text-button", attrs: { type: "button" } },
+      [icon("refresh"), "重新检索"]
+    );
+    retry.addEventListener("click", () => {
+      input.focus();
+      input.select();
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    });
+
+    const right = make("div", { className: "result-bar__right" }, [
+      make("span", { className: "result-bar__time" }, [
+        icon("clock"),
+        `最后检查 ${formatDateTime(data.scanned_at)}`,
+      ]),
+      retry,
+    ]);
+
+    return make("div", { className: "result-bar" }, [left, right]);
+  }
+
+  function renderPaperCard(data) {
+    const meta = data.metadata || {};
+    const oa = data.open_access || {};
+    const card = make("article", { className: "paper-card", attrs: { "aria-label": "论文信息" } });
+
+    const oaVariant = oa.is_oa === true ? "ok" : oa.is_oa === false ? "neutral" : "neutral";
+    const badges = make("div", { className: "paper-card__badges" }, [
+      tag(oa.status_label || "开放获取状态未知", oaVariant),
+    ]);
+
+    const sources = make("div", { className: "paper-card__sources", attrs: { "aria-label": "元数据来源" } });
+    const metadataSources = Array.isArray(meta.metadata_sources) ? meta.metadata_sources : [];
+    metadataSources.forEach((source) => {
+      sources.append(make("span", { className: "source-chip", text: `元数据 · ${source}` }));
+    });
+    if (oa.source) {
+      sources.append(make("span", { className: "source-chip", text: `OA · ${oa.source}` }));
+    }
+
+    card.append(
+      make("div", { className: "paper-card__top" }, [badges, sources]),
+      make("h2", { className: "paper-title", text: meta.title || "标题暂缺" })
+    );
+
+    const authors = Array.isArray(meta.authors) ? meta.authors.map((item) => item.name).filter(Boolean) : [];
+    if (authors.length) {
+      const fullText = authors.join(" · ");
+      const shown = authors.length > 14 ? `${authors.slice(0, 14).join(" · ")} 等 ${authors.length} 位作者` : fullText;
+      const authorNode = make("p", { className: "paper-authors", text: shown });
+      authorNode.title = fullText;
+      card.append(authorNode);
+    }
+
+    const journalParts = [];
+    if (meta.journal) journalParts.push(make("span", { className: "paper-journal__name", text: meta.journal }));
+    if (meta.year) journalParts.push(make("span", { text: String(meta.year) }));
+    if (meta.volume) journalParts.push(make("span", { text: `Vol. ${meta.volume}${meta.issue ? ` (${meta.issue})` : ""}` }));
+    else if (meta.issue) journalParts.push(make("span", { text: `Issue ${meta.issue}` }));
+    if (meta.pages) journalParts.push(make("span", { text: `pp. ${meta.pages}` }));
+    if (meta.publisher) journalParts.push(make("span", { text: meta.publisher }));
+
+    const journalRow = make("div", { className: "paper-journal" });
+    if (journalParts.length) {
+      journalParts.forEach((part, index) => {
+        if (index > 0) journalRow.append(make("span", { className: "paper-journal__dot", attrs: { "aria-hidden": "true" } }));
+        journalRow.append(part);
+      });
+    } else {
+      journalRow.append(make("span", { text: "期刊与出版信息暂缺" }));
+    }
+    card.append(journalRow);
+
+    const doiRow = make("div", { className: "paper-doi-row" }, [
+      make("span", { className: "paper-doi-row__label", text: "DOI" }),
+    ]);
+    const publisherHref = safeHttpUrl(meta.publisher_url || data.publisher_url);
+    if (publisherHref) {
+      doiRow.append(
+        make("a", {
+          className: "paper-doi-row__value",
+          text: meta.doi || data.query_doi,
+          attrs: { href: publisherHref, target: "_blank", rel: "noopener noreferrer", title: "打开出版社 / DOI 页面" },
+        })
+      );
+    } else {
+      doiRow.append(make("span", { className: "paper-doi-row__value", text: meta.doi || data.query_doi }));
+    }
+    doiRow.append(copyButton(meta.doi || data.query_doi));
+    card.append(doiRow);
+
+    const abstractBlock = make("div", { className: "abstract-block" });
+    const abstractHead = make("div", { className: "abstract-block__head" }, [
+      make("h3", { text: "ABSTRACT / 摘要" }),
+    ]);
+    const abstractText = typeof meta.abstract === "string" ? meta.abstract.trim() : "";
+    if (abstractText) {
+      const paragraph = make("p", { className: "abstract-text", text: abstractText });
+      if (abstractText.length > 380) {
+        paragraph.classList.add("is-clamped");
+        const toggle = make("button", {
+          className: "abstract-toggle",
+          text: "展开摘要",
+          attrs: { type: "button", "aria-expanded": "false" },
+        });
+        toggle.addEventListener("click", () => {
+          const expanded = paragraph.classList.toggle("is-clamped") === false;
+          toggle.textContent = expanded ? "收起摘要" : "展开摘要";
+          toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+        });
+        abstractHead.append(toggle);
+      }
+      abstractBlock.append(abstractHead, paragraph);
+    } else {
+      abstractBlock.append(
+        abstractHead,
+        make("p", { className: "abstract-empty", text: "当前文献来源未提供摘要。" })
+      );
+    }
+    card.append(abstractBlock);
+
+    return card;
+  }
+
+  function renderFulltextHead(verifiedCount) {
+    const hasVerified = verifiedCount > 0;
+    const left = make("div", {}, [
+      make("div", { className: "eyebrow" }, [
+        make("span", { className: "eyebrow__line", attrs: { "aria-hidden": "true" } }),
+        "FREE FULL TEXT",
+      ]),
+      make("h2", {
+        text: hasVerified ? `找到 ${verifiedCount} 个可用的合法免费全文` : "暂未找到可直接访问的免费 PDF",
+      }),
+      make("p", {
+        text: hasVerified
+          ? "以下全文来自公开的开放获取来源。推荐结果已通过 PDF 可靠性检查，其他来源保留完整核验记录。"
+          : "我们检查了公开的开放获取记录，但没有找到同时满足“合法开放获取、可直接访问、确实是 PDF”三个条件的文件。",
+      }),
+    ]);
+
+    const status = make(
+      "span",
+      {
+        className: `section-mini-head__status${hasVerified ? " section-mini-head__status--ok" : ""}`,
+      },
+      [icon(hasVerified ? "check" : "alert"), hasVerified ? "已通过 PDF 可靠性检查" : "未发现可用 PDF 直链"]
+    );
+
+    return make("div", { className: "section-mini-head" }, [left, status]);
+  }
+
+  function buildPreviewButton(candidate, doi, options = {}) {
+    const variant = options.primary ? "btn--primary" : "btn--outline";
+    const size = options.large ? "btn--lg" : "btn--sm";
+    const button = make(
+      "button",
+      { className: `btn ${variant} ${size}`, attrs: { type: "button" } },
+      [icon("file"), "在线预览"]
+    );
+    button.addEventListener("click", () => openPreview(candidate, doi, button));
+    return button;
+  }
+
+  function buildDownloadLink(candidate, doi, options = {}) {
+    const path = safeInternalPath(candidate.download_path);
+    if (!path) return null;
+    const variant = options.primary ? "btn--primary" : "btn--outline";
+    const size = options.large ? "btn--lg" : "btn--sm";
+    return make(
+      "a",
+      {
+        className: `btn ${variant} ${size}`,
+        attrs: {
+          href: appendDoiParam(path, doi),
+          target: "_blank",
+          rel: "noopener",
+        },
+      },
+      [icon("download"), "下载 PDF"]
+    );
+  }
+
+  function renderUrlRow(label, url) {
+    const safe = safeHttpUrl(url);
+    if (!safe) return null;
+    const link = externalLink(safe, safe, { title: safe });
+    return make("div", { className: "url-row" }, [
+      make("span", { className: "url-row__label", text: label }),
+      link,
+    ]);
+  }
+
+  function metaItem(label, value, options = {}) {
+    const valueNode = make("span", {
+      className: `pdf-meta__value${options.ok ? " pdf-meta__value--ok" : ""}`,
+      text: value,
+    });
+    if (options.title) valueNode.title = options.title;
+    return make("div", { className: "pdf-meta" }, [
+      make("span", { className: "pdf-meta__label", text: label }),
+      valueNode,
+    ]);
+  }
+
+  function sourceMetaItem(label, value, options = {}) {
+    const valueNode = make("span", { className: "source-meta__value", text: value });
+    if (options.title) valueNode.title = options.title;
+    return make("div", { className: "source-meta" }, [
+      make("span", { className: "source-meta__label", text: label }),
+      valueNode,
+    ]);
+  }
+
+  function renderPdfHero(candidate, data) {
+    const hero = make("article", { className: "pdf-hero", attrs: { "aria-label": "推荐免费全文" } });
+    const top = make("div", { className: "pdf-hero__top" }, [
+      make("span", { className: "tag tag--recommended", text: "推荐全文" }),
+      tag("已验证 PDF", "ok"),
+      tag(candidate.version_label || "版本未知", "neutral"),
+    ]);
+    const sourceLine = candidate.host_name
+      ? `${candidate.provider_label} · ${candidate.host_name}`
+      : `${candidate.provider_label} · 开放获取来源`;
+
+    hero.append(
+      top,
+      make("h3", { className: "pdf-hero__title", text: sourceLine }),
+      make("p", {
+        className: "pdf-hero__sub",
+        text: [
+          candidate.host_type_label,
+          candidate.oa_status_label,
+          candidate.license ? `许可：${shortLicense(candidate.license)}` : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      })
+    );
+
+    const metaGrid = make("div", { className: "pdf-meta-grid" }, [
+      metaItem("来源名称", sourceLine),
+      metaItem("论文版本", candidate.version_label || "版本未知"),
+      metaItem("开放获取状态", candidate.oa_status_label || "开放获取状态未知"),
+      metaItem("可直接访问", "是，已验证 PDF", { ok: true }),
+    ]);
+    hero.append(metaGrid);
+
+    const pdfRow = renderUrlRow("PDF 地址", candidate.pdf_url);
+    if (pdfRow) hero.append(pdfRow);
+    const landingRow =
+      candidate.landing_page_url && candidate.landing_page_url !== candidate.pdf_url
+        ? renderUrlRow("来源页面", candidate.landing_page_url)
+        : null;
+    if (landingRow) hero.append(landingRow);
+
+    const actions = make("div", { className: "pdf-hero__actions" }, [
+      buildPreviewButton(candidate, data.query_doi, { primary: true, large: true }),
+      buildDownloadLink(candidate, data.query_doi, { primary: false, large: true }),
+      make("span", { className: "pdf-hero__checked" }, [
+        icon("shield"),
+        `最后检查：${formatDateTime(candidate.last_checked_at)}`,
+      ]),
+    ]);
+    hero.append(actions);
+    return hero;
+  }
+
+  function messageVariant(status) {
+    if (status === "verified_pdf") return "ok";
+    if (status === "blocked") return "warn";
+    if (status === "landing_page_only" || status === "unchecked") return "info";
+    return "fail";
+  }
+
+  function renderSourceCard(candidate, data) {
+    const verified = isVerified(candidate);
+    const checkStatus = candidate.check_status || "unchecked";
+    const variant = CHECK_VARIANTS[checkStatus] || "neutral";
+    const card = make("article", {
+      className: `source-card${verified || checkStatus === "landing_page_only" ? "" : " source-card--failed"}`,
+      attrs: { "aria-label": "全文来源与检查结果" },
+    });
+
+    const displayName =
+      candidate.host_name ||
+      (candidate.host_type === "publisher" ? "出版社开放获取版本" : `${candidate.provider_label} 开放获取来源`);
+    const identity = make("div", { className: "source-card__identity" }, [
+      make("h3", { className: "source-card__title", text: displayName }),
+      make("div", { className: "source-card__sub" }, [
+        make("span", { className: "source-chip", text: candidate.provider_label || candidate.provider }),
+        make("span", { text: candidate.host_type_label || "其他来源" }),
+      ]),
+    ]);
+    const head = make("div", { className: "source-card__head" }, [
+      identity,
+      tag(CHECK_LABELS[checkStatus] || "检查状态未知", variant),
+    ]);
+
+    const accessText = verified ? "是，已验证 PDF" : "否";
+    const licenseText = candidate.license ? shortLicense(candidate.license) : "未标注";
+    const metaGrid = make("div", { className: "source-card__meta-grid" }, [
+      sourceMetaItem("来源名称", `${candidate.provider_label || candidate.provider}${candidate.host_name ? " · " + candidate.host_name : ""}`),
+      sourceMetaItem("论文版本", candidate.version_label || "版本未知"),
+      sourceMetaItem("开放获取状态", candidate.oa_status_label || "开放获取状态未知"),
+      sourceMetaItem("可直接访问", accessText, { title: candidate.check_message || "" }),
+      sourceMetaItem("最后检查", formatDateTime(candidate.last_checked_at)),
+      sourceMetaItem("许可证", licenseText, { title: candidate.license || "来源未标注许可证" }),
+    ]);
+
+    const msgVariant = messageVariant(checkStatus);
+    const message = make("div", { className: `source-card__message source-card__message--${msgVariant}` }, [
+      icon(CHECK_ICONS[checkStatus] || "alert"),
+      make("span", { text: candidate.check_message || "尚未检查" }),
+    ]);
+
+    card.append(head, metaGrid, message);
+
+    const urls = make("div", { className: "source-card__urls" });
+    if (candidate.pdf_url) {
+      const pdfRow = renderUrlRow(verified ? "PDF 地址" : "PDF 地址（未通过检查）", candidate.pdf_url);
+      if (pdfRow) urls.append(pdfRow);
+    }
+    if (candidate.landing_page_url && candidate.landing_page_url !== candidate.pdf_url) {
+      const landingRow = renderUrlRow("来源页面", candidate.landing_page_url);
+      if (landingRow) urls.append(landingRow);
+    }
+    if (urls.childNodes.length) card.append(urls);
+
+    const actions = make("div", { className: "source-card__actions" });
+    if (verified) {
+      actions.append(buildPreviewButton(candidate, data.query_doi));
+      const download = buildDownloadLink(candidate, data.query_doi);
+      if (download) actions.append(download);
+    }
+    if (candidate.landing_page_url && candidate.landing_page_url !== candidate.pdf_url) {
+      actions.append(
+        externalLink(candidate.landing_page_url, "打开来源页面", {
+          className: "btn btn--ghost btn--sm",
+        })
+      );
+      const lastLink = actions.lastElementChild;
+      if (lastLink && lastLink.tagName === "A") {
+        lastLink.prepend(icon("external"));
+      }
+    } else if (!verified && candidate.pdf_url) {
+      actions.append(
+        externalLink(candidate.pdf_url, "查看原始链接（未通过校验）", {
+          className: "btn btn--ghost btn--sm",
+        })
+      );
+      const lastLink = actions.lastElementChild;
+      if (lastLink && lastLink.tagName === "A") {
+        lastLink.prepend(icon("external"));
+      }
+    }
+    if (actions.childNodes.length) card.append(actions);
+
+    return card;
+  }
+
+  function renderEmptyFulltext(data, pdfs) {
+    const oa = data.open_access || {};
+    const reasons = [];
+    if (oa.is_oa === false) reasons.push("论文未被索引为开放获取");
+    if (oa.is_oa === true && pdfs.length > 0) reasons.push("存在开放获取记录，但没有通过 PDF 校验的直链");
+    if (oa.is_oa === null || oa.is_oa === undefined) reasons.push("开放获取状态未知");
+    if (pdfs.some((item) => item.check_status === "landing_page_only")) {
+      reasons.push("来源只提供落地页，没有自动发现 PDF 直链");
+    }
+    if (pdfs.some((item) => ["blocked", "not_pdf", "unreachable", "timeout"].includes(item.check_status))) {
+      reasons.push("部分链接需要登录、不是 PDF 或已经失效");
+    }
+    if (!pdfs.length) reasons.push("公开 API 中没有返回开放获取全文记录");
+    if (!reasons.length) reasons.push("未发现可用的合法免费 PDF");
+
+    const body = make("div", { className: "empty-fulltext__body" });
+    body.append(
+      make("h3", { text: "暂未找到可直接访问的合法免费 PDF" }),
+      make("p", {
+        text:
+          data.fallback_message ||
+          "暂未发现合法的开放获取全文记录。可通过出版社页面或学校图书馆等正规渠道获取。",
+      }),
+      make(
+        "div",
+        { className: "reason-chips" },
+        reasons.slice(0, 4).map((text) => make("span", { className: "reason-chip", text }))
+      )
+    );
+
+    const actions = make("div", { className: "empty-fulltext__actions" });
+    const publisherHref = safeHttpUrl(data.publisher_url || data.metadata?.publisher_url);
+    if (publisherHref) {
+      const publisherLink = make(
+        "a",
+        {
+          className: "btn btn--primary btn--lg",
+          attrs: { href: publisherHref, target: "_blank", rel: "noopener noreferrer" },
+        },
+        [icon("external"), "前往出版社页面（DOI）"]
+      );
+      actions.append(publisherLink);
+    }
+    const retryButton = make(
+      "button",
+      { className: "btn btn--ghost btn--lg", attrs: { type: "button" } },
+      [icon("search"), "重新检索"]
+    );
+    retryButton.addEventListener("click", () => {
+      input.focus();
+      input.select();
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    });
+    actions.append(retryButton);
+    body.append(
+      actions,
+      make("p", {
+        className: "empty-fulltext__legal",
+        text: "如果你所在学校或机构订阅了该期刊，可通过图书馆数据库或文献传递服务获取全文。",
+      })
+    );
+
+    return make("article", { className: "empty-fulltext" }, [
+      make("div", { className: "empty-fulltext__icon" }, [icon("file")]),
+      body,
+    ]);
+  }
+
+  function renderNotes(warnings, openByDefault) {
+    const list = make(
+      "ul",
+      {},
+      warnings.map((warning) => make("li", { text: warning }))
+    );
+    const details = make("details", { className: "result-notes" }, [
+      make("summary", { text: `检索说明与提示（${warnings.length}）` }),
+      list,
+    ]);
+    if (openByDefault) details.open = true;
+    return details;
+  }
+
+  function renderResults(data) {
+    clear(resultsContent);
+    state.activeData = data;
+
+    const pdfs = Array.isArray(data.pdf_sources) ? data.pdf_sources : [];
+    const verified = pdfs.filter(isVerified);
+    const recommended = verified.find((item) => item.is_recommended) || verified[0] || null;
+    const others = pdfs.filter((item) => item !== recommended);
+
+    resultsContent.append(renderResultBar(data), renderPaperCard(data));
+
+    const section = make("section", { className: "fulltext-section", attrs: { "aria-label": "免费全文检索结果" } });
+    section.append(renderFulltextHead(verified.length));
+
+    if (verified.length > 0 && recommended) {
+      section.append(renderPdfHero(recommended, data));
+      if (others.length) {
+        section.append(make("div", { className: "source-list__heading", text: `其他来源与版本 · ${others.length}` }));
+        const list = make("div", { className: "source-list" });
+        others.forEach((candidate) => list.append(renderSourceCard(candidate, data)));
+        section.append(list);
+      }
+    } else {
+      section.append(renderEmptyFulltext(data, pdfs));
+      if (pdfs.length) {
+        section.append(make("div", { className: "source-list__heading", text: `已检查的来源 · ${pdfs.length}` }));
+        const list = make("div", { className: "source-list" });
+        pdfs.forEach((candidate) => list.append(renderSourceCard(candidate, data)));
+        section.append(list);
+      }
+    }
+
+    resultsContent.append(section);
+
+    const warnings = Array.isArray(data.warnings) ? data.warnings : [];
+    if (warnings.length) {
+      resultsContent.append(renderNotes(warnings, verified.length === 0));
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Preview modal
+   * ------------------------------------------------------------------ */
+
+  function hideModalLoading() {
+    if (pdfModalLoading) pdfModalLoading.hidden = true;
+    if (state.modalLoadTimer) {
+      window.clearTimeout(state.modalLoadTimer);
+      state.modalLoadTimer = null;
+    }
+  }
+
+  function openPreview(candidate, doi, trigger) {
+    const preview = safeInternalPath(candidate.preview_path);
+    const download = safeInternalPath(candidate.download_path);
+    if (!pdfModal || !preview) return;
+
+    closePreview({ restoreFocus: false });
+    state.modalTrigger = trigger || document.activeElement;
+    state.activeData = state.activeData || null;
+
+    if (pdfModalTitle) {
+      pdfModalTitle.textContent = state.activeData?.metadata?.title || "PDF 在线预览";
+    }
+    if (pdfModalSource) {
+      const parts = [
+        candidate.provider_label || "开放获取来源",
+        candidate.host_name,
+        candidate.version_label,
+      ].filter(Boolean);
+      pdfModalSource.textContent = parts.join(" · ");
+    }
+    if (pdfModalNewTab) pdfModalNewTab.href = preview;
+    if (pdfModalDownload) {
+      pdfModalDownload.href = download ? appendDoiParam(download, doi) : "#";
+      pdfModalDownload.target = "_blank";
+      pdfModalDownload.rel = "noopener";
+    }
+    if (pdfModalLoading) pdfModalLoading.hidden = false;
+
+    pdfModal.hidden = false;
+    pdfModal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+
+    const absolutePreview = new URL(preview, window.location.href).href;
+    state.previewTarget = absolutePreview;
+    if (pdfFrame) pdfFrame.src = absolutePreview;
+
+    state.modalLoadTimer = window.setTimeout(() => {
+      hideModalLoading();
+    }, 3500);
+
+    if (pdfModalClose) {
+      window.setTimeout(() => pdfModalClose.focus(), 30);
+    }
+  }
+
+  function closePreview(options = {}) {
+    if (!pdfModal || pdfModal.hidden) return;
+    hideModalLoading();
+    state.previewTarget = "";
+    pdfModal.hidden = true;
+    pdfModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+    if (pdfFrame) pdfFrame.src = "about:blank";
+
+    const trigger = state.modalTrigger;
+    state.modalTrigger = null;
+    if (options.restoreFocus !== false && trigger && typeof trigger.focus === "function") {
+      trigger.focus();
+    }
+  }
+
+  if (pdfFrame) {
+    pdfFrame.addEventListener("load", () => {
+      if (!pdfModal || pdfModal.hidden) return;
+      if (state.previewTarget && pdfFrame.src === state.previewTarget) {
+        hideModalLoading();
+      }
+    });
+  }
+  if (pdfModalClose) {
+    pdfModalClose.addEventListener("click", () => closePreview());
+  }
+  if (pdfModal) {
+    pdfModal.addEventListener("click", (event) => {
+      const target = event.target;
+      if (target instanceof Element && target.hasAttribute("data-modal-close")) {
+        closePreview();
+      }
+    });
+    pdfModal.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab" || pdfModal.hidden) return;
+      const focusable = Array.from(
+        pdfModal.querySelectorAll('a[href]:not([href="#"]), button:not([disabled]), iframe')
+      ).filter((node) => node.offsetParent !== null || node.tagName === "IFRAME");
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Search flow
+   * ------------------------------------------------------------------ */
+
+  async function runSearch(rawDoi, options = {}) {
+    const doi = typeof rawDoi === "string" ? rawDoi.trim() : "";
+    clearInlineError();
+    closePreview({ restoreFocus: false });
+
+    if (!doi) {
+      showInlineError("请输入 DOI，例如 10.1016/j.ins.2021.06.071。");
+      input.focus();
+      return;
+    }
+
+    if (state.controller) {
+      state.controller.abort();
+      state.controller = null;
+    }
+    stopStageTimer();
+
+    const controller = new AbortController();
+    state.controller = controller;
+    state.lastDoi = doi;
+    setLoadingState(true);
+    renderLoading(doi);
+    resultsSection.hidden = false;
+    scrollToTop();
+
+    try {
+      const response = await fetch(`/api/search?doi=${encodeURIComponent(doi)}`, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        signal: controller.signal,
+      });
+
+      let payload = null;
+      try {
+        payload = await response.json();
+      } catch (error) {
+        payload = null;
+      }
+
+      if (!response.ok) {
+        const message =
+          payload && payload.error && payload.error.message
+            ? payload.error.message
+            : `检索失败（HTTP ${response.status}），请稍后重试。`;
+        const code = payload && payload.error && payload.error.code ? payload.error.code : "http_error";
+        throw new ApiError(response.status, code, message);
+      }
+
+      if (!payload || !payload.metadata) {
+        throw new ApiError(502, "bad_response", "服务返回的数据不完整，请稍后重试。");
+      }
+      if (state.controller !== controller) return;
+
+      state.lastDoi = payload.query_doi || doi;
+      renderResults(payload);
+
+      if (options.pushHistory) {
+        const nextUrl = `${window.location.pathname}?doi=${encodeURIComponent(state.lastDoi)}`;
+        if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+          window.history.pushState({ doi: state.lastDoi }, "", nextUrl);
+        }
+      }
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+      if (state.controller !== controller) return;
+      if (error instanceof ApiError) {
+        renderError(error, doi);
+      } else {
+        renderError(
+          new ApiError(0, "network_error", "无法连接到 PaperFind 检索服务，请检查网络连接后重试。"),
+          doi
+        );
+      }
+    } finally {
+      if (state.controller === controller) {
+        state.controller = null;
+        stopStageTimer();
+        setLoadingState(false);
+        resultsSection.removeAttribute("aria-busy");
+      }
+    }
+  }
+
+  function resetToHome() {
+    if (state.controller) {
+      state.controller.abort();
+      state.controller = null;
+    }
+    stopStageTimer();
+    setLoadingState(false);
+    closePreview({ restoreFocus: false });
+    clear(resultsContent);
+    resultsSection.hidden = true;
+    resultsSection.removeAttribute("aria-busy");
+    state.activeData = null;
+    state.lastDoi = "";
+  }
+
+  function syncFromLocation() {
+    const params = new URLSearchParams(window.location.search);
+    const doi = params.get("doi");
+    if (doi && doi.trim()) {
+      input.value = doi.trim();
+      runSearch(doi, { pushHistory: false });
+    } else {
+      resetToHome();
+    }
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearInlineError();
+    const doi = input.value.trim();
+    if (!doi) {
+      showInlineError("请输入 DOI，例如 10.1016/j.ins.2021.06.071。");
+      input.focus();
+      return;
+    }
+    runSearch(doi, { pushHistory: true });
+  });
+
+  input.addEventListener("input", () => {
+    clearInlineError();
+  });
+
+  document.querySelectorAll(".sample-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const doi = chip.getAttribute("data-doi");
+      if (!doi) return;
+      input.value = doi;
+      runSearch(doi, { pushHistory: true });
+    });
+  });
+
+  window.addEventListener("popstate", syncFromLocation);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && pdfModal && !pdfModal.hidden) {
+      closePreview();
+      return;
+    }
+    if (event.key === "/" && (!pdfModal || pdfModal.hidden)) {
+      const active = document.activeElement;
+      const tagName = active && active.tagName ? active.tagName.toLowerCase() : "";
+      if (tagName === "input" || tagName === "textarea" || (active && active.isContentEditable)) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      event.preventDefault();
+      input.focus();
+      input.select();
+    }
+  });
+
+  syncFromLocation();
+})();
