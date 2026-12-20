@@ -12,11 +12,12 @@
 
 ## 核心功能
 
-- 多种检索方式：支持 DOI、论文标题（完整/部分匹配）、多个关键词、作者姓名、PMID。
+- 多种检索方式：支持 DOI、论文标题（完整/部分匹配）、多个关键词、作者姓名、PMID、arXiv ID（支持 `1706.03762`、`arXiv:1706.03762` 与 arxiv.org 链接）。
 - DOI 单篇检索：支持裸 DOI、`doi:` 前缀与 `https://doi.org/...` 链接。
 - 元数据聚合：Crossref + OpenAlex 交叉补全标题、作者、期刊、年份、卷期页码、摘要、出版商。
 - 医学文献检索：接入 NCBI PubMed E-utilities，支持 PMID 精确查询以及标题/关键词/作者检索中的医学文献补充。
-- 多方式检索结果：Crossref、OpenAlex、NCBI PubMed 合并去重，按相关度排序并分页；每条结果展示标题、作者、期刊、年份、DOI/PMID、开放获取状态和是否有免费 PDF 线索。
+- 多方式检索结果：Crossref、OpenAlex、NCBI PubMed、arXiv 合并去重（DOI/PMID/arXiv ID 优先，标题相似度需通过作者与年份兼容校验），按相关度排序并分页；每条结果展示标题、作者、期刊、年份、DOI/PMID/arXiv ID、摘要、数据来源、开放获取状态、免费 PDF 状态、PDF 来源与论文版本。
+- 结果状态分级：区分 A 已找到免费 PDF、B 找到免费全文页面但暂未验证 PDF、C 有论文信息但暂未找到免费全文、D 未找到匹配论文、E 数据源请求失败暂时无法判断。
 - 选中论文后：继续复用原有 DOI 检索流程，多来源寻找并验证合法开放获取 PDF。
 - 多来源全文检索：OpenAlex OA 位置、Unpaywall、Europe PMC、PubMed Central、DOAJ、CORE、OpenAlex 全文存档（需 Key）、arXiv、bioRxiv / medRxiv；统一转换为 `RawLocation`，并发查询、超时隔离、缓存、去重与排序。
 - 全文版本管理：区分出版社正式版、作者接受稿、预印本、其他公开版本，展示来源、许可、发布日期与验证状态。
@@ -80,7 +81,7 @@ Copy-Item .env.example .env
 | `GET /` | 网站首页与检索界面（支持 `/?doi=...` 深链） |
 | `GET /health` | 健康检查 |
 | `GET /api/search?doi=...` | 检索论文信息与免费全文 |
-| `GET /api/search/multi?mode=...&q=...&page=1&page_size=10` | 多方式检索：`title` / `keywords` / `author` / `pmid`，返回分页结果列表 |
+| `GET /api/search/multi?mode=...&q=...&page=1&page_size=10` | 多方式检索：`title` / `keywords` / `author` / `pmid` / `arxiv`，返回分页结果列表与结果状态 |
 | `GET /api/pdf/view?token=...` | 在线预览已验证 PDF（inline） |
 | `GET /api/pdf/download?token=...&name=...` | 下载已验证 PDF（attachment） |
 | `GET /api/stats` | 免费全文命中率统计汇总 |
@@ -113,8 +114,9 @@ PaperFind/
 │  │  ├─ unpaywall.py          # Unpaywall 开放获取位置
 │  │  ├─ pdf_service.py        # PDF 可靠性检查、落地页解析与流式校验
 │  │  ├─ pubmed.py             # NCBI PubMed E-utilities（PMID / 医学文献）
+│  │  ├─ arxiv.py              # arXiv 官方 API（arXiv ID / 标题 / 关键词 / 作者）
 │  │  ├─ search_service.py     # DOI 单篇检索流程编排
-│  │  ├─ multi_search.py       # 标题/关键词/作者/PMID 多方式检索、合并去重、分页
+│  │  ├─ multi_search.py       # 标题/关键词/作者/PMID/arXiv 多方式检索、合并去重、分页
 │  │  ├─ stats.py              # 命中率统计
 │  │  ├─ rate_limit.py         # 入站滑动窗口限流
 │  │  ├─ urls.py / labels.py / records.py / clock.py

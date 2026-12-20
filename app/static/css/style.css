@@ -3425,3 +3425,32 @@ a.paper-doi-row__value:hover {
   .access-options__actions .btn { width: 100%; justify-content: center; }
   .source-status-row__head { min-width: 0; width: 100%; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Multi-search result states, abstracts and PDF metadata              */
+/* ------------------------------------------------------------------ */
+.multi-card__abstract {
+  margin: 10px 0 0;
+  color: #4f5f58;
+  font-size: 13px;
+  line-height: 1.75;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.multi-card__abstract--empty { color: #8a9690; font-style: italic; }
+.multi-card__pdf-meta {
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(23, 35, 31, .04);
+  color: #33453d;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.multi-empty__state { margin-top: 12px; }
+.result-bar__left .tag { margin-left: 10px; }
+@media (max-width: 640px) {
+  .result-bar__left .tag { margin-left: 0; margin-top: 6px; }
+}

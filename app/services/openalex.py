@@ -271,6 +271,17 @@ class OpenAlexService:
         volume = _clean(biblio.get("volume")) if isinstance(biblio, dict) else None
         issue = _clean(biblio.get("issue")) if isinstance(biblio, dict) else None
 
+        oa_version: str | None = None
+        oa_license: str | None = None
+        best_location = work.get("best_oa_location")
+        if isinstance(best_location, dict):
+            oa_version = _clean(best_location.get("version"))
+            oa_license = _clean(best_location.get("license"))
+        if not oa_version and isinstance(primary, dict):
+            oa_version = _clean(primary.get("version"))
+        if not oa_license and isinstance(primary, dict):
+            oa_license = _clean(primary.get("license"))
+
         return MetadataRecord(
             source="OpenAlex",
             doi=doi,
@@ -290,4 +301,7 @@ class OpenAlexService:
             oa_url=oa_url,
             keywords=_extract_keywords(work),
             oa_pdf_url=_extract_oa_pdf_url(work),
+            oa_version=oa_version,
+            oa_license=oa_license,
+            oa_source="OpenAlex" if (is_oa is not None or oa_status) else None,
         )

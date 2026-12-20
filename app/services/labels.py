@@ -48,6 +48,14 @@ CHECK_STATUS_LABELS = {
     "unchecked": "尚未检查",
 }
 
+RESULT_STATE_LABELS = {
+    "free_pdf": "A · 已找到免费 PDF",
+    "landing_only": "B · 找到免费全文页面，暂未验证 PDF",
+    "no_free_fulltext": "C · 有论文信息，暂未找到免费全文",
+    "not_found": "D · 未找到匹配论文",
+    "source_error": "E · 数据源请求失败，暂时无法判断",
+}
+
 
 def oa_status_label(status: str | None) -> str:
     if not status:
@@ -79,3 +87,9 @@ def host_type_label(host_type: str | None) -> str:
 
 def provider_label(provider: str) -> str:
     return PROVIDER_LABELS.get(provider.lower(), provider)
+
+
+def result_state_label(state: str | None) -> str:
+    if not state:
+        return RESULT_STATE_LABELS["no_free_fulltext"]
+    return RESULT_STATE_LABELS.get(state, state)

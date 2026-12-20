@@ -23,7 +23,13 @@ from app.services.fulltext.openalex_source import OpenAlexSource
 from app.services.fulltext.pmc_source import PmcSource
 from app.services.fulltext.unpaywall_source import UnpaywallSource
 from app.services.http_client import HttpClient
-from app.services.labels import VERSION_ORDER, oa_status_label, version_group, version_label
+from app.services.labels import (
+    VERSION_ORDER,
+    oa_status_label,
+    result_state_label,
+    version_group,
+    version_label,
+)
 from app.services.openalex import OpenAlexService
 from app.services.records import MetadataRecord
 from app.services.stats import StatsStore
@@ -317,6 +323,7 @@ class SearchService:
                 )
 
         version_groups = self._version_groups(pdf_sources)
+        state = self._classify_result_state(verified_count, pdf_sources, source_statuses)
         access_options = build_access_options(
             doi=doi,
             title=metadata.title,
@@ -354,7 +361,24 @@ class SearchService:
             source_statuses=source_statuses,
             version_groups=version_groups,
             access_options=access_options,
+            result_state=state,
+            result_state_label=result_state_label(state),
         )
+
+    @staticmethod
+    def _classify_result_state(verified_count: int, pdf_sources: list[Any], source_statuses: list[Any]) -> str:
+        if verified_count > 0:
+            return "free_pdf"
+        if pdf_sources:
+            return "landing_only"
+        active = [
+            status
+            for status in source_statuses
+            if getattr(status, "status", None) not in {None, "skipped"}
+        ]
+        if active and all(getattr(status, "status", None) in {"error", "timeout"} for status in active):
+            return "source_error"
+        return "no_free_fulltext"
 
     @staticmethod
     def _version_groups(candidates: list[Any]) -> list[VersionGroup]:

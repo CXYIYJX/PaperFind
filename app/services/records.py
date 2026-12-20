@@ -23,5 +23,9 @@ class MetadataRecord:
     oa_url: str | None = None
     doi: str | None = None
     pmid: str | None = None
+    arxiv_id: str | None = None
     keywords: list[str] = field(default_factory=list)
     oa_pdf_url: str | None = None
+    oa_version: str | None = None
+    oa_license: str | None = None
+    oa_source: str | None = None

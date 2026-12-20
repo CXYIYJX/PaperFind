@@ -75,6 +75,13 @@
       hint: "输入 PubMed 数字编号，例如 17520017",
       button: "检索 PMID",
     },
+    arxiv: {
+      label: "arXiv ID",
+      shortLabel: "arXiv",
+      placeholder: "例如：1706.03762",
+      hint: "支持 1706.03762、arXiv:1706.03762 或 arxiv.org 链接",
+      button: "检索 arXiv",
+    },
   };
 
   const CHECK_LABELS = {
@@ -529,6 +536,9 @@
       make("span", { className: "result-bar__label", text: "检索结果" }),
       make("span", { className: "result-bar__doi", text: data.query_doi }),
     ]);
+    if (data.result_state_label) {
+      left.append(tag(data.result_state_label, resultStateVariant(data.result_state)));
+    }
 
     const retry = make(
       "button",
@@ -1266,7 +1276,9 @@
   function renderMultiCard(item, data) {
     const oa = item.open_access || {};
     const card = make("article", { className: "multi-card", attrs: { "aria-label": `检索结果：${item.title || "论文"}` } });
+    const state = item.result_state || "no_free_fulltext";
     const badges = make("div", { className: "multi-card__badges" }, [
+      tag(item.result_state_label || "C · 有论文信息，暂未找到免费全文", resultStateVariant(state)),
       tag(oa.status_label || "开放获取状态未知", oa.is_oa === true ? "ok" : "neutral"),
       tag(item.free_pdf_label || "开放获取状态未知", freePdfVariant(item.free_pdf_status)),
     ]);
@@ -1305,6 +1317,28 @@
       });
       idRow.append(make("span", { className: "multi-card__id-label", text: "PMID" }), pmidLink);
     }
+    if (item.arxiv_id) {
+      const arxivLink = externalLink(item.arxiv_url || `https://arxiv.org/abs/${item.arxiv_id}`, `arXiv:${item.arxiv_id}`, {
+        className: "multi-card__id-link",
+      });
+      idRow.append(make("span", { className: "multi-card__id-label", text: "arXiv" }), arxivLink);
+    }
+
+    const abstractText = typeof item.abstract === "string" ? item.abstract.trim() : "";
+    const abstractNode = abstractText
+      ? make("p", { className: "multi-card__abstract", text: abstractText, attrs: { title: abstractText } })
+      : make("p", { className: "multi-card__abstract multi-card__abstract--empty", text: "摘要暂缺" });
+
+    let pdfMetaNode = null;
+    if (item.free_pdf_status === "likely" || item.free_pdf_status === "landing_only") {
+      const parts = [];
+      if (item.pdf_source) parts.push(`PDF 来源：${item.pdf_source}`);
+      if (item.pdf_version_label) parts.push(`版本：${item.pdf_version_label}`);
+      if (item.license) parts.push(`许可：${shortLicense(item.license)}`);
+      if (parts.length) {
+        pdfMetaNode = make("p", { className: "multi-card__pdf-meta", text: parts.join(" · ") });
+      }
+    }
 
     const actions = make("div", { className: "multi-card__actions" });
     if (item.doi) {
@@ -1333,6 +1367,8 @@
     if (authors) card.append(authors);
     card.append(meta);
     if (idRow.childNodes.length) card.append(idRow);
+    card.append(abstractNode);
+    if (pdfMetaNode) card.append(pdfMetaNode);
     card.append(actions);
     return card;
   }
@@ -1346,21 +1382,38 @@
     return /\s/.test(text) || /[\u3400-\u4dbf\u4e00-\u9fff]{3,}/.test(text);
   }
 
-  function renderMultiEmpty(query, mode) {
+  function looksLikeArxivQuery(value) {
+    return /^(?:arxiv:\s*|https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf)\/)?(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z]{2})?\/\d{7})(?:v\d+)?(?:\.pdf)?$/i.test(
+      String(value || "").trim()
+    );
+  }
+
+  function resultStateVariant(state) {
+    if (state === "free_pdf") return "ok";
+    if (state === "landing_only") return "info";
+    if (state === "source_error") return "fail";
+    return "neutral";
+  }
+
+  function renderMultiEmpty(query, mode, data) {
     const config = MODE_CONFIG[mode] || MODE_CONFIG.title;
     let advice = {
       title: "请尝试缩短标题、减少词语，或检查拼写和标点。",
       keywords: "多个关键词可以用空格或逗号分隔，建议先减少关键词数量再试。",
       author: "请尝试使用作者姓名全拼，例如 Hongyan Wan。",
       pmid: "请确认 PMID 为 1 到 9 位数字，例如 17520017。",
+      arxiv: "请确认 arXiv ID 类似 1706.03762，也可以直接粘贴 arXiv 链接。",
     }[mode] || "请调整检索内容后重试。";
     if (/[\u3400-\u4dbf\u4e00-\u9fff]/.test(query)) {
       advice = "当前主要索引 Crossref、OpenAlex、PubMed 等国际来源，中文文献建议改用 DOI 或英文标题检索；如果仍找不到，可使用论文 DOI 进入详情页后通过科研通求助。";
     }
+    const emptyState = data && data.result_state ? String(data.result_state) : "";
+    const stateLabel = data && data.result_state_label ? data.result_state_label : "";
     const body = make("div", { className: "empty-fulltext__body" }, [
-      make("h3", { text: "没有找到匹配的论文" }),
+      make("h3", { text: emptyState === "source_error" ? "数据源暂时请求失败，暂时无法判断" : "没有找到匹配的论文" }),
       make("p", { text: `没有找到与“${query}”匹配的${config.shortLabel}检索结果。${advice}` }),
     ]);
+    if (stateLabel) body.append(make("div", { className: "multi-empty__state" }, [tag(stateLabel, resultStateVariant(emptyState))]));
     const actions = make("div", { className: "empty-fulltext__actions" });
     const edit = make("button", { className: "btn btn--primary btn--lg", attrs: { type: "button" } }, [icon("search"), "修改检索内容"]);
     edit.addEventListener("click", () => {
@@ -1404,7 +1457,7 @@
     resultsContent.append(renderMultiResultBar(data));
 
     if (!results.length) {
-      resultsContent.append(renderMultiEmpty(data.query, data.mode));
+      resultsContent.append(renderMultiEmpty(data.query, data.mode, data));
     } else {
       resultsContent.append(
         make("p", {
@@ -1766,6 +1819,11 @@
     if (state.mode !== "doi" && looksLikeDoiQuery(query)) {
       setMode("doi", { focus: false });
       runSearch(query, { pushHistory: true });
+      return;
+    }
+    if (state.mode === "doi" && looksLikeArxivQuery(query)) {
+      setMode("arxiv", { focus: false });
+      runMultiSearch(query, { mode: "arxiv", page: 1, pushHistory: true });
       return;
     }
     if (state.mode === "doi" && !looksLikeDoiQuery(query) && looksLikeTitleQuery(query)) {

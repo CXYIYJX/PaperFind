@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from app.config import Settings
 from app.security import PdfTokenSigner
+from app.services.arxiv import ArxivService
 from app.services.crossref import CrossrefService
 from app.services.fulltext.aggregator import FullTextAggregator
 from app.services.http_client import HttpClient
@@ -51,6 +52,7 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
     openalex = OpenAlexService(http, mailto=settings.openalex_mailto)
     unpaywall = UnpaywallService(http, email=settings.unpaywall_email)
     pubmed = PubMedService(http, email=settings.contact_email)
+    arxiv = ArxivService(http)
     stats = StatsStore(settings.stats_file)
     aggregator = FullTextAggregator(
         pdf_service,
@@ -74,6 +76,7 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
         openalex=openalex,
         pubmed=pubmed,
         unpaywall=unpaywall,
+        arxiv=arxiv,
     )
 
     return AppDependencies(

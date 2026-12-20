@@ -7,6 +7,7 @@ import math
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from typing import Any
 
 from app.errors import (
@@ -16,8 +17,9 @@ from app.errors import (
     UpstreamTimeoutError,
 )
 from app.schemas import Author, MultiSearchResponse, OpenAccessInfo, PaperSearchItem
+from app.services.arxiv import ArxivService, normalize_arxiv_id
 from app.services.crossref import CrossrefService
-from app.services.labels import oa_status_label
+from app.services.labels import oa_status_label, result_state_label, version_label
 from app.services.openalex import OpenAlexService
 from app.services.pubmed import PubMedService
 from app.services.records import MetadataRecord
@@ -26,7 +28,7 @@ from app.services.urls import clean_http_url
 
 logger = logging.getLogger(__name__)
 
-SEARCH_MODES = {"title", "keywords", "author", "pmid"}
+SEARCH_MODES = {"title", "keywords", "author", "pmid", "arxiv"}
 FETCH_LIMIT = 40
 MAX_QUERY_LENGTH = 300
 _DOI_PREFIX_RE = re.compile(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", re.IGNORECASE)
@@ -110,10 +112,14 @@ class _MergedPaper:
     year: int | None = None
     doi: str | None = None
     pmid: str | None = None
+    arxiv_id: str | None = None
     is_oa: bool | None = None
     oa_status: str | None = None
     oa_url: str | None = None
     oa_pdf_url: str | None = None
+    oa_pdf_source: str | None = None
+    oa_version: str | None = None
+    oa_license: str | None = None
     oa_source: str | None = None
     landing_page_url: str | None = None
     abstract: str | None = None
@@ -152,6 +158,8 @@ def _merge_record(paper: _MergedPaper, record: MetadataRecord) -> None:
         paper.doi = clean_doi(record.doi)
     if not paper.pmid and record.pmid:
         paper.pmid = str(record.pmid)
+    if not paper.arxiv_id and record.arxiv_id:
+        paper.arxiv_id = record.arxiv_id
     if not paper.landing_page_url and record.landing_page_url:
         paper.landing_page_url = record.landing_page_url
     if record.abstract and (not paper.abstract or len(record.abstract) > len(paper.abstract)):
@@ -163,18 +171,79 @@ def _merge_record(paper: _MergedPaper, record: MetadataRecord) -> None:
     if record.source and record.source not in paper.sources:
         paper.sources.append(record.source)
 
+    strong_oa_source = record.source in {"OpenAlex", "Unpaywall", "arXiv"}
     if record.is_oa is not None:
-        if paper.is_oa is None or record.source == "OpenAlex" or record.source == "Unpaywall":
+        if paper.is_oa is None or strong_oa_source:
             paper.is_oa = record.is_oa
     if record.oa_status:
-        if not paper.oa_status or record.source == "OpenAlex" or record.source == "Unpaywall":
+        if not paper.oa_status or strong_oa_source:
             paper.oa_status = record.oa_status
-    if record.oa_url and not paper.oa_url:
+    if record.oa_url and (not paper.oa_url or strong_oa_source):
         paper.oa_url = record.oa_url
-    if record.oa_pdf_url and not paper.oa_pdf_url:
+    if record.oa_pdf_url and (not paper.oa_pdf_url or (strong_oa_source and paper.oa_pdf_source != "Unpaywall")):
         paper.oa_pdf_url = record.oa_pdf_url
-    if record.source == "OpenAlex" and (record.is_oa is not None or record.oa_status):
-        paper.oa_source = "OpenAlex"
+        paper.oa_pdf_source = record.source
+    if record.oa_version and (not paper.oa_version or strong_oa_source):
+        paper.oa_version = record.oa_version
+    if record.oa_license and (not paper.oa_license or strong_oa_source):
+        paper.oa_license = record.oa_license
+    if record.oa_source and (not paper.oa_source or strong_oa_source):
+        paper.oa_source = record.oa_source
+    if record.source == "Unpaywall" and record.oa_pdf_url:
+        paper.oa_pdf_source = "Unpaywall"
+
+
+def _title_similarity(left: str | None, right: str | None) -> float:
+    """Normalized title similarity used only when stable IDs are absent."""
+
+    a = normalize_text(left)
+    b = normalize_text(right)
+    if not a or not b:
+        return 0.0
+    if a == b:
+        return 1.0
+    if min(len(a), len(b)) < 8:
+        return 0.0
+    ratio = SequenceMatcher(None, a, b).ratio()
+    tokens_a = set(tokenize(a))
+    tokens_b = set(tokenize(b))
+    union = tokens_a | tokens_b
+    jaccard = len(tokens_a & tokens_b) / len(union) if union else 0.0
+    return max(ratio, jaccard)
+
+
+def _author_overlap(left: list[Author], right: list[Author]) -> bool:
+    if not left or not right:
+        return True
+    left_tokens: set[str] = set()
+    right_tokens: set[str] = set()
+    for author in left:
+        left_tokens.update(token for token in tokenize(author.name) if len(token) >= 2)
+    for author in right:
+        right_tokens.update(token for token in tokenize(author.name) if len(token) >= 2)
+    if not left_tokens or not right_tokens:
+        return True
+    # Latin names: require a shared surname/token of length >= 3 when available;
+    # CJK names: shared bigram is already meaningful.
+    shared = left_tokens & right_tokens
+    if not shared:
+        return False
+    return any(len(token) >= 3 or _CJK_RE.search(token) for token in shared)
+
+
+def _metadata_compatible(paper: _MergedPaper, record: MetadataRecord) -> bool:
+    if not _author_overlap(paper.authors, record.authors):
+        return False
+    if paper.year is not None and record.year is not None and abs(paper.year - record.year) > 1:
+        return False
+    return True
+
+
+def _can_merge_by_title(paper: _MergedPaper, record: MetadataRecord, doi: str | None) -> bool:
+    # Two different DOI-bearing records must never merge by title alone.
+    if doi and (paper.doi or paper.pmid):
+        return False
+    return _metadata_compatible(paper, record)
 
 
 def merge_records(records: list[MetadataRecord]) -> list[_MergedPaper]:
@@ -197,15 +266,23 @@ def merge_records(records: list[MetadataRecord]) -> list[_MergedPaper]:
             existing = index.get("doi:" + doi.lower())
         if existing is None and pmid:
             existing = index.get("pmid:" + pmid)
+        if existing is None and record.arxiv_id:
+            existing = index.get("arxiv:" + record.arxiv_id.lower())
         if existing is None and title_key:
-            title_candidate = index.get("title:" + title_key)
-            if title_candidate is not None:
-                # A record without a DOI (e.g. PubMed) can merge into a DOI-bearing
-                # paper by title; two different DOI-bearing records must not.
-                if not doi:
-                    existing = title_candidate
-                elif not title_candidate.doi and not title_candidate.pmid:
-                    existing = title_candidate
+            title_candidates: list[_MergedPaper] = []
+            direct = index.get("title:" + title_key)
+            if direct is not None:
+                title_candidates.append(direct)
+            for candidate in papers:
+                if candidate not in title_candidates:
+                    title_candidates.append(candidate)
+            for candidate in title_candidates:
+                similarity = _title_similarity(title, candidate.title)
+                if similarity < (1.0 if normalize_text(title) == normalize_text(candidate.title) else 0.92):
+                    continue
+                if _can_merge_by_title(candidate, record, doi):
+                    existing = candidate
+                    break
 
         if existing is None:
             primary = (
@@ -213,6 +290,8 @@ def merge_records(records: list[MetadataRecord]) -> list[_MergedPaper]:
                 if doi
                 else "pmid:" + pmid
                 if pmid
+                else "arxiv:" + record.arxiv_id.lower()
+                if record.arxiv_id
                 else "title:" + (title_key or title.lower())
             )
             existing = _MergedPaper(key=primary, title=title)
@@ -228,6 +307,10 @@ def merge_records(records: list[MetadataRecord]) -> list[_MergedPaper]:
             index["pmid:" + pmid] = existing
         if existing.pmid:
             index["pmid:" + existing.pmid] = existing
+        if record.arxiv_id:
+            index["arxiv:" + record.arxiv_id.lower()] = existing
+        if existing.arxiv_id:
+            index["arxiv:" + existing.arxiv_id.lower()] = existing
         if title_key:
             index.setdefault("title:" + title_key, existing)
         if existing.title:
@@ -245,7 +328,7 @@ def _term_hits(tokens: list[str], haystack: str) -> int:
 
 
 def compute_relevance(mode: str, query: str, tokens: list[str], paper: _MergedPaper) -> float:
-    if mode == "pmid":
+    if mode in {"pmid", "arxiv"}:
         return 100.0
 
     q_norm = normalize_text(query)
@@ -335,11 +418,13 @@ class MultiSearchService:
         openalex: OpenAlexService,
         pubmed: PubMedService,
         unpaywall: UnpaywallService,
+        arxiv: ArxivService | None = None,
     ) -> None:
         self.crossref = crossref
         self.openalex = openalex
         self.pubmed = pubmed
         self.unpaywall = unpaywall
+        self.arxiv = arxiv
 
     @staticmethod
     def _prepare_query(mode: str, query: str) -> tuple[str, str, list[str]]:
@@ -374,9 +459,12 @@ class MultiSearchService:
             cleaned = " ".join(raw.split())
             if not re.fullmatch(r"\d{1,9}", cleaned):
                 raise InvalidSearchQueryError("PMID 应为 1 到 9 位数字，请检查后重试。")
-            return cleaned, cleaned, []
+            return raw, cleaned, []
 
-        raise InvalidSearchQueryError("不支持的检索类型，请选择标题、关键词、作者或 PMID。")
+        if mode == "arxiv":
+            return raw, normalize_arxiv_id(raw), []
+
+        raise InvalidSearchQueryError("不支持的检索类型，请选择标题、关键词、作者、PMID 或 arXiv ID。")
 
     @staticmethod
     def _openalex_records(works: list[dict[str, Any]], openalex: OpenAlexService) -> list[MetadataRecord]:
@@ -405,6 +493,8 @@ class MultiSearchService:
             ("OpenAlex", self.openalex.search_works(query, mode=mode, per_page=FETCH_LIMIT, page=1)),
             ("NCBI PubMed", self.pubmed.search(query, mode=mode, limit=FETCH_LIMIT)),
         ]
+        if self.arxiv is not None and mode in {"title", "keywords", "author"}:
+            tasks.append(("arXiv", self.arxiv.search(query, mode=mode, limit=20)))
         outcomes = await asyncio.gather(*(task for _, task in tasks), return_exceptions=True)
 
         records: list[MetadataRecord] = []
@@ -422,6 +512,9 @@ class MultiSearchService:
             elif label == "NCBI PubMed":
                 pub_records, _total = outcome  # type: ignore[misc]
                 records.extend(pub_records)
+            elif label == "arXiv":
+                arxiv_records, _total = outcome  # type: ignore[misc]
+                records.extend(arxiv_records)
             else:
                 cr_records, _total = outcome  # type: ignore[misc]
                 records.extend(cr_records)
@@ -468,6 +561,41 @@ class MultiSearchService:
 
         return records, warnings
 
+    async def _search_arxiv(self, arxiv_id: str) -> tuple[list[MetadataRecord], list[str]]:
+        if self.arxiv is None:
+            raise UpstreamError("arXiv 检索服务暂时不可用，请稍后重试。", service="arxiv")
+        try:
+            record = await self.arxiv.fetch(arxiv_id)
+        except PaperFindError:
+            raise
+        except Exception as exc:
+            logger.exception("arXiv ID lookup failed")
+            raise UpstreamError("arXiv 服务暂时不可用，请稍后重试。", service="arxiv") from exc
+        if record is None:
+            return [], []
+
+        records: list[MetadataRecord] = [record]
+        warnings: list[str] = []
+        doi = clean_doi(record.doi)
+        if doi:
+            outcomes = await asyncio.gather(
+                self.crossref.fetch(doi),
+                self.openalex.fetch_work(doi),
+                return_exceptions=True,
+            )
+            cr_record, oa_work = outcomes
+            if isinstance(cr_record, Exception):
+                warnings.append(self._source_warning("Crossref", cr_record))
+            elif isinstance(cr_record, MetadataRecord):
+                records.append(cr_record)
+            if isinstance(oa_work, Exception):
+                warnings.append(self._source_warning("OpenAlex", oa_work))
+            elif isinstance(oa_work, dict):
+                oa_record = self.openalex.parse_metadata(doi, oa_work)
+                oa_record.doi = doi
+                records.append(oa_record)
+        return records, warnings
+
     async def _enrich_with_unpaywall(self, papers: list[_MergedPaper], warnings: list[str]) -> None:
         if not papers or not self.unpaywall.configured:
             return
@@ -501,11 +629,22 @@ class MultiSearchService:
 
             for location in locations:
                 if not paper.oa_pdf_url:
-                    paper.oa_pdf_url = clean_http_url(location.get("url_for_pdf"))
+                    pdf_url = clean_http_url(location.get("url_for_pdf"))
+                    if pdf_url:
+                        paper.oa_pdf_url = pdf_url
+                        paper.oa_pdf_source = "Unpaywall"
                 if not paper.oa_url:
                     paper.oa_url = clean_http_url(location.get("url_for_landing_page")) or clean_http_url(
                         location.get("url")
                     )
+                if not paper.oa_version:
+                    version = location.get("version")
+                    if isinstance(version, str) and version.strip():
+                        paper.oa_version = version.strip()
+                if not paper.oa_license:
+                    license_value = location.get("license")
+                    if isinstance(license_value, str) and license_value.strip():
+                        paper.oa_license = license_value.strip()
             return True
 
         results = await asyncio.gather(*(enrich(paper) for paper in papers), return_exceptions=True)
@@ -516,6 +655,15 @@ class MultiSearchService:
     def _to_item(paper: _MergedPaper) -> PaperSearchItem:
         status, status_label = _free_pdf_status(paper)
         landing = paper.oa_url or paper.landing_page_url
+        if status == "likely":
+            state = "free_pdf"
+        elif status == "landing_only":
+            state = "landing_only"
+        else:
+            state = "no_free_fulltext"
+        version = paper.oa_version if paper.oa_version in {"publishedVersion", "acceptedVersion", "submittedVersion"} else None
+        if version is None and paper.arxiv_id:
+            version = "submittedVersion"
         return PaperSearchItem(
             key=paper.key,
             title=paper.title or "标题暂缺",
@@ -524,6 +672,9 @@ class MultiSearchService:
             year=paper.year,
             doi=paper.doi,
             pmid=paper.pmid,
+            arxiv_id=paper.arxiv_id,
+            arxiv_url=f"https://arxiv.org/abs/{paper.arxiv_id}" if paper.arxiv_id else None,
+            abstract=paper.abstract,
             open_access=OpenAccessInfo(
                 is_oa=paper.is_oa,
                 status=paper.oa_status,
@@ -532,9 +683,16 @@ class MultiSearchService:
             ),
             free_pdf_status=status,
             free_pdf_label=status_label,
+            pdf_url=paper.oa_pdf_url,
+            pdf_source=paper.oa_pdf_source or (paper.oa_source if paper.oa_url else None),
+            pdf_version=version or "unknown",
+            pdf_version_label=version_label(version),
+            license=paper.oa_license,
             sources=list(paper.sources),
             landing_page_url=landing,
             pubmed_url=f"https://pubmed.ncbi.nlm.nih.gov/{paper.pmid}/" if paper.pmid else None,
+            result_state=state,
+            result_state_label=result_state_label(state),
         )
 
     async def search(
@@ -547,7 +705,7 @@ class MultiSearchService:
     ) -> MultiSearchResponse:
         normalized_mode = (mode or "").strip().lower()
         if normalized_mode not in SEARCH_MODES:
-            raise InvalidSearchQueryError("不支持的检索类型，请选择标题、关键词、作者或 PMID。")
+            raise InvalidSearchQueryError("不支持的检索类型，请选择标题、关键词、作者、PMID 或 arXiv ID。")
 
         page = max(1, int(page))
         page_size = max(1, min(int(page_size), 20))
@@ -555,6 +713,8 @@ class MultiSearchService:
 
         if normalized_mode == "pmid":
             records, warnings = await self._search_pmid(api_query)
+        elif normalized_mode == "arxiv":
+            records, warnings = await self._search_arxiv(api_query)
         else:
             records, warnings = await self._search_general(normalized_mode, api_query)
 
@@ -581,6 +741,12 @@ class MultiSearchService:
         page_papers = papers[start : start + page_size]
         await self._enrich_with_unpaywall(page_papers, warnings)
 
+        response_state: str | None = None
+        response_state_label: str | None = None
+        if total == 0:
+            response_state = "source_error" if warnings else "not_found"
+            response_state_label = result_state_label(response_state)
+
         return MultiSearchResponse(
             mode=normalized_mode,
             query=raw_query,
@@ -590,4 +756,6 @@ class MultiSearchService:
             total_pages=total_pages,
             results=[self._to_item(paper) for paper in page_papers],
             warnings=warnings,
+            result_state=response_state,
+            result_state_label=response_state_label,
         )

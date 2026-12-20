@@ -104,6 +104,8 @@ class SearchResponse(BaseModel):
     source_statuses: list[SourceStatus] = Field(default_factory=list)
     version_groups: list[VersionGroup] = Field(default_factory=list)
     access_options: AccessOptions | None = None
+    result_state: str = "no_free_fulltext"
+    result_state_label: str = "C · 有论文信息，暂未找到免费全文"
 
 
 class PaperSearchItem(BaseModel):
@@ -114,12 +116,22 @@ class PaperSearchItem(BaseModel):
     year: int | None = None
     doi: str | None = None
     pmid: str | None = None
+    arxiv_id: str | None = None
+    arxiv_url: str | None = None
+    abstract: str | None = None
     open_access: OpenAccessInfo
     free_pdf_status: str = "unknown"
     free_pdf_label: str = "开放获取状态未知"
+    pdf_url: str | None = None
+    pdf_source: str | None = None
+    pdf_version: str | None = None
+    pdf_version_label: str | None = None
+    license: str | None = None
     sources: list[str] = Field(default_factory=list)
     landing_page_url: str | None = None
     pubmed_url: str | None = None
+    result_state: str = "no_free_fulltext"
+    result_state_label: str = "C · 有论文信息，暂未找到免费全文"
 
 
 class MultiSearchResponse(BaseModel):
@@ -131,3 +143,5 @@ class MultiSearchResponse(BaseModel):
     total_pages: int
     results: list[PaperSearchItem] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
+    result_state: str | None = None
+    result_state_label: str | None = None
