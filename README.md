@@ -112,7 +112,7 @@ $env:SESSION_COOKIE_SECURE = "false"
 | `REDIS_URL` | 第四阶段 Redis 连接串（Railway 使用 `${{redis.REDIS_PASSWORD}}` 与 `${{redis.RAILWAY_PRIVATE_DOMAIN}}` 引用变量）；留空或连接失败自动降级进程内缓存 |
 | `DB_POOL_SIZE` / `DB_MAX_OVERFLOW` / `DB_POOL_TIMEOUT_SECONDS` / `DB_CONNECT_TIMEOUT_SECONDS` | SQLAlchemy 连接池与超时配置（默认 5 / 5 / 10 / 5） |
 | `CACHE_TTL_*_SECONDS` | 第四阶段缓存 TTL：DOI 7 天、标题/作者检索 12 小时、作者详情/引文/PDF 有效结果 24 小时、PDF 失效 1 小时、来源状态 5 分钟 |
-| `AUTH_RATE_LIMIT_PER_MINUTE` / `SESSION_TTL_SECONDS` | 登录注册限流（默认 10 次/分钟）与会话有效期（默认 7 天） |
+| `AUTH_RATE_LIMIT_PER_MINUTE` / `LIBRARY_RATE_LIMIT_PER_MINUTE` / `SESSION_TTL_SECONDS` | 登录注册限流（默认 10 次/分钟）、个人文献接口限流（默认 120 次/分钟）与会话有效期（默认 7 天） |
 | `SESSION_COOKIE_SECURE` | 生产环境默认 `true`（仅 HTTPS 发送 Cookie）；本地 HTTP 调试可设 `false` |
 
 ## API

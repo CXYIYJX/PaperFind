@@ -68,7 +68,7 @@ async def list_favorites(
 ) -> dict:
     user = await require_user(request)
     deps = get_deps(request)
-    await enforce_rate_limit(deps.search_limiter, request)
+    await enforce_rate_limit(deps.library_limiter, request)
     if reading_status and reading_status not in {"unread", "reading", "read", "key"}:
         raise InvalidSearchQueryError("阅读状态仅支持 unread / reading / read / key。")
     items = await run_in_threadpool(
@@ -92,7 +92,7 @@ async def favorite_dois(request: Request) -> dict:
 async def add_favorite(request: Request, payload: FavoriteCreateRequest) -> dict:
     user = await require_user(request)
     deps = get_deps(request)
-    await enforce_rate_limit(deps.search_limiter, request)
+    await enforce_rate_limit(deps.library_limiter, request)
     try:
         favorite = await deps.library.add_favorite(
             user["id"],
@@ -109,7 +109,7 @@ async def add_favorite(request: Request, payload: FavoriteCreateRequest) -> dict
 async def update_favorite(request: Request, favorite_id: int, payload: FavoriteUpdateRequest) -> dict:
     user = await require_user(request)
     deps = get_deps(request)
-    await enforce_rate_limit(deps.search_limiter, request)
+    await enforce_rate_limit(deps.library_limiter, request)
     fields = payload.model_fields_set
     collection_id: Any = payload.collection_id if "collection_id" in fields else "__unset__"
     try:
@@ -127,7 +127,7 @@ async def update_favorite(request: Request, favorite_id: int, payload: FavoriteU
 async def delete_favorite(request: Request, favorite_id: int) -> dict:
     user = await require_user(request)
     deps = get_deps(request)
-    await enforce_rate_limit(deps.search_limiter, request)
+    await enforce_rate_limit(deps.library_limiter, request)
     ok = await run_in_threadpool(deps.persistence.delete_favorite_sync, user["id"], favorite_id)
     if not ok:
         raise ResourceNotFoundError("收藏不存在，或无权删除该收藏。")
@@ -146,7 +146,7 @@ async def list_collections(request: Request) -> dict:
 async def create_collection(request: Request, payload: CollectionCreateRequest) -> dict:
     user = await require_user(request)
     deps = get_deps(request)
-    await enforce_rate_limit(deps.search_limiter, request)
+    await enforce_rate_limit(deps.library_limiter, request)
     try:
         collection = await run_in_threadpool(
             deps.persistence.create_collection_sync, user["id"], payload.name, payload.description
@@ -162,7 +162,7 @@ async def create_collection(request: Request, payload: CollectionCreateRequest) 
 async def update_collection(request: Request, collection_id: int, payload: CollectionUpdateRequest) -> dict:
     user = await require_user(request)
     deps = get_deps(request)
-    await enforce_rate_limit(deps.search_limiter, request)
+    await enforce_rate_limit(deps.library_limiter, request)
     fields = payload.model_fields_set
     name = payload.name if "name" in fields else None
     description = payload.description if "description" in fields else None
@@ -181,7 +181,7 @@ async def update_collection(request: Request, collection_id: int, payload: Colle
 async def delete_collection(request: Request, collection_id: int) -> dict:
     user = await require_user(request)
     deps = get_deps(request)
-    await enforce_rate_limit(deps.search_limiter, request)
+    await enforce_rate_limit(deps.library_limiter, request)
     ok = await run_in_threadpool(deps.persistence.delete_collection_sync, user["id"], collection_id)
     if not ok:
         raise ResourceNotFoundError("分类不存在，或无权删除该分类。")
@@ -200,7 +200,7 @@ async def list_notes(request: Request) -> dict:
 async def save_note(request: Request, payload: NoteCreateRequest) -> dict:
     user = await require_user(request)
     deps = get_deps(request)
-    await enforce_rate_limit(deps.search_limiter, request)
+    await enforce_rate_limit(deps.library_limiter, request)
     try:
         return await deps.library.upsert_note(user["id"], payload.doi, payload.content)
     except ValueError as exc:
@@ -211,7 +211,7 @@ async def save_note(request: Request, payload: NoteCreateRequest) -> dict:
 async def update_note(request: Request, note_id: int, payload: NoteUpdateRequest) -> dict:
     user = await require_user(request)
     deps = get_deps(request)
-    await enforce_rate_limit(deps.search_limiter, request)
+    await enforce_rate_limit(deps.library_limiter, request)
     try:
         note = await run_in_threadpool(deps.persistence.update_note_sync, user["id"], note_id, payload.content)
     except ValueError as exc:
@@ -225,7 +225,7 @@ async def update_note(request: Request, note_id: int, payload: NoteUpdateRequest
 async def delete_note(request: Request, note_id: int) -> dict:
     user = await require_user(request)
     deps = get_deps(request)
-    await enforce_rate_limit(deps.search_limiter, request)
+    await enforce_rate_limit(deps.library_limiter, request)
     ok = await run_in_threadpool(deps.persistence.delete_note_sync, user["id"], note_id)
     if not ok:
         raise ResourceNotFoundError("笔记不存在，或无权删除该笔记。")
@@ -262,7 +262,7 @@ async def delete_history_item(request: Request, history_id: int) -> dict:
 async def import_dois(request: Request, payload: ImportRequest) -> dict:
     user = await require_user(request)
     deps = get_deps(request)
-    await enforce_rate_limit(deps.search_limiter, request)
+    await enforce_rate_limit(deps.library_limiter, request)
     try:
         results = await deps.library.import_dois(
             user["id"],
@@ -284,7 +284,7 @@ async def export_favorites(
 ) -> Response:
     user = await require_user(request)
     deps = get_deps(request)
-    await enforce_rate_limit(deps.search_limiter, request)
+    await enforce_rate_limit(deps.library_limiter, request)
     try:
         text, media_type, filename = await deps.library.export_favorites(
             user["id"], fmt=format, collection_id=collection_id

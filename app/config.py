@@ -79,6 +79,7 @@ class Settings:
     cache_ttl_pdf_invalid_seconds: int = 3600
     cache_ttl_source_status_seconds: int = 300
     auth_rate_limit_per_minute: int = 10
+    library_rate_limit_per_minute: int = 120
     session_ttl_seconds: int = 7 * 24 * 3600
     session_cookie_secure: bool | None = None
     login_max_failed_attempts: int = 10
@@ -151,6 +152,7 @@ class Settings:
             cache_ttl_pdf_invalid_seconds=max(30, _int_env("CACHE_TTL_PDF_INVALID_SECONDS", 3600)),
             cache_ttl_source_status_seconds=max(30, _int_env("CACHE_TTL_SOURCE_STATUS_SECONDS", 300)),
             auth_rate_limit_per_minute=max(1, _int_env("AUTH_RATE_LIMIT_PER_MINUTE", 10)),
+            library_rate_limit_per_minute=max(10, _int_env("LIBRARY_RATE_LIMIT_PER_MINUTE", 120)),
             session_ttl_seconds=max(300, _int_env("SESSION_TTL_SECONDS", 7 * 24 * 3600)),
             session_cookie_secure=(
                 _bool_env("SESSION_COOKIE_SECURE", True)

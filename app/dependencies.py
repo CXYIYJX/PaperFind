@@ -54,6 +54,7 @@ class AppDependencies:
     search_limiter: SlidingWindowRateLimiter
     pdf_limiter: SlidingWindowRateLimiter
     auth_limiter: SlidingWindowRateLimiter
+    library_limiter: SlidingWindowRateLimiter
 
 
 def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: object | None = None) -> AppDependencies:
@@ -145,4 +146,5 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         search_limiter=SlidingWindowRateLimiter(settings.rate_limit_per_minute),
         pdf_limiter=SlidingWindowRateLimiter(settings.pdf_rate_limit_per_minute),
         auth_limiter=SlidingWindowRateLimiter(settings.auth_rate_limit_per_minute),
+        library_limiter=SlidingWindowRateLimiter(settings.library_rate_limit_per_minute),
     )
