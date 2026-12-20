@@ -38,9 +38,19 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
+    url = _database_url()
     section = config.get_section(config.config_ini_section, {})
-    section["sqlalchemy.url"] = _database_url()
-    connectable = engine_from_config(section, prefix="sqlalchemy.", poolclass=pool.NullPool)
+    section["sqlalchemy.url"] = url
+    extra: dict[str, object] = {}
+    if url.startswith("postgresql"):
+        settings = Settings.from_env()
+        extra["connect_args"] = {"connect_timeout": max(1, int(settings.db_connect_timeout_seconds))}
+    connectable = engine_from_config(
+        section,
+        prefix="sqlalchemy.",
+        poolclass=pool.NullPool,
+        **extra,
+    )
     with connectable.connect() as connection:
         is_sqlite = connection.dialect.name == "sqlite"
         context.configure(
