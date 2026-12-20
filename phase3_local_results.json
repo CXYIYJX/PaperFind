@@ -2,7 +2,7 @@
   "label": "local",
   "environment": "本地",
   "base_url": "http://127.0.0.1:8765",
-  "tested_at": "2026-12-20T15:29:17+00:00",
+  "tested_at": "2026-12-20T15:34:25+00:00",
   "summary": {
     "total": 20,
     "passed": 20,
@@ -22,7 +22,7 @@
       },
       "expected_status": 200,
       "http_status": 200,
-      "duration_ms": 15186,
+      "duration_ms": 5041,
       "passed": true,
       "failure_reason": null,
       "result_summary": {
@@ -42,7 +42,7 @@
       },
       "expected_status": 200,
       "http_status": 200,
-      "duration_ms": 23762,
+      "duration_ms": 22968,
       "passed": true,
       "failure_reason": null,
       "result_summary": {
@@ -57,7 +57,7 @@
       "input": null,
       "expected_status": 200,
       "http_status": 200,
-      "duration_ms": 22,
+      "duration_ms": 15,
       "passed": true,
       "failure_reason": null,
       "result_summary": {
@@ -74,7 +74,7 @@
       },
       "expected_status": 200,
       "http_status": 200,
-      "duration_ms": 1167,
+      "duration_ms": 1142,
       "passed": true,
       "failure_reason": null,
       "result_summary": {
@@ -114,7 +114,7 @@
       },
       "expected_status": 200,
       "http_status": 200,
-      "duration_ms": 524,
+      "duration_ms": 526,
       "passed": true,
       "failure_reason": null,
       "result_summary": {
@@ -144,7 +144,7 @@
       },
       "expected_status": 200,
       "http_status": 200,
-      "duration_ms": 1173,
+      "duration_ms": 1255,
       "passed": true,
       "failure_reason": null,
       "result_summary": {
@@ -179,7 +179,7 @@
       },
       "expected_status": 200,
       "http_status": 200,
-      "duration_ms": 1125,
+      "duration_ms": 1276,
       "passed": true,
       "failure_reason": null,
       "result_summary": {
@@ -215,7 +215,7 @@
       "input": null,
       "expected_status": 200,
       "http_status": 200,
-      "duration_ms": 1695,
+      "duration_ms": 1582,
       "passed": true,
       "failure_reason": null,
       "result_summary": {
@@ -240,7 +240,7 @@
       "input": null,
       "expected_status": 200,
       "http_status": 200,
-      "duration_ms": 2620,
+      "duration_ms": 3103,
       "passed": true,
       "failure_reason": null,
       "result_summary": {
@@ -262,7 +262,7 @@
       "input": null,
       "expected_status": 404,
       "http_status": 404,
-      "duration_ms": 435,
+      "duration_ms": 439,
       "passed": true,
       "failure_reason": null,
       "result_summary": {
@@ -280,7 +280,7 @@
       },
       "expected_status": 200,
       "http_status": 200,
-      "duration_ms": 1973,
+      "duration_ms": 1991,
       "passed": true,
       "failure_reason": null,
       "result_summary": {
@@ -327,7 +327,7 @@
       },
       "expected_status": 200,
       "http_status": 200,
-      "duration_ms": 1293,
+      "duration_ms": 1381,
       "passed": true,
       "failure_reason": null,
       "result_summary": {
@@ -378,7 +378,7 @@
       },
       "expected_status": 404,
       "http_status": 404,
-      "duration_ms": 494,
+      "duration_ms": 455,
       "passed": true,
       "failure_reason": null,
       "result_summary": {
@@ -415,7 +415,7 @@
       "passed": true,
       "detail": {
         "cards": 7,
-        "summary": "共找到 7 条作者候选（第 1 / 1 页）\n姓名：Geoffrey Hinton\n数据更新时间：2026/12/20 23:28:37\nOpenAlex Authors API\nORCID 公共检索 API",
+        "summary": "共找到 7 条作者候选（第 1 / 1 页）\n姓名：Geoffrey Hinton\n数据更新时间：2026/12/20 23:33:41\nOpenAlex Authors API\nORCID 公共检索 API",
         "has_orcid_only_card": true
       },
       "screenshot": "phase3_evidence\\local_authors.png"

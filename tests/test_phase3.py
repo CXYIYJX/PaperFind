@@ -443,6 +443,46 @@ def test_author_search_survives_openalex_timeout_and_keeps_orcid_results(tmp_pat
         assert data["warnings"]
 
 
+def test_phase3_services_cache_repeated_requests(tmp_path: Path) -> None:
+    calls: list[str] = []
+
+    def author_handler(request: httpx.Request) -> httpx.Response:
+        calls.append(f"{request.url.host}{request.url.path}")
+        host = (request.url.host or "").lower()
+        if host == "api.openalex.org" and request.url.path == "/authors":
+            return json_response({"results": [OA_AUTHOR_1], "meta": {"count": 1}})
+        if host == "pub.orcid.org" and "expanded-search" in request.url.path:
+            return json_response({"expanded-result": [], "num-found": 0})
+        return httpx.Response(404)
+
+    with _client(tmp_path, author_handler) as client:
+        first = client.get("/api/authors/search", params={"q": "Geoffrey Hinton"})
+        assert first.status_code == 200
+        count_after_first = len(calls)
+        assert count_after_first >= 2
+        second = client.get("/api/authors/search", params={"q": "Geoffrey Hinton"})
+        assert second.status_code == 200
+        assert len(calls) == count_after_first
+        assert second.json()["total"] == first.json()["total"]
+
+    citation_calls: list[str] = []
+    base_handler = _citation_handler()
+
+    def citation_handler(request: httpx.Request) -> httpx.Response:
+        citation_calls.append(str(request.url))
+        return base_handler(request)
+
+    with _client(tmp_path, citation_handler) as client:
+        first = client.get("/api/citations/paper", params={"doi": "10.1145/3065386", "page_size": 5})
+        assert first.status_code == 200
+        count_after_first = len(citation_calls)
+        assert count_after_first >= 5
+        second = client.get("/api/citations/paper", params={"doi": "10.1145/3065386", "page_size": 5})
+        assert second.status_code == 200
+        assert len(citation_calls) == count_after_first
+        assert second.json()["cited_by_total"] == first.json()["cited_by_total"]
+
+
 def test_phase3_pages_render_and_new_nav_links_exist(tmp_path: Path) -> None:
     with _client(tmp_path, lambda request: httpx.Response(404)) as client:
         for path, expected in [

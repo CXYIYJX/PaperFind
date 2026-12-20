@@ -12,6 +12,11 @@
 
 ## 核心功能
 
+- 作者检索页面 `/authors`（第三阶段）：支持作者姓名、ORCID、所属机构、研究领域检索；优先调用 OpenAlex Authors API 与 ORCID 公共检索 API；按 OpenAlex Author ID / ORCID 区分作者，**不按姓名合并同名作者**；ORCID-only 记录单独展示并标注风险；响应包含同名作者消歧说明、覆盖说明与逐来源状态。
+- 作者详情页 `/authors/{OpenAlex ID 或 ORCID}`（第三阶段）：展示姓名、ORCID、所属机构、研究领域、关键词、公开主页、论文数、被引次数（标注来源）、h-index/i10-index、代表论文（前 20 篇）、共同作者（前 20 位，基于作品作者列表聚合）与数据更新时间；缺失字段明确显示“暂无数据”，不伪造。
+- 引文检索页面 `/citations`（第三阶段）：输入 DOI 查看论文元数据、OpenAlex 与 Crossref 分别统计的被引次数与更新时间（口径不同、不可相加）、参考文献（OpenAlex 最多解析 20 条 + Crossref 最多解析 30 条，分来源展示）、被引论文（分页 + 年份筛选）、相似论文（OpenAlex related_works，最多 10 条）、共同作者、引用趋势（OpenAlex 按发表年份分组）与基于真实节点/边的引文关系图；同时展示逐来源状态与数据口径说明。
+- 论文关系入口：DOI 检索结果页与多方式/高级检索结果卡片中的作者名在存在 OpenAlex ID / ORCID 时直接跳转作者详情，否则跳转作者姓名检索；DOI 结果页提供“引文网络 / 参考文献 / 被引论文 / 相似论文”快捷入口。
+- 数据库设计增量：`database/phase3_schema.sql` 提供 PostgreSQL 的 `papers / authors / author_affiliations / paper_authors / "references" / citations / paper_citation_metrics / search_history` 等 DDL；`authors.display_name` 不设唯一约束，要求每位作者至少具备可验证的 OpenAlex ID 或 ORCID，支持同名作者消歧。当前 Railway 实例仍以实时 API 无状态运行，尚未接入 PostgreSQL/Redis 持久化。
 - 多种检索方式：支持 DOI、论文标题（完整/部分匹配）、多个关键词、作者姓名、PMID、arXiv ID（支持 `1706.03762`、`arXiv:1706.03762` 与 arxiv.org 链接）。
 - 高级检索页面 `/advanced`：支持动态多个检索条件（主题、篇名、关键词、作者、第一作者、通讯作者、作者单位、摘要、期刊名称、DOI），条件支持 AND / OR / NOT 与包含/精确/模糊匹配；支持年份、作者、期刊、机构、学科、文献类型、中英文、开放获取状态、可验证 PDF 筛选；支持相关度/发表时间/被引次数排序、分页、每页数量选择、二次检索、批量选择与 BibTeX / RIS / GB/T 7714 导出。
 - 来源与覆盖透明：高级检索响应返回逐来源诊断（启用、配置、响应状态、抓取/命中数量、耗时、错误、跳过原因）；候选总数明确标注为有限候选集结果，不是全球数据库全部命中数。被跳过来源命中为 null，不计为零命中。
@@ -31,7 +36,7 @@
 
 ## 技术栈
 
-Python 3.13 · FastAPI · Jinja2 · 原生 HTML / CSS / JavaScript · Crossref API · OpenAlex API · Unpaywall API · Europe PMC API · PubMed Central API · DOAJ API · CORE API · arXiv API · bioRxiv / medRxiv API · pytest
+Python 3.13 · FastAPI · Jinja2 · 原生 HTML / CSS / JavaScript · Crossref API · OpenAlex API · ORCID 公共 API · Unpaywall API · Europe PMC API · PubMed Central API · DOAJ API · CORE API · arXiv API · bioRxiv / medRxiv API · pytest · Playwright
 
 ## 本地运行
 
@@ -59,6 +64,19 @@ Copy-Item .env.example .env
 
 测试使用 `httpx.MockTransport` 模拟外部数据源与 PDF 站点，不依赖外部网络。
 
+第三阶段真实 API + Playwright 测试脚本（本地与线上分开记录）：
+
+```powershell
+# 先启动本地服务（另一个终端）
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8765
+# 本地真实测试
+.\.venv\Scripts\python.exe tests\phase3_quality.py --base-url http://127.0.0.1:8765 --label local --output phase3_local_results.json
+# 线上真实测试
+.\.venv\Scripts\python.exe tests\phase3_quality.py --base-url https://paperfind-production.up.railway.app --label online --output phase3_online_results.json
+```
+
+最新结果：`115 passed`（本地单元测试）；本地质量测试 20/20；线上质量测试 20/20。完整报告见 `phase3_test_report.md` 与 `phase3_local_results.json` / `phase3_online_results.json`。
+
 ## 环境变量
 
 | 变量 | 说明 |
@@ -82,7 +100,13 @@ Copy-Item .env.example .env
 | --- | --- |
 | `GET /` | 网站首页与检索界面（支持 `/?doi=...` 深链） |
 | `GET /advanced` | 独立高级检索页面 |
+| `GET /authors` | 独立作者检索页面（姓名 / ORCID / 机构 / 研究领域） |
+| `GET /authors/{author_id}` | 作者详情页面（支持 OpenAlex Author ID 或 ORCID） |
+| `GET /citations` | 引文检索页面（支持 `?doi=...&tab=references|cited_by|similar|coauthors|graph`） |
 | `GET /health` | 健康检查 |
+| `GET /api/authors/search?q=&orcid=&affiliation=&field=&page=1&page_size=10` | 作者检索：OpenAlex Authors + ORCID 公共检索；按 ID/ORCID 区分同名作者；`page_size` 1–25 |
+| `GET /api/authors/{author_id}` | 作者详情：支持 `A...` 或 ORCID；返回机构、领域、论文、共同作者、被引与来源状态；无效标识 400，不存在 404 `author_not_found` |
+| `GET /api/citations/paper?doi=...&year_from=&year_to=&page=1&page_size=10` | 引文网络：OpenAlex + Crossref 分来源引用计数、参考文献、被引论文分页/年份筛选、相似论文、共同作者、趋势与真实关系图；无效 DOI 400，不存在 404 `doi_not_found` |
 | `GET /api/search?doi=...` | 检索论文信息与免费全文 |
 | `GET /api/search/multi?mode=...&q=...&page=1&page_size=10` | 多方式检索：`title` / `keywords` / `author` / `pmid` / `arxiv`，返回分页结果列表与结果状态 |
 | `POST /api/search/advanced` | 高级检索：动态条件 AND/OR/NOT、真实筛选、排序、分页、二次检索与来源诊断 |
@@ -121,6 +145,8 @@ PaperFind/
 │  │  ├─ pubmed.py             # NCBI PubMed E-utilities（PMID / 医学文献）
 │  │  ├─ arxiv.py              # arXiv 官方 API（arXiv ID / 标题 / 关键词 / 作者）
 │  │  ├─ advanced_search.py    # 高级检索：布尔条件、筛选、排序、PDF 筛选、来源诊断
+│  │  ├─ author_service.py     # 第三阶段：OpenAlex + ORCID 作者检索、消歧、作者详情
+│  │  ├─ citation_service.py   # 第三阶段：OpenAlex + Crossref 引文网络、分来源计数、真实关系图
 │  │  ├─ search_service.py     # DOI 单篇检索流程编排
 │  │  ├─ multi_search.py       # 标题/关键词/作者/PMID/arXiv 多方式检索、合并去重、分页
 │  │  ├─ stats.py              # 命中率统计
@@ -133,12 +159,29 @@ PaperFind/
 │  │     └─ unpaywall_source.py
 │  ├─ templates/
 │  │  ├─ base.html
-│  │  └─ index.html
+│  │  ├─ index.html
+│  │  ├─ advanced.html
+│  │  ├─ authors.html          # 第三阶段作者检索页
+│  │  ├─ author_detail.html    # 第三阶段作者详情页
+│  │  └─ citations.html        # 第三阶段引文检索页
 │  └─ static/
 │     ├─ favicon.svg
 │     ├─ css/style.css
-│     └─ js/main.js
+│     ├─ css/phase3.css        # 第三阶段样式
+│     └─ js/
+│        ├─ main.js
+│        ├─ advanced.js
+│        ├─ authors.js
+│        ├─ author_detail.js
+│        └─ citations.js
+├─ database/
+│  └─ phase3_schema.sql        # 第三阶段 PostgreSQL 增量 DDL（作者/论文作者/机构/参考文献/引文）
 ├─ tests/
+├─ phase3_local_results.json   # 本地真实 API + Playwright 结果
+├─ phase3_online_results.json  # 线上真实 API + Playwright 结果
+├─ phase3_evidence/            # 截图证据
+├─ phase3_test_report.md       # 第三阶段真实测试报告
+├─ PHASE3_PLAN.md              # 第三阶段开发计划与完成状态
 ├─ data/                       # 本地统计文件（不提交）
 ├─ .env.example
 ├─ .gitignore
