@@ -118,7 +118,17 @@
 
 说明：上表 `hits=10, sets=0` 是线上测试执行时的实际返回；`hits/sets` 是每个 Web 进程启动后的进程内计数，本次运行主要命中了此前部署/重启期间已写入 Redis 的缓存键，因此 `sets=0` 而 `hits=10`；`deploymentRestart` 后 Redis 仍显示 `connected=true`、`backend=redis`。`/health` 保持原有响应 `{"status":"ok","service":"paperfind","version":"1.0.0"}`，未破坏既有健康检查格式。
 
-### 2.3 线上真实 API + Playwright 测试结果
+### 2.3 最终部署后的 Redis 写入/缓存命中补充验证
+
+在文档提交部署完成后（线上最新部署 `9a2bc9b0-3d33-476a-a0ef-a2d2affceef3`，commit `3f92e56`，业务代码与 `49fb219` 一致），使用一个全新的标题检索查询连续请求两次 `/api/search/multi?mode=title&page=1&page_size=1`：
+
+- 第一次请求：HTTP 200（未命中缓存，写入 Redis，`sets=1`、`misses=1`）；
+- 第二次相同请求：HTTP 200（命中 Redis 缓存，`hits=1`）；
+- `GET /api/system/status` 返回：`backend=redis`、`connected=true`、`hits=1`、`misses=1`、`sets=1`、`errors=0`。
+
+该补充验证证明当前线上服务能够向带密码的真实 Railway Redis 写入缓存并命中。
+
+### 2.4 线上真实 API + Playwright 测试结果
 
 命令：
 
@@ -154,7 +164,7 @@
 | --- | --- | --- |
 | 原有前三阶段功能全部正常 | 115 项既有测试通过；本地真实 DOI/标题/高级/作者/引文/PDF 全通过 | 线上全部通过 |
 | PostgreSQL 真正接入并保存数据 | SQLite 替代验证模型/迁移/持久化；`/api/system/status` 显示 sqlite 已连接 | 真实 Railway PostgreSQL 已连接，迁移 `0001_phase4`，重启后数据保留 |
-| Redis 真正接入并缓存 | fakeredis 单元测试 + 本地无 Redis 降级验证 | 真实 Railway Redis `backend=redis`，`hits=10`、`errors=0` |
+| Redis 真正接入并缓存 | fakeredis 单元测试 + 本地无 Redis 降级验证 | 真实 Railway Redis `backend=redis`、`connected=true`、`errors=0`；最终部署后补测首次请求 `sets=1`、相同请求 `hits=1`、`misses=1` |
 | Railway 重启后收藏和笔记仍存在 | 本地未模拟 Railway 重启（以 SQLite 持久化测试、浏览器刷新与重新登录验证数据持久化） | `deploymentRestart` 后重新登录，收藏/笔记/分类全部保留 |
 | 用户数据隔离 | 单元测试 + 本地 API 隔离 9 项通过 | 线上隔离 9 项通过 |
 | PDF 验证支持分页和按需检查 | 25 条候选第 22 条 PDF 可被 `has_pdf` 验证；`/api/fulltext/check` A/C 状态 | 线上 OA 状态 A、闭源状态 C；HTML 错误页识别单元测试通过 |
