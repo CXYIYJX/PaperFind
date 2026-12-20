@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}作者详情 · PaperFind{% endblock %}
+
+{% block content %}
+<section class="p3-hero">
+  <div class="container">
+    <div class="eyebrow p3-hero__eyebrow">
+      <span class="eyebrow__line" aria-hidden="true"></span>
+      AUTHOR PROFILE
+    </div>
+    <h1 class="p3-hero__title">作者详情</h1>
+    <p class="p3-hero__lead">
+      查看作者的 ORCID、所属机构、研究领域、代表论文、共同作者与被引情况。所有数据均来自 OpenAlex 与 ORCID 公开记录；
+      缺失的数据会明确显示“暂无数据”，不会生成虚假信息。
+    </p>
+  </div>
+</section>
+
+<section class="container p3-shell" id="author-detail-app" data-author-id="{{ author_id }}" aria-label="作者详情工作区">
+  <p class="p3-note" style="margin-bottom: 12px;"><a href="/authors" style="color:#1e5b50;">← 返回作者检索</a></p>
+  <div id="author-detail-loading" class="p3-loading">
+    <span class="p3-loading__dot" aria-hidden="true"></span>
+    <span>正在读取作者公开档案、论文与合作者信息…</span>
+  </div>
+  <p id="author-detail-error" class="p3-error" role="alert" hidden></p>
+  <div id="author-detail-root" hidden></div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/author_detail.js?v={{ app_version|default('1.0.0') }}" defer></script>
+{% endblock %}

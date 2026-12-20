@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}引文检索 · PaperFind{% endblock %}
+
+{% block content %}
+<section class="p3-hero">
+  <div class="container">
+    <div class="eyebrow p3-hero__eyebrow">
+      <span class="eyebrow__line" aria-hidden="true"></span>
+      CITATION NETWORK
+    </div>
+    <h1 class="p3-hero__title">引文检索</h1>
+    <p class="p3-hero__lead">
+      输入论文 DOI，查看参考文献、被引论文、相似论文、共同作者与真实引用关系图。数据来自 OpenAlex 与 Crossref；
+      两个来源的引用次数口径不同，系统会分别展示，不会混在一起相加。
+    </p>
+  </div>
+</section>
+
+<section class="container p3-shell" id="citations-app" aria-label="引文检索工作区">
+  <div class="p3-panel">
+    <h2 class="p3-panel__title">按 DOI 查询引文网络</h2>
+    <p class="p3-panel__desc">适用于已发表且被 OpenAlex 或 Crossref 收录的论文。可按发表年份筛选被引论文与引用趋势。</p>
+    <form id="citation-form" class="p3-form" autocomplete="off">
+      <div class="p3-form-grid p3-form-grid--citations">
+        <label class="p3-field">论文 DOI
+          <input id="citation-doi" name="doi" type="text" maxlength="200" placeholder="例如 10.1145/3065386" required>
+        </label>
+        <label class="p3-field">起始年份（可选）
+          <input id="citation-year-from" name="year_from" type="number" min="1400" max="2200" placeholder="例如 2020">
+        </label>
+        <label class="p3-field">结束年份（可选）
+          <input id="citation-year-to" name="year_to" type="number" min="1400" max="2200" placeholder="例如 2026">
+        </label>
+        <label class="p3-field">被引论文每页
+          <select id="citation-page-size" name="page_size">
+            <option value="5">5 条</option>
+            <option value="10" selected>10 条</option>
+            <option value="20">20 条</option>
+          </select>
+        </label>
+      </div>
+      <div class="p3-actions">
+        <button id="citation-search-btn" type="submit" class="btn btn--primary">查询引文网络</button>
+        <button id="citation-reset-btn" type="button" class="btn btn--ghost">重置</button>
+        <span class="p3-note">引用次数按 OpenAlex / Crossref 分来源标注；不绕过付费墙，不伪造引用数据。</span>
+      </div>
+      <p id="citation-error" class="p3-error" role="alert" hidden></p>
+    </form>
+  </div>
+
+  <div id="citation-loading" class="p3-loading" hidden>
+    <span class="p3-loading__dot" aria-hidden="true"></span>
+    <span>正在并发查询 OpenAlex 与 Crossref 的引文关系…</span>
+  </div>
+
+  <div id="citation-results-panel" class="p3-panel" hidden>
+    <div id="citation-summary" class="cite-summary" aria-live="polite"></div>
+    <div id="citation-warnings"></div>
+    <div id="citation-tabs" class="cite-tabs" role="tablist" aria-label="引文内容切换"></div>
+    <div id="citation-tab-panel" role="tabpanel"></div>
+    <details class="p3-source-details" id="citation-source-details">
+      <summary>数据源状态、更新时间与口径说明</summary>
+      <div id="citation-statuses" class="p3-status-list"></div>
+      <p id="citation-source-note" class="cite-source-note"></p>
+    </details>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/citations.js?v={{ app_version|default('1.0.0') }}" defer></script>
+{% endblock %}

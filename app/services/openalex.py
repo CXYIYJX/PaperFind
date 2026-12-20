@@ -49,9 +49,14 @@ def _extract_authors(work: dict[str, Any]) -> list[Author]:
         if not isinstance(authorship, dict):
             continue
         author = authorship.get("author")
-        name = _clean(author.get("display_name")) if isinstance(author, dict) else None
+        author_data = author if isinstance(author, dict) else {}
+        name = _clean(author_data.get("display_name"))
         if not name:
             continue
+        author_id = _clean(author_data.get("id"))
+        openalex_id = author_id.rsplit("/", 1)[-1] if author_id else None
+        raw_orcid = _clean(author_data.get("orcid"))
+        orcid = raw_orcid.replace("https://orcid.org/", "").replace("http://orcid.org/", "") if raw_orcid else None
 
         affiliation: str | None = None
         institutions = authorship.get("institutions")
@@ -69,7 +74,7 @@ def _extract_authors(work: dict[str, Any]) -> list[Author]:
                     if affiliation:
                         break
 
-        authors.append(Author(name=name, affiliation=affiliation))
+        authors.append(Author(name=name, affiliation=affiliation, openalex_id=openalex_id, orcid=orcid))
     return authors
 
 

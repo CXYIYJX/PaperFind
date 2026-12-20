@@ -38,3 +38,30 @@ async def advanced(request: Request) -> HTMLResponse:
             "app_version": "1.0.0",
         },
     )
+
+
+@router.get("/authors", response_class=HTMLResponse, include_in_schema=False)
+async def authors_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="authors.html",
+        context={"app_version": "1.0.0"},
+    )
+
+
+@router.get("/authors/{author_id:path}", response_class=HTMLResponse, include_in_schema=False)
+async def author_detail_page(request: Request, author_id: str) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="author_detail.html",
+        context={"author_id": author_id, "app_version": "1.0.0"},
+    )
+
+
+@router.get("/citations", response_class=HTMLResponse, include_in_schema=False)
+async def citations_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="citations.html",
+        context={"app_version": "1.0.0"},
+    )

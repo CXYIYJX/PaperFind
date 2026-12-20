@@ -1,0 +1,502 @@
+{
+  "label": "local",
+  "environment": "本地",
+  "base_url": "http://127.0.0.1:8765",
+  "tested_at": "2026-12-20T15:29:17+00:00",
+  "summary": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "api_total": 14,
+    "api_passed": 14,
+    "browser_total": 6,
+    "browser_passed": 6
+  },
+  "api_cases": [
+    {
+      "name": "old_doi_search",
+      "method": "GET",
+      "path": "/api/search",
+      "input": {
+        "doi": "10.1371/journal.pone.0261234"
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 15186,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "title": "Expanding the utility of the ROX index among patients with acute hypoxemic respiratory failure",
+        "pdf_count": 2
+      }
+    },
+    {
+      "name": "old_title_multi_search",
+      "method": "GET",
+      "path": "/api/search/multi",
+      "input": {
+        "mode": "title",
+        "q": "webpage layout aesthetic evaluation",
+        "page": 1,
+        "page_size": 5
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 23762,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "total": 76,
+        "returned": 5
+      }
+    },
+    {
+      "name": "old_sources_status",
+      "method": "GET",
+      "path": "/api/sources/status",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 22,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "source_count": 11
+      }
+    },
+    {
+      "name": "author_search_name_same_name_disambiguation",
+      "method": "GET",
+      "path": "/api/authors/search",
+      "input": {
+        "q": "Geoffrey Hinton",
+        "page_size": 10
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 1167,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "total": 7,
+        "returned": 7,
+        "ids": [
+          "A5108093963",
+          "A5098035523",
+          "A5153609875",
+          "A5160214549",
+          "A5139521503",
+          "A5164357994",
+          "0000-0002-8063-7209"
+        ],
+        "openalex_ids": [
+          "A5108093963",
+          "A5098035523",
+          "A5153609875",
+          "A5160214549",
+          "A5139521503",
+          "A5164357994"
+        ],
+        "orcid_only_count_on_page": 1,
+        "statuses": {
+          "OpenAlex": "ok",
+          "ORCID": "ok"
+        }
+      }
+    },
+    {
+      "name": "author_search_orcid",
+      "method": "GET",
+      "path": "/api/authors/search",
+      "input": {
+        "orcid": "0000-0002-1992-2684",
+        "page_size": 5
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 524,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "total": 1,
+        "results": [
+          {
+            "id": "A5001226970",
+            "name": "Yann LeCun",
+            "openalex_id": "A5001226970",
+            "orcid": "0000-0002-1992-2684",
+            "sources": [
+              "OpenAlex",
+              "ORCID"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "author_search_affiliation",
+      "method": "GET",
+      "path": "/api/authors/search",
+      "input": {
+        "q": "Geoffrey Hinton",
+        "affiliation": "University of Toronto",
+        "page_size": 5
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 1173,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "total": 2,
+        "results": [
+          {
+            "name": "Geoffrey E. Hinton",
+            "openalex_id": "A5108093963",
+            "institutions": [
+              "University of Toronto",
+              "Gradient (United States)"
+            ]
+          },
+          {
+            "name": "Geoffrey Hinton",
+            "openalex_id": "A5153609875",
+            "institutions": [
+              "University of Toronto"
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "author_search_field",
+      "method": "GET",
+      "path": "/api/authors/search",
+      "input": {
+        "field": "Artificial Intelligence",
+        "page_size": 5
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 1125,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "total": 286471,
+        "returned": 5,
+        "first": [
+          [
+            "Viroj Wiwanitkit",
+            [
+              "SARS-CoV-2 and COVID-19 Research"
+            ]
+          ],
+          [
+            "Daniel Rueckert",
+            [
+              "Medical Image Segmentation Techniques"
+            ]
+          ],
+          [
+            "Wisit Cheungpasitporn",
+            [
+              "Artificial Intelligence in Healthcare and Education"
+            ]
+          ]
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "author_detail_openalex",
+      "method": "GET",
+      "path": "/api/authors/A5108093963",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 1695,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "name": "Geoffrey E. Hinton",
+        "openalex_id": "A5108093963",
+        "orcid": null,
+        "works_shown": 20,
+        "works_total": 412,
+        "coauthors": 20,
+        "h_index": 160,
+        "i10_index": 333,
+        "cited_by_count": 723113,
+        "cited_by_source": "OpenAlex",
+        "first_work": "Deep learning",
+        "warnings": []
+      }
+    },
+    {
+      "name": "author_detail_orcid",
+      "method": "GET",
+      "path": "/api/authors/0000-0002-1992-2684",
+      "input": null,
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 2620,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "name": "Yann LeCun",
+        "openalex_id": "A5001226970",
+        "orcid": "0000-0002-1992-2684",
+        "homepage_url": "http://yann.lecun.com",
+        "works_shown": 20,
+        "data_sources": [
+          "OpenAlex",
+          "ORCID"
+        ]
+      }
+    },
+    {
+      "name": "author_detail_not_found",
+      "method": "GET",
+      "path": "/api/authors/A999999999999",
+      "input": null,
+      "expected_status": 404,
+      "http_status": 404,
+      "duration_ms": 435,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "code": "author_not_found",
+        "message": "未查询到作者「A999999999999」。"
+      }
+    },
+    {
+      "name": "citation_graph_real_doi",
+      "method": "GET",
+      "path": "/api/citations/paper",
+      "input": {
+        "doi": "10.1145/3065386",
+        "page_size": 5
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 1973,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "title": "ImageNet classification with deep convolutional neural networks",
+        "openalex_id": "W2163605009",
+        "citation_counts": {
+          "OpenAlex": 95062,
+          "Crossref": 33615
+        },
+        "references_count_by_source": {
+          "OpenAlex": 20,
+          "Crossref": 32
+        },
+        "references_shown": 50,
+        "cited_by_total": 93165,
+        "cited_by_total_unfiltered": 95062,
+        "cited_by_shown": 5,
+        "similar": 9,
+        "coauthors": 3,
+        "trend_points": 23,
+        "graph_nodes": 19,
+        "graph_edges": 18,
+        "statuses": {
+          "OpenAlex": "ok",
+          "Crossref": "ok",
+          "OpenAlex References": "ok",
+          "OpenAlex Similar": "ok",
+          "OpenAlex Cited-by": "ok",
+          "OpenAlex Trend": "ok"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "name": "citation_graph_year_filter_page2",
+      "method": "GET",
+      "path": "/api/citations/paper",
+      "input": {
+        "doi": "10.1145/3065386",
+        "year_from": 2020,
+        "year_to": 2024,
+        "page": 2,
+        "page_size": 5
+      },
+      "expected_status": 200,
+      "http_status": 200,
+      "duration_ms": 1293,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "year_from": 2020,
+        "year_to": 2024,
+        "cited_by_page": 2,
+        "cited_by_total": 55439,
+        "cited_by_total_pages": 11088,
+        "page_item_years": [
+          2024,
+          2024,
+          2024,
+          2024,
+          2024
+        ],
+        "trend_years": [
+          2020,
+          2021,
+          2022,
+          2023,
+          2024
+        ]
+      }
+    },
+    {
+      "name": "citation_invalid_doi",
+      "method": "GET",
+      "path": "/api/citations/paper",
+      "input": {
+        "doi": "not-a-doi"
+      },
+      "expected_status": 400,
+      "http_status": 400,
+      "duration_ms": 3,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "code": "invalid_doi",
+        "message": "DOI 格式不正确。正确示例：10.1016/j.ins.2021.06.071，也可以粘贴 https://doi.org/10.1016/j.ins.2021.06.071。"
+      }
+    },
+    {
+      "name": "citation_unknown_doi",
+      "method": "GET",
+      "path": "/api/citations/paper",
+      "input": {
+        "doi": "10.1234/invalid-doi-999"
+      },
+      "expected_status": 404,
+      "http_status": 404,
+      "duration_ms": 494,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": {
+        "code": "doi_not_found",
+        "message": "未查询到 DOI「10.1234/invalid-doi-999」对应的论文。"
+      }
+    }
+  ],
+  "browser_cases": [
+    {
+      "name": "doi_page_relation_entries",
+      "passed": true,
+      "detail": {
+        "nav_links": [
+          "/",
+          "/#search",
+          "/advanced",
+          "/authors",
+          "/citations"
+        ],
+        "relation_links": [
+          "引文网络",
+          "参考文献",
+          "被引论文",
+          "相似论文",
+          "查找作者：Andrew Li"
+        ],
+        "linked_author_count": 0
+      },
+      "screenshot": "phase3_evidence\\local_doi_relations.png"
+    },
+    {
+      "name": "authors_search_page",
+      "passed": true,
+      "detail": {
+        "cards": 7,
+        "summary": "共找到 7 条作者候选（第 1 / 1 页）\n姓名：Geoffrey Hinton\n数据更新时间：2026/12/20 23:28:37\nOpenAlex Authors API\nORCID 公共检索 API",
+        "has_orcid_only_card": true
+      },
+      "screenshot": "phase3_evidence\\local_authors.png"
+    },
+    {
+      "name": "author_detail_page",
+      "passed": true,
+      "detail": {
+        "href": "/authors/A5108093963",
+        "name": "Geoffrey E. Hinton",
+        "works_shown": 20,
+        "coauthors_shown": 20,
+        "stats": [
+          "500",
+          "723113",
+          "160",
+          "333"
+        ]
+      },
+      "screenshot": "phase3_evidence\\local_author_detail.png"
+    },
+    {
+      "name": "citation_page_and_tabs",
+      "passed": true,
+      "detail": {
+        "title": "ImageNet classification with deep convolutional neural networks",
+        "count_cards": 2,
+        "tabs": [
+          "概览",
+          "参考文献(50)",
+          "被引论文(93165)",
+          "相似论文(9)",
+          "共同作者(3)",
+          "引文关系图"
+        ],
+        "tab_details": {
+          "references": {
+            "items": 50,
+            "empty": 0
+          },
+          "cited_by": {
+            "items": 10,
+            "empty": 0
+          },
+          "similar": {
+            "items": 9,
+            "empty": 0
+          },
+          "coauthors": {
+            "coauthor_cards": 3
+          },
+          "graph": {
+            "svg_nodes": 19,
+            "screenshot": "phase3_evidence\\local_citations_graph.png"
+          }
+        }
+      },
+      "screenshot": "phase3_evidence\\local_citations_graph.png"
+    },
+    {
+      "name": "citation_ui_year_filter",
+      "passed": true,
+      "detail": {
+        "banner": "当前筛选条件下 OpenAlex 匹配 55439 条被引论文（第 1 / 5544 页，每页 10 条）。\n\nOpenAlex 作品对象记录的被引次数为 95062 次（未筛选）；分页计数来自 filter=cites 查询的 meta.count，二者口径可能因索引更新或统计范围略有差异，不混用。\n\n年份筛选：2020 至 2024（按被引论文的发表年份）。"
+      },
+      "screenshot": null
+    },
+    {
+      "name": "advanced_page_regression",
+      "passed": true,
+      "detail": {
+        "conditions": 1,
+        "nav_links": 5
+      },
+      "screenshot": null
+    }
+  ],
+  "console_errors": [],
+  "warnings": [],
+  "limitations": [
+    "线上环境无法人为注入上游超时/500/429；“数据源超时隔离”由本地 pytest MockTransport 用例覆盖（test_phase3.py）。",
+    "真实 OpenAlex 对部分作者不返回 ORCID（例如 A5108093963），页面按“未关联 ORCID”提示，不按姓名合并 ORCID 记录。"
+  ]
+}

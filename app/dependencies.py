@@ -7,6 +7,8 @@ from app.config import Settings
 from app.security import PdfTokenSigner
 from app.services.arxiv import ArxivService
 from app.services.advanced_search import AdvancedSearchService
+from app.services.author_service import AuthorService
+from app.services.citation_service import CitationService
 from app.services.crossref import CrossrefService
 from app.services.fulltext.aggregator import FullTextAggregator
 from app.services.http_client import HttpClient
@@ -35,6 +37,8 @@ class AppDependencies:
     search: SearchService
     multi_search: MultiSearchService
     advanced_search: AdvancedSearchService
+    author_service: AuthorService
+    citation_service: CitationService
     search_limiter: SlidingWindowRateLimiter
     pdf_limiter: SlidingWindowRateLimiter
 
@@ -89,6 +93,8 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
         settings=settings,
         stats=stats,
     )
+    author_service = AuthorService(http, settings)
+    citation_service = CitationService(http, openalex, crossref, settings)
 
     return AppDependencies(
         settings=settings,
@@ -104,6 +110,8 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
         search=search,
         multi_search=multi_search,
         advanced_search=advanced_search,
+        author_service=author_service,
+        citation_service=citation_service,
         search_limiter=SlidingWindowRateLimiter(settings.rate_limit_per_minute),
         pdf_limiter=SlidingWindowRateLimiter(settings.pdf_rate_limit_per_minute),
     )

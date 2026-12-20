@@ -39,6 +39,12 @@ class DOINotFoundError(PaperFindError):
     default_message = "没有查询到该 DOI 对应的论文，请检查 DOI 是否完整、正确。"
 
 
+class AuthorNotFoundError(PaperFindError):
+    code = "author_not_found"
+    status_code = 404
+    default_message = "未查询到对应的作者记录，请检查 OpenAlex ID 或 ORCID 是否正确。"
+
+
 class InvalidSearchQueryError(PaperFindError):
     code = "invalid_search_query"
     status_code = 400

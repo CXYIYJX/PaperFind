@@ -148,6 +148,28 @@ class CrossrefService:
             affiliations=[author.affiliation for author in authors if author.affiliation],
         )
 
+    async def fetch_raw(self, doi: str) -> dict[str, Any] | None:
+        """Return the raw Crossref `message` object for citation/reference parsing."""
+
+        url = f"{API_BASE}/{quote(doi, safe='/')}"
+        params = {"mailto": self.mailto} if self.mailto else None
+        response = await self.http.get(url, params=params, headers={"Accept": "application/json"})
+        if response.status_code == 404:
+            return None
+        if response.status_code != 200:
+            raise UpstreamError(
+                f"Crossref 返回异常状态（HTTP {response.status_code}）。",
+                service="crossref",
+            )
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise UpstreamError("Crossref 返回了无法解析的数据。", service="crossref") from exc
+        message = payload.get("message") if isinstance(payload, dict) else None
+        if not isinstance(message, dict):
+            raise UpstreamError("Crossref 返回的数据结构不完整。", service="crossref")
+        return message
+
     async def fetch(self, doi: str) -> MetadataRecord | None:
         url = f"{API_BASE}/{quote(doi, safe='/')}"
         params = {"mailto": self.mailto} if self.mailto else None

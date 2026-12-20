@@ -8,6 +8,7 @@
   <title>{% block title %}PaperFind · 免费文献检索与开放获取平台{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="stylesheet" href="/static/css/style.css?v={{ app_version|default('1.0.0') }}">
+  <link rel="stylesheet" href="/static/css/phase3.css?v={{ app_version|default('1.0.0') }}">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -60,8 +61,8 @@
         <a href="/"{% if request.url.path == '/' %} class="is-active" aria-current="page"{% endif %}>首页</a>
         <a href="/#search">综合检索</a>
         <a href="/advanced"{% if request.url.path.startswith('/advanced') %} class="is-active" aria-current="page"{% endif %}>高级检索</a>
-        <span class="site-nav__disabled" aria-disabled="true" title="后续阶段开放">作者检索</span>
-        <span class="site-nav__disabled" aria-disabled="true" title="后续阶段开放">引文检索</span>
+        <a href="/authors"{% if request.url.path.startswith('/authors') %} class="is-active" aria-current="page"{% endif %}>作者检索</a>
+        <a href="/citations"{% if request.url.path.startswith('/citations') %} class="is-active" aria-current="page"{% endif %}>引文检索</a>
         <span class="site-nav__disabled" aria-disabled="true" title="后续阶段开放">期刊检索</span>
         <span class="site-nav__disabled" aria-disabled="true" title="后续阶段开放">我的文献</span>
       </nav>

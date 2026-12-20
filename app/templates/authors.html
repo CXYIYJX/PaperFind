@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}作者检索 · PaperFind{% endblock %}
+
+{% block content %}
+<section class="p3-hero">
+  <div class="container">
+    <div class="eyebrow p3-hero__eyebrow">
+      <span class="eyebrow__line" aria-hidden="true"></span>
+      AUTHOR DISCOVERY
+    </div>
+    <h1 class="p3-hero__title">作者检索</h1>
+    <p class="p3-hero__lead">
+      按作者姓名、ORCID、所属机构或研究领域查找真实学者记录。数据来自 OpenAlex Authors 与 ORCID 公共检索 API；
+      系统不会仅凭姓名合并不同作者，遇到同名作者时请结合机构与 ORCID 核对。
+    </p>
+  </div>
+</section>
+
+<section class="container p3-shell" id="authors-app" aria-label="作者检索工作区">
+  <div class="p3-panel">
+    <h2 class="p3-panel__title">查找作者</h2>
+    <p class="p3-panel__desc">至少填写一个条件。作者姓名支持中英文；ORCID 支持 0000-0000-0000-0000 或完整链接。</p>
+    <form id="author-search-form" class="p3-form" autocomplete="off">
+      <div class="p3-form-grid">
+        <label class="p3-field p3-field--wide">作者姓名
+          <input id="author-q" name="q" type="text" maxlength="200" placeholder="例如 Geoffrey Hinton">
+        </label>
+        <label class="p3-field">ORCID
+          <input id="author-orcid" name="orcid" type="text" maxlength="80" placeholder="例如 0000-0002-1992-2684">
+        </label>
+        <label class="p3-field">所属机构
+          <input id="author-affiliation" name="affiliation" type="text" maxlength="200" placeholder="例如 University of Toronto">
+        </label>
+        <label class="p3-field">研究领域
+          <input id="author-field" name="field" type="text" maxlength="120" placeholder="例如 Artificial Intelligence">
+        </label>
+        <label class="p3-field">每页显示
+          <select id="author-page-size" name="page_size">
+            <option value="5">5 位</option>
+            <option value="10" selected>10 位</option>
+            <option value="20">20 位</option>
+          </select>
+        </label>
+      </div>
+      <div class="p3-actions">
+        <button id="author-search-btn" type="submit" class="btn btn--primary">检索作者</button>
+        <button id="author-reset-btn" type="button" class="btn btn--ghost">重置</button>
+        <span class="p3-note">同名作者消歧依据：OpenAlex Author ID 与 ORCID，不按姓名粗暴合并。</span>
+      </div>
+      <p id="author-error" class="p3-error" role="alert" hidden></p>
+    </form>
+  </div>
+
+  <div id="author-loading" class="p3-loading" hidden>
+    <span class="p3-loading__dot" aria-hidden="true"></span>
+    <span>正在并发查询 OpenAlex Authors 与 ORCID 公共检索 API…</span>
+  </div>
+
+  <div id="author-results-panel" class="p3-panel" hidden>
+    <div id="author-summary" class="p3-summary" aria-live="polite"></div>
+    <div id="author-coverage"></div>
+    <div id="author-statuses" class="p3-status-list"></div>
+    <div id="author-results" class="p3-results-list"></div>
+    <div id="author-pagination" class="p3-pagination"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/authors.js?v={{ app_version|default('1.0.0') }}" defer></script>
+{% endblock %}

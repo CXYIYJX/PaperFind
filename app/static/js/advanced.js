@@ -329,7 +329,27 @@
       ]),
     ]);
     const title = el("h3", { className: "adv-card__title", text: item.title });
-    const authors = el("p", { className: "adv-card__authors", text: authorLine(item) });
+    const authors = el("p", { className: "adv-card__authors" });
+    const authorObjs = Array.isArray(item.authors) ? item.authors.filter((a) => a && a.name) : [];
+    if (!authorObjs.length) {
+      authors.textContent = "作者暂缺";
+    } else {
+      const shownAuthors = authorObjs.length > 8 ? authorObjs.slice(0, 8) : authorObjs;
+      shownAuthors.forEach((author, index) => {
+        if (index > 0) authors.append(" · ");
+        const authorId = author.openalex_id || author.orcid;
+        if (authorId) {
+          authors.append(el("a", {
+            href: `/authors/${encodeURIComponent(authorId)}`,
+            title: "查看作者详情",
+            text: author.name,
+          }));
+        } else {
+          authors.append(document.createTextNode(author.name));
+        }
+      });
+      if (authorObjs.length > 8) authors.append(` 等 ${authorObjs.length} 位作者`);
+    }
     const metaParts = [];
     if (item.journal) metaParts.push(item.journal);
     if (item.year) metaParts.push(String(item.year));
@@ -401,6 +421,11 @@
           className: "btn btn--primary btn--sm",
           href: `/?doi=${encodeURIComponent(item.doi)}`,
           text: "查看免费全文",
+        }),
+        el("a", {
+          className: "btn btn--ghost btn--sm",
+          href: `/citations?doi=${encodeURIComponent(item.doi)}`,
+          text: "引文网络",
         })
       );
     }

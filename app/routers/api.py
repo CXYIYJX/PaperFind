@@ -9,7 +9,15 @@ from fastapi.responses import StreamingResponse
 
 from app.dependencies import AppDependencies
 from app.errors import PDFUnavailableError, RateLimitExceededError
-from app.schemas import AdvancedSearchRequest, AdvancedSearchResponse, MultiSearchResponse, SearchResponse
+from app.schemas import (
+    AdvancedSearchRequest,
+    AdvancedSearchResponse,
+    AuthorDetailResponse,
+    AuthorSearchResponse,
+    CitationGraphResponse,
+    MultiSearchResponse,
+    SearchResponse,
+)
 from app.services.labels import provider_label
 from app.services.rate_limit import SlidingWindowRateLimiter
 
@@ -66,6 +74,55 @@ async def search_advanced(
 async def sources_status(request: Request) -> dict:
     deps = get_deps(request)
     return await deps.advanced_search.source_status()
+
+
+@router.get("/authors/search", response_model=AuthorSearchResponse)
+async def search_authors(
+    request: Request,
+    q: str | None = Query(None, max_length=200),
+    orcid: str | None = Query(None, max_length=80),
+    affiliation: str | None = Query(None, max_length=200),
+    field: str | None = Query(None, max_length=120),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=1, le=25),
+) -> AuthorSearchResponse:
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.search_limiter, request)
+    return await deps.author_service.search(
+        q=q,
+        orcid=orcid,
+        affiliation=affiliation,
+        field=field,
+        page=page,
+        page_size=page_size,
+    )
+
+
+@router.get("/authors/{author_id:path}", response_model=AuthorDetailResponse)
+async def author_detail(request: Request, author_id: str) -> AuthorDetailResponse:
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.search_limiter, request)
+    return await deps.author_service.get_author(author_id)
+
+
+@router.get("/citations/paper", response_model=CitationGraphResponse)
+async def citation_paper(
+    request: Request,
+    doi: str = Query(..., description="论文 DOI"),
+    year_from: int | None = Query(None, ge=1400, le=2200),
+    year_to: int | None = Query(None, ge=1400, le=2200),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=1, le=25),
+) -> CitationGraphResponse:
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.search_limiter, request)
+    return await deps.citation_service.get_citation_graph(
+        doi,
+        year_from=year_from,
+        year_to=year_to,
+        page=page,
+        page_size=page_size,
+    )
 
 
 @router.get("/search/multi", response_model=MultiSearchResponse)

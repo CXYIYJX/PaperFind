@@ -586,11 +586,30 @@
       make("h2", { className: "paper-title", text: meta.title || "标题暂缺" })
     );
 
-    const authors = Array.isArray(meta.authors) ? meta.authors.map((item) => item.name).filter(Boolean) : [];
+    const authorObjs = Array.isArray(meta.authors) ? meta.authors.filter((item) => item && item.name) : [];
+    const authors = authorObjs.map((item) => item.name);
     if (authors.length) {
       const fullText = authors.join(" · ");
-      const shown = authors.length > 14 ? `${authors.slice(0, 14).join(" · ")} 等 ${authors.length} 位作者` : fullText;
-      const authorNode = make("p", { className: "paper-authors", text: shown });
+      const shownObjs = authorObjs.length > 14 ? authorObjs.slice(0, 14) : authorObjs;
+      const authorNode = make("p", { className: "paper-authors" });
+      shownObjs.forEach((item, index) => {
+        if (index > 0) authorNode.append(" · ");
+        const targetId = item.openalex_id || item.orcid;
+        if (targetId) {
+          authorNode.append(
+            make("a", {
+              text: item.name,
+              attrs: {
+                href: `/authors/${encodeURIComponent(targetId)}`,
+                title: "查看作者详情",
+              },
+            })
+          );
+        } else {
+          authorNode.append(document.createTextNode(item.name));
+        }
+      });
+      if (authorObjs.length > 14) authorNode.append(` 等 ${authorObjs.length} 位作者`);
       authorNode.title = fullText;
       card.append(authorNode);
     }
@@ -661,6 +680,32 @@
       );
     }
     card.append(abstractBlock);
+
+    const relationDoi = meta.doi || data.query_doi;
+    if (relationDoi) {
+      const encodedDoi = encodeURIComponent(relationDoi);
+      const relations = make("div", { className: "paper-relations", attrs: { "aria-label": "论文关系入口" } }, [
+        make("span", { className: "paper-relations__label", text: "论文关系：" }),
+        make("a", { text: "引文网络", attrs: { href: `/citations?doi=${encodedDoi}` } }),
+        make("a", { text: "参考文献", attrs: { href: `/citations?doi=${encodedDoi}&tab=references` } }),
+        make("a", { text: "被引论文", attrs: { href: `/citations?doi=${encodedDoi}&tab=cited_by` } }),
+        make("a", { text: "相似论文", attrs: { href: `/citations?doi=${encodedDoi}&tab=similar` } }),
+      ]);
+      const firstAuthor = authorObjs.length ? authorObjs[0] : null;
+      if (firstAuthor && firstAuthor.name) {
+        const firstId = firstAuthor.openalex_id || firstAuthor.orcid;
+        const authorHref = firstId
+          ? `/authors/${encodeURIComponent(firstId)}`
+          : `/authors?q=${encodeURIComponent(firstAuthor.name)}`;
+        relations.append(
+          make("a", {
+            text: firstId ? `作者详情：${firstAuthor.name}` : `查找作者：${firstAuthor.name}`,
+            attrs: { href: authorHref },
+          })
+        );
+      }
+      card.append(relations);
+    }
 
     return card;
   }

@@ -6,6 +6,8 @@ from pydantic import BaseModel, Field
 class Author(BaseModel):
     name: str
     affiliation: str | None = None
+    openalex_id: str | None = None
+    orcid: str | None = None
 
 
 class PaperMetadata(BaseModel):
@@ -242,3 +244,200 @@ class AdvancedSearchResponse(BaseModel):
     filter_capabilities: list[FilterCapability] = Field(default_factory=list)
     secondary_query: str | None = None
     match_counts: dict[str, int] = Field(default_factory=dict)
+
+
+class Phase3SourceStatus(BaseModel):
+    source: str
+    status: str = "ok"
+    message: str | None = None
+    fetched: int | None = None
+    duration_ms: int | None = None
+
+
+class AuthorSearchItem(BaseModel):
+    id: str
+    openalex_id: str | None = None
+    orcid: str | None = None
+    name: str
+    institutions: list[str] = Field(default_factory=list)
+    topics: list[str] = Field(default_factory=list)
+    works_count: int | None = None
+    cited_by_count: int | None = None
+    cited_by_source: str | None = None
+    homepage_url: str | None = None
+    profile_url: str | None = None
+    source: str = "OpenAlex"
+    sources: list[str] = Field(default_factory=list)
+    updated_at: str | None = None
+    same_name_possible: bool = False
+
+
+class AuthorSearchResponse(BaseModel):
+    query: str | None = None
+    orcid: str | None = None
+    affiliation: str | None = None
+    field: str | None = None
+    page: int = 1
+    page_size: int = 10
+    total: int = 0
+    total_pages: int = 1
+    results: list[AuthorSearchItem] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    source_statuses: list[Phase3SourceStatus] = Field(default_factory=list)
+    disambiguation_note: str
+    coverage_note: str
+    updated_at: str
+
+
+class AuthorAffiliationItem(BaseModel):
+    name: str
+    years: list[int] = Field(default_factory=list)
+    country_code: str | None = None
+    ror: str | None = None
+
+
+class AuthorWorkItem(BaseModel):
+    openalex_id: str | None = None
+    title: str
+    authors: list[str] = Field(default_factory=list)
+    journal: str | None = None
+    year: int | None = None
+    doi: str | None = None
+    cited_by_count: int | None = None
+    cited_by_source: str | None = None
+    document_type: str | None = None
+    document_type_label: str | None = None
+    is_oa: bool | None = None
+    url: str | None = None
+
+
+class CoauthorItem(BaseModel):
+    openalex_id: str | None = None
+    orcid: str | None = None
+    name: str
+    works_together: int = 0
+    institutions: list[str] = Field(default_factory=list)
+    profile_url: str | None = None
+
+
+class AuthorDetailResponse(BaseModel):
+    id: str
+    openalex_id: str | None = None
+    orcid: str | None = None
+    name: str
+    biography: str | None = None
+    institutions: list[str] = Field(default_factory=list)
+    affiliations: list[AuthorAffiliationItem] = Field(default_factory=list)
+    topics: list[str] = Field(default_factory=list)
+    keywords: list[str] = Field(default_factory=list)
+    homepage_url: str | None = None
+    profile_url: str | None = None
+    orcid_url: str | None = None
+    works_count: int | None = None
+    cited_by_count: int | None = None
+    cited_by_source: str | None = None
+    h_index: int | None = None
+    i10_index: int | None = None
+    works: list[AuthorWorkItem] = Field(default_factory=list)
+    works_total: int = 0
+    coauthors: list[CoauthorItem] = Field(default_factory=list)
+    coauthors_coverage_note: str
+    counts_by_year: list[dict] = Field(default_factory=list)
+    data_sources: list[str] = Field(default_factory=list)
+    source_statuses: list[Phase3SourceStatus] = Field(default_factory=list)
+    updated_at: str | None = None
+    retrieved_at: str
+    warnings: list[str] = Field(default_factory=list)
+    same_name_warning: str | None = None
+
+
+class CitationCount(BaseModel):
+    source: str
+    label: str
+    count: int | None = None
+    updated_at: str | None = None
+    note: str | None = None
+
+
+class CitationWorkItem(BaseModel):
+    title: str
+    authors: list[str] = Field(default_factory=list)
+    journal: str | None = None
+    year: int | None = None
+    doi: str | None = None
+    openalex_id: str | None = None
+    cited_by_count: int | None = None
+    cited_by_source: str | None = None
+    source: str = "OpenAlex"
+    url: str | None = None
+
+
+class CitationReferenceItem(BaseModel):
+    source: str
+    title: str | None = None
+    authors: list[str] = Field(default_factory=list)
+    journal: str | None = None
+    year: int | None = None
+    doi: str | None = None
+    openalex_id: str | None = None
+    unstructured: str | None = None
+    url: str | None = None
+
+
+class CitationTrendPoint(BaseModel):
+    year: int
+    count: int
+
+
+class CitationCoauthorItem(BaseModel):
+    openalex_id: str | None = None
+    orcid: str | None = None
+    name: str
+    institutions: list[str] = Field(default_factory=list)
+    profile_url: str | None = None
+
+
+class CitationGraphNode(BaseModel):
+    id: str
+    label: str
+    type: str
+    year: int | None = None
+    doi: str | None = None
+    url: str | None = None
+
+
+class CitationGraphEdge(BaseModel):
+    source: str
+    target: str
+    relation: str
+    label: str
+
+
+class CitationGraphResponse(BaseModel):
+    doi: str
+    title: str | None = None
+    year: int | None = None
+    journal: str | None = None
+    openalex_id: str | None = None
+    authors: list[str] = Field(default_factory=list)
+    citation_counts: list[CitationCount] = Field(default_factory=list)
+    references: list[CitationReferenceItem] = Field(default_factory=list)
+    references_count_by_source: dict[str, int] = Field(default_factory=dict)
+    cited_by: list[CitationWorkItem] = Field(default_factory=list)
+    cited_by_total: int = 0
+    cited_by_total_unfiltered: int | None = None
+    cited_by_page: int = 1
+    cited_by_page_size: int = 10
+    cited_by_total_pages: int = 1
+    year_from: int | None = None
+    year_to: int | None = None
+    similar: list[CitationWorkItem] = Field(default_factory=list)
+    coauthors: list[CitationCoauthorItem] = Field(default_factory=list)
+    citation_trend: list[CitationTrendPoint] = Field(default_factory=list)
+    graph_nodes: list[CitationGraphNode] = Field(default_factory=list)
+    graph_edges: list[CitationGraphEdge] = Field(default_factory=list)
+    source_statuses: list[Phase3SourceStatus] = Field(default_factory=list)
+    data_sources: list[str] = Field(default_factory=list)
+    retrieved_at: str
+    updated_at: dict[str, str | None] = Field(default_factory=dict)
+    warnings: list[str] = Field(default_factory=list)
