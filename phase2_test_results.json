@@ -1,0 +1,4484 @@
+{
+  "meta": {
+    "tested_at": "2026-12-20T22:30:51+08:00",
+    "base_url": "https://paperfind-production.up.railway.app",
+    "browser_executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "online_vs_local": "separate",
+    "finished_at": "2026-12-20T22:33:01+08:00"
+  },
+  "online": {
+    "advanced_cases": [
+      {
+        "case": "single_title_exact",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "title",
+              "value": "Deep Residual Learning for Image Recognition",
+              "operator": "AND",
+              "match": "contains"
+            }
+          ],
+          "page_size": 5
+        },
+        "http_status": 200,
+        "elapsed_ms": 4028,
+        "summary": {
+          "total": 5,
+          "total_pages": 1,
+          "page": 1,
+          "page_size": 5,
+          "sort": "relevance",
+          "result_state": null,
+          "result_state_label": null,
+          "secondary_query": null,
+          "match_counts": {
+            "exact": 2,
+            "high": 3,
+            "keyword": 0
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 60,
+              "OpenAlex": 60,
+              "NCBI PubMed": 5,
+              "arXiv": 1
+            },
+            "merged_candidates": 107,
+            "filtered_candidates": 5,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 5 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 107 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2016,
+              "journal": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "doi": "10.1109/cvpr.2016.90",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 297950,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2015,
+              "journal": "arXiv",
+              "doi": "10.48550/arxiv.1512.03385",
+              "document_type": "preprint",
+              "document_type_label": "预印本",
+              "language": "en",
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 18680,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "arXiv"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1512.03385v1",
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "arXiv",
+              "sources": [
+                "OpenAlex",
+                "arXiv"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Image Recognition: A Survey",
+              "year": 2022,
+              "journal": "Applied Sciences",
+              "doi": "10.3390/app12188972",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 1416,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://www.mdpi.com/2076-3417/12/18/8972/pdf?version=1662547655",
+              "authors": [
+                "Muhammad Shafiq",
+                "Zhaoquan Gu"
+              ],
+              "journal_name": "Applied Sciences",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "FPGA accelerates deep residual learning for image recognition",
+              "year": 2017,
+              "journal": "2017 IEEE 2nd Information Technology, Networking, Electronic and Automation Control Conference (ITNEC)",
+              "doi": "10.1109/itnec.2017.8284852",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 82,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Xuelei Li",
+                "Liangkui Ding",
+                "Li Wang",
+                "Fang Cao"
+              ],
+              "journal_name": "2017 IEEE 2nd Information Technology, Networking, Electronic and Automation Control Conference (ITNEC)",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Test Publication / Deep Residual Learning for Image Recognition",
+              "year": 2020,
+              "journal": null,
+              "doi": null,
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 0,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "OpenAlex"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Franco Pestilli",
+                "Soichi Hayashi"
+              ],
+              "journal_name": null,
+              "sources": [
+                "OpenAlex"
+              ]
+            }
+          ],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 3,
+              "hits": 3,
+              "duration_ms": 2796,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 5,
+              "hits": 5,
+              "duration_ms": 720,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 5,
+              "matched": 0,
+              "hits": 0,
+              "duration_ms": 199,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 1,
+              "matched": 1,
+              "hits": 1,
+              "duration_ms": 20,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "case": "and_title_author",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "title",
+              "value": "Deep Residual Learning for Image Recognition",
+              "operator": "AND",
+              "match": "contains"
+            },
+            {
+              "field": "author",
+              "value": "Kaiming He",
+              "operator": "AND",
+              "match": "contains"
+            }
+          ],
+          "page_size": 5
+        },
+        "http_status": 200,
+        "elapsed_ms": 5892,
+        "summary": {
+          "total": 2,
+          "total_pages": 1,
+          "page": 1,
+          "page_size": 5,
+          "sort": "relevance",
+          "result_state": null,
+          "result_state_label": null,
+          "secondary_query": null,
+          "match_counts": {
+            "exact": 2,
+            "high": 0,
+            "keyword": 0
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 60,
+              "OpenAlex": 60,
+              "NCBI PubMed": 0,
+              "arXiv": 40
+            },
+            "merged_candidates": 159,
+            "filtered_candidates": 2,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 2 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 159 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2016,
+              "journal": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "doi": "10.1109/cvpr.2016.90",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": null,
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 184236,
+              "cited_by_source": "Crossref",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "sources": [
+                "Crossref"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2015,
+              "journal": "arXiv",
+              "doi": "10.48550/arXiv.1512.03385",
+              "document_type": "preprint",
+              "document_type_label": "预印本",
+              "language": null,
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": null,
+              "cited_by_source": null,
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "arXiv"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1512.03385v1",
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "arXiv",
+              "sources": [
+                "arXiv"
+              ]
+            }
+          ],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 1,
+              "hits": 1,
+              "duration_ms": 2965,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 0,
+              "hits": 0,
+              "duration_ms": 723,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "empty",
+              "used_in_search": true,
+              "fetched": 0,
+              "matched": 0,
+              "hits": 0,
+              "duration_ms": 116,
+              "message": "未返回候选记录。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 40,
+              "matched": 1,
+              "hits": 1,
+              "duration_ms": 52,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "case": "or_two_titles",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "title",
+              "value": "Deep Residual Learning for Image Recognition",
+              "operator": "AND",
+              "match": "contains"
+            },
+            {
+              "field": "title",
+              "value": "Attention Is All You Need",
+              "operator": "OR",
+              "match": "contains"
+            }
+          ],
+          "page_size": 10
+        },
+        "http_status": 200,
+        "elapsed_ms": 4606,
+        "summary": {
+          "total": 24,
+          "total_pages": 3,
+          "page": 1,
+          "page_size": 10,
+          "sort": "relevance",
+          "result_state": null,
+          "result_state_label": null,
+          "secondary_query": null,
+          "match_counts": {
+            "exact": 10,
+            "high": 14,
+            "keyword": 0
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 60,
+              "OpenAlex": 60,
+              "NCBI PubMed": 0,
+              "arXiv": 0
+            },
+            "merged_candidates": 114,
+            "filtered_candidates": 24,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 24 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 114 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [
+            {
+              "title": "Attention Is All You Need",
+              "year": 2017,
+              "journal": "neural information processing systems",
+              "doi": "10.48550/arxiv.1706.03762",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 136373,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "diamond",
+                "status_label": "钻石开放获取",
+                "source": "OpenAlex"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1706.03762",
+              "authors": [
+                "Ashish Vaswani",
+                "Noam Shazeer",
+                "Niki Jitendra Parmar",
+                "Jakob Uszkoreit",
+                "Llion Jones",
+                "Aidan N. Gomez"
+              ],
+              "journal_name": "neural information processing systems",
+              "sources": [
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2016,
+              "journal": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "doi": "10.1109/cvpr.2016.90",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": null,
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 184236,
+              "cited_by_source": "Crossref",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "sources": [
+                "Crossref"
+              ]
+            },
+            {
+              "title": "Attention Is All You Need",
+              "year": 2025,
+              "journal": null,
+              "doi": "10.65215/ctdc8e75",
+              "document_type": "preprint",
+              "document_type_label": "预印本",
+              "language": null,
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 67,
+              "cited_by_source": "Crossref",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1706.03762",
+              "authors": [
+                "Ashish Vaswani",
+                "Noam Shazeer",
+                "Niki Parmar",
+                "Jakob Uszkoreit",
+                "Llion Jones",
+                "Aidan N.Gomez"
+              ],
+              "journal_name": null,
+              "sources": [
+                "Crossref"
+              ]
+            },
+            {
+              "title": "Attention Is All You Need",
+              "year": 2025,
+              "journal": null,
+              "doi": "10.65215/r5bs2d54",
+              "document_type": "preprint",
+              "document_type_label": "预印本",
+              "language": null,
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 34,
+              "cited_by_source": "Crossref",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1706.03762",
+              "authors": [
+                "Ashish Vaswani",
+                "Noam Shazeer",
+                "Niki Parmar",
+                "Jakob Uszkoreit",
+                "Llion Jones",
+                "Aidan N.Gomez"
+              ],
+              "journal_name": null,
+              "sources": [
+                "Crossref"
+              ]
+            },
+            {
+              "title": "Attention Is All You Need",
+              "year": 2025,
+              "journal": null,
+              "doi": "10.65215/ysbyhc05",
+              "document_type": "preprint",
+              "document_type_label": "预印本",
+              "language": null,
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 29,
+              "cited_by_source": "Crossref",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1706.03762",
+              "authors": [
+                "Ashish Vaswani",
+                "Noam Shazeer",
+                "Niki Parmar",
+                "Jakob Uszkoreit",
+                "Llion Jones",
+                "Aidan N.Gomez"
+              ],
+              "journal_name": null,
+              "sources": [
+                "Crossref"
+              ]
+            }
+          ],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 22,
+              "hits": 22,
+              "duration_ms": 3151,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 4,
+              "hits": 4,
+              "duration_ms": 872,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "empty",
+              "used_in_search": true,
+              "fetched": 0,
+              "matched": 0,
+              "hits": 0,
+              "duration_ms": 131,
+              "message": "未返回候选记录。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "empty",
+              "used_in_search": true,
+              "fetched": 0,
+              "matched": 0,
+              "hits": 0,
+              "duration_ms": 26,
+              "message": "未返回候选记录。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "case": "not_abstract_survey",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "title",
+              "value": "Deep Residual Learning",
+              "operator": "AND",
+              "match": "contains"
+            },
+            {
+              "field": "abstract",
+              "value": "survey",
+              "operator": "NOT",
+              "match": "contains"
+            }
+          ],
+          "page_size": 10
+        },
+        "http_status": 200,
+        "elapsed_ms": 4584,
+        "summary": {
+          "total": 127,
+          "total_pages": 13,
+          "page": 1,
+          "page_size": 10,
+          "sort": "relevance",
+          "result_state": null,
+          "result_state_label": null,
+          "secondary_query": null,
+          "match_counts": {
+            "exact": 0,
+            "high": 127,
+            "keyword": 0
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 60,
+              "OpenAlex": 60,
+              "NCBI PubMed": 39,
+              "arXiv": 33
+            },
+            "merged_candidates": 152,
+            "filtered_candidates": 127,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 127 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 152 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [
+            {
+              "title": "Advancing Spiking Neural Networks Toward Deep Residual Learning",
+              "year": 2025,
+              "journal": "IEEE Transactions on Neural Networks and Learning Systems",
+              "doi": "10.1109/tnnls.2024.3355393",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 379,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/2112.08954",
+              "authors": [
+                "Yifan Hu",
+                "Lei Deng",
+                "Yujie Wu",
+                "Man Yao",
+                "Guoqi Li"
+              ],
+              "journal_name": "IEEE Transactions on Neural Networks and Learning Systems",
+              "sources": [
+                "Crossref",
+                "OpenAlex",
+                "PubMed"
+              ]
+            },
+            {
+              "title": "Shakedrop Regularization for Deep Residual Learning",
+              "year": 2019,
+              "journal": "IEEE Access",
+              "doi": "10.1109/access.2019.2960566",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 257,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1802.02375v3",
+              "authors": [
+                "Yoshihiro Yamada",
+                "Masakazu Iwamura",
+                "Takuya Akiba",
+                "Koichi Kise"
+              ],
+              "journal_name": "IEEE Access",
+              "sources": [
+                "Crossref",
+                "OpenAlex",
+                "arXiv"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning in Spiking Neural Networks",
+              "year": 2021,
+              "journal": "neural information processing systems",
+              "doi": "10.48550/arxiv.2102.04159",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 895,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "arXiv"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/2102.04159v6",
+              "authors": [
+                "Wei Fang",
+                "Zhaofei Yu",
+                "Yanqi Chen",
+                "Tiejun Huang",
+                "Timothée Masquelier",
+                "Yonghong Tian"
+              ],
+              "journal_name": "neural information processing systems",
+              "sources": [
+                "OpenAlex",
+                "arXiv"
+              ]
+            },
+            {
+              "title": "Deep residual learning for image steganalysis",
+              "year": 2017,
+              "journal": "Multimedia Tools and Applications",
+              "doi": "10.1007/s11042-017-4440-4",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 508,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Songtao Wu",
+                "Shenghua Zhong",
+                "Yan Liu"
+              ],
+              "journal_name": "Multimedia Tools and Applications",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2016,
+              "journal": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "doi": "10.1109/cvpr.2016.90",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 297950,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            }
+          ],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 35,
+              "hits": 35,
+              "duration_ms": 2123,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 59,
+              "hits": 59,
+              "duration_ms": 704,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 39,
+              "matched": 39,
+              "hits": 39,
+              "duration_ms": 400,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 33,
+              "matched": 33,
+              "hits": 33,
+              "duration_ms": 43,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "case": "filter_year_2015_2017",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "title",
+              "value": "Deep Residual Learning for Image Recognition",
+              "operator": "AND",
+              "match": "contains"
+            }
+          ],
+          "year_from": 2015,
+          "year_to": 2017,
+          "page_size": 10
+        },
+        "http_status": 200,
+        "elapsed_ms": 3731,
+        "summary": {
+          "total": 3,
+          "total_pages": 1,
+          "page": 1,
+          "page_size": 10,
+          "sort": "relevance",
+          "result_state": null,
+          "result_state_label": null,
+          "secondary_query": null,
+          "match_counts": {
+            "exact": 2,
+            "high": 1,
+            "keyword": 0
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 60,
+              "OpenAlex": 60,
+              "NCBI PubMed": 5,
+              "arXiv": 1
+            },
+            "merged_candidates": 107,
+            "filtered_candidates": 3,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 3 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 107 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2016,
+              "journal": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "doi": "10.1109/cvpr.2016.90",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 297950,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2015,
+              "journal": "arXiv",
+              "doi": "10.48550/arxiv.1512.03385",
+              "document_type": "preprint",
+              "document_type_label": "预印本",
+              "language": "en",
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 18680,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "arXiv"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1512.03385v1",
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "arXiv",
+              "sources": [
+                "OpenAlex",
+                "arXiv"
+              ]
+            },
+            {
+              "title": "FPGA accelerates deep residual learning for image recognition",
+              "year": 2017,
+              "journal": "2017 IEEE 2nd Information Technology, Networking, Electronic and Automation Control Conference (ITNEC)",
+              "doi": "10.1109/itnec.2017.8284852",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 82,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Xuelei Li",
+                "Liangkui Ding",
+                "Li Wang",
+                "Fang Cao"
+              ],
+              "journal_name": "2017 IEEE 2nd Information Technology, Networking, Electronic and Automation Control Conference (ITNEC)",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            }
+          ],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 2,
+              "hits": 2,
+              "duration_ms": 2562,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 3,
+              "hits": 3,
+              "duration_ms": 779,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 5,
+              "matched": 0,
+              "hits": 0,
+              "duration_ms": 224,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 1,
+              "matched": 1,
+              "hits": 1,
+              "duration_ms": 25,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "case": "filter_author",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "title",
+              "value": "Deep Residual Learning",
+              "operator": "AND",
+              "match": "contains"
+            }
+          ],
+          "author": "Kaiming He",
+          "page_size": 10
+        },
+        "http_status": 200,
+        "elapsed_ms": 4624,
+        "summary": {
+          "total": 2,
+          "total_pages": 1,
+          "page": 1,
+          "page_size": 10,
+          "sort": "relevance",
+          "result_state": null,
+          "result_state_label": null,
+          "secondary_query": null,
+          "match_counts": {
+            "exact": 0,
+            "high": 2,
+            "keyword": 0
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 60,
+              "OpenAlex": 60,
+              "NCBI PubMed": 39,
+              "arXiv": 33
+            },
+            "merged_candidates": 151,
+            "filtered_candidates": 2,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 2 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 151 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2016,
+              "journal": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "doi": "10.1109/cvpr.2016.90",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 297950,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2015,
+              "journal": "arXiv",
+              "doi": "10.48550/arxiv.1512.03385",
+              "document_type": "preprint",
+              "document_type_label": "预印本",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 18680,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "arXiv"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1512.03385v1",
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "arXiv",
+              "sources": [
+                "OpenAlex",
+                "arXiv"
+              ]
+            }
+          ],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 1,
+              "hits": 1,
+              "duration_ms": 2236,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 2,
+              "hits": 2,
+              "duration_ms": 701,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 39,
+              "matched": 0,
+              "hits": 0,
+              "duration_ms": 397,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 33,
+              "matched": 1,
+              "hits": 1,
+              "duration_ms": 17,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "case": "filter_journal",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "title",
+              "value": "Attention Is All You Need",
+              "operator": "AND",
+              "match": "contains"
+            }
+          ],
+          "journal": "Information Processing",
+          "page_size": 10
+        },
+        "http_status": 200,
+        "elapsed_ms": 5342,
+        "summary": {
+          "total": 3,
+          "total_pages": 1,
+          "page": 1,
+          "page_size": 10,
+          "sort": "relevance",
+          "result_state": null,
+          "result_state_label": null,
+          "secondary_query": null,
+          "match_counts": {
+            "exact": 1,
+            "high": 2,
+            "keyword": 0
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 60,
+              "OpenAlex": 60,
+              "NCBI PubMed": 58,
+              "arXiv": 36
+            },
+            "merged_candidates": 171,
+            "filtered_candidates": 3,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 3 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 171 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [
+            {
+              "title": "Attention Is All You Need",
+              "year": 2017,
+              "journal": "neural information processing systems",
+              "doi": "10.48550/arxiv.1706.03762",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 136373,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "arXiv"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1706.03762v7",
+              "authors": [
+                "Ashish Vaswani",
+                "Noam Shazeer",
+                "Niki Jitendra Parmar",
+                "Jakob Uszkoreit",
+                "Llion Jones",
+                "Aidan N. Gomez"
+              ],
+              "journal_name": "neural information processing systems",
+              "sources": [
+                "OpenAlex",
+                "arXiv"
+              ]
+            },
+            {
+              "title": "Tensor Product Attention Is All You Need",
+              "year": 2025,
+              "journal": "Advances in Neural Information Processing Systems 38",
+              "doi": "10.52202/085713-3748",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 66,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/a301ec7cb9e07dc050403e2eb11d0041-Paper-Conference.pdf",
+              "authors": [
+                "Yifan Zhang",
+                "Yifeng Liu",
+                "Huizhuo Yuan",
+                "Zhen Qin",
+                "Yang Yuan",
+                "Quanquan Gu"
+              ],
+              "journal_name": "Advances in Neural Information Processing Systems 38",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Text-Guided Attention is All You Need for Zero-Shot Robustness in Vision-Language Models",
+              "year": 2024,
+              "journal": "neural information processing systems",
+              "doi": "10.52202/079017-3056",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 46,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://proceedings.neurips.cc/paper_files/paper/2024/file/aec2dfc4f5e19acf05c15587c889dbc4-Paper-Conference.pdf",
+              "authors": [
+                "Lu Yu",
+                "Haiyang Zhang",
+                "Changsheng Xu"
+              ],
+              "journal_name": "neural information processing systems",
+              "sources": [
+                "OpenAlex"
+              ]
+            }
+          ],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 1,
+              "hits": 1,
+              "duration_ms": 2058,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 3,
+              "hits": 3,
+              "duration_ms": 1104,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 58,
+              "matched": 0,
+              "hits": 0,
+              "duration_ms": 496,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 36,
+              "matched": 1,
+              "hits": 1,
+              "duration_ms": 47,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "case": "filter_doc_type_conference",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "title",
+              "value": "Deep Residual Learning",
+              "operator": "AND",
+              "match": "contains"
+            }
+          ],
+          "doc_type": "conference",
+          "page_size": 10
+        },
+        "http_status": 200,
+        "elapsed_ms": 5429,
+        "summary": {
+          "total": 26,
+          "total_pages": 3,
+          "page": 1,
+          "page_size": 10,
+          "sort": "relevance",
+          "result_state": null,
+          "result_state_label": null,
+          "secondary_query": null,
+          "match_counts": {
+            "exact": 0,
+            "high": 26,
+            "keyword": 0
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 60,
+              "OpenAlex": 60,
+              "NCBI PubMed": 39,
+              "arXiv": 33
+            },
+            "merged_candidates": 152,
+            "filtered_candidates": 26,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 26 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 152 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [
+            {
+              "title": "Deep Residual Learning in Spiking Neural Networks",
+              "year": 2021,
+              "journal": "neural information processing systems",
+              "doi": "10.48550/arxiv.2102.04159",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 895,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "arXiv"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/2102.04159v6",
+              "authors": [
+                "Wei Fang",
+                "Zhaofei Yu",
+                "Yanqi Chen",
+                "Tiejun Huang",
+                "Timothée Masquelier",
+                "Yonghong Tian"
+              ],
+              "journal_name": "neural information processing systems",
+              "sources": [
+                "OpenAlex",
+                "arXiv"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2016,
+              "journal": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "doi": "10.1109/cvpr.2016.90",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 297950,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep residual learning for compressed sensing MRI",
+              "year": 2017,
+              "journal": "2017 IEEE 14th International Symposium on Biomedical Imaging (ISBI 2017)",
+              "doi": "10.1109/isbi.2017.7950457",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 237,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Dongwook Lee",
+                "Jaejun Yoo",
+                "Jong Chul Ye"
+              ],
+              "journal_name": "2017 IEEE 14th International Symposium on Biomedical Imaging (ISBI 2017)",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning in the JPEG Transform Domain",
+              "year": 2019,
+              "journal": "2019 IEEE/CVF International Conference on Computer Vision (ICCV)",
+              "doi": "10.1109/iccv.2019.00358",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 194,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1812.11690",
+              "authors": [
+                "Max Ehrlich",
+                "Larry Davis"
+              ],
+              "journal_name": "2019 IEEE/CVF International Conference on Computer Vision (ICCV)",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Weakly-Supervised Relation Extraction",
+              "year": 2017,
+              "journal": "Proceedings of the 2017 Conference on Empirical Methods in Natural\n          Language Processing",
+              "doi": "10.18653/v1/d17-1191",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 136,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1707.08866",
+              "authors": [
+                "YiYao Huang",
+                "William Yang Wang"
+              ],
+              "journal_name": "Proceedings of the 2017 Conference on Empirical Methods in Natural\n          Language Processing",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            }
+          ],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 17,
+              "hits": 17,
+              "duration_ms": 2994,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 23,
+              "hits": 23,
+              "duration_ms": 594,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 39,
+              "matched": 0,
+              "hits": 0,
+              "duration_ms": 419,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 33,
+              "matched": 1,
+              "hits": 1,
+              "duration_ms": 33,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "case": "filter_oa_true",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "title",
+              "value": "Deep Residual Learning for Image Recognition",
+              "operator": "AND",
+              "match": "contains"
+            }
+          ],
+          "is_oa": true,
+          "page_size": 10
+        },
+        "http_status": 200,
+        "elapsed_ms": 3718,
+        "summary": {
+          "total": 3,
+          "total_pages": 1,
+          "page": 1,
+          "page_size": 10,
+          "sort": "relevance",
+          "result_state": null,
+          "result_state_label": null,
+          "secondary_query": null,
+          "match_counts": {
+            "exact": 2,
+            "high": 1,
+            "keyword": 0
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 60,
+              "OpenAlex": 60,
+              "NCBI PubMed": 5,
+              "arXiv": 1
+            },
+            "merged_candidates": 107,
+            "filtered_candidates": 3,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 3 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 107 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2016,
+              "journal": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "doi": "10.1109/cvpr.2016.90",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 297950,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2015,
+              "journal": "arXiv",
+              "doi": "10.48550/arxiv.1512.03385",
+              "document_type": "preprint",
+              "document_type_label": "预印本",
+              "language": "en",
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 18680,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "arXiv"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1512.03385v1",
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "arXiv",
+              "sources": [
+                "OpenAlex",
+                "arXiv"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Image Recognition: A Survey",
+              "year": 2022,
+              "journal": "Applied Sciences",
+              "doi": "10.3390/app12188972",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 1416,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://www.mdpi.com/2076-3417/12/18/8972/pdf?version=1662547655",
+              "authors": [
+                "Muhammad Shafiq",
+                "Zhaoquan Gu"
+              ],
+              "journal_name": "Applied Sciences",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            }
+          ],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 2,
+              "hits": 2,
+              "duration_ms": 2427,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 3,
+              "hits": 3,
+              "duration_ms": 730,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 5,
+              "matched": 0,
+              "hits": 0,
+              "duration_ms": 196,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 1,
+              "matched": 1,
+              "hits": 1,
+              "duration_ms": 17,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "case": "filter_has_pdf_true",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "doi",
+              "value": "10.1371/journal.pone.0000308",
+              "operator": "AND",
+              "match": "exact"
+            }
+          ],
+          "page_size": 10,
+          "has_pdf": true
+        },
+        "http_status": 200,
+        "elapsed_ms": 967,
+        "summary": {
+          "total": 1,
+          "total_pages": 1,
+          "page": 1,
+          "page_size": 10,
+          "sort": "relevance",
+          "result_state": null,
+          "result_state_label": null,
+          "secondary_query": null,
+          "match_counts": {
+            "exact": 1,
+            "high": 0,
+            "keyword": 0
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 1,
+              "OpenAlex": 1
+            },
+            "merged_candidates": 1,
+            "filtered_candidates": 1,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 1 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 1 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [
+            {
+              "title": "Sharing Detailed Research Data Is Associated with Increased Citation Rate",
+              "year": 2007,
+              "journal": "PLoS ONE",
+              "doi": "10.1371/journal.pone.0000308",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 1147,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": true,
+              "pdf_check_status": "verified_pdf",
+              "pdf_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0000308&type=printable",
+              "authors": [
+                "Heather A. Piwowar",
+                "Roger S. Day",
+                "Douglas B. Fridsma"
+              ],
+              "journal_name": "PLoS ONE",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            }
+          ],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 1,
+              "matched": 1,
+              "hits": 1,
+              "duration_ms": 19,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 1,
+              "matched": 1,
+              "hits": 1,
+              "duration_ms": 131,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "not_queried",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "DOI 精确条件已直接按 DOI 查询 Crossref/OpenAlex，未执行该来源的关键词搜索。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "not_queried",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "DOI 精确条件已直接按 DOI 查询 Crossref/OpenAlex，未执行该来源的关键词搜索。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "case": "filter_has_pdf_false",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "doi",
+              "value": "10.1371/journal.pone.0000308",
+              "operator": "AND",
+              "match": "exact"
+            }
+          ],
+          "page_size": 10,
+          "has_pdf": false
+        },
+        "http_status": 200,
+        "elapsed_ms": 642,
+        "summary": {
+          "total": 0,
+          "total_pages": 1,
+          "page": 1,
+          "page_size": 10,
+          "sort": "relevance",
+          "result_state": "not_found",
+          "result_state_label": "D · 未找到匹配论文",
+          "secondary_query": null,
+          "match_counts": {
+            "exact": 0,
+            "high": 0,
+            "keyword": 0
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 1,
+              "OpenAlex": 1
+            },
+            "merged_candidates": 1,
+            "filtered_candidates": 0,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 0 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 1 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 1,
+              "matched": 0,
+              "hits": 0,
+              "duration_ms": 18,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 1,
+              "matched": 0,
+              "hits": 0,
+              "duration_ms": 103,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "not_queried",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "DOI 精确条件已直接按 DOI 查询 Crossref/OpenAlex，未执行该来源的关键词搜索。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "not_queried",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "DOI 精确条件已直接按 DOI 查询 Crossref/OpenAlex，未执行该来源的关键词搜索。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "case": "pagination_page_1",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "topic",
+              "value": "Artificial Intelligence",
+              "operator": "AND",
+              "match": "contains"
+            }
+          ],
+          "page_size": 5,
+          "page": 1
+        },
+        "http_status": 200,
+        "elapsed_ms": 5128,
+        "summary": {
+          "total": 214,
+          "total_pages": 43,
+          "page": 1,
+          "page_size": 5,
+          "sort": "relevance",
+          "result_state": null,
+          "result_state_label": null,
+          "secondary_query": null,
+          "match_counts": {
+            "exact": 6,
+            "high": 204,
+            "keyword": 4
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 60,
+              "OpenAlex": 60,
+              "NCBI PubMed": 60,
+              "arXiv": 40
+            },
+            "merged_candidates": 220,
+            "filtered_candidates": 214,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 214 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 220 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [
+            {
+              "title": "Artificial intelligence",
+              "year": 2011,
+              "journal": "Wiley Interdisciplinary Reviews Computational Statistics",
+              "doi": "10.1002/wics.200",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 240,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Gheorghe D. Tecuci"
+              ],
+              "journal_name": "Wiley Interdisciplinary Reviews Computational Statistics",
+              "sources": [
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Artificial intelligence",
+              "year": 1993,
+              "journal": "Applications of Artificial Intelligence in Chemistry",
+              "doi": "10.1093/hesc/9780198557364.003.0001",
+              "document_type": "book",
+              "document_type_label": "图书",
+              "language": null,
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 0,
+              "cited_by_source": "Crossref",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Gillian Pocock",
+                "Hugh M"
+              ],
+              "journal_name": "Applications of Artificial Intelligence in Chemistry",
+              "sources": [
+                "Crossref"
+              ]
+            },
+            {
+              "title": "Artificial Intelligence",
+              "year": 2019,
+              "journal": "Harvard Data Science Review",
+              "doi": "10.1162/99608f92.92fe150c",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 252,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://assets.pubpub.org/jzct8f83/96b33235-eb24-4dfb-85cf-11680da228a2.pdf",
+              "authors": [
+                "Stephanie Dick"
+              ],
+              "journal_name": "Harvard Data Science Review",
+              "sources": [
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Artificial intelligence",
+              "year": 1986,
+              "journal": "Artificial Intelligence",
+              "doi": "10.1016/0004-3702(86)90034-2",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": null,
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 5,
+              "cited_by_source": "Crossref",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Roy Rada"
+              ],
+              "journal_name": "Artificial Intelligence",
+              "sources": [
+                "Crossref"
+              ]
+            },
+            {
+              "title": "Artificial intelligence",
+              "year": 1985,
+              "journal": "Artificial Intelligence",
+              "doi": "10.1016/0004-3702(85)90088-8",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": null,
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 2,
+              "cited_by_source": "Crossref",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Donna Reese"
+              ],
+              "journal_name": "Artificial Intelligence",
+              "sources": [
+                "Crossref"
+              ]
+            }
+          ],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 59,
+              "hits": 59,
+              "duration_ms": 1686,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 60,
+              "hits": 60,
+              "duration_ms": 697,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 60,
+              "hits": 60,
+              "duration_ms": 515,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 40,
+              "matched": 35,
+              "hits": 35,
+              "duration_ms": 762,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "case": "pagination_page_2",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "topic",
+              "value": "Artificial Intelligence",
+              "operator": "AND",
+              "match": "contains"
+            }
+          ],
+          "page_size": 5,
+          "page": 2
+        },
+        "http_status": 200,
+        "elapsed_ms": 7297,
+        "summary": {
+          "total": 214,
+          "total_pages": 43,
+          "page": 2,
+          "page_size": 5,
+          "sort": "relevance",
+          "result_state": null,
+          "result_state_label": null,
+          "secondary_query": null,
+          "match_counts": {
+            "exact": 6,
+            "high": 204,
+            "keyword": 4
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 60,
+              "OpenAlex": 60,
+              "NCBI PubMed": 60,
+              "arXiv": 40
+            },
+            "merged_candidates": 220,
+            "filtered_candidates": 214,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 214 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 220 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [
+            {
+              "title": "Artificial intelligence",
+              "year": 1976,
+              "journal": "Artificial Intelligence",
+              "doi": "10.1016/0004-3702(76)90004-7",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": null,
+              "match_type": "exact",
+              "match_label": "精确匹配",
+              "cited_by_count": 2,
+              "cited_by_source": "Crossref",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Stuart C. Shapiro"
+              ],
+              "journal_name": "Artificial Intelligence",
+              "sources": [
+                "Crossref"
+              ]
+            },
+            {
+              "title": "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
+              "year": 2024,
+              "journal": "University of North Texas Digital Library (University of North Texas)",
+              "doi": null,
+              "document_type": "report",
+              "document_type_label": "研究报告",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 813,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "OpenAlex"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "National Institute of Standards and Technology (U.S.)"
+              ],
+              "journal_name": "University of North Texas Digital Library (University of North Texas)",
+              "sources": [
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Artificial Intelligence: Definition and Background",
+              "year": 2023,
+              "journal": "Research for policy",
+              "doi": "10.1007/978-3-031-21448-6_2",
+              "document_type": "book",
+              "document_type_label": "图书",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 899,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "hybrid",
+                "status_label": "混合开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://link.springer.com/content/pdf/10.1007/978-3-031-21448-6_2.pdf",
+              "authors": [
+                "Haroon I. Sheikh",
+                "J.E.J. Prins",
+                "Erik Schrijvers"
+              ],
+              "journal_name": "Research for policy",
+              "sources": [
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "ARTIFICIAL INTELLIGENCE FOR THE REAL WORLD",
+              "year": 2023,
+              "journal": "International Research Journal of Modernization in Engineering Technology and Science",
+              "doi": "10.56726/irjmets42512",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 1269,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "bronze",
+                "status_label": "青铜开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://doi.org/10.56726/irjmets42512",
+              "authors": [],
+              "journal_name": "International Research Journal of Modernization in Engineering Technology and Science",
+              "sources": [
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Generative artificial intelligence",
+              "year": 2023,
+              "journal": "Electronic Markets",
+              "doi": "10.1007/s12525-023-00680-1",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 1219,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "hybrid",
+                "status_label": "混合开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://link.springer.com/content/pdf/10.1007/s12525-023-00680-1.pdf",
+              "authors": [
+                "Leonardo Banh",
+                "Gero Strobel"
+              ],
+              "journal_name": "Electronic Markets",
+              "sources": [
+                "OpenAlex"
+              ]
+            }
+          ],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 59,
+              "hits": 59,
+              "duration_ms": 3601,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 60,
+              "hits": 60,
+              "duration_ms": 1013,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 60,
+              "hits": 60,
+              "duration_ms": 703,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 40,
+              "matched": 35,
+              "hits": 35,
+              "duration_ms": 38,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "case": "secondary_search",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "topic",
+              "value": "Deep Residual Learning",
+              "operator": "AND",
+              "match": "contains"
+            }
+          ],
+          "secondary_query": "image recognition",
+          "page_size": 5
+        },
+        "http_status": 200,
+        "elapsed_ms": 7418,
+        "summary": {
+          "total": 24,
+          "total_pages": 5,
+          "page": 1,
+          "page_size": 5,
+          "sort": "relevance",
+          "result_state": null,
+          "result_state_label": null,
+          "secondary_query": "image recognition",
+          "match_counts": {
+            "exact": 0,
+            "high": 24,
+            "keyword": 0
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 60,
+              "OpenAlex": 60,
+              "NCBI PubMed": 60,
+              "arXiv": 40
+            },
+            "merged_candidates": 210,
+            "filtered_candidates": 24,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 24 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 210 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [
+            {
+              "title": "Deep Residual Learning for Image Recognition: A Survey",
+              "year": 2022,
+              "journal": "Applied Sciences",
+              "doi": "10.3390/app12188972",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 1416,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://www.mdpi.com/2076-3417/12/18/8972/pdf?version=1662547655",
+              "authors": [
+                "Muhammad Shafiq",
+                "Zhaoquan Gu"
+              ],
+              "journal_name": "Applied Sciences",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Development of a deep residual learning algorithm to screen for glaucoma from fundus photography",
+              "year": 2018,
+              "journal": "Scientific Reports",
+              "doi": "10.1038/s41598-018-33013-w",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 251,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://www.nature.com/articles/s41598-018-33013-w.pdf",
+              "authors": [
+                "Naoto Shibata",
+                "Masaki Tanito",
+                "Keita Mitsuhashi",
+                "Yuri Fujino",
+                "Masato Matsuura",
+                "Hiroshi Murata"
+              ],
+              "journal_name": "Scientific Reports",
+              "sources": [
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2016,
+              "journal": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+              "doi": "10.1109/cvpr.2016.90",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 297950,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+              "sources": [
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2015,
+              "journal": "arXiv",
+              "doi": "10.48550/arxiv.1512.03385",
+              "document_type": "preprint",
+              "document_type_label": "预印本",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 18680,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "OpenAlex"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1512.03385",
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "arXiv",
+              "sources": [
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Hyperparameter Optimization for Deep Residual Learning in Image Classification",
+              "year": 2020,
+              "journal": "IEEE International Conference on Autonomic Computing and Self-Organizing Systems Companion (ACSOS-C)",
+              "doi": "10.1109/acsos-c51401.2020.00024",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 24,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Abbas Jafar",
+                "Lee Myungho"
+              ],
+              "journal_name": "IEEE International Conference on Autonomic Computing and Self-Organizing Systems Companion (ACSOS-C)",
+              "sources": [
+                "OpenAlex"
+              ]
+            }
+          ],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 2,
+              "hits": 2,
+              "duration_ms": 2641,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 22,
+              "hits": 22,
+              "duration_ms": 684,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 1,
+              "hits": 1,
+              "duration_ms": 824,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 40,
+              "matched": 0,
+              "hits": 0,
+              "duration_ms": 34,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      },
+      {
+        "case": "sort_cited_by",
+        "source": "online_api",
+        "input": {
+          "conditions": [
+            {
+              "field": "topic",
+              "value": "Deep Residual Learning",
+              "operator": "AND",
+              "match": "contains"
+            }
+          ],
+          "sort": "cited_by",
+          "page_size": 5
+        },
+        "http_status": 200,
+        "elapsed_ms": 7686,
+        "summary": {
+          "total": 83,
+          "total_pages": 17,
+          "page": 1,
+          "page_size": 5,
+          "sort": "cited_by",
+          "result_state": null,
+          "result_state_label": null,
+          "secondary_query": null,
+          "match_counts": {
+            "exact": 0,
+            "high": 83,
+            "keyword": 0
+          },
+          "warnings": [],
+          "coverage": {
+            "candidate_limit_per_source": 60,
+            "fetched_by_source": {
+              "Crossref": 60,
+              "OpenAlex": 60,
+              "NCBI PubMed": 60,
+              "arXiv": 40
+            },
+            "merged_candidates": 210,
+            "filtered_candidates": 83,
+            "total_is_limited_candidates": true,
+            "note": "结果总数 83 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 210 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。"
+          },
+          "results_preview": [
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2016,
+              "journal": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+              "doi": "10.1109/cvpr.2016.90",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 297950,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+              "sources": [
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Image Recognition",
+              "year": 2015,
+              "journal": "arXiv",
+              "doi": "10.48550/arxiv.1512.03385",
+              "document_type": "preprint",
+              "document_type_label": "预印本",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 18680,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "OpenAlex"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://arxiv.org/pdf/1512.03385",
+              "authors": [
+                "Kaiming He",
+                "Xiangyu Zhang",
+                "Shaoqing Ren",
+                "Jian Sun"
+              ],
+              "journal_name": "arXiv",
+              "sources": [
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning for Image Recognition: A Survey",
+              "year": 2022,
+              "journal": "Applied Sciences",
+              "doi": "10.3390/app12188972",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 1416,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://www.mdpi.com/2076-3417/12/18/8972/pdf?version=1662547655",
+              "authors": [
+                "Muhammad Shafiq",
+                "Zhaoquan Gu"
+              ],
+              "journal_name": "Applied Sciences",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep Residual Learning in Spiking Neural Networks",
+              "year": 2021,
+              "journal": "neural information processing systems",
+              "doi": "10.48550/arxiv.2102.04159",
+              "document_type": "conference",
+              "document_type_label": "会议论文",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 895,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": true,
+                "status": "diamond",
+                "status_label": "钻石开放获取",
+                "source": "OpenAlex"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": "https://proceedings.neurips.cc/paper_files/paper/2021/file/afe434653a898da20044041262b3ac74-Paper.pdf",
+              "authors": [
+                "Wei Fang",
+                "Zhaofei Yu",
+                "Yanqi Chen",
+                "Tiejun Huang",
+                "Timothée Masquelier",
+                "Yonghong Tian"
+              ],
+              "journal_name": "neural information processing systems",
+              "sources": [
+                "OpenAlex"
+              ]
+            },
+            {
+              "title": "Deep residual learning for image steganalysis",
+              "year": 2017,
+              "journal": "Multimedia Tools and Applications",
+              "doi": "10.1007/s11042-017-4440-4",
+              "document_type": "journal",
+              "document_type_label": "学术期刊",
+              "language": "en",
+              "match_type": "high",
+              "match_label": "高相似度匹配",
+              "cited_by_count": 508,
+              "cited_by_source": "OpenAlex",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "pdf_verified": null,
+              "pdf_check_status": null,
+              "pdf_url": null,
+              "authors": [
+                "Songtao Wu",
+                "Sheng-hua Zhong",
+                "Yan Liu"
+              ],
+              "journal_name": "Multimedia Tools and Applications",
+              "sources": [
+                "OpenAlex"
+              ]
+            }
+          ],
+          "used_source_diagnostics": [
+            {
+              "provider": "crossref",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 20,
+              "hits": 20,
+              "duration_ms": 2817,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 60,
+              "hits": 60,
+              "duration_ms": 610,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "pubmed",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 60,
+              "matched": 11,
+              "hits": 11,
+              "duration_ms": 549,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "ok",
+              "used_in_search": true,
+              "fetched": 40,
+              "matched": 1,
+              "hits": 1,
+              "duration_ms": 18,
+              "message": "返回候选记录。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "ready",
+              "used_in_search": false,
+              "fetched": null,
+              "matched": null,
+              "hits": null,
+              "duration_ms": null,
+              "message": "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。"
+            }
+          ]
+        },
+        "passed": true,
+        "failure_reason": null
+      }
+    ],
+    "browser_ui": {
+      "case": "browser_advanced_page",
+      "source": "browser_ui",
+      "http_status": 200,
+      "elapsed_ms": 2333,
+      "nav_links": [
+        "首页",
+        "综合检索",
+        "高级检索"
+      ],
+      "disabled_nav": [
+        "作者检索",
+        "引文检索",
+        "期刊检索",
+        "我的文献"
+      ],
+      "screenshot_initial": "quality_evidence/phase2_advanced_initial.png",
+      "condition_counts": [
+        1,
+        2,
+        1
+      ],
+      "passed": true,
+      "failure_reason": null,
+      "base_http_status": 200,
+      "base_summary": "候选结果共 2 条\n第 1 / 1 页\n排序：相关性\n精确匹配 2 · 高相似度 0 · 关键词相关 0",
+      "coverage_text": "结果总数 2 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集（每来源最多约 60 条，共合并 107 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。\n\n候选抓取：Crossref 60 · OpenAlex 60 · NCBI PubMed 5 · arXiv 1",
+      "cards_count": 2,
+      "base_request_payload": {
+        "conditions": [
+          {
+            "field": "title",
+            "operator": "AND",
+            "match": "exact",
+            "value": "Deep Residual Learning for Image Recognition"
+          }
+        ],
+        "year_from": 2015,
+        "year_to": 2017,
+        "author": null,
+        "journal": null,
+        "affiliation": null,
+        "subject": null,
+        "doc_type": null,
+        "language": null,
+        "is_oa": null,
+        "has_pdf": null,
+        "secondary_query": null,
+        "sort": "relevance",
+        "page": 1,
+        "page_size": 10
+      },
+      "sort_request_payload": {
+        "conditions": [
+          {
+            "field": "title",
+            "operator": "AND",
+            "match": "exact",
+            "value": "Deep Residual Learning for Image Recognition"
+          }
+        ],
+        "year_from": 2015,
+        "year_to": 2017,
+        "author": null,
+        "journal": null,
+        "affiliation": null,
+        "subject": null,
+        "doc_type": null,
+        "language": null,
+        "is_oa": null,
+        "has_pdf": null,
+        "secondary_query": null,
+        "sort": "year",
+        "page": 1,
+        "page_size": 10
+      },
+      "pagesize_request_payload": {
+        "conditions": [
+          {
+            "field": "title",
+            "operator": "AND",
+            "match": "exact",
+            "value": "Deep Residual Learning for Image Recognition"
+          }
+        ],
+        "year_from": 2015,
+        "year_to": 2017,
+        "author": null,
+        "journal": null,
+        "affiliation": null,
+        "subject": null,
+        "doc_type": null,
+        "language": null,
+        "is_oa": null,
+        "has_pdf": null,
+        "secondary_query": null,
+        "sort": "year",
+        "page": 1,
+        "page_size": 20
+      },
+      "secondary_request_payload": {
+        "conditions": [
+          {
+            "field": "title",
+            "operator": "AND",
+            "match": "exact",
+            "value": "Deep Residual Learning for Image Recognition"
+          }
+        ],
+        "year_from": 2015,
+        "year_to": 2017,
+        "author": null,
+        "journal": null,
+        "affiliation": null,
+        "subject": null,
+        "doc_type": null,
+        "language": null,
+        "is_oa": null,
+        "has_pdf": null,
+        "secondary_query": "image recognition",
+        "sort": "year",
+        "page": 1,
+        "page_size": 20
+      },
+      "secondary_http_status": 200,
+      "secondary_summary": "候选结果共 2 条\n第 1 / 1 页\n排序：发表时间\n精确匹配 2 · 高相似度 0 · 关键词相关 0\n二次检索：image recognition",
+      "selected_text": "已选 1 篇",
+      "export_filename": "paperfind-export-bibtex.txt",
+      "export_content_preview": "@article{10_1109_cvpr_2016_90,\n  title = {Deep Residual Learning for Image Recognition},\n  author = {Kaiming He and Xiangyu Zhang and Shaoqing Ren and Jian Sun},\n  journal = {2016 IEEE Conference on C",
+      "console_errors": [],
+      "page_errors": [],
+      "screenshot_results": "quality_evidence/phase2_advanced_results.png"
+    },
+    "source_status": {
+      "http_status": 200,
+      "passed": true,
+      "failure_reason": null,
+      "summary": {
+        "sources": [
+          {
+            "provider": "crossref",
+            "label": "Crossref",
+            "enabled": true,
+            "configured": true,
+            "status": "ready",
+            "hits": null,
+            "skip_reason": null
+          },
+          {
+            "provider": "openalex",
+            "label": "OpenAlex",
+            "enabled": true,
+            "configured": true,
+            "status": "ready",
+            "hits": null,
+            "skip_reason": null
+          },
+          {
+            "provider": "pubmed",
+            "label": "NCBI PubMed",
+            "enabled": true,
+            "configured": true,
+            "status": "ready",
+            "hits": null,
+            "skip_reason": null
+          },
+          {
+            "provider": "arxiv",
+            "label": "arXiv",
+            "enabled": true,
+            "configured": true,
+            "status": "ready",
+            "hits": null,
+            "skip_reason": null
+          },
+          {
+            "provider": "unpaywall",
+            "label": "Unpaywall",
+            "enabled": true,
+            "configured": true,
+            "status": "ready",
+            "hits": null,
+            "skip_reason": null
+          },
+          {
+            "provider": "europepmc",
+            "label": "Europe PMC",
+            "enabled": true,
+            "configured": true,
+            "status": "ready",
+            "hits": null,
+            "skip_reason": null
+          },
+          {
+            "provider": "pmc",
+            "label": "PubMed Central",
+            "enabled": true,
+            "configured": true,
+            "status": "ready",
+            "hits": null,
+            "skip_reason": null
+          },
+          {
+            "provider": "doaj",
+            "label": "DOAJ",
+            "enabled": true,
+            "configured": true,
+            "status": "ready",
+            "hits": null,
+            "skip_reason": null
+          },
+          {
+            "provider": "core",
+            "label": "CORE",
+            "enabled": false,
+            "configured": false,
+            "status": "skipped",
+            "hits": null,
+            "skip_reason": "未配置 CORE_API_KEY，已跳过 CORE 来源。"
+          },
+          {
+            "provider": "openalex_content",
+            "label": "OpenAlex 全文存档",
+            "enabled": false,
+            "configured": false,
+            "status": "skipped",
+            "hits": null,
+            "skip_reason": "未配置 OPENALEX_API_KEY，已跳过 OpenAlex 全文存档（PDF / TEI XML）下载。"
+          },
+          {
+            "provider": "biorxiv",
+            "label": "bioRxiv / medRxiv",
+            "enabled": true,
+            "configured": true,
+            "status": "ready",
+            "hits": null,
+            "skip_reason": null
+          }
+        ],
+        "notes": [
+          "高级检索的元数据候选来源为 Crossref、OpenAlex、NCBI PubMed、arXiv。",
+          "Unpaywall、Europe PMC、PubMed Central、DOAJ、CORE、OpenAlex 全文存档、bioRxiv/medRxiv 用于 DOI 单篇全文查找；本阶段高级检索仅展示其配置和已记录的历史统计。",
+          "被跳过的来源 hits 为 null，不统计为零命中。",
+          "OPENALEX_API_KEY 未配置时只跳过 OpenAlex 全文存档下载，不影响 OpenAlex 元数据检索。"
+        ]
+      }
+    },
+    "multi_title_regression": {
+      "http_status": 200,
+      "passed": true,
+      "failure_reason": null,
+      "summary": {
+        "total": 72,
+        "first_title": "Deep Residual Learning for Image Recognition",
+        "first_match_type": "exact",
+        "coverage_note": "当前结果是 Crossref、OpenAlex、NCBI PubMed、arXiv 等来源的有限候选集（每来源最多抓取约 40 条）合并去重后的候选结果，不是全球学术数据库的全部命中数量。",
+        "candidate_limit_per_source": 40,
+        "match_types_first_5": [
+          "exact",
+          "exact",
+          "high",
+          "high",
+          "high"
+        ]
+      }
+    },
+    "validation_error": {
+      "http_status": 400,
+      "passed": true,
+      "failure_reason": null,
+      "response": {
+        "error": {
+          "code": "invalid_search_query",
+          "message": "请至少填写一个检索条件或筛选条件。"
+        }
+      }
+    }
+  },
+  "local": {
+    "command": "python.exe -m pytest -q",
+    "exit_code": 0,
+    "elapsed_ms": 6103,
+    "summary": "102 passed, 1 warning in 3.95s",
+    "passed": true,
+    "stdout_tail": "........................................................................ [ 70%]\n..............................                                           [100%]\n============================== warnings summary ===============================\n.venv\\Lib\\site-packages\\fastapi\\testclient.py:1\nC:\\Users\\26875\\Doubao\\chats\\2026-12-20\\new-chat\\PaperFind\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\nfrom starlette.testclient import TestClient as TestClient  # noqa\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n102 passed, 1 warning in 3.95s",
+    "new_phase2_tests": "tests/test_advanced_search.py",
+    "separate_from_online": true
+  }
+}

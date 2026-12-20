@@ -1,0 +1,1 @@
+UI advanced: status=200, cards=2, secondary=200, selected='已选 1 篇', export=paperfind-export-bibtex.txt, passed=True

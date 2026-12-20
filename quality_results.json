@@ -1,0 +1,1837 @@
+{
+  "meta": {
+    "tested_at": "2026-12-20T22:02:51+08:00",
+    "base_url": "https://paperfind-production.up.railway.app",
+    "browser_executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "online_vs_local": "separate",
+    "finished_at": "2026-12-20T22:04:07+08:00",
+    "evidence_log": "quality_evidence\\online_log.txt"
+  },
+  "online": {
+    "ui_modes": [
+      {
+        "case": "ui_mode_doi",
+        "source": "browser_ui",
+        "mode": "doi",
+        "input": "10.1371/journal.pone.0000308",
+        "input_label_before": "DOI / 论文标识符",
+        "input_label_after": "DOI / 论文标识符",
+        "placeholder_after": "10.1016/j.ins.2021.06.071",
+        "hint_after": "支持直接粘贴 DOI，或粘贴 https://doi.org/... 链接",
+        "aria_pressed": "true",
+        "expected_label": "DOI / 论文标识符",
+        "label_changed": true,
+        "placeholder_changed": true,
+        "hint_changed": true,
+        "request_url": "https://paperfind-production.up.railway.app/api/search?doi=10.1371%2Fjournal.pone.0000308",
+        "request_path": "/api/search",
+        "request_query": {
+          "doi": "10.1371/journal.pone.0000308"
+        },
+        "http_status": 200,
+        "elapsed_ms": 2695,
+        "screenshot": "quality_evidence/ui_doi.png",
+        "inline_error": "",
+        "console_errors": [],
+        "page_errors": [],
+        "payload_summary": {
+          "query_doi": "10.1371/journal.pone.0000308",
+          "metadata": {
+            "title": "Sharing Detailed Research Data Is Associated with Increased Citation Rate",
+            "doi": "10.1371/journal.pone.0000308",
+            "journal": "PLoS ONE",
+            "year": 2007,
+            "metadata_sources": [
+              "Crossref",
+              "OpenAlex",
+              "Unpaywall"
+            ],
+            "has_abstract": true
+          },
+          "open_access": {
+            "is_oa": true,
+            "status": "gold",
+            "status_label": "金色开放获取",
+            "source": "Unpaywall"
+          },
+          "verified_pdf_count": 1,
+          "pdf_sources_count": 5,
+          "result_state": "free_pdf",
+          "result_state_label": "A · 已找到免费 PDF",
+          "fallback_message": null,
+          "warnings": [],
+          "source_statuses": [
+            {
+              "provider": "openalex",
+              "status": "ok",
+              "candidates": 4,
+              "verified": 0,
+              "message": "返回公开全文候选位置。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "candidates": 0,
+              "verified": 0,
+              "message": "未配置 OPENALEX_API_KEY，已跳过 OpenAlex 全文存档（PDF / TEI XML）下载。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "ok",
+              "candidates": 4,
+              "verified": 1,
+              "message": "返回公开全文候选位置。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "ok",
+              "candidates": 1,
+              "verified": 0,
+              "message": "返回公开全文候选位置。"
+            },
+            {
+              "provider": "pmc",
+              "status": "ok",
+              "candidates": 1,
+              "verified": 0,
+              "message": "返回公开全文候选位置。"
+            },
+            {
+              "provider": "doaj",
+              "status": "ok",
+              "candidates": 1,
+              "verified": 0,
+              "message": "返回公开全文候选位置。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "candidates": 0,
+              "verified": 0,
+              "message": "未配置 CORE_API_KEY，已跳过 CORE 来源。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "empty",
+              "candidates": 0,
+              "verified": 0,
+              "message": "未发现公开全文记录。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "empty",
+              "candidates": 0,
+              "verified": 0,
+              "message": "未发现公开全文记录。"
+            }
+          ],
+          "has_access_options": true
+        },
+        "result_count": 1,
+        "first_title": "Sharing Detailed Research Data Is Associated with Increased Citation Rate",
+        "first_doi": "10.1371/journal.pone.0000308",
+        "result_state": "free_pdf",
+        "result_state_label": "A · 已找到免费 PDF",
+        "passed": true,
+        "failure_reason": null,
+        "detail_http_status": 200,
+        "title": "Sharing Detailed Research Data Is Associated with Increased Citation Rate",
+        "doi": "10.1371/journal.pone.0000308",
+        "journal": "PLoS ONE",
+        "year": 2007,
+        "metadata_found": true,
+        "metadata_sources": [
+          "Crossref",
+          "OpenAlex",
+          "Unpaywall"
+        ],
+        "openalex_found": true,
+        "unpaywall_found": true,
+        "other_fulltext_sources": [
+          {
+            "provider": "Europe PMC",
+            "status": "ok",
+            "candidates": 1,
+            "verified": 0
+          },
+          {
+            "provider": "PubMed Central",
+            "status": "ok",
+            "candidates": 1,
+            "verified": 0
+          },
+          {
+            "provider": "DOAJ",
+            "status": "ok",
+            "candidates": 1,
+            "verified": 0
+          }
+        ],
+        "verified_pdf_count": 1,
+        "pdf_candidate_count": 5,
+        "has_verified_pdf": true,
+        "has_pdf_candidate": true,
+        "pdf_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0000308&type=printable",
+        "publisher_url": "https://doi.org/10.1371/journal.pone.0000308",
+        "pdf_provider": "Unpaywall",
+        "pdf_version": "出版社正式版",
+        "pdf_check_status": "verified_pdf",
+        "pdf_license": "cc-by",
+        "fallback_message": null,
+        "has_access_options": true,
+        "pdf_candidates": [
+          {
+            "provider": "Unpaywall",
+            "version": "出版社正式版",
+            "check_status": "verified_pdf",
+            "direct_access": true,
+            "pdf_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0000308&type=printable",
+            "landing_page_url": "https://doi.org/10.1371/journal.pone.0000308"
+          },
+          {
+            "provider": "DOAJ",
+            "version": "出版社正式版",
+            "check_status": "landing_page_only",
+            "direct_access": false,
+            "pdf_url": null,
+            "landing_page_url": "http://europepmc.org/articles/PMC1817752?pdf=render"
+          },
+          {
+            "provider": "Unpaywall",
+            "version": "预印本",
+            "check_status": "landing_page_only",
+            "direct_access": false,
+            "pdf_url": null,
+            "landing_page_url": "https://figshare.com/articles/dataset/Sharing_Detailed_Research_Data_Is_Associated_with_Increased_Citation_Rate/152356"
+          },
+          {
+            "provider": "Europe PMC",
+            "version": "出版社正式版",
+            "check_status": "blocked",
+            "direct_access": false,
+            "pdf_url": "https://europepmc.org/articles/PMC1817752?pdf=render",
+            "landing_page_url": "https://europepmc.org/articles/PMC1817752"
+          },
+          {
+            "provider": "PubMed Central",
+            "version": "出版社正式版",
+            "check_status": "not_pdf",
+            "direct_access": false,
+            "pdf_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1817752/pdf/",
+            "landing_page_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1817752/"
+          }
+        ],
+        "pdf_preview_http_status": 200,
+        "pdf_preview_elapsed_ms": 1408,
+        "pdf_preview_content_type": "application/pdf",
+        "pdf_preview_bytes": 91408,
+        "pdf_preview_ok": true,
+        "pdf_download_http_status": 200,
+        "pdf_download_elapsed_ms": 505,
+        "pdf_download_content_type": "application/pdf",
+        "pdf_header": "%PDF-",
+        "pdf_header_ok": true,
+        "pdf_download_bytes": 91408,
+        "pdf_download_ok": true
+      },
+      {
+        "case": "ui_mode_title",
+        "source": "browser_ui",
+        "mode": "title",
+        "input": "An eye-tracking study of website complexity from cognitive load perspective",
+        "input_label_before": "DOI / 论文标识符",
+        "input_label_after": "论文标题",
+        "placeholder_after": "例如：webpage layout aesthetic evaluation",
+        "hint_after": "支持完整标题或部分标题，自动处理大小写、标点和部分匹配",
+        "aria_pressed": "true",
+        "expected_label": "论文标题",
+        "label_changed": true,
+        "placeholder_changed": true,
+        "hint_changed": true,
+        "request_url": "https://paperfind-production.up.railway.app/api/search/multi?mode=title&q=An+eye-tracking+study+of+website+complexity+from+cognitive+load+perspective&page=1&page_size=10",
+        "request_path": "/api/search/multi",
+        "request_query": {
+          "mode": "title",
+          "q": "An eye-tracking study of website complexity from cognitive load perspective",
+          "page": "1",
+          "page_size": "10"
+        },
+        "http_status": 200,
+        "elapsed_ms": 4625,
+        "screenshot": "quality_evidence/ui_title.png",
+        "inline_error": "",
+        "console_errors": [],
+        "page_errors": [],
+        "payload_summary": {
+          "mode": "title",
+          "query": "An eye-tracking study of website complexity from cognitive load perspective",
+          "total": 76,
+          "page": 1,
+          "page_size": 10,
+          "total_pages": 8,
+          "result_state": null,
+          "result_state_label": null,
+          "warnings": [],
+          "results_preview": [
+            {
+              "title": "An eye-tracking study of website complexity from cognitive load perspective",
+              "doi": "10.1016/j.dss.2014.02.007",
+              "pmid": null,
+              "arxiv_id": null,
+              "year": 2014,
+              "journal": "Decision Support Systems",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ],
+              "list_sources": [
+                "Crossref",
+                "OpenAlex"
+              ],
+              "free_pdf_status": "none",
+              "free_pdf_label": "暂未发现免费 PDF",
+              "pdf_source": null,
+              "pdf_version_label": "出版社正式版",
+              "result_state": "no_free_fulltext",
+              "result_state_label": "C · 有论文信息，暂未找到免费全文",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "has_abstract": false,
+              "pdf_url": null
+            },
+            {
+              "title": "A Study of Consumers Cognitive Load in eCommerce Websites using Eye-tracking Technology",
+              "doi": "10.48550/arxiv.2605.02899",
+              "pmid": null,
+              "arxiv_id": null,
+              "year": 2026,
+              "journal": "arXiv",
+              "sources": [
+                "OpenAlex"
+              ],
+              "list_sources": [
+                "OpenAlex"
+              ],
+              "free_pdf_status": "likely",
+              "free_pdf_label": "可能有免费 PDF，点击查看并验证",
+              "pdf_source": "OpenAlex",
+              "pdf_version_label": "预印本",
+              "result_state": "free_pdf",
+              "result_state_label": "A · 已找到免费 PDF",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "OpenAlex"
+              },
+              "has_abstract": true,
+              "pdf_url": "https://arxiv.org/pdf/2605.02899"
+            },
+            {
+              "title": "Effects of Exhibit Text Presentation Types on Visual Attention Patterns and Cognitive Load in Digital Museums: An Eye-Tracking Study",
+              "doi": "10.3390/jemr19040084",
+              "pmid": "42645879",
+              "arxiv_id": null,
+              "year": 2026,
+              "journal": "Journal of Eye Movement Research",
+              "sources": [
+                "OpenAlex"
+              ],
+              "list_sources": [
+                "OpenAlex"
+              ],
+              "free_pdf_status": "likely",
+              "free_pdf_label": "可能有免费 PDF，点击查看并验证",
+              "pdf_source": "OpenAlex",
+              "pdf_version_label": "出版社正式版",
+              "result_state": "free_pdf",
+              "result_state_label": "A · 已找到免费 PDF",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "has_abstract": true,
+              "pdf_url": "https://www.mdpi.com/1995-8692/19/4/84/pdf?version=1785766177"
+            }
+          ]
+        },
+        "result_count": 76,
+        "first_title": "An eye-tracking study of website complexity from cognitive load perspective",
+        "first_doi": "10.1016/j.dss.2014.02.007",
+        "first_arxiv_id": null,
+        "result_state": "no_free_fulltext",
+        "result_state_label": "C · 有论文信息，暂未找到免费全文",
+        "item_sources": [
+          "Crossref",
+          "OpenAlex"
+        ],
+        "item_open_access": {
+          "is_oa": false,
+          "status": "closed",
+          "status_label": "非开放获取",
+          "source": "Unpaywall"
+        },
+        "item_free_pdf_status": "none",
+        "item_pdf_source": null,
+        "item_pdf_version_label": "出版社正式版",
+        "passed": true,
+        "failure_reason": null,
+        "detail_http_status": 200,
+        "title": "An eye-tracking study of website complexity from cognitive load perspective",
+        "doi": "10.1016/j.dss.2014.02.007",
+        "journal": "Decision Support Systems",
+        "year": 2014,
+        "metadata_found": true,
+        "metadata_sources": [
+          "Crossref",
+          "OpenAlex",
+          "Unpaywall"
+        ],
+        "openalex_found": true,
+        "unpaywall_found": true,
+        "other_fulltext_sources": [],
+        "verified_pdf_count": 0,
+        "pdf_candidate_count": 0,
+        "has_verified_pdf": false,
+        "has_pdf_candidate": false,
+        "pdf_url": null,
+        "publisher_url": "https://doi.org/10.1016/j.dss.2014.02.007",
+        "pdf_provider": null,
+        "pdf_version": null,
+        "pdf_check_status": "no_candidate",
+        "pdf_license": null,
+        "fallback_message": "暂未发现合法的开放获取全文记录。可通过科研通、出版社页面或学校图书馆等正规渠道获取。",
+        "has_access_options": true,
+        "pdf_candidates": [],
+        "pdf_download_ok": false,
+        "pdf_header": null,
+        "pdf_preview_ok": false,
+        "pdf_check_note": "未发现通过 PDF 可靠性检查的免费全文，已正确返回无全文状态和正规获取入口。"
+      },
+      {
+        "case": "ui_mode_keywords",
+        "source": "browser_ui",
+        "mode": "keywords",
+        "input": "artificial intelligence",
+        "input_label_before": "DOI / 论文标识符",
+        "input_label_after": "关键词",
+        "placeholder_after": "例如：webpage layout evaluation",
+        "hint_after": "支持多个关键词，用空格或逗号分隔",
+        "aria_pressed": "true",
+        "expected_label": "关键词",
+        "label_changed": true,
+        "placeholder_changed": true,
+        "hint_changed": true,
+        "request_url": "https://paperfind-production.up.railway.app/api/search/multi?mode=keywords&q=artificial+intelligence&page=1&page_size=10",
+        "request_path": "/api/search/multi",
+        "request_query": {
+          "mode": "keywords",
+          "q": "artificial intelligence",
+          "page": "1",
+          "page_size": "10"
+        },
+        "http_status": 200,
+        "elapsed_ms": 5298,
+        "screenshot": "quality_evidence/ui_keywords.png",
+        "inline_error": "",
+        "console_errors": [],
+        "page_errors": [],
+        "payload_summary": {
+          "mode": "keywords",
+          "query": "artificial intelligence",
+          "total": 140,
+          "page": 1,
+          "page_size": 10,
+          "total_pages": 14,
+          "result_state": null,
+          "result_state_label": null,
+          "warnings": [],
+          "results_preview": [
+            {
+              "title": "Rule of Thumb: Explaining Artificial Intelligence Systems using Partial Information",
+              "doi": "10.48550/arXiv.2608.10766",
+              "pmid": null,
+              "arxiv_id": "2608.10766v2",
+              "year": 2026,
+              "journal": "arXiv",
+              "sources": [
+                "arXiv"
+              ],
+              "list_sources": [
+                "arXiv"
+              ],
+              "free_pdf_status": "likely",
+              "free_pdf_label": "可能有免费 PDF，点击查看并验证",
+              "pdf_source": "arXiv",
+              "pdf_version_label": "预印本",
+              "result_state": "free_pdf",
+              "result_state_label": "A · 已找到免费 PDF",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "arXiv"
+              },
+              "has_abstract": true,
+              "pdf_url": "https://arxiv.org/pdf/2608.10766v2"
+            },
+            {
+              "title": "The Bayesian Reflex: A Predictive Coding Engine for Artificial Intelligence",
+              "doi": "10.48550/arXiv.2608.00492",
+              "pmid": null,
+              "arxiv_id": "2608.00492v1",
+              "year": 2026,
+              "journal": "arXiv",
+              "sources": [
+                "arXiv"
+              ],
+              "list_sources": [
+                "arXiv"
+              ],
+              "free_pdf_status": "likely",
+              "free_pdf_label": "可能有免费 PDF，点击查看并验证",
+              "pdf_source": "arXiv",
+              "pdf_version_label": "预印本",
+              "result_state": "free_pdf",
+              "result_state_label": "A · 已找到免费 PDF",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "arXiv"
+              },
+              "has_abstract": true,
+              "pdf_url": "https://arxiv.org/pdf/2608.00492v1"
+            },
+            {
+              "title": "Artificial intelligence and advanced practice nursing.",
+              "doi": "10.1097/01.NPR.0000000000000334",
+              "pmid": "40551331",
+              "arxiv_id": null,
+              "year": 2025,
+              "journal": "The Nurse practitioner",
+              "sources": [
+                "PubMed"
+              ],
+              "list_sources": [
+                "PubMed"
+              ],
+              "free_pdf_status": "none",
+              "free_pdf_label": "暂未发现免费 PDF",
+              "pdf_source": null,
+              "pdf_version_label": "其他公开版本",
+              "result_state": "no_free_fulltext",
+              "result_state_label": "C · 有论文信息，暂未找到免费全文",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "has_abstract": false,
+              "pdf_url": null
+            }
+          ]
+        },
+        "result_count": 140,
+        "first_title": "Rule of Thumb: Explaining Artificial Intelligence Systems using Partial Information",
+        "first_doi": "10.48550/arXiv.2608.10766",
+        "first_arxiv_id": "2608.10766v2",
+        "result_state": "free_pdf",
+        "result_state_label": "A · 已找到免费 PDF",
+        "item_sources": [
+          "arXiv"
+        ],
+        "item_open_access": {
+          "is_oa": true,
+          "status": "green",
+          "status_label": "绿色开放获取",
+          "source": "arXiv"
+        },
+        "item_free_pdf_status": "likely",
+        "item_pdf_source": "arXiv",
+        "item_pdf_version_label": "预印本",
+        "passed": true,
+        "failure_reason": null,
+        "detail_http_status": 200,
+        "title": "Rule of Thumb: Explaining Artificial Intelligence Systems using Partial Information",
+        "doi": "10.48550/arXiv.2608.10766",
+        "journal": "arXiv",
+        "year": 2026,
+        "metadata_found": true,
+        "metadata_sources": [
+          "OpenAlex"
+        ],
+        "openalex_found": true,
+        "unpaywall_found": false,
+        "other_fulltext_sources": [
+          {
+            "provider": "arXiv",
+            "status": "ok",
+            "candidates": 1,
+            "verified": 1
+          }
+        ],
+        "verified_pdf_count": 2,
+        "pdf_candidate_count": 2,
+        "has_verified_pdf": true,
+        "has_pdf_candidate": true,
+        "pdf_url": "https://arxiv.org/pdf/2608.10766",
+        "publisher_url": "https://doi.org/10.48550/arXiv.2608.10766",
+        "pdf_provider": "OpenAlex",
+        "pdf_version": "预印本",
+        "pdf_check_status": "verified_pdf",
+        "pdf_license": "cc-by",
+        "fallback_message": null,
+        "has_access_options": true,
+        "pdf_candidates": [
+          {
+            "provider": "OpenAlex",
+            "version": "预印本",
+            "check_status": "verified_pdf",
+            "direct_access": true,
+            "pdf_url": "https://arxiv.org/pdf/2608.10766",
+            "landing_page_url": "https://arxiv.org/abs/2608.10766"
+          },
+          {
+            "provider": "arXiv",
+            "version": "预印本",
+            "check_status": "verified_pdf",
+            "direct_access": true,
+            "pdf_url": "https://arxiv.org/pdf/2608.10766v2",
+            "landing_page_url": "http://arxiv.org/abs/2608.10766v2"
+          }
+        ],
+        "pdf_preview_http_status": 200,
+        "pdf_preview_elapsed_ms": 2823,
+        "pdf_preview_content_type": "application/pdf",
+        "pdf_preview_bytes": 7215384,
+        "pdf_preview_ok": true,
+        "pdf_download_http_status": 200,
+        "pdf_download_elapsed_ms": 545,
+        "pdf_download_content_type": "application/pdf",
+        "pdf_header": "%PDF-",
+        "pdf_header_ok": true,
+        "pdf_download_bytes": 7215384,
+        "pdf_download_ok": true
+      },
+      {
+        "case": "ui_mode_author",
+        "source": "browser_ui",
+        "mode": "author",
+        "input": "Geoffrey Hinton",
+        "input_label_before": "DOI / 论文标识符",
+        "input_label_after": "作者姓名",
+        "placeholder_after": "例如：Hongyan Wan",
+        "hint_after": "输入作者姓名，例如 Hongyan Wan 或 Wan Hongyan",
+        "aria_pressed": "true",
+        "expected_label": "作者姓名",
+        "label_changed": true,
+        "placeholder_changed": true,
+        "hint_changed": true,
+        "request_url": "https://paperfind-production.up.railway.app/api/search/multi?mode=author&q=Geoffrey+Hinton&page=1&page_size=10",
+        "request_path": "/api/search/multi",
+        "request_query": {
+          "mode": "author",
+          "q": "Geoffrey Hinton",
+          "page": "1",
+          "page_size": "10"
+        },
+        "http_status": 200,
+        "elapsed_ms": 5214,
+        "screenshot": "quality_evidence/ui_author.png",
+        "inline_error": "",
+        "console_errors": [],
+        "page_errors": [],
+        "payload_summary": {
+          "mode": "author",
+          "query": "Geoffrey Hinton",
+          "total": 81,
+          "page": 1,
+          "page_size": 10,
+          "total_pages": 9,
+          "result_state": null,
+          "result_state_label": null,
+          "warnings": [],
+          "results_preview": [
+            {
+              "title": "Hinton: “Is AI Like Us and Will It Like Us?”",
+              "doi": "10.70777/si.v3i4.18976",
+              "pmid": null,
+              "arxiv_id": null,
+              "year": 2026,
+              "journal": "SuperIntelligence - Robotics - Safety &amp; Alignment",
+              "sources": [
+                "Crossref"
+              ],
+              "list_sources": [
+                "Crossref"
+              ],
+              "free_pdf_status": "landing_only",
+              "free_pdf_label": "有开放获取页面，需点击查看并验证",
+              "pdf_source": "Unpaywall",
+              "pdf_version_label": "出版社正式版",
+              "result_state": "landing_only",
+              "result_state_label": "B · 找到免费全文页面，暂未验证 PDF",
+              "open_access": {
+                "is_oa": true,
+                "status": "hybrid",
+                "status_label": "混合开放获取",
+                "source": "Unpaywall"
+              },
+              "has_abstract": true,
+              "pdf_url": null
+            },
+            {
+              "title": "International AI Safety Report 2026",
+              "doi": "10.48550/arXiv.2602.21012",
+              "pmid": null,
+              "arxiv_id": "2602.21012v1",
+              "year": 2026,
+              "journal": "arXiv",
+              "sources": [
+                "arXiv"
+              ],
+              "list_sources": [
+                "arXiv"
+              ],
+              "free_pdf_status": "likely",
+              "free_pdf_label": "可能有免费 PDF，点击查看并验证",
+              "pdf_source": "arXiv",
+              "pdf_version_label": "预印本",
+              "result_state": "free_pdf",
+              "result_state_label": "A · 已找到免费 PDF",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "arXiv"
+              },
+              "has_abstract": true,
+              "pdf_url": "https://arxiv.org/pdf/2602.21012v1"
+            },
+            {
+              "title": "Nobel Lecture: Boltzmann machines",
+              "doi": "10.1103/revmodphys.97.030502",
+              "pmid": null,
+              "arxiv_id": null,
+              "year": 2025,
+              "journal": "Reviews of Modern Physics",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ],
+              "list_sources": [
+                "Crossref",
+                "OpenAlex"
+              ],
+              "free_pdf_status": "none",
+              "free_pdf_label": "暂未发现免费 PDF",
+              "pdf_source": null,
+              "pdf_version_label": "出版社正式版",
+              "result_state": "no_free_fulltext",
+              "result_state_label": "C · 有论文信息，暂未找到免费全文",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "has_abstract": true,
+              "pdf_url": null
+            }
+          ]
+        },
+        "result_count": 81,
+        "first_title": "Hinton: “Is AI Like Us and Will It Like Us?”",
+        "first_doi": "10.70777/si.v3i4.18976",
+        "first_arxiv_id": null,
+        "result_state": "landing_only",
+        "result_state_label": "B · 找到免费全文页面，暂未验证 PDF",
+        "item_sources": [
+          "Crossref"
+        ],
+        "item_open_access": {
+          "is_oa": true,
+          "status": "hybrid",
+          "status_label": "混合开放获取",
+          "source": "Unpaywall"
+        },
+        "item_free_pdf_status": "landing_only",
+        "item_pdf_source": "Unpaywall",
+        "item_pdf_version_label": "出版社正式版",
+        "passed": true,
+        "failure_reason": null,
+        "detail_http_status": 200,
+        "title": "Hinton: “Is AI Like Us and Will It Like Us?”",
+        "doi": "10.70777/si.v3i4.18976",
+        "journal": "SuperIntelligence - Robotics - Safety &amp; Alignment",
+        "year": 2026,
+        "metadata_found": true,
+        "metadata_sources": [
+          "Crossref",
+          "OpenAlex",
+          "Unpaywall"
+        ],
+        "openalex_found": true,
+        "unpaywall_found": true,
+        "other_fulltext_sources": [],
+        "verified_pdf_count": 0,
+        "pdf_candidate_count": 1,
+        "has_verified_pdf": false,
+        "has_pdf_candidate": true,
+        "pdf_url": null,
+        "publisher_url": "https://doi.org/10.70777/si.v3i4.18976",
+        "pdf_provider": "Unpaywall",
+        "pdf_version": "出版社正式版",
+        "pdf_check_status": "landing_page_only",
+        "pdf_license": "cc-by",
+        "fallback_message": "发现了开放获取记录，但当前没有通过 PDF 可靠性检查、可直接访问的全文。可以尝试打开来源页面，或通过科研通、出版社及学校图书馆等正规渠道获取。",
+        "has_access_options": true,
+        "pdf_candidates": [
+          {
+            "provider": "Unpaywall",
+            "version": "出版社正式版",
+            "check_status": "landing_page_only",
+            "direct_access": false,
+            "pdf_url": null,
+            "landing_page_url": "https://doi.org/10.70777/si.v3i4.18976"
+          }
+        ],
+        "pdf_download_ok": false,
+        "pdf_header": null,
+        "pdf_preview_ok": false,
+        "pdf_check_note": "未发现通过 PDF 可靠性检查的免费全文，已正确返回无全文状态和正规获取入口。"
+      },
+      {
+        "case": "ui_mode_pmid",
+        "source": "browser_ui",
+        "mode": "pmid",
+        "input": "17520017",
+        "input_label_before": "DOI / 论文标识符",
+        "input_label_after": "PMID（PUBMED ID）",
+        "placeholder_after": "例如：17520017",
+        "hint_after": "输入 PubMed 数字编号，例如 17520017",
+        "aria_pressed": "true",
+        "expected_label": "PMID（PubMed ID）",
+        "label_changed": true,
+        "placeholder_changed": true,
+        "hint_changed": true,
+        "request_url": "https://paperfind-production.up.railway.app/api/search/multi?mode=pmid&q=17520017&page=1&page_size=10",
+        "request_path": "/api/search/multi",
+        "request_query": {
+          "mode": "pmid",
+          "q": "17520017",
+          "page": "1",
+          "page_size": "10"
+        },
+        "http_status": 200,
+        "elapsed_ms": 772,
+        "screenshot": "quality_evidence/ui_pmid.png",
+        "inline_error": "",
+        "console_errors": [],
+        "page_errors": [],
+        "payload_summary": {
+          "mode": "pmid",
+          "query": "17520017",
+          "total": 1,
+          "page": 1,
+          "page_size": 10,
+          "total_pages": 1,
+          "result_state": null,
+          "result_state_label": null,
+          "warnings": [],
+          "results_preview": [
+            {
+              "title": "Impact of HIV on cell survival and antiviral activity of plasmacytoid dendritic cells.",
+              "doi": "10.1371/journal.pone.0000458",
+              "pmid": "17520017",
+              "arxiv_id": null,
+              "year": 2007,
+              "journal": "PloS one",
+              "sources": [
+                "PubMed",
+                "Crossref",
+                "OpenAlex"
+              ],
+              "list_sources": [
+                "PubMed",
+                "Crossref",
+                "OpenAlex"
+              ],
+              "free_pdf_status": "likely",
+              "free_pdf_label": "可能有免费 PDF，点击查看并验证",
+              "pdf_source": "OpenAlex",
+              "pdf_version_label": "出版社正式版",
+              "result_state": "free_pdf",
+              "result_state_label": "A · 已找到免费 PDF",
+              "open_access": {
+                "is_oa": true,
+                "status": "gold",
+                "status_label": "金色开放获取",
+                "source": "Unpaywall"
+              },
+              "has_abstract": true,
+              "pdf_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0000458&type=printable"
+            }
+          ]
+        },
+        "result_count": 1,
+        "first_title": "Impact of HIV on cell survival and antiviral activity of plasmacytoid dendritic cells.",
+        "first_doi": "10.1371/journal.pone.0000458",
+        "first_arxiv_id": null,
+        "result_state": "free_pdf",
+        "result_state_label": "A · 已找到免费 PDF",
+        "item_sources": [
+          "PubMed",
+          "Crossref",
+          "OpenAlex"
+        ],
+        "item_open_access": {
+          "is_oa": true,
+          "status": "gold",
+          "status_label": "金色开放获取",
+          "source": "Unpaywall"
+        },
+        "item_free_pdf_status": "likely",
+        "item_pdf_source": "OpenAlex",
+        "item_pdf_version_label": "出版社正式版",
+        "passed": true,
+        "failure_reason": null,
+        "detail_http_status": 200,
+        "title": "Impact of HIV on Cell Survival and Antiviral Activity of Plasmacytoid Dendritic Cells",
+        "doi": "10.1371/journal.pone.0000458",
+        "journal": "PLoS ONE",
+        "year": 2007,
+        "metadata_found": true,
+        "metadata_sources": [
+          "Crossref",
+          "OpenAlex",
+          "Unpaywall"
+        ],
+        "openalex_found": true,
+        "unpaywall_found": true,
+        "other_fulltext_sources": [
+          {
+            "provider": "Europe PMC",
+            "status": "ok",
+            "candidates": 2,
+            "verified": 0
+          },
+          {
+            "provider": "PubMed Central",
+            "status": "ok",
+            "candidates": 1,
+            "verified": 0
+          },
+          {
+            "provider": "DOAJ",
+            "status": "ok",
+            "candidates": 1,
+            "verified": 0
+          }
+        ],
+        "verified_pdf_count": 1,
+        "pdf_candidate_count": 4,
+        "has_verified_pdf": true,
+        "has_pdf_candidate": true,
+        "pdf_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0000458&type=printable",
+        "publisher_url": "https://doi.org/10.1371/journal.pone.0000458",
+        "pdf_provider": "Unpaywall",
+        "pdf_version": "出版社正式版",
+        "pdf_check_status": "verified_pdf",
+        "pdf_license": "public-domain",
+        "fallback_message": null,
+        "has_access_options": true,
+        "pdf_candidates": [
+          {
+            "provider": "Unpaywall",
+            "version": "出版社正式版",
+            "check_status": "verified_pdf",
+            "direct_access": true,
+            "pdf_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0000458&type=printable",
+            "landing_page_url": "https://doi.org/10.1371/journal.pone.0000458"
+          },
+          {
+            "provider": "DOAJ",
+            "version": "出版社正式版",
+            "check_status": "landing_page_only",
+            "direct_access": false,
+            "pdf_url": null,
+            "landing_page_url": "http://europepmc.org/articles/PMC1866176?pdf=render"
+          },
+          {
+            "provider": "Unpaywall",
+            "version": "预印本",
+            "check_status": "landing_page_only",
+            "direct_access": false,
+            "pdf_url": null,
+            "landing_page_url": "https://figshare.com/articles/dataset/Impact_of_HIV_on_Cell_Survival_and_Antiviral_Activity_of_Plasmacytoid_Dendritic_Cells/152060"
+          },
+          {
+            "provider": "PubMed Central",
+            "version": "出版社正式版",
+            "check_status": "not_pdf",
+            "direct_access": false,
+            "pdf_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1866176/pdf/pone.0000458.pdf",
+            "landing_page_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1866176/"
+          }
+        ],
+        "pdf_preview_http_status": 200,
+        "pdf_preview_elapsed_ms": 2394,
+        "pdf_preview_content_type": "application/pdf",
+        "pdf_preview_bytes": 1414901,
+        "pdf_preview_ok": true,
+        "pdf_download_http_status": 200,
+        "pdf_download_elapsed_ms": 539,
+        "pdf_download_content_type": "application/pdf",
+        "pdf_header": "%PDF-",
+        "pdf_header_ok": true,
+        "pdf_download_bytes": 1414901,
+        "pdf_download_ok": true
+      },
+      {
+        "case": "ui_mode_arxiv",
+        "source": "browser_ui",
+        "mode": "arxiv",
+        "input": "1706.03762",
+        "input_label_before": "DOI / 论文标识符",
+        "input_label_after": "ARXIV ID",
+        "placeholder_after": "例如：1706.03762",
+        "hint_after": "支持 1706.03762、arXiv:1706.03762 或 arxiv.org 链接",
+        "aria_pressed": "true",
+        "expected_label": "arXiv ID",
+        "label_changed": true,
+        "placeholder_changed": true,
+        "hint_changed": true,
+        "request_url": "https://paperfind-production.up.railway.app/api/search/multi?mode=arxiv&q=1706.03762&page=1&page_size=10",
+        "request_path": "/api/search/multi",
+        "request_query": {
+          "mode": "arxiv",
+          "q": "1706.03762",
+          "page": "1",
+          "page_size": "10"
+        },
+        "http_status": 200,
+        "elapsed_ms": 589,
+        "screenshot": "quality_evidence/ui_arxiv.png",
+        "inline_error": "",
+        "console_errors": [],
+        "page_errors": [],
+        "payload_summary": {
+          "mode": "arxiv",
+          "query": "1706.03762",
+          "total": 1,
+          "page": 1,
+          "page_size": 10,
+          "total_pages": 1,
+          "result_state": null,
+          "result_state_label": null,
+          "warnings": [],
+          "results_preview": [
+            {
+              "title": "Attention Is All You Need",
+              "doi": "10.48550/arXiv.1706.03762",
+              "pmid": null,
+              "arxiv_id": "1706.03762v7",
+              "year": 2017,
+              "journal": "arXiv",
+              "sources": [
+                "arXiv",
+                "OpenAlex"
+              ],
+              "list_sources": [
+                "arXiv",
+                "OpenAlex"
+              ],
+              "free_pdf_status": "likely",
+              "free_pdf_label": "可能有免费 PDF，点击查看并验证",
+              "pdf_source": "OpenAlex",
+              "pdf_version_label": "出版社正式版",
+              "result_state": "free_pdf",
+              "result_state_label": "A · 已找到免费 PDF",
+              "open_access": {
+                "is_oa": true,
+                "status": "diamond",
+                "status_label": "钻石开放获取",
+                "source": "OpenAlex"
+              },
+              "has_abstract": true,
+              "pdf_url": "https://arxiv.org/pdf/1706.03762"
+            }
+          ]
+        },
+        "result_count": 1,
+        "first_title": "Attention Is All You Need",
+        "first_doi": "10.48550/arXiv.1706.03762",
+        "first_arxiv_id": "1706.03762v7",
+        "result_state": "free_pdf",
+        "result_state_label": "A · 已找到免费 PDF",
+        "item_sources": [
+          "arXiv",
+          "OpenAlex"
+        ],
+        "item_open_access": {
+          "is_oa": true,
+          "status": "diamond",
+          "status_label": "钻石开放获取",
+          "source": "OpenAlex"
+        },
+        "item_free_pdf_status": "likely",
+        "item_pdf_source": "OpenAlex",
+        "item_pdf_version_label": "出版社正式版",
+        "passed": true,
+        "failure_reason": null,
+        "detail_http_status": 200,
+        "title": "Attention Is All You Need",
+        "doi": "10.48550/arXiv.1706.03762",
+        "journal": "neural information processing systems",
+        "year": 2017,
+        "metadata_found": true,
+        "metadata_sources": [
+          "OpenAlex"
+        ],
+        "openalex_found": true,
+        "unpaywall_found": false,
+        "other_fulltext_sources": [
+          {
+            "provider": "arXiv",
+            "status": "ok",
+            "candidates": 1,
+            "verified": 1
+          }
+        ],
+        "verified_pdf_count": 3,
+        "pdf_candidate_count": 4,
+        "has_verified_pdf": true,
+        "has_pdf_candidate": true,
+        "pdf_url": "https://proceedings.neurips.cc/paper_files/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf",
+        "publisher_url": "https://doi.org/10.48550/arXiv.1706.03762",
+        "pdf_provider": "OpenAlex",
+        "pdf_version": "出版社正式版",
+        "pdf_check_status": "verified_pdf",
+        "pdf_license": null,
+        "fallback_message": null,
+        "has_access_options": true,
+        "pdf_candidates": [
+          {
+            "provider": "OpenAlex",
+            "version": "出版社正式版",
+            "check_status": "verified_pdf",
+            "direct_access": true,
+            "pdf_url": "https://proceedings.neurips.cc/paper_files/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf",
+            "landing_page_url": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html"
+          },
+          {
+            "provider": "arXiv",
+            "version": "预印本",
+            "check_status": "verified_pdf",
+            "direct_access": true,
+            "pdf_url": "https://arxiv.org/pdf/1706.03762v7",
+            "landing_page_url": "http://arxiv.org/abs/1706.03762v7"
+          },
+          {
+            "provider": "OpenAlex",
+            "version": "预印本",
+            "check_status": "verified_pdf",
+            "direct_access": true,
+            "pdf_url": "https://arxiv.org/pdf/1706.03762",
+            "landing_page_url": "http://arxiv.org/abs/1706.03762"
+          },
+          {
+            "provider": "OpenAlex",
+            "version": "预印本",
+            "check_status": "timeout",
+            "direct_access": false,
+            "pdf_url": "https://langtaosha.org.cn/index.php/lts/preprint/download/10/108",
+            "landing_page_url": "https://doi.org/10.65215/r5bs2d54"
+          }
+        ],
+        "pdf_preview_http_status": 200,
+        "pdf_preview_elapsed_ms": 2366,
+        "pdf_preview_content_type": "application/pdf",
+        "pdf_preview_bytes": 569417,
+        "pdf_preview_ok": true,
+        "pdf_download_http_status": 200,
+        "pdf_download_elapsed_ms": 714,
+        "pdf_download_content_type": "application/pdf",
+        "pdf_header": "%PDF-",
+        "pdf_header_ok": true,
+        "pdf_download_bytes": 569417,
+        "pdf_download_ok": true
+      }
+    ],
+    "ui_empty": {
+      "case": "ui_empty_search",
+      "source": "browser_ui",
+      "input": "",
+      "request_count": 0,
+      "inline_error_visible": true,
+      "inline_error": "请输入DOI / 论文标识符，例如 10.1016/j.ins.2021.06.071。",
+      "screenshot": "quality_evidence/ui_empty_search.png",
+      "passed": true,
+      "failure_reason": null
+    },
+    "api_searches": [
+      {
+        "case": "api_doi_closed_sample",
+        "source": "online_api",
+        "mode": "doi",
+        "label": "DOI 样本（无免费全文）",
+        "input": "10.1016/j.ins.2021.06.071",
+        "request_path": "/api/search",
+        "request_params": {
+          "doi": "10.1016/j.ins.2021.06.071"
+        },
+        "request_url": "https://paperfind-production.up.railway.app/api/search?doi=10.1016%2Fj.ins.2021.06.071",
+        "http_status": 200,
+        "elapsed_ms": 997,
+        "payload_summary": {
+          "query_doi": "10.1016/j.ins.2021.06.071",
+          "metadata": {
+            "title": "A novel webpage layout aesthetic evaluation model for quantifying webpage layout design",
+            "doi": "10.1016/j.ins.2021.06.071",
+            "journal": "Information Sciences",
+            "year": 2021,
+            "metadata_sources": [
+              "Crossref",
+              "OpenAlex",
+              "Unpaywall"
+            ],
+            "has_abstract": false
+          },
+          "open_access": {
+            "is_oa": false,
+            "status": "closed",
+            "status_label": "非开放获取",
+            "source": "Unpaywall"
+          },
+          "verified_pdf_count": 0,
+          "pdf_sources_count": 0,
+          "result_state": "no_free_fulltext",
+          "result_state_label": "C · 有论文信息，暂未找到免费全文",
+          "fallback_message": "暂未发现合法的开放获取全文记录。可通过科研通、出版社页面或学校图书馆等正规渠道获取。",
+          "warnings": [],
+          "source_statuses": [
+            {
+              "provider": "openalex",
+              "status": "empty",
+              "candidates": 0,
+              "verified": 0,
+              "message": "未发现公开全文记录。"
+            },
+            {
+              "provider": "openalex_content",
+              "status": "skipped",
+              "candidates": 0,
+              "verified": 0,
+              "message": "未配置 OPENALEX_API_KEY，已跳过 OpenAlex 全文存档（PDF / TEI XML）下载。"
+            },
+            {
+              "provider": "unpaywall",
+              "status": "empty",
+              "candidates": 0,
+              "verified": 0,
+              "message": "未发现公开全文记录。"
+            },
+            {
+              "provider": "europepmc",
+              "status": "empty",
+              "candidates": 0,
+              "verified": 0,
+              "message": "未发现公开全文记录。"
+            },
+            {
+              "provider": "pmc",
+              "status": "empty",
+              "candidates": 0,
+              "verified": 0,
+              "message": "未发现公开全文记录。"
+            },
+            {
+              "provider": "doaj",
+              "status": "empty",
+              "candidates": 0,
+              "verified": 0,
+              "message": "未发现公开全文记录。"
+            },
+            {
+              "provider": "core",
+              "status": "skipped",
+              "candidates": 0,
+              "verified": 0,
+              "message": "未配置 CORE_API_KEY，已跳过 CORE 来源。"
+            },
+            {
+              "provider": "arxiv",
+              "status": "empty",
+              "candidates": 0,
+              "verified": 0,
+              "message": "未发现公开全文记录。"
+            },
+            {
+              "provider": "biorxiv",
+              "status": "empty",
+              "candidates": 0,
+              "verified": 0,
+              "message": "未发现公开全文记录。"
+            }
+          ],
+          "has_access_options": true
+        },
+        "raw_text_preview": null,
+        "metadata_found": true,
+        "title": "A novel webpage layout aesthetic evaluation model for quantifying webpage layout design",
+        "doi": "10.1016/j.ins.2021.06.071",
+        "journal": "Information Sciences",
+        "year": 2021,
+        "metadata_sources": [
+          "Crossref",
+          "OpenAlex",
+          "Unpaywall"
+        ],
+        "has_abstract": false,
+        "result_state": "no_free_fulltext",
+        "result_state_label": "C · 有论文信息，暂未找到免费全文",
+        "verified_pdf_count": 0,
+        "pdf_sources_count": 0,
+        "fallback_message": "暂未发现合法的开放获取全文记录。可通过科研通、出版社页面或学校图书馆等正规渠道获取。",
+        "warnings": [],
+        "passed": true,
+        "failure_reason": null,
+        "detail": {
+          "detail_http_status": 200,
+          "metadata_sources": [
+            "Crossref",
+            "OpenAlex",
+            "Unpaywall"
+          ],
+          "openalex_found": true,
+          "unpaywall_found": true,
+          "other_fulltext_sources": [],
+          "verified_pdf_count": 0,
+          "pdf_candidate_count": 0,
+          "has_verified_pdf": false,
+          "has_pdf_candidate": false,
+          "pdf_url": null,
+          "publisher_url": "https://doi.org/10.1016/j.ins.2021.06.071",
+          "pdf_provider": null,
+          "pdf_version": null,
+          "pdf_check_status": "no_candidate",
+          "pdf_license": null,
+          "result_state": "no_free_fulltext",
+          "result_state_label": "C · 有论文信息，暂未找到免费全文",
+          "fallback_message": "暂未发现合法的开放获取全文记录。可通过科研通、出版社页面或学校图书馆等正规渠道获取。",
+          "has_access_options": true,
+          "pdf_candidates": []
+        },
+        "pdf_download_ok": false,
+        "pdf_header": null,
+        "pdf_preview_ok": false,
+        "pdf_check_note": "未发现通过 PDF 可靠性检查的免费全文，已正确返回无全文状态和正规获取入口。",
+        "detail_http_status": 200,
+        "openalex_found": true,
+        "unpaywall_found": true,
+        "other_fulltext_sources": [],
+        "pdf_candidate_count": 0,
+        "has_verified_pdf": false,
+        "has_pdf_candidate": false,
+        "pdf_url": null,
+        "publisher_url": "https://doi.org/10.1016/j.ins.2021.06.071",
+        "pdf_provider": null,
+        "pdf_version": null,
+        "pdf_check_status": "no_candidate",
+        "pdf_license": null,
+        "has_access_options": true,
+        "pdf_candidates": []
+      },
+      {
+        "case": "api_title_second_sample",
+        "source": "online_api",
+        "mode": "title",
+        "label": "论文标题样本 2",
+        "input": "The role of visual complexity and prototypicality regarding first impression of websites",
+        "request_path": "/api/search/multi",
+        "request_params": {
+          "mode": "title",
+          "q": "The role of visual complexity and prototypicality regarding first impression of websites",
+          "page": 1,
+          "page_size": 10
+        },
+        "request_url": "https://paperfind-production.up.railway.app/api/search/multi?mode=title&q=The+role+of+visual+complexity+and+prototypicality+regarding+first+impression+of+websites&page=1&page_size=10",
+        "http_status": 200,
+        "elapsed_ms": 4196,
+        "payload_summary": {
+          "mode": "title",
+          "query": "The role of visual complexity and prototypicality regarding first impression of websites",
+          "total": 77,
+          "page": 1,
+          "page_size": 10,
+          "total_pages": 8,
+          "result_state": null,
+          "result_state_label": null,
+          "warnings": [],
+          "results_preview": [
+            {
+              "title": "The role of visual complexity and prototypicality regarding first impression of websites: Working towards understanding aesthetic judgments",
+              "doi": "10.1016/j.ijhcs.2012.06.003",
+              "pmid": null,
+              "arxiv_id": null,
+              "year": 2012,
+              "journal": "International Journal of Human-Computer Studies",
+              "sources": [
+                "Crossref",
+                "OpenAlex"
+              ],
+              "list_sources": [
+                "Crossref",
+                "OpenAlex"
+              ],
+              "free_pdf_status": "none",
+              "free_pdf_label": "暂未发现免费 PDF",
+              "pdf_source": null,
+              "pdf_version_label": "出版社正式版",
+              "result_state": "no_free_fulltext",
+              "result_state_label": "C · 有论文信息，暂未找到免费全文",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "has_abstract": false,
+              "pdf_url": null
+            },
+            {
+              "title": "Predicting users' first impressions of website aesthetics with a quantification of perceived visual complexity and colorfulness",
+              "doi": "10.1145/2470654.2481281",
+              "pmid": null,
+              "arxiv_id": null,
+              "year": 2013,
+              "journal": "CHI Conference on Human Factors in Computing Systems",
+              "sources": [
+                "OpenAlex"
+              ],
+              "list_sources": [
+                "OpenAlex"
+              ],
+              "free_pdf_status": "likely",
+              "free_pdf_label": "可能有免费 PDF，点击查看并验证",
+              "pdf_source": "OpenAlex",
+              "pdf_version_label": "预印本",
+              "result_state": "free_pdf",
+              "result_state_label": "A · 已找到免费 PDF",
+              "open_access": {
+                "is_oa": true,
+                "status": "green",
+                "status_label": "绿色开放获取",
+                "source": "Unpaywall"
+              },
+              "has_abstract": true,
+              "pdf_url": "https://dash.harvard.edu/bitstreams/7312037d-2e61-6bd4-e053-0100007fdf3b/download"
+            },
+            {
+              "title": "Optimize Your First Impression: A Comparison of the Aesthetic Websites of Private Practices and Academic Institutions",
+              "doi": "10.1007/s00266-022-02900-z",
+              "pmid": null,
+              "arxiv_id": null,
+              "year": 2022,
+              "journal": "Aesthetic Plastic Surgery",
+              "sources": [
+                "Crossref"
+              ],
+              "list_sources": [
+                "Crossref"
+              ],
+              "free_pdf_status": "none",
+              "free_pdf_label": "暂未发现免费 PDF",
+              "pdf_source": null,
+              "pdf_version_label": "其他公开版本",
+              "result_state": "no_free_fulltext",
+              "result_state_label": "C · 有论文信息，暂未找到免费全文",
+              "open_access": {
+                "is_oa": false,
+                "status": "closed",
+                "status_label": "非开放获取",
+                "source": "Unpaywall"
+              },
+              "has_abstract": false,
+              "pdf_url": null
+            }
+          ]
+        },
+        "raw_text_preview": null,
+        "total": 77,
+        "total_pages": 8,
+        "metadata_found": true,
+        "first_title": "The role of visual complexity and prototypicality regarding first impression of websites: Working towards understanding aesthetic judgments",
+        "first_doi": "10.1016/j.ijhcs.2012.06.003",
+        "first_year": 2012,
+        "first_journal": "International Journal of Human-Computer Studies",
+        "first_sources": [
+          "Crossref",
+          "OpenAlex"
+        ],
+        "first_result_state": "no_free_fulltext",
+        "result_state": "no_free_fulltext",
+        "result_state_label": "C · 有论文信息，暂未找到免费全文",
+        "warnings": [],
+        "page": 1,
+        "page_size": 10,
+        "passed": true,
+        "failure_reason": null,
+        "detail_http_status": 200,
+        "title": "The role of visual complexity and prototypicality regarding first impression of websites: Working towards understanding aesthetic judgments",
+        "doi": "10.1016/j.ijhcs.2012.06.003",
+        "journal": "International Journal of Human-Computer Studies",
+        "year": 2012,
+        "metadata_sources": [
+          "Crossref",
+          "OpenAlex",
+          "Unpaywall"
+        ],
+        "openalex_found": true,
+        "unpaywall_found": true,
+        "other_fulltext_sources": [],
+        "verified_pdf_count": 0,
+        "pdf_candidate_count": 0,
+        "has_verified_pdf": false,
+        "has_pdf_candidate": false,
+        "pdf_url": null,
+        "publisher_url": "https://doi.org/10.1016/j.ijhcs.2012.06.003",
+        "pdf_provider": null,
+        "pdf_version": null,
+        "pdf_check_status": "no_candidate",
+        "pdf_license": null,
+        "fallback_message": "暂未发现合法的开放获取全文记录。可通过科研通、出版社页面或学校图书馆等正规渠道获取。",
+        "has_access_options": true,
+        "pdf_candidates": [],
+        "pdf_download_ok": false,
+        "pdf_header": null,
+        "pdf_preview_ok": false,
+        "pdf_check_note": "未发现通过 PDF 可靠性检查的免费全文，已正确返回无全文状态和正规获取入口。"
+      },
+      {
+        "case": "api_invalid_doi",
+        "source": "online_api",
+        "mode": "doi",
+        "label": "错误 DOI",
+        "input": "10.1234/invalid-doi-999",
+        "request_path": "/api/search",
+        "request_params": {
+          "doi": "10.1234/invalid-doi-999"
+        },
+        "request_url": "https://paperfind-production.up.railway.app/api/search?doi=10.1234%2Finvalid-doi-999",
+        "http_status": 404,
+        "elapsed_ms": 409,
+        "payload_summary": {
+          "error": {
+            "code": "doi_not_found",
+            "message": "未查询到 DOI「10.1234/invalid-doi-999」对应的论文，请确认 DOI 是否完整、正确。"
+          }
+        },
+        "raw_text_preview": null,
+        "error_code": "doi_not_found",
+        "error_message": "未查询到 DOI「10.1234/invalid-doi-999」对应的论文，请确认 DOI 是否完整、正确。",
+        "passed": true,
+        "failure_reason": null,
+        "pdf_download_ok": false,
+        "pdf_preview_ok": false,
+        "pdf_check_note": "该检索结果没有 DOI，无法继续通过现有 DOI 详情接口核验全文；已保留原来源链接。"
+      },
+      {
+        "case": "api_nonexistent_title",
+        "source": "online_api",
+        "mode": "title",
+        "label": "不存在的论文",
+        "input": "zzzzqqqqzzzz987654",
+        "request_path": "/api/search/multi",
+        "request_params": {
+          "mode": "title",
+          "q": "zzzzqqqqzzzz987654",
+          "page": 1,
+          "page_size": 10
+        },
+        "request_url": "https://paperfind-production.up.railway.app/api/search/multi?mode=title&q=zzzzqqqqzzzz987654&page=1&page_size=10",
+        "http_status": 200,
+        "elapsed_ms": 2184,
+        "payload_summary": {
+          "mode": "title",
+          "query": "zzzzqqqqzzzz987654",
+          "total": 0,
+          "page": 1,
+          "page_size": 10,
+          "total_pages": 1,
+          "result_state": "not_found",
+          "result_state_label": "D · 未找到匹配论文",
+          "warnings": [],
+          "results_preview": []
+        },
+        "raw_text_preview": null,
+        "total": 0,
+        "total_pages": 1,
+        "metadata_found": false,
+        "first_title": null,
+        "first_doi": null,
+        "first_year": null,
+        "first_journal": null,
+        "first_sources": null,
+        "first_result_state": null,
+        "result_state": "not_found",
+        "result_state_label": "D · 未找到匹配论文",
+        "warnings": [],
+        "page": 1,
+        "page_size": 10,
+        "passed": true,
+        "failure_reason": null,
+        "pdf_download_ok": false,
+        "pdf_preview_ok": false,
+        "pdf_check_note": "该检索结果没有 DOI，无法继续通过现有 DOI 详情接口核验全文；已保留原来源链接。"
+      }
+    ],
+    "api_routes": [
+      {
+        "name": "health",
+        "path": "/health",
+        "http_status": 200,
+        "elapsed_ms": 739,
+        "passed": true,
+        "response_preview": {
+          "status": "ok",
+          "service": "paperfind",
+          "version": "1.0.0"
+        }
+      },
+      {
+        "name": "stats",
+        "path": "/api/stats",
+        "http_status": 200,
+        "elapsed_ms": 295,
+        "passed": true,
+        "response_preview": {
+          "total_searches": 28,
+          "metadata_found": 25,
+          "found_fulltext": 12,
+          "not_found_fulltext": 16,
+          "success_rate": 42.9,
+          "candidate_count": 47,
+          "verified_pdf_count": 22,
+          "broken_links": 13,
+          "source_hits": {
+            "openalex": 10,
+            "arxiv": 6,
+            "unpaywall": 6
+          },
+          "source_hit_searches": {
+            "openalex": 6,
+            "arxiv": 6,
+            "unpaywall": 6
+          },
+          "source_metrics": {
+            "openalex": {
+              "provider_label": "OpenAlex",
+              "attempts": 25,
+              "successes": 14,
+              "empties": 11,
+              "skipped": 0,
+              "errors": 0,
+              "timeouts": 0,
+              "candidates": 47,
+              "verified_hits": 10,
+              "total_duration_ms": 4,
+              "average_duration_ms": 0.2,
+              "success_rate": 100.0
+            },
+            "openalex_content": {
+              "provider_label": "OpenAlex 全文存档",
+              "attempts": 25,
+              "successes": 0,
+              "empties": 0,
+              "skipped": 25,
+              "errors": 0,
+              "timeouts": 0,
+              "candidates": 0,
+              "verified_hits": 0,
+              "total_duration_ms": 0,
+              "average_duration_ms": 0.0,
+              "success_rate": 0.0
+            },
+            "europepmc": {
+              "provider_label": "Europe PMC",
+              "attempts": 25,
+              "successes": 6,
+              "empties": 19,
+              "skipped": 0,
+              "errors": 0,
+              "timeouts": 0,
+              "candidates": 9,
+              "verified_hits": 0,
+              "total_duration_ms": 14451,
+              "average_duration_ms": 578.0,
+              "success_rate": 100.0
+            },
+            "pmc": {
+              "provider_label": "PubMed Central",
+              "attempts": 25,
+              "successes": 6,
+              "empties": 19,
+              "skipped": 0,
+              "errors": 0,
+              "timeouts": 0,
+              "candidates": 6,
+              "verified_hits": 0,
+              "total_duration_ms": 1020,
+              "average_duration_ms": 40.8,
+              "success_rate": 100.0
+            },
+            "doaj": {
+              "provider_label": "DOAJ",
+              "attempts": 25,
+              "successes": 6,
+              "empties": 19,
+              "skipped": 0,
+              "errors": 0,
+              "timeouts": 0,
+              "candidates": 6,
+              "verified_hits": 0,
+              "total_duration_ms": 4937,
+              "average_duration_ms": 197.5,
+              "success_rate": 100.0
+            },
+            "core": {
+              "provider_label": "CORE",
+              "attempts": 25,
+              "successes": 0,
+              "empties": 0,
+              "skipped": 25,
+              "errors": 0,
+              "timeouts": 0,
+              "candidates": 0,
+              "verified_hits": 0,
+              "total_duration_ms": 0,
+              "average_duration_ms": 0.0,
+              "success_rate": 0.0
+            },
+            "arxiv": {
+              "provider_label": "arXiv",
+              "attempts": 25,
+              "successes": 6,
+              "empties": 19,
+              "skipped": 0,
+              "errors": 0,
+              "timeouts": 0,
+              "candidates": 6,
+              "verified_hits": 6,
+              "total_duration_ms": 1358,
+              "average_duration_ms": 54.3,
+              "success_rate": 100.0
+            },
+            "biorxiv": {
+              "provider_label": "bioRxiv / medRxiv",
+              "attempts": 25,
+              "successes": 0,
+              "empties": 25,
+              "skipped": 0,
+              "errors": 0,
+              "timeouts": 0,
+              "candidates": 0,
+              "verified_hits": 0,
+              "total_duration_ms": 0,
+              "average_duration_ms": 0.0,
+              "success_rate": 100.0
+            },
+            "unpaywall": {
+              "provider_label": "Unpaywall",
+              "attempts": 19,
+              "successes": 8,
+              "empties": 11,
+              "skipped": 0,
+              "errors": 0,
+              "timeouts": 0,
+              "candidates": 27,
+              "verified_hits": 6,
+              "total_duration_ms": 0,
+              "average_duration_ms": 0.0,
+              "success_rate": 100.0
+            }
+          },
+          "last_search_at": "2026-12-20T14:02:59Z",
+          "storage_note": "本地 JSONL 文件；Railway 实例重启或重新部署后可能重置。",
+          "source_labels": {
+            "unpaywall": "Unpaywall",
+            "arxiv": "arXiv",
+            "openalex": "OpenAlex"
+          }
+        }
+      },
+      {
+        "name": "search_doi",
+        "path": "/api/search",
+        "params": [
+          "doi"
+        ],
+        "http_status": 200,
+        "supports_doi": true,
+        "note": "DOI 单篇检索：元数据 + 多来源全文验证",
+        "passed": true
+      },
+      {
+        "name": "search_multi",
+        "path": "/api/search/multi",
+        "params": [
+          "mode",
+          "q",
+          "page",
+          "page_size"
+        ],
+        "supports_modes": [
+          "title",
+          "keywords",
+          "author",
+          "pmid",
+          "arxiv"
+        ],
+        "note": "多方式检索：标题/关键词/作者/PMID/arXiv ID",
+        "passed": true
+      }
+    ],
+    "homepage": {
+      "url": "https://paperfind-production.up.railway.app/",
+      "http_status": 200,
+      "title": "PaperFind · 免费文献检索与开放获取平台",
+      "elapsed_ms": 3354,
+      "screenshot": "quality_evidence/ui_home.png"
+    },
+    "initial_form_state": {
+      "label": "DOI / 论文标识符",
+      "placeholder": "10.1016/j.ins.2021.06.071",
+      "hint": "支持直接粘贴 DOI，或粘贴 https://doi.org/... 链接"
+    },
+    "browser_console_errors_total": [],
+    "browser_page_errors_total": []
+  },
+  "local": {
+    "command": "python.exe -m pytest -q",
+    "exit_code": 0,
+    "elapsed_ms": 4799,
+    "summary": "86 passed, 1 warning in 3.03s",
+    "stdout_tail": "........................................................................ [ 83%]\n..............                                                           [100%]\n============================== warnings summary ===============================\n.venv\\Lib\\site-packages\\fastapi\\testclient.py:1\nC:\\Users\\26875\\Doubao\\chats\\2026-12-20\\new-chat\\PaperFind\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\nfrom starlette.testclient import TestClient as TestClient  # noqa\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n86 passed, 1 warning in 3.03s",
+    "stderr_tail": "",
+    "passed": true,
+    "separate_from_online": true,
+    "focused_error_handling_tests": [
+      "tests/test_quality_error_handling.py::test_upstream_timeout_is_504_not_doi_not_found",
+      "tests/test_quality_error_handling.py::test_upstream_429_and_500_are_502_not_doi_not_found[429]",
+      "tests/test_quality_error_handling.py::test_upstream_429_and_500_are_502_not_doi_not_found[500]",
+      "tests/test_quality_error_handling.py::test_one_source_429_does_not_break_search_when_others_succeed",
+      "tests/test_quality_error_handling.py::test_pdf_redirected_to_login_page_is_not_marked_free_pdf",
+      "tests/test_quality_error_handling.py::test_duplicate_pdf_sources_are_deduplicated"
+    ]
+  }
+}

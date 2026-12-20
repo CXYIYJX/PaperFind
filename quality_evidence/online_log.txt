@@ -1,0 +1,18 @@
+UI doi: https://paperfind-production.up.railway.app/api/search?doi=10.1371%2Fjournal.pone.0000308 -> HTTP 200, 2695ms, title='Sharing Detailed Research Data Is Associated with Increased Citation Rate', passed=True
+UI title: https://paperfind-production.up.railway.app/api/search/multi?mode=title&q=An+eye-tracking+study+of+website+complexity+from+cognitive+load+perspective&page=1&page_size=10 -> HTTP 200, 4625ms, title='An eye-tracking study of website complexity from cognitive load perspective', passed=True
+UI keywords: https://paperfind-production.up.railway.app/api/search/multi?mode=keywords&q=artificial+intelligence&page=1&page_size=10 -> HTTP 200, 5298ms, title='Rule of Thumb: Explaining Artificial Intelligence Systems using Partial Information', passed=True
+UI author: https://paperfind-production.up.railway.app/api/search/multi?mode=author&q=Geoffrey+Hinton&page=1&page_size=10 -> HTTP 200, 5214ms, title='Hinton: “Is AI Like Us and Will It Like Us?”', passed=True
+UI pmid: https://paperfind-production.up.railway.app/api/search/multi?mode=pmid&q=17520017&page=1&page_size=10 -> HTTP 200, 772ms, title='Impact of HIV on cell survival and antiviral activity of plasmacytoid dendritic cells.', passed=True
+UI arxiv: https://paperfind-production.up.railway.app/api/search/multi?mode=arxiv&q=1706.03762&page=1&page_size=10 -> HTTP 200, 589ms, title='Attention Is All You Need', passed=True
+UI empty: passed=True error='请输入DOI / 论文标识符，例如 10.1016/j.ins.2021.06.071。'
+API api_doi_closed_sample: HTTP 200, 997ms, state=no_free_fulltext, passed=True
+API api_title_second_sample: HTTP 200, 4196ms, state=no_free_fulltext, passed=True
+API api_invalid_doi: 404 code=doi_not_found message='未查询到 DOI「10.1234/invalid-doi-999」对应的论文，请确认 DOI 是否完整、正确。' passed=True
+API api_nonexistent_title: HTTP 200, 2184ms, state=not_found, passed=True
+DETAIL 10.1016/j.dss.2014.02.007: HTTP 200, 1324ms, verified=0, state=no_free_fulltext
+DETAIL 10.48550/arXiv.2608.10766: HTTP 200, 1177ms, verified=2, state=free_pdf
+DETAIL 10.70777/si.v3i4.18976: HTTP 200, 1409ms, verified=0, state=landing_only
+DETAIL 10.1371/journal.pone.0000458: HTTP 200, 1668ms, verified=1, state=free_pdf
+DETAIL 10.48550/arXiv.1706.03762: HTTP 200, 7167ms, verified=3, state=free_pdf
+DETAIL 10.1016/j.ins.2021.06.071: HTTP 200, 1982ms, verified=0, state=no_free_fulltext
+DETAIL 10.1016/j.ijhcs.2012.06.003: HTTP 200, 1055ms, verified=0, state=no_free_fulltext
