@@ -522,12 +522,12 @@
     if (!nodes.length) {
       return renderEmpty("暂无可展示的引文关系图", "OpenAlex 未返回足够的真实关系数据，因此不生成图形。");
     }
-    const width = 920;
-    const height = 560;
+    const width = 1100;
+    const height = 620;
     const cx = width / 2;
-    const cy = height / 2;
-    const rx = 330;
-    const ry = 205;
+    const cy = 310;
+    const rx = 350;
+    const ry = 225;
     const center = nodes.find((node) => node.type === "paper") || nodes[0];
     const positions = new Map();
     positions.set(center.id, { x: cx, y: cy });
@@ -594,7 +594,7 @@
         : (node.type === "author" ? pos.y - 16 : pos.y + 25);
       const labelX = node.type === "reference" ? pos.x - 15 : (node.type === "citing" ? pos.x + 15 : pos.x);
       let text = node.label || "未命名";
-      if (text.length > 26) text = `${text.slice(0, 25)}…`;
+      if (text.length > 24) text = `${text.slice(0, 23)}…`;
       const label = svgEl("text", {
         x: labelX, y: labelY, "text-anchor": anchor,
         "font-size": isCenter ? "13" : "11",
