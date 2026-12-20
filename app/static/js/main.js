@@ -1337,14 +1337,26 @@
     return card;
   }
 
+  function looksLikeDoiQuery(value) {
+    return /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?10\.\d{4,9}\/\S+/i.test(String(value || "").trim());
+  }
+
+  function looksLikeTitleQuery(value) {
+    const text = String(value || "").trim();
+    return /\s/.test(text) || /[\u3400-\u4dbf\u4e00-\u9fff]{3,}/.test(text);
+  }
+
   function renderMultiEmpty(query, mode) {
     const config = MODE_CONFIG[mode] || MODE_CONFIG.title;
-    const advice = {
+    let advice = {
       title: "请尝试缩短标题、减少词语，或检查拼写和标点。",
       keywords: "多个关键词可以用空格或逗号分隔，建议先减少关键词数量再试。",
       author: "请尝试使用作者姓名全拼，例如 Hongyan Wan。",
       pmid: "请确认 PMID 为 1 到 9 位数字，例如 17520017。",
     }[mode] || "请调整检索内容后重试。";
+    if (/[\u3400-\u4dbf\u4e00-\u9fff]/.test(query)) {
+      advice = "当前主要索引 Crossref、OpenAlex、PubMed 等国际来源，中文文献建议改用 DOI 或英文标题检索；如果仍找不到，可使用论文 DOI 进入详情页后通过科研通求助。";
+    }
     const body = make("div", { className: "empty-fulltext__body" }, [
       make("h3", { text: "没有找到匹配的论文" }),
       make("p", { text: `没有找到与“${query}”匹配的${config.shortLabel}检索结果。${advice}` }),
@@ -1749,6 +1761,18 @@
       const config = MODE_CONFIG[state.mode] || MODE_CONFIG.doi;
       showInlineError(`请输入${config.label}，例如 ${config.placeholder}。`);
       input.focus();
+      return;
+    }
+    if (state.mode !== "doi" && looksLikeDoiQuery(query)) {
+      setMode("doi", { focus: false });
+      runSearch(query, { pushHistory: true });
+      return;
+    }
+    if (state.mode === "doi" && !looksLikeDoiQuery(query) && looksLikeTitleQuery(query)) {
+      // Many users paste a paper title into the default search box. Route it
+      // to title search automatically instead of showing a confusing DOI error.
+      setMode("title", { focus: false });
+      runMultiSearch(query, { mode: "title", page: 1, pushHistory: true });
       return;
     }
     if (state.mode === "doi") {

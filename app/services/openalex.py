@@ -208,8 +208,10 @@ class OpenAlexService:
         if mode == "author":
             params["filter"] = f"raw_author_name.search:{query}"
         elif mode == "title":
+            # Use OpenAlex relevance search without the strict title filter:
+            # the filter excludes valid partial/translated titles and titles
+            # with punctuation before our local title relevance filter runs.
             params["search"] = query
-            params["filter"] = "title_and_abstract.search:" + query
         else:
             params["search"] = query
 

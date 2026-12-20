@@ -376,3 +376,33 @@ def test_search_response_exposes_source_status_and_access_options(tmp_path) -> N
     assert statuses["openalex_content"]["status"] == "skipped"
     assert "core" in statuses and statuses["core"]["status"] == "skipped"
     assert "europepmc" in statuses and statuses["europepmc"]["status"] == "empty"
+
+def test_cjk_title_tokenization_uses_bigrams() -> None:
+    from app.services.multi_search import tokenize
+
+    tokens = tokenize("基于深度学习的图像识别研究")
+    assert "深度" in tokens
+    assert "学习" in tokens
+    assert "图像" in tokens
+    assert len(tokens) >= 6
+    # Latin tokenization stays word-based.
+    assert tokenize("Deep Learning") == ["deep", "learning"]
+
+
+@pytest.mark.anyio
+async def test_landing_page_ignores_cross_host_pdf_anchors() -> None:
+    page = b"""<html><head><meta name="citation_pdf_url" content="/article.pdf"></head>
+    <body><a href="/article.pdf">PDF</a>
+    <a href="https://unrelated.example.net/cited-paper.pdf">Cited PDF</a></body></html>"""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, headers={"content-type": "text/html"}, content=page)
+
+    http = make_http(handler)
+    try:
+        service = PdfService(http, check_timeout=1.0, resolve_dns=False, check_cache_ttl_seconds=0)
+        candidates = await service.resolve_pdf_candidates("https://repository.example.org/article")
+    finally:
+        await http.aclose()
+    assert "https://repository.example.org/article.pdf" in candidates
+    assert all("unrelated.example.net" not in item for item in candidates)

@@ -31,6 +31,7 @@ FETCH_LIMIT = 40
 MAX_QUERY_LENGTH = 300
 _DOI_PREFIX_RE = re.compile(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", re.IGNORECASE)
 _SPLIT_KEYWORDS_RE = re.compile(r"[,，;；\s]+")
+_CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+")
 
 
 def normalize_text(value: str | None) -> str:
@@ -44,7 +45,28 @@ def normalize_text(value: str | None) -> str:
 
 
 def tokenize(value: str | None) -> list[str]:
-    return [token for token in normalize_text(value).split() if token]
+    """Tokenize Latin text by words and CJK runs into overlapping bigrams.
+
+    Chinese titles are normally written without spaces; splitting CJK runs
+    into bigrams lets partial-title matching work while keeping Latin tokens
+    unchanged for existing tests and ranking behaviour.
+    """
+
+    normalized = normalize_text(value)
+    tokens: list[str] = []
+    for part in normalized.split():
+        if _CJK_RE.search(part):
+            for match in _CJK_RE.finditer(part):
+                run = match.group(0)
+                if len(run) == 1:
+                    tokens.append(run)
+                else:
+                    tokens.extend(run[i : i + 2] for i in range(len(run) - 1))
+            remainder = _CJK_RE.sub(" ", part)
+            tokens.extend(piece for piece in remainder.split() if piece)
+        else:
+            tokens.append(part)
+    return [token for token in tokens if token]
 
 
 def _unique_tokens(tokens: list[str]) -> list[str]:

@@ -122,14 +122,16 @@ class FullTextAggregator:
         self,
         pdf_service: PdfService,
         *,
-        max_candidates: int = 20,
-        check_concurrency: int = 4,
+        max_candidates: int = 10,
+        check_concurrency: int = 6,
         source_cache_ttl_seconds: int = 300,
+        candidate_timeout_seconds: float = 6.0,
     ) -> None:
         self.pdf_service = pdf_service
         self.max_candidates = max(1, int(max_candidates))
         self._check_semaphore = asyncio.Semaphore(max(1, int(check_concurrency)))
         self._source_cache = TTLCache(ttl_seconds=source_cache_ttl_seconds, max_items=256)
+        self.candidate_timeout_seconds = max(1.0, float(candidate_timeout_seconds))
 
     async def _collect_one(self, source: FullTextSource, doi: str) -> tuple[list[RawLocation], SourceStatus, str | None]:
         label = getattr(source, "provider_label", source.name)
@@ -229,55 +231,15 @@ class FullTextAggregator:
     async def _prepare(self, state: _CandidateState) -> None:
         async with self._check_semaphore:
             try:
-                if state.pdf_url:
-                    result = await self.pdf_service.check_pdf(state.pdf_url)
-                    if (
-                        not result.verified
-                        and state.landing_page_url
-                        and canonicalize_url(state.landing_page_url) != canonicalize_url(state.pdf_url)
-                    ):
-                        resolved = await self._safe_resolve_candidates(state.landing_page_url)
-                        for candidate_url in resolved:
-                            if canonicalize_url(candidate_url) == canonicalize_url(state.pdf_url):
-                                continue
-                            alternative = await self.pdf_service.check_pdf(candidate_url)
-                            if alternative.verified:
-                                state.pdf_url = candidate_url
-                                state.resolved_from_landing = True
-                                self._apply_check(state, alternative)
-                                state.check_message = (
-                                    "原 PDF 直链未通过检查，已从来源页面重新定位到可访问的 PDF 并通过校验。"
-                                )
-                                return
-                    self._apply_check(state, result)
-                    return
-
-                if state.landing_page_url:
-                    resolved = await self._safe_resolve_candidates(state.landing_page_url)
-                    last_result: PdfCheckResult | None = None
-                    for candidate_url in resolved:
-                        result = await self.pdf_service.check_pdf(candidate_url)
-                        if result.verified:
-                            state.pdf_url = candidate_url
-                            state.resolved_from_landing = True
-                            self._apply_check(state, result)
-                            state.check_message = "已从来源页面定位到 PDF 并通过可靠性检查。"
-                            return
-                        last_result = result
-
-                    if resolved and last_result is not None:
-                        state.pdf_url = resolved[0]
-                        self._apply_check(state, last_result)
-                        state.check_message = f"来源页面提供的 PDF 链接未通过检查：{last_result.message}"
-                    else:
-                        state.check_status = "landing_page_only"
-                        state.check_message = "该记录只提供来源页面，未自动发现可直接访问的 PDF 直链。"
-                        state.last_checked_at = utc_now_iso()
-                    return
-
-                state.check_status = "unchecked"
-                state.check_message = "缺少可检查的 PDF 地址或来源页面。"
+                await asyncio.wait_for(
+                    self._prepare_impl(state),
+                    timeout=self.candidate_timeout_seconds,
+                )
+            except asyncio.TimeoutError:
+                state.check_status = "timeout"
+                state.check_message = "检查该来源超时，已跳过此候选，未计入可用全文。"
                 state.last_checked_at = utc_now_iso()
+                state.direct_access = False
             except Exception as exc:
                 logger.exception("Unexpected PDF check failure")
                 state.check_status = "unreachable"
@@ -285,6 +247,57 @@ class FullTextAggregator:
                 state.last_checked_at = utc_now_iso()
                 state.direct_access = False
                 _ = exc
+
+    async def _prepare_impl(self, state: _CandidateState) -> None:
+        if state.pdf_url:
+            result = await self.pdf_service.check_pdf(state.pdf_url)
+            if (
+                not result.verified
+                and state.landing_page_url
+                and canonicalize_url(state.landing_page_url) != canonicalize_url(state.pdf_url)
+            ):
+                resolved = await self._safe_resolve_candidates(state.landing_page_url)
+                for candidate_url in resolved:
+                    if canonicalize_url(candidate_url) == canonicalize_url(state.pdf_url):
+                        continue
+                    alternative = await self.pdf_service.check_pdf(candidate_url)
+                    if alternative.verified:
+                        state.pdf_url = candidate_url
+                        state.resolved_from_landing = True
+                        self._apply_check(state, alternative)
+                        state.check_message = (
+                            "原 PDF 直链未通过检查，已从来源页面重新定位到可访问的 PDF 并通过校验。"
+                        )
+                        return
+            self._apply_check(state, result)
+            return
+
+        if state.landing_page_url:
+            resolved = await self._safe_resolve_candidates(state.landing_page_url)
+            last_result: PdfCheckResult | None = None
+            for candidate_url in resolved:
+                result = await self.pdf_service.check_pdf(candidate_url)
+                if result.verified:
+                    state.pdf_url = candidate_url
+                    state.resolved_from_landing = True
+                    self._apply_check(state, result)
+                    state.check_message = "已从来源页面定位到 PDF 并通过可靠性检查。"
+                    return
+                last_result = result
+
+            if resolved and last_result is not None:
+                state.pdf_url = resolved[0]
+                self._apply_check(state, last_result)
+                state.check_message = f"来源页面提供的 PDF 链接未通过检查：{last_result.message}"
+            else:
+                state.check_status = "landing_page_only"
+                state.check_message = "该记录只提供来源页面，未自动发现可直接访问的 PDF 直链。"
+                state.last_checked_at = utc_now_iso()
+            return
+
+        state.check_status = "unchecked"
+        state.check_message = "缺少可检查的 PDF 地址或来源页面。"
+        state.last_checked_at = utc_now_iso()
 
     async def search(
         self,

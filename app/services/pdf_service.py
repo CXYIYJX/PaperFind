@@ -204,9 +204,12 @@ class _PdfLinkParser(HTMLParser):
         )
         if not looks_like_pdf_link:
             return
-        if not same_host and not is_pdf_path:
+        # Only follow same-host anchor links during landing-page discovery.
+        # Cross-host .pdf anchors are often cited papers, ads or supplementary
+        # files on third-party domains and can match an unrelated PDF.
+        if not same_host:
             return
-        self._add(href, 2 if same_host else 3)
+        self._add(href, 2)
 
     def candidates(self) -> list[str]:
         ordered = sorted(self._found, key=lambda item: (item[0], item[1]))
