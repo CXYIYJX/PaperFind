@@ -103,6 +103,7 @@ def test_multi_search_arxiv_mode_route(tmp_path: Path, mode: str, query: str) ->
     item = payload["results"][0]
     assert item["arxiv_id"] == "1706.03762v7"
     assert item["arxiv_url"] == "https://arxiv.org/abs/1706.03762v7"
+    assert item["doi"] == "10.48550/arXiv.1706.03762"
     assert "transformer paper" in item["abstract"]
     assert item["sources"] == ["arXiv"]
     assert item["result_state"] == "free_pdf"

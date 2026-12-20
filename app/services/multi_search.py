@@ -578,22 +578,20 @@ class MultiSearchService:
         warnings: list[str] = []
         doi = clean_doi(record.doi)
         if doi:
-            outcomes = await asyncio.gather(
-                self.crossref.fetch(doi),
-                self.openalex.fetch_work(doi),
-                return_exceptions=True,
-            )
-            cr_record, oa_work = outcomes
-            if isinstance(cr_record, Exception):
-                warnings.append(self._source_warning("Crossref", cr_record))
-            elif isinstance(cr_record, MetadataRecord):
-                records.append(cr_record)
-            if isinstance(oa_work, Exception):
-                warnings.append(self._source_warning("OpenAlex", oa_work))
-            elif isinstance(oa_work, dict):
-                oa_record = self.openalex.parse_metadata(doi, oa_work)
-                oa_record.doi = doi
-                records.append(oa_record)
+            tasks: list[tuple[str, Any]] = []
+            if not doi.lower().startswith("10.48550/arxiv."):
+                tasks.append(("Crossref", self.crossref.fetch(doi)))
+            tasks.append(("OpenAlex", self.openalex.fetch_work(doi)))
+            outcomes = await asyncio.gather(*(task for _, task in tasks), return_exceptions=True)
+            for (label, _), outcome in zip(tasks, outcomes):
+                if isinstance(outcome, Exception):
+                    warnings.append(self._source_warning(label, outcome))
+                elif label == "Crossref" and isinstance(outcome, MetadataRecord):
+                    records.append(outcome)
+                elif label == "OpenAlex" and isinstance(outcome, dict):
+                    oa_record = self.openalex.parse_metadata(doi, outcome)
+                    oa_record.doi = doi
+                    records.append(oa_record)
         return records, warnings
 
     async def _enrich_with_unpaywall(self, papers: list[_MergedPaper], warnings: list[str]) -> None:

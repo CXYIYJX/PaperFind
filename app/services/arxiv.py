@@ -107,6 +107,11 @@ class ArxivService:
             year = int(published[:4])
 
         doi = _text(entry, f"{ARXIV}doi")
+        if not doi and arxiv_id:
+            # arXiv assigns every preprint a DataCite DOI; it lets the existing
+            # DOI verification/preview/download flow handle arXiv-only records.
+            base_id = re.sub(r"v\d+$", "", arxiv_id, flags=re.IGNORECASE)
+            doi = f"10.48550/arXiv.{base_id}"
         journal_ref = _text(entry, f"{ARXIV}journal_ref")
         pdf_url: str | None = None
         license_value: str | None = None
