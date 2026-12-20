@@ -8,6 +8,9 @@
   const inlineError = document.getElementById("search-error");
   const resultsSection = document.getElementById("results");
   const resultsContent = document.getElementById("results-content");
+  const modeButtons = Array.from(document.querySelectorAll(".search-mode"));
+  const searchLabel = document.querySelector(".search-card__label");
+  const searchHint = document.getElementById("doi-hint");
 
   const pdfModal = document.getElementById("pdf-modal");
   const pdfFrame = document.getElementById("pdf-frame");
@@ -30,6 +33,48 @@
     activeData: null,
     lastDoi: "",
     previewTarget: "",
+    mode: "doi",
+    lastQuery: "",
+    lastSearchMode: "title",
+    lastPage: 1,
+  };
+
+  const MODE_CONFIG = {
+    doi: {
+      label: "DOI / 论文标识符",
+      shortLabel: "DOI",
+      placeholder: "10.1016/j.ins.2021.06.071",
+      hint: "支持直接粘贴 DOI，或粘贴 https://doi.org/... 链接",
+      button: "搜索文献",
+    },
+    title: {
+      label: "论文标题",
+      shortLabel: "标题",
+      placeholder: "例如：webpage layout aesthetic evaluation",
+      hint: "支持完整标题或部分标题，自动处理大小写、标点和部分匹配",
+      button: "检索标题",
+    },
+    keywords: {
+      label: "关键词",
+      shortLabel: "关键词",
+      placeholder: "例如：webpage layout evaluation",
+      hint: "支持多个关键词，用空格或逗号分隔",
+      button: "检索关键词",
+    },
+    author: {
+      label: "作者姓名",
+      shortLabel: "作者",
+      placeholder: "例如：Hongyan Wan",
+      hint: "输入作者姓名，例如 Hongyan Wan 或 Wan Hongyan",
+      button: "检索作者",
+    },
+    pmid: {
+      label: "PMID（PubMed ID）",
+      shortLabel: "PMID",
+      placeholder: "例如：17520017",
+      hint: "输入 PubMed 数字编号，例如 17520017",
+      button: "检索 PMID",
+    },
   };
 
   const CHECK_LABELS = {
@@ -217,7 +262,31 @@
     if (!submitButton) return;
     submitButton.disabled = isLoading;
     submitButton.setAttribute("aria-busy", isLoading ? "true" : "false");
-    if (submitLabel) submitLabel.textContent = isLoading ? "检索中…" : "搜索文献";
+    if (submitLabel) {
+      const config = MODE_CONFIG[state.mode] || MODE_CONFIG.doi;
+      submitLabel.textContent = isLoading ? "检索中…" : config.button;
+    }
+  }
+
+  function setMode(mode, options = {}) {
+    const normalized = MODE_CONFIG[mode] ? mode : "doi";
+    state.mode = normalized;
+    const config = MODE_CONFIG[normalized];
+    modeButtons.forEach((button) => {
+      const active = button.getAttribute("data-mode") === normalized;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    if (searchLabel) searchLabel.textContent = config.label;
+    if (searchHint) searchHint.textContent = config.hint;
+    if (input) {
+      input.placeholder = config.placeholder;
+      input.setAttribute("inputmode", normalized === "pmid" ? "numeric" : "text");
+      if (options.focus) input.focus();
+    }
+    if (submitLabel && submitButton && !submitButton.disabled) {
+      submitLabel.textContent = config.button;
+    }
   }
 
   function stopStageTimer() {
@@ -922,6 +991,268 @@
   }
 
   /* ------------------------------------------------------------------ *
+   * Multi-mode search (title / keywords / author / PMID)
+   * ------------------------------------------------------------------ */
+
+  function modeShortLabel(mode) {
+    return (MODE_CONFIG[mode] || MODE_CONFIG.doi).shortLabel;
+  }
+
+  function freePdfVariant(status) {
+    if (status === "likely") return "ok";
+    if (status === "landing_only") return "info";
+    return "neutral";
+  }
+
+  function renderMultiLoading(query, mode) {
+    clear(resultsContent);
+    resultsSection.setAttribute("aria-busy", "true");
+    const config = MODE_CONFIG[mode] || MODE_CONFIG.title;
+    const bar = make("div", { className: "result-bar" }, [
+      make("div", { className: "result-bar__left" }, [
+        make("span", { className: "result-bar__label", text: `正在按${config.shortLabel}检索` }),
+        make("span", { className: "result-bar__doi", text: query }),
+      ]),
+    ]);
+    const stageText = make("span", { text: "正在同时查询 Crossref、OpenAlex 与 NCBI PubMed…" });
+    const panel = make("div", { className: "loading-panel" }, [
+      make("div", { className: "loading-panel__head" }, [
+        make("span", { className: "loading-orbit", attrs: { "aria-hidden": "true" } }),
+        make("div", {}, [
+          make("h2", { text: `正在检索相关论文` }),
+          make("p", {}, [`正在按${config.shortLabel}匹配、合并重复来源并检查开放获取信息 `, make("span", { className: "loading-panel__doi", text: query })]),
+        ]),
+      ]),
+      make("div", { className: "loading-stage" }, [
+        make("span", { className: "spinner", attrs: { "aria-hidden": "true" } }),
+        stageText,
+      ]),
+      make("div", { className: "loading-skeleton", attrs: { "aria-hidden": "true" } }, [
+        make("div", { className: "skeleton-line skeleton-line--lg" }),
+        make("div", { className: "skeleton-line skeleton-line--md" }),
+        make("div", { className: "skeleton-line" }),
+        make("div", { className: "skeleton-card" }),
+      ]),
+    ]);
+    resultsContent.append(bar, panel);
+  }
+
+  function renderMultiError(error, query, mode) {
+    clear(resultsContent);
+    resultsSection.removeAttribute("aria-busy");
+    const isApi = error instanceof ApiError;
+    const status = isApi ? error.status : 0;
+    const config = MODE_CONFIG[mode] || MODE_CONFIG.title;
+    let title = "检索没有完成";
+    let message = error && error.message ? error.message : "请稍后重试。";
+    let tips = ["请稍后点击“重试”。"];
+    let codeLabel = isApi ? `错误代码 ${error.code || "error"}` : "网络连接错误";
+    if (status === 400) {
+      title = "检索内容需要检查";
+      codeLabel = "HTTP 400 · 检索参数错误";
+      tips = ["请检查输入内容是否完整", "关键词可用空格或逗号分隔", "PMID 应为 1 到 9 位数字"];
+    } else if (status === 429) {
+      title = "请求有点频繁";
+      codeLabel = "HTTP 429 · 已触发限流";
+      tips = ["等待提示的时间后再试", "避免连续快速点击检索按钮"];
+    } else if (status >= 500) {
+      title = "文献服务暂时不可用";
+      codeLabel = `HTTP ${status} · 上游服务异常`;
+      tips = ["Crossref、OpenAlex、PubMed 可能正在限流或短暂维护", "稍等几十秒后点击“重试”"];
+    } else if (!isApi) {
+      title = "网络连接失败";
+      codeLabel = "NETWORK ERROR";
+      tips = ["确认设备已经联网", "稍后点击“重试”"];
+    }
+    const panel = make("div", { className: "error-panel", attrs: { role: "alert" } });
+    panel.append(
+      make("div", { className: "error-panel__code" }, [icon("alert"), codeLabel]),
+      make("h2", { text: title }),
+      make("p", { text: message })
+    );
+    if (query) panel.append(make("span", { className: "error-panel__doi", text: `${config.shortLabel}：${query}` }));
+    panel.append(make("ul", { className: "error-panel__tips" }, tips.map((tip) => make("li", { text: tip }))));
+    const retryButton = make("button", { className: "btn btn--primary", attrs: { type: "button" } }, [icon("refresh"), "重试"]);
+    retryButton.addEventListener("click", () => {
+      runMultiSearch(state.lastQuery || query, { mode: state.lastSearchMode || mode, page: state.lastPage || 1, pushHistory: true });
+    });
+    const editButton = make("button", { className: "btn btn--ghost", attrs: { type: "button" } }, [icon("search"), "修改检索内容"]);
+    editButton.addEventListener("click", () => {
+      input.focus();
+      input.select();
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    });
+    panel.append(make("div", { className: "error-panel__actions" }, [retryButton, editButton]));
+    resultsContent.append(panel);
+  }
+
+  function renderMultiResultBar(data) {
+    const left = make("div", { className: "result-bar__left" }, [
+      make("span", { className: "result-bar__label", text: `检索结果 · ${modeShortLabel(data.mode)}` }),
+      make("span", { className: "result-bar__doi", text: data.query }),
+    ]);
+    const edit = make("button", { className: "text-button", attrs: { type: "button" } }, [icon("search"), "重新检索"]);
+    edit.addEventListener("click", () => {
+      input.focus();
+      input.select();
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    });
+    const right = make("div", { className: "result-bar__right" }, [
+      make("span", { className: "result-bar__time" }, [icon("layers"), `共 ${data.total ?? 0} 条`]),
+      edit,
+    ]);
+    return make("div", { className: "result-bar" }, [left, right]);
+  }
+
+  function renderMultiCard(item, data) {
+    const oa = item.open_access || {};
+    const card = make("article", { className: "multi-card", attrs: { "aria-label": `检索结果：${item.title || "论文"}` } });
+    const badges = make("div", { className: "multi-card__badges" }, [
+      tag(oa.status_label || "开放获取状态未知", oa.is_oa === true ? "ok" : "neutral"),
+      tag(item.free_pdf_label || "开放获取状态未知", freePdfVariant(item.free_pdf_status)),
+    ]);
+    const sources = make("div", { className: "multi-card__sources" });
+    (Array.isArray(item.sources) ? item.sources : []).forEach((source) => {
+      sources.append(make("span", { className: "source-chip", text: source }));
+    });
+    const head = make("div", { className: "multi-card__head" }, [badges, sources]);
+    const title = make("h3", { className: "multi-card__title", text: item.title || "标题暂缺" });
+
+    const authorNames = Array.isArray(item.authors)
+      ? item.authors.map((author) => (typeof author === "string" ? author : author && author.name)).filter(Boolean)
+      : [];
+    const authors = authorNames.length
+      ? make("p", {
+          className: "multi-card__authors",
+          text:
+            authorNames.length > 8
+              ? `${authorNames.slice(0, 8).join(" · ")} 等 ${authorNames.length} 位作者`
+              : authorNames.join(" · "),
+          attrs: { title: authorNames.join(" · ") },
+        })
+      : null;
+
+    const journalParts = [item.journal, item.year ? String(item.year) : null].filter(Boolean);
+    const meta = make("p", { className: "multi-card__meta", text: journalParts.join(" · ") || "期刊与年份暂缺" });
+
+    const idRow = make("div", { className: "multi-card__ids" });
+    if (item.doi) {
+      const doiLink = externalLink(`https://doi.org/${item.doi}`, item.doi, { className: "multi-card__id-link" });
+      idRow.append(make("span", { className: "multi-card__id-label", text: "DOI" }), doiLink);
+    }
+    if (item.pmid) {
+      const pmidLink = externalLink(item.pubmed_url || `https://pubmed.ncbi.nlm.nih.gov/${item.pmid}/`, `PMID ${item.pmid}`, {
+        className: "multi-card__id-link",
+      });
+      idRow.append(make("span", { className: "multi-card__id-label", text: "PMID" }), pmidLink);
+    }
+
+    const actions = make("div", { className: "multi-card__actions" });
+    if (item.doi) {
+      const detailButton = make("button", { className: "btn btn--primary btn--sm", attrs: { type: "button" } }, [
+        icon("file"),
+        "查看免费全文",
+      ]);
+      detailButton.addEventListener("click", () => {
+        input.value = item.doi;
+        setMode("doi", { focus: false });
+        runSearch(item.doi, { pushHistory: true });
+      });
+      actions.append(detailButton);
+    } else {
+      actions.append(make("span", { className: "multi-card__hint", text: "该记录暂无 DOI，无法自动核验免费 PDF。" }));
+    }
+    if (item.pubmed_url) {
+      actions.append(externalLink(item.pubmed_url, "PubMed 记录", { className: "btn btn--ghost btn--sm" }));
+    }
+    const landing = safeHttpUrl(item.landing_page_url);
+    if (landing && landing !== item.pubmed_url && landing !== (item.doi ? `https://doi.org/${item.doi}` : "")) {
+      actions.append(externalLink(landing, "来源页面", { className: "btn btn--ghost btn--sm" }));
+    }
+
+    card.append(head, title);
+    if (authors) card.append(authors);
+    card.append(meta);
+    if (idRow.childNodes.length) card.append(idRow);
+    card.append(actions);
+    return card;
+  }
+
+  function renderMultiEmpty(query, mode) {
+    const config = MODE_CONFIG[mode] || MODE_CONFIG.title;
+    const advice = {
+      title: "请尝试缩短标题、减少词语，或检查拼写和标点。",
+      keywords: "多个关键词可以用空格或逗号分隔，建议先减少关键词数量再试。",
+      author: "请尝试使用作者姓名全拼，例如 Hongyan Wan。",
+      pmid: "请确认 PMID 为 1 到 9 位数字，例如 17520017。",
+    }[mode] || "请调整检索内容后重试。";
+    const body = make("div", { className: "empty-fulltext__body" }, [
+      make("h3", { text: "没有找到匹配的论文" }),
+      make("p", { text: `没有找到与“${query}”匹配的${config.shortLabel}检索结果。${advice}` }),
+    ]);
+    const actions = make("div", { className: "empty-fulltext__actions" });
+    const edit = make("button", { className: "btn btn--primary btn--lg", attrs: { type: "button" } }, [icon("search"), "修改检索内容"]);
+    edit.addEventListener("click", () => {
+      input.focus();
+      input.select();
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    });
+    actions.append(edit);
+    body.append(actions);
+    return make("article", { className: "empty-fulltext multi-empty" }, [
+      make("div", { className: "empty-fulltext__icon" }, [icon("file")]),
+      body,
+    ]);
+  }
+
+  function renderMultiPagination(data) {
+    const totalPages = Number(data.total_pages) || 1;
+    const page = Number(data.page) || 1;
+    if (totalPages <= 1) return null;
+    const nav = make("nav", { className: "multi-pagination", attrs: { "aria-label": "搜索结果分页" } });
+    const prev = make("button", { className: "btn btn--ghost btn--sm", attrs: { type: "button" } }, ["上一页"]);
+    prev.disabled = page <= 1;
+    prev.addEventListener("click", () => {
+      if (page > 1) runMultiSearch(data.query, { mode: data.mode, page: page - 1, pushHistory: true });
+    });
+    const info = make("span", { className: "multi-pagination__info", text: `第 ${page} / ${totalPages} 页 · 共 ${data.total} 条` });
+    const next = make("button", { className: "btn btn--primary btn--sm", attrs: { type: "button" } }, ["下一页"]);
+    next.disabled = page >= totalPages;
+    next.addEventListener("click", () => {
+      if (page < totalPages) runMultiSearch(data.query, { mode: data.mode, page: page + 1, pushHistory: true });
+    });
+    nav.append(prev, info, next);
+    return nav;
+  }
+
+  function renderMultiResults(data) {
+    clear(resultsContent);
+    resultsSection.removeAttribute("aria-busy");
+    state.activeData = null;
+    const results = Array.isArray(data.results) ? data.results : [];
+    resultsContent.append(renderMultiResultBar(data));
+
+    if (!results.length) {
+      resultsContent.append(renderMultiEmpty(data.query, data.mode));
+    } else {
+      resultsContent.append(
+        make("p", {
+          className: "multi-summary",
+          text: `共找到 ${data.total} 条相关论文，当前显示第 ${data.page} 页。点击“查看免费全文”后，会继续调用原有的 DOI 元数据补全、Unpaywall 查询与 PDF 可靠性检查。`,
+        })
+      );
+      const list = make("div", { className: "multi-list" });
+      results.forEach((item) => list.append(renderMultiCard(item, data)));
+      resultsContent.append(list);
+      const pagination = renderMultiPagination(data);
+      if (pagination) resultsContent.append(pagination);
+    }
+
+    const warnings = Array.isArray(data.warnings) ? data.warnings : [];
+    if (warnings.length) resultsContent.append(renderNotes(warnings, false));
+  }
+
+  /* ------------------------------------------------------------------ *
    * Preview modal
    * ------------------------------------------------------------------ */
 
@@ -1117,12 +1448,108 @@
     }
   }
 
+  async function runMultiSearch(rawQuery, options = {}) {
+    const mode = MODE_CONFIG[options.mode] && options.mode !== "doi" ? options.mode : state.mode !== "doi" ? state.mode : "title";
+    const query = typeof rawQuery === "string" ? rawQuery.trim() : "";
+    const page = Math.max(1, Number(options.page) || 1);
+    clearInlineError();
+    closePreview({ restoreFocus: false });
+
+    if (!query) {
+      showInlineError(`请输入${(MODE_CONFIG[mode] || MODE_CONFIG.title).label}。`);
+      input.focus();
+      return;
+    }
+    if (mode === "pmid" && !/^\d{1,9}$/.test(query)) {
+      showInlineError("PMID 应为 1 到 9 位数字，例如 17520017。");
+      input.focus();
+      return;
+    }
+
+    if (state.controller) {
+      state.controller.abort();
+      state.controller = null;
+    }
+    stopStageTimer();
+
+    const controller = new AbortController();
+    state.controller = controller;
+    state.lastQuery = query;
+    state.lastSearchMode = mode;
+    state.lastPage = page;
+    setLoadingState(true);
+    renderMultiLoading(query, mode);
+    resultsSection.hidden = false;
+    scrollToTop();
+
+    try {
+      const params = new URLSearchParams({
+        mode,
+        q: query,
+        page: String(page),
+        page_size: "10",
+      });
+      const response = await fetch(`/api/search/multi?${params.toString()}`, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        signal: controller.signal,
+      });
+
+      let payload = null;
+      try {
+        payload = await response.json();
+      } catch (error) {
+        payload = null;
+      }
+
+      if (!response.ok) {
+        const message =
+          payload && payload.error && payload.error.message
+            ? payload.error.message
+            : `检索失败（HTTP ${response.status}），请稍后重试。`;
+        const code = payload && payload.error && payload.error.code ? payload.error.code : "http_error";
+        throw new ApiError(response.status, code, message);
+      }
+      if (!payload || !Array.isArray(payload.results)) {
+        throw new ApiError(502, "bad_response", "服务返回的数据不完整，请稍后重试。");
+      }
+      if (state.controller !== controller) return;
+
+      renderMultiResults(payload);
+
+      if (options.pushHistory) {
+        const historyParams = new URLSearchParams({ mode: payload.mode, q: payload.query });
+        if (payload.page > 1) historyParams.set("page", String(payload.page));
+        const nextUrl = `${window.location.pathname}?${historyParams.toString()}`;
+        if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+          window.history.pushState({ mode: payload.mode, q: payload.query, page: payload.page }, "", nextUrl);
+        }
+      }
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+      if (state.controller !== controller) return;
+      if (error instanceof ApiError) {
+        renderMultiError(error, query, mode);
+      } else {
+        renderMultiError(new ApiError(0, "network_error", "无法连接到 PaperFind 检索服务，请检查网络连接后重试。"), query, mode);
+      }
+    } finally {
+      if (state.controller === controller) {
+        state.controller = null;
+        stopStageTimer();
+        setLoadingState(false);
+        resultsSection.removeAttribute("aria-busy");
+      }
+    }
+  }
+
   function resetToHome() {
     if (state.controller) {
       state.controller.abort();
       state.controller = null;
     }
     stopStageTimer();
+    setMode("doi", { focus: false });
     setLoadingState(false);
     closePreview({ restoreFocus: false });
     clear(resultsContent);
@@ -1130,39 +1557,65 @@
     resultsSection.removeAttribute("aria-busy");
     state.activeData = null;
     state.lastDoi = "";
+    state.lastQuery = "";
+    state.lastPage = 1;
   }
 
   function syncFromLocation() {
     const params = new URLSearchParams(window.location.search);
     const doi = params.get("doi");
     if (doi && doi.trim()) {
+      setMode("doi", { focus: false });
       input.value = doi.trim();
       runSearch(doi, { pushHistory: false });
-    } else {
-      resetToHome();
+      return;
     }
+    const mode = params.get("mode");
+    const q = params.get("q");
+    if (mode && MODE_CONFIG[mode] && mode !== "doi" && q && q.trim()) {
+      setMode(mode, { focus: false });
+      input.value = q.trim();
+      const rawPage = Number(params.get("page") || "1");
+      runMultiSearch(q, { mode, page: Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1, pushHistory: false });
+      return;
+    }
+    resetToHome();
   }
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     clearInlineError();
-    const doi = input.value.trim();
-    if (!doi) {
-      showInlineError("请输入 DOI，例如 10.1016/j.ins.2021.06.071。");
+    const query = input.value.trim();
+    if (!query) {
+      const config = MODE_CONFIG[state.mode] || MODE_CONFIG.doi;
+      showInlineError(`请输入${config.label}，例如 ${config.placeholder}。`);
       input.focus();
       return;
     }
-    runSearch(doi, { pushHistory: true });
+    if (state.mode === "doi") {
+      runSearch(query, { pushHistory: true });
+    } else {
+      runMultiSearch(query, { mode: state.mode, page: 1, pushHistory: true });
+    }
   });
 
   input.addEventListener("input", () => {
     clearInlineError();
   });
 
+  modeButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const mode = button.getAttribute("data-mode") || "doi";
+      clearInlineError();
+      setMode(mode, { focus: true });
+    });
+  });
+
   document.querySelectorAll(".sample-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
       const doi = chip.getAttribute("data-doi");
       if (!doi) return;
+      setMode("doi", { focus: false });
       input.value = doi;
       runSearch(doi, { pushHistory: true });
     });
@@ -1186,5 +1639,6 @@
     }
   });
 
+  setMode("doi", { focus: false });
   syncFromLocation();
 })();

@@ -8,8 +8,10 @@ from app.security import PdfTokenSigner
 from app.services.crossref import CrossrefService
 from app.services.fulltext.aggregator import FullTextAggregator
 from app.services.http_client import HttpClient
+from app.services.multi_search import MultiSearchService
 from app.services.openalex import OpenAlexService
 from app.services.pdf_service import PdfService
+from app.services.pubmed import PubMedService
 from app.services.rate_limit import SlidingWindowRateLimiter
 from app.services.search_service import SearchService
 from app.services.stats import StatsStore
@@ -25,9 +27,11 @@ class AppDependencies:
     crossref: CrossrefService
     openalex: OpenAlexService
     unpaywall: UnpaywallService
+    pubmed: PubMedService
     aggregator: FullTextAggregator
     stats: StatsStore
     search: SearchService
+    multi_search: MultiSearchService
     search_limiter: SlidingWindowRateLimiter
     pdf_limiter: SlidingWindowRateLimiter
 
@@ -44,6 +48,7 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
     crossref = CrossrefService(http, mailto=settings.crossref_mailto)
     openalex = OpenAlexService(http, mailto=settings.openalex_mailto)
     unpaywall = UnpaywallService(http, email=settings.unpaywall_email)
+    pubmed = PubMedService(http, email=settings.contact_email)
     stats = StatsStore(settings.stats_file)
     aggregator = FullTextAggregator(pdf_service)
     search = SearchService(
@@ -54,6 +59,12 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
         stats=stats,
         signer=signer,
     )
+    multi_search = MultiSearchService(
+        crossref=crossref,
+        openalex=openalex,
+        pubmed=pubmed,
+        unpaywall=unpaywall,
+    )
 
     return AppDependencies(
         settings=settings,
@@ -63,9 +74,11 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
         crossref=crossref,
         openalex=openalex,
         unpaywall=unpaywall,
+        pubmed=pubmed,
         aggregator=aggregator,
         stats=stats,
         search=search,
+        multi_search=multi_search,
         search_limiter=SlidingWindowRateLimiter(settings.rate_limit_per_minute),
         pdf_limiter=SlidingWindowRateLimiter(settings.pdf_rate_limit_per_minute),
     )

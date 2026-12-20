@@ -66,3 +66,30 @@ class SearchResponse(BaseModel):
     fallback_message: str | None = None
     warnings: list[str] = Field(default_factory=list)
     scanned_at: str
+
+
+class PaperSearchItem(BaseModel):
+    key: str
+    title: str
+    authors: list[Author] = Field(default_factory=list)
+    journal: str | None = None
+    year: int | None = None
+    doi: str | None = None
+    pmid: str | None = None
+    open_access: OpenAccessInfo
+    free_pdf_status: str = "unknown"
+    free_pdf_label: str = "开放获取状态未知"
+    sources: list[str] = Field(default_factory=list)
+    landing_page_url: str | None = None
+    pubmed_url: str | None = None
+
+
+class MultiSearchResponse(BaseModel):
+    mode: str
+    query: str
+    page: int
+    page_size: int
+    total: int
+    total_pages: int
+    results: list[PaperSearchItem] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)

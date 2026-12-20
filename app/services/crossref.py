@@ -100,6 +100,44 @@ class CrossrefService:
         self.http = http
         self.mailto = mailto
 
+    def _record_from_message(self, message: dict[str, Any]) -> MetadataRecord | None:
+        doi = _text(message.get("DOI"))
+        if not doi:
+            return None
+
+        page = _text(message.get("page"))
+        if not page:
+            page = _text(message.get("article-number"))
+
+        landing = _text(message.get("URL"))
+        if not landing or not landing.lower().startswith(("http://", "https://")):
+            landing = doi_url(doi)
+
+        raw_subject = message.get("subject")
+        keywords: list[str] = []
+        if isinstance(raw_subject, list):
+            for item in raw_subject:
+                text = _text(item)
+                if text and text not in keywords:
+                    keywords.append(text)
+
+        return MetadataRecord(
+            source="Crossref",
+            doi=doi,
+            title=_text(message.get("title")) or _text(message.get("original-title")),
+            authors=_extract_authors(message),
+            journal=_text(message.get("container-title"))
+            or _text(message.get("short-container-title")),
+            year=_extract_year(message),
+            volume=_text(message.get("volume")),
+            issue=_text(message.get("issue")),
+            pages=page,
+            publisher=_text(message.get("publisher")),
+            abstract=_strip_markup(message.get("abstract")),
+            landing_page_url=landing,
+            keywords=keywords,
+        )
+
     async def fetch(self, doi: str) -> MetadataRecord | None:
         url = f"{API_BASE}/{quote(doi, safe='/')}"
         params = {"mailto": self.mailto} if self.mailto else None
@@ -126,25 +164,63 @@ class CrossrefService:
         if not isinstance(message, dict):
             raise UpstreamError("Crossref 返回的数据结构不完整。", service="crossref")
 
-        page = _text(message.get("page"))
-        if not page:
-            page = _text(message.get("article-number"))
+        record = self._record_from_message(message)
+        if record is None:
+            record = MetadataRecord(source="Crossref", doi=doi)
+        return record
 
-        landing = _text(message.get("URL"))
-        if not landing or not landing.lower().startswith(("http://", "https://")):
-            landing = doi_url(doi)
+    async def search_works(
+        self,
+        query: str,
+        *,
+        mode: str,
+        rows: int = 40,
+        offset: int = 0,
+    ) -> tuple[list[MetadataRecord], int | None]:
+        """Search Crossref works by title, keywords or author."""
 
-        return MetadataRecord(
-            source="Crossref",
-            title=_text(message.get("title")) or _text(message.get("original-title")),
-            authors=_extract_authors(message),
-            journal=_text(message.get("container-title"))
-            or _text(message.get("short-container-title")),
-            year=_extract_year(message),
-            volume=_text(message.get("volume")),
-            issue=_text(message.get("issue")),
-            pages=page,
-            publisher=_text(message.get("publisher")),
-            abstract=_strip_markup(message.get("abstract")),
-            landing_page_url=landing,
+        params: dict[str, Any] = {
+            "rows": max(1, min(int(rows), 100)),
+            "offset": max(0, int(offset)),
+        }
+        if self.mailto:
+            params["mailto"] = self.mailto
+
+        if mode == "author":
+            params["query.author"] = query
+        elif mode == "title":
+            params["query.title"] = query
+        else:
+            params["query.bibliographic"] = query
+
+        response = await self.http.get(
+            API_BASE,
+            params=params,
+            headers={"Accept": "application/json"},
         )
+        if response.status_code != 200:
+            raise UpstreamError(
+                f"Crossref 返回异常状态（HTTP {response.status_code}）。",
+                service="crossref",
+            )
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise UpstreamError("Crossref 返回了无法解析的数据。", service="crossref") from exc
+
+        message = payload.get("message") if isinstance(payload, dict) else None
+        if not isinstance(message, dict):
+            raise UpstreamError("Crossref 返回的数据结构不完整。", service="crossref")
+
+        items = message.get("items")
+        records: list[MetadataRecord] = []
+        if isinstance(items, list):
+            for item in items:
+                if isinstance(item, dict):
+                    record = self._record_from_message(item)
+                    if record is not None:
+                        records.append(record)
+
+        raw_total = message.get("total-results")
+        parsed_total = int(raw_total) if isinstance(raw_total, int) and raw_total >= 0 else None
+        return records, parsed_total

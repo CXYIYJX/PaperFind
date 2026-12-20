@@ -21,3 +21,7 @@ class MetadataRecord:
     is_oa: bool | None = None
     oa_status: str | None = None
     oa_url: str | None = None
+    doi: str | None = None
+    pmid: str | None = None
+    keywords: list[str] = field(default_factory=list)
+    oa_pdf_url: str | None = None

@@ -80,7 +80,7 @@ def _register_exception_handlers(app: FastAPI) -> None:
             content={
                 "error": {
                     "code": "invalid_request",
-                    "message": "请求参数缺失或格式不正确，请检查 DOI 后重试。",
+                    "message": "请求参数缺失或格式不正确，请检查输入后重试。",
                 }
             },
         )

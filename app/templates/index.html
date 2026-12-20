@@ -18,7 +18,14 @@
         输入 DOI，先核实论文的标题、作者、期刊与开放获取状态，再跨来源寻找可免费阅读的合法 PDF。每一条全文链接都要通过真实性与文件类型检查。
       </p>
 
-      <form id="doi-form" class="search-card" novalidate autocomplete="off" aria-label="DOI 文献检索">
+      <form id="doi-form" class="search-card" novalidate autocomplete="off" aria-label="文献检索">
+        <div class="search-modes" role="group" aria-label="检索类型">
+          <button type="button" class="search-mode is-active" data-mode="doi" aria-pressed="true">DOI</button>
+          <button type="button" class="search-mode" data-mode="title" aria-pressed="false">论文标题</button>
+          <button type="button" class="search-mode" data-mode="keywords" aria-pressed="false">关键词</button>
+          <button type="button" class="search-mode" data-mode="author" aria-pressed="false">作者</button>
+          <button type="button" class="search-mode" data-mode="pmid" aria-pressed="false">PMID</button>
+        </div>
         <label for="doi-input" class="search-card__label">DOI / 论文标识符</label>
         <div class="search-card__row">
           <span class="search-card__icon" aria-hidden="true">
@@ -28,7 +35,7 @@
             id="doi-input"
             name="doi"
             type="text"
-            inputmode="url"
+            inputmode="text"
             spellcheck="false"
             autocomplete="off"
             placeholder="10.1016/j.ins.2021.06.071"

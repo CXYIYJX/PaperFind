@@ -9,7 +9,7 @@ from fastapi.responses import StreamingResponse
 
 from app.dependencies import AppDependencies
 from app.errors import PDFUnavailableError, RateLimitExceededError
-from app.schemas import SearchResponse
+from app.schemas import MultiSearchResponse, SearchResponse
 from app.services.labels import provider_label
 from app.services.rate_limit import SlidingWindowRateLimiter
 
@@ -50,6 +50,19 @@ async def search_paper(
     deps = get_deps(request)
     await enforce_rate_limit(deps.search_limiter, request)
     return await deps.search.search(doi)
+
+
+@router.get("/search/multi", response_model=MultiSearchResponse)
+async def search_multi(
+    request: Request,
+    q: str = Query(..., description="标题、关键词、作者姓名或 PMID"),
+    mode: str = Query("title", description="title | keywords | author | pmid"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=1, le=20),
+) -> MultiSearchResponse:
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.search_limiter, request)
+    return await deps.multi_search.search(mode=mode, query=q, page=page, page_size=page_size)
 
 
 def _safe_filename(doi: str) -> str:

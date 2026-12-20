@@ -39,6 +39,12 @@ class DOINotFoundError(PaperFindError):
     default_message = "没有查询到该 DOI 对应的论文，请检查 DOI 是否完整、正确。"
 
 
+class InvalidSearchQueryError(PaperFindError):
+    code = "invalid_search_query"
+    status_code = 400
+    default_message = "检索内容格式不正确，请检查后重试。"
+
+
 class RateLimitExceededError(PaperFindError):
     code = "rate_limited"
     status_code = 429

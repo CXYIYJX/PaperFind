@@ -12,8 +12,12 @@
 
 ## 核心功能
 
+- 多种检索方式：支持 DOI、论文标题（完整/部分匹配）、多个关键词、作者姓名、PMID。
 - DOI 单篇检索：支持裸 DOI、`doi:` 前缀与 `https://doi.org/...` 链接。
 - 元数据聚合：Crossref + OpenAlex 交叉补全标题、作者、期刊、年份、卷期页码、摘要、出版商。
+- 医学文献检索：接入 NCBI PubMed E-utilities，支持 PMID 精确查询以及标题/关键词/作者检索中的医学文献补充。
+- 多方式检索结果：Crossref、OpenAlex、NCBI PubMed 合并去重，按相关度排序并分页；每条结果展示标题、作者、期刊、年份、DOI/PMID、开放获取状态和是否有免费 PDF 线索。
+- 选中论文后：继续复用原有 DOI 检索流程，调用 Crossref、OpenAlex、Unpaywall 寻找并验证合法开放获取 PDF。
 - 统一全文来源检索：OpenAlex 与 Unpaywall 的开放获取位置统一转换为 `RawLocation`，自动去重、排序，并标记来源、论文版本、开放获取状态。
 - PDF 可靠性检查：检查 HTTP 状态、重定向链、`Content-Type`、`%PDF-` 文件头，识别登录/付费页、普通 HTML 与失效链接；仅有来源页面时尝试从公开落地页发现明确暴露的 PDF 直链。
 - 在线预览与下载：通过 HMAC 签名令牌代理已验证 PDF，防止开放代理；非 PDF 内容不会进入下载。
@@ -71,6 +75,7 @@ Copy-Item .env.example .env
 | `GET /` | 网站首页与检索界面（支持 `/?doi=...` 深链） |
 | `GET /health` | 健康检查 |
 | `GET /api/search?doi=...` | 检索论文信息与免费全文 |
+| `GET /api/search/multi?mode=...&q=...&page=1&page_size=10` | 多方式检索：`title` / `keywords` / `author` / `pmid`，返回分页结果列表 |
 | `GET /api/pdf/view?token=...` | 在线预览已验证 PDF（inline） |
 | `GET /api/pdf/download?token=...&name=...` | 下载已验证 PDF（attachment） |
 | `GET /api/stats` | 免费全文命中率统计汇总 |
@@ -102,7 +107,9 @@ PaperFind/
 │  │  ├─ openalex.py           # OpenAlex 元数据与 OA 信息
 │  │  ├─ unpaywall.py          # Unpaywall 开放获取位置
 │  │  ├─ pdf_service.py        # PDF 可靠性检查、落地页解析与流式校验
-│  │  ├─ search_service.py     # 检索流程编排
+│  │  ├─ pubmed.py             # NCBI PubMed E-utilities（PMID / 医学文献）
+│  │  ├─ search_service.py     # DOI 单篇检索流程编排
+│  │  ├─ multi_search.py       # 标题/关键词/作者/PMID 多方式检索、合并去重、分页
 │  │  ├─ stats.py              # 命中率统计
 │  │  ├─ rate_limit.py         # 入站滑动窗口限流
 │  │  ├─ urls.py / labels.py / records.py / clock.py
