@@ -1,0 +1,436 @@
+from __future__ import annotations
+
+import logging
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from typing import Any, Iterator
+
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    create_engine,
+    event,
+    func,
+    inspect,
+    text,
+)
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.config import Settings
+
+logger = logging.getLogger(__name__)
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Paper(Base):
+    __tablename__ = "papers"
+    __table_args__ = (
+        Index(
+            "ux_papers_openalex_id",
+            "openalex_id",
+            unique=True,
+            postgresql_where=text("openalex_id IS NOT NULL"),
+            sqlite_where=text("openalex_id IS NOT NULL"),
+        ),
+        Index(
+            "ux_papers_pmid",
+            "pmid",
+            unique=True,
+            postgresql_where=text("pmid IS NOT NULL"),
+            sqlite_where=text("pmid IS NOT NULL"),
+        ),
+        Index(
+            "ux_papers_arxiv_id",
+            "arxiv_id",
+            unique=True,
+            postgresql_where=text("arxiv_id IS NOT NULL"),
+            sqlite_where=text("arxiv_id IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    doi: Mapped[str | None] = mapped_column(Text, nullable=True, index=True)
+    openalex_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    pmid: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    arxiv_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    title: Mapped[str] = mapped_column(Text, nullable=False, default="标题暂缺")
+    authors_json: Mapped[list[Any]] = mapped_column(JSON, nullable=False, default=list)
+    journal: Mapped[str | None] = mapped_column(Text, nullable=True)
+    year: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    abstract: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_oa: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    oa_status: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    document_type: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    language: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    metadata_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class Author(Base):
+    __tablename__ = "authors"
+    __table_args__ = (
+        Index(
+            "ux_authors_openalex_id",
+            "openalex_id",
+            unique=True,
+            postgresql_where=text("openalex_id IS NOT NULL"),
+            sqlite_where=text("openalex_id IS NOT NULL"),
+        ),
+        Index(
+            "ux_authors_orcid",
+            "orcid",
+            unique=True,
+            postgresql_where=text("orcid IS NOT NULL"),
+            sqlite_where=text("orcid IS NOT NULL"),
+        ),
+        CheckConstraint("openalex_id IS NOT NULL OR orcid IS NOT NULL", name="authors_identity_check"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    openalex_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    orcid: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    display_name: Mapped[str] = mapped_column(Text, nullable=False)
+    display_name_alt: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    biography: Mapped[str | None] = mapped_column(Text, nullable=True)
+    homepage_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    profile_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    works_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    cited_by_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    cited_by_source: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    h_index: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    i10_index: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    last_known_institutions: Mapped[list[Any]] = mapped_column(JSON, nullable=False, default=list)
+    topics: Mapped[list[Any]] = mapped_column(JSON, nullable=False, default=list)
+    keywords: Mapped[list[Any]] = mapped_column(JSON, nullable=False, default=list)
+    source: Mapped[str] = mapped_column(String(64), nullable=False, default="OpenAlex")
+    raw_payload: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class AuthorAffiliation(Base):
+    __tablename__ = "author_affiliations"
+    __table_args__ = (
+        CheckConstraint(
+            "start_year IS NULL OR end_year IS NULL OR start_year <= end_year",
+            name="author_affiliations_year_check",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    author_id: Mapped[int] = mapped_column(ForeignKey("authors.id", ondelete="CASCADE"), nullable=False, index=True)
+    institution_name: Mapped[str] = mapped_column(Text, nullable=False)
+    ror: Mapped[str | None] = mapped_column(Text, nullable=True)
+    country_code: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    start_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    end_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    source: Mapped[str] = mapped_column(String(64), nullable=False, default="OpenAlex")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class PaperAuthor(Base):
+    __tablename__ = "paper_authors"
+    __table_args__ = (
+        UniqueConstraint("paper_id", "author_position", name="ux_paper_authors_order"),
+        CheckConstraint("author_id IS NOT NULL OR raw_author_name IS NOT NULL", name="paper_authors_author_check"),
+        Index("ix_paper_authors_author", "author_id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"), nullable=False, index=True)
+    author_id: Mapped[int | None] = mapped_column(ForeignKey("authors.id", ondelete="SET NULL"), nullable=True)
+    raw_author_name: Mapped[str | None] = mapped_column(Text, nullable=True)
+    author_position: Mapped[int] = mapped_column(Integer, nullable=False)
+    is_first_author: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_corresponding_author: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    affiliation_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class Reference(Base):
+    __tablename__ = "references"
+    __table_args__ = (
+        Index(
+            "ux_references_source_external_id",
+            "source_paper_id",
+            "source",
+            "source_reference_id",
+            unique=True,
+            postgresql_where=text("source_reference_id IS NOT NULL"),
+            sqlite_where=text("source_reference_id IS NOT NULL"),
+        ),
+        CheckConstraint("source IN ('OpenAlex', 'Crossref', 'Publisher', 'Other')", name="references_source_check"),
+        CheckConstraint("match_status IN ('matched', 'unmatched', 'ambiguous')", name="references_match_check"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    source_paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"), nullable=False, index=True)
+    cited_paper_id: Mapped[int | None] = mapped_column(ForeignKey("papers.id", ondelete="SET NULL"), nullable=True, index=True)
+    source: Mapped[str] = mapped_column(String(32), nullable=False)
+    source_reference_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    doi: Mapped[str | None] = mapped_column(Text, nullable=True)
+    title: Mapped[str | None] = mapped_column(Text, nullable=True)
+    authors_json: Mapped[list[Any]] = mapped_column(JSON, nullable=False, default=list)
+    journal: Mapped[str | None] = mapped_column(Text, nullable=True)
+    year: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    unstructured: Mapped[str | None] = mapped_column(Text, nullable=True)
+    match_status: Mapped[str] = mapped_column(String(32), nullable=False, default="unmatched")
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class Citation(Base):
+    __tablename__ = "citations"
+    __table_args__ = (
+        UniqueConstraint("citing_paper_id", "cited_paper_id", "source", name="ux_citations_pair_source"),
+        CheckConstraint("citing_paper_id <> cited_paper_id", name="citations_no_self_loop"),
+        CheckConstraint("source IN ('OpenAlex', 'Crossref', 'Other')", name="citations_source_check"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    citing_paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"), nullable=False, index=True)
+    cited_paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"), nullable=False, index=True)
+    source: Mapped[str] = mapped_column(String(32), nullable=False)
+    source_citation_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    citing_doi: Mapped[str | None] = mapped_column(Text, nullable=True)
+    citing_title: Mapped[str | None] = mapped_column(Text, nullable=True)
+    citing_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    match_status: Mapped[str] = mapped_column(String(32), nullable=False, default="matched")
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class PaperCitationMetric(Base):
+    __tablename__ = "paper_citation_metrics"
+    __table_args__ = (
+        CheckConstraint("source IN ('OpenAlex', 'Crossref')", name="paper_citation_metrics_source_check"),
+    )
+
+    paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"), primary_key=True)
+    source: Mapped[str] = mapped_column(String(32), primary_key=True)
+    cited_by_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    references_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    source_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    raw_extra: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+
+
+class SourceRecord(Base):
+    __tablename__ = "source_records"
+    __table_args__ = (
+        UniqueConstraint("entity_type", "entity_key", "source", name="ux_source_records_entity_source"),
+        Index("ix_source_records_entity", "entity_type", "entity_key"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    entity_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    entity_key: Mapped[str] = mapped_column(Text, nullable=False)
+    source: Mapped[str] = mapped_column(String(128), nullable=False)
+    source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    payload: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    email: Mapped[str] = mapped_column(Text, nullable=False)
+    password_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    display_name: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class UserCollection(Base):
+    __tablename__ = "user_collections"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class UserFavorite(Base):
+    __tablename__ = "user_favorites"
+    __table_args__ = (
+        UniqueConstraint("user_id", "paper_id", name="ux_user_favorites_user_paper"),
+        CheckConstraint(
+            "reading_status IN ('unread', 'reading', 'read', 'key')",
+            name="user_favorites_reading_status_check",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id", ondelete="RESTRICT"), nullable=False, index=True)
+    collection_id: Mapped[int | None] = mapped_column(
+        ForeignKey("user_collections.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    reading_status: Mapped[str] = mapped_column(String(32), nullable=False, default="unread")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class UserNote(Base):
+    __tablename__ = "user_notes"
+    __table_args__ = (
+        UniqueConstraint("user_id", "paper_id", name="ux_user_notes_user_paper"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"), nullable=False, index=True)
+    content: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class SearchHistory(Base):
+    __tablename__ = "search_history"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    query_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    query_text: Mapped[str] = mapped_column(Text, nullable=False)
+    result_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, index=True)
+
+
+# Functional / partial unique indexes declared after all mapped classes exist.
+Index(
+    "ux_papers_doi_lower",
+    func.lower(Paper.doi),
+    unique=True,
+    postgresql_where=text("doi IS NOT NULL"),
+    sqlite_where=text("doi IS NOT NULL"),
+)
+Index("ix_authors_display_name", func.lower(Author.display_name))
+Index(
+    "ux_author_affiliations_identity",
+    AuthorAffiliation.author_id,
+    func.lower(AuthorAffiliation.institution_name),
+    func.coalesce(AuthorAffiliation.start_year, -1),
+    func.coalesce(AuthorAffiliation.end_year, -1),
+    unique=True,
+)
+Index(
+    "ux_references_source_doi",
+    Reference.source_paper_id,
+    Reference.source,
+    func.lower(Reference.doi),
+    unique=True,
+    postgresql_where=text("doi IS NOT NULL"),
+    sqlite_where=text("doi IS NOT NULL"),
+)
+Index("ux_users_email_lower", func.lower(User.email), unique=True)
+Index("ux_user_collections_user_name", UserCollection.user_id, func.lower(UserCollection.name), unique=True)
+
+
+class Database:
+    """SQLAlchemy 2.x database wrapper.
+
+    When DATABASE_URL is not configured the original stateless deployment mode is
+    preserved (existing unit tests and local development keep working). When it is
+    configured the app verifies connectivity while starting and fails loudly if the
+    database cannot be reached instead of silently pretending persistence worked.
+    """
+
+    def __init__(self, settings: Settings) -> None:
+        self.settings = settings
+        self.url = settings.normalized_database_url
+        self.configured = bool(self.url)
+        self.engine: Engine | None = None
+        self.SessionLocal: sessionmaker[Session] | None = None
+        if not self.configured or not self.url:
+            return
+
+        engine_kwargs: dict[str, Any] = {"pool_pre_ping": True, "future": True}
+        if self.url.startswith("sqlite"):
+            engine_kwargs["connect_args"] = {"check_same_thread": False}
+            if ":memory:" in self.url:
+                engine_kwargs["poolclass"] = StaticPool
+        else:
+            engine_kwargs.update(
+                pool_size=max(1, settings.db_pool_size),
+                max_overflow=max(0, settings.db_max_overflow),
+                pool_timeout=max(1.0, settings.db_pool_timeout_seconds),
+                connect_args={"connect_timeout": max(1, settings.db_connect_timeout_seconds)},
+            )
+        self.engine = create_engine(self.url, **engine_kwargs)
+        if self.url.startswith("sqlite"):
+            @event.listens_for(self.engine, "connect")
+            def _sqlite_fk(dbapi_connection: Any, _record: Any) -> None:
+                cursor = dbapi_connection.cursor()
+                cursor.execute("PRAGMA foreign_keys=ON")
+                cursor.close()
+        self.SessionLocal = sessionmaker(bind=self.engine, autoflush=False, expire_on_commit=False, future=True)
+
+    def check_connection(self) -> bool:
+        if not self.configured or self.engine is None:
+            return False
+        with self.engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return True
+
+    def migration_revision(self) -> str | None:
+        if not self.configured or self.engine is None:
+            return None
+        try:
+            inspector = inspect(self.engine)
+            if "alembic_version" not in inspector.get_table_names():
+                return None
+            with self.engine.connect() as conn:
+                row = conn.execute(text("SELECT version_num FROM alembic_version LIMIT 1")).first()
+                return str(row[0]) if row and row[0] else None
+        except Exception:
+            return None
+
+    def dialect_name(self) -> str | None:
+        return self.engine.dialect.name if self.engine is not None else None
+
+    @contextmanager
+    def session(self) -> Iterator[Session]:
+        if self.SessionLocal is None:
+            raise RuntimeError("数据库尚未配置。")
+        session = self.SessionLocal()
+        try:
+            yield session
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+        finally:
+            session.close()
+
+    def dispose(self) -> None:
+        if self.engine is not None:
+            self.engine.dispose()

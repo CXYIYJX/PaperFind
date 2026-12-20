@@ -1,3 +1,6 @@
+# Local tooling (never commit)
+.tools/
+
 # Python
 __pycache__/
 *.py[cod]

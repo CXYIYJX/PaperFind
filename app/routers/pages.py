@@ -65,3 +65,12 @@ async def citations_page(request: Request) -> HTMLResponse:
         name="citations.html",
         context={"app_version": "1.0.0"},
     )
+
+
+@router.get("/library", response_class=HTMLResponse, include_in_schema=False)
+async def library_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="library.html",
+        context={"app_version": "1.0.0"},
+    )

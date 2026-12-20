@@ -53,6 +53,8 @@ class SearchService:
         core_api_key: str | None = None,
         contact_email: str | None = None,
         source_cache_ttl_seconds: int = 300,
+        cache: Any | None = None,
+        doi_cache_ttl_seconds: int = 7 * 24 * 3600,
     ) -> None:
         self.crossref = crossref
         self.openalex = openalex
@@ -65,6 +67,20 @@ class SearchService:
         self.core_api_key = (core_api_key or "").strip() or None
         self.contact_email = (contact_email or "").strip() or None
         self.source_cache_ttl_seconds = source_cache_ttl_seconds
+        self.cache = cache
+        self.doi_cache_ttl_seconds = max(60, int(doi_cache_ttl_seconds))
+
+    @staticmethod
+    def _refresh_pdf_tokens(response: SearchResponse, signer: PdfTokenSigner) -> None:
+        for candidate in response.pdf_sources:
+            if candidate.check_status == "verified_pdf" and candidate.direct_access and candidate.pdf_url:
+                token = signer.sign(candidate.pdf_url)
+                candidate.preview_path = f"/api/pdf/view?token={token}"
+                candidate.download_path = f"/api/pdf/download?token={token}"
+
+    @staticmethod
+    def _doi_cache_key(doi: str) -> str:
+        return f"search:doi:v2:{doi.lower()}"
 
     async def _record_safely(self, event: dict[str, Any]) -> None:
         try:
@@ -190,8 +206,18 @@ class SearchService:
 
         return OpenAccessInfo()
 
-    async def search(self, raw_doi: str) -> SearchResponse:
+    async def search(self, raw_doi: str, *, use_cache: bool = True) -> SearchResponse:
         doi = normalize_doi(raw_doi)
+        cache_key = self._doi_cache_key(doi)
+        if use_cache and self.cache is not None:
+            cached_data = await self.cache.get_json(cache_key)
+            if isinstance(cached_data, dict):
+                try:
+                    cached = SearchResponse.model_validate(cached_data)
+                    self._refresh_pdf_tokens(cached, self.signer)
+                    return cached
+                except Exception:
+                    pass
         warnings: list[str] = []
 
         tasks: dict[str, Any] = {
@@ -348,7 +374,7 @@ class SearchService:
             }
         )
 
-        return SearchResponse(
+        response = SearchResponse(
             query_doi=doi,
             metadata=metadata,
             open_access=oa_info,
@@ -364,6 +390,14 @@ class SearchService:
             result_state=state,
             result_state_label=result_state_label(state),
         )
+        if self.cache is not None and state != "source_error":
+            try:
+                await self.cache.set_json(
+                    cache_key, response.model_dump(mode="json"), self.doi_cache_ttl_seconds
+                )
+            except Exception:
+                logger.warning("Failed to cache DOI search response")
+        return response
 
     @staticmethod
     def _classify_result_state(verified_count: int, pdf_sources: list[Any], source_statuses: list[Any]) -> str:

@@ -426,6 +426,18 @@
           className: "btn btn--ghost btn--sm",
           href: `/citations?doi=${encodeURIComponent(item.doi)}`,
           text: "引文网络",
+        }),
+        el("button", {
+          type: "button",
+          className: "btn btn--ghost btn--sm js-favorite-btn",
+          "data-favorite-doi": item.doi,
+          text: "收藏",
+        }),
+        el("button", {
+          type: "button",
+          className: "btn btn--ghost btn--sm js-check-fulltext",
+          "data-check-fulltext": item.doi,
+          text: "检查全文",
         })
       );
     }

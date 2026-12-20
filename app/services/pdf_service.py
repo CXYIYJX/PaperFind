@@ -4,10 +4,11 @@ import asyncio
 import ipaddress
 import logging
 import socket
+import hashlib
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from html.parser import HTMLParser
-from typing import AsyncIterator, Iterable
+from typing import Any, AsyncIterator, Iterable
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 import httpx
@@ -58,10 +59,23 @@ class PdfCheckResult:
     http_status: int | None = None
     content_type: str | None = None
     checked_at: str = field(default_factory=utc_now_iso)
+    cached: bool = False
 
     @property
     def verified(self) -> bool:
         return self.status == "verified_pdf" and self.is_pdf and self.direct_access
+
+    def to_cache_dict(self) -> dict[str, Any]:
+        return {
+            "status": self.status,
+            "message": self.message,
+            "is_pdf": self.is_pdf,
+            "direct_access": self.direct_access,
+            "final_url": self.final_url,
+            "http_status": self.http_status,
+            "content_type": self.content_type,
+            "checked_at": self.checked_at,
+        }
 
 
 async def ensure_public_url(url: str, *, resolve_dns: bool = True) -> None:
@@ -234,6 +248,9 @@ class PdfService:
         max_redirects: int = 5,
         openalex_api_key: str | None = None,
         check_cache_ttl_seconds: int = 300,
+        cache: Any | None = None,
+        redis_cache_ttl_seconds: int = 24 * 3600,
+        redis_invalid_cache_ttl_seconds: int = 3600,
     ) -> None:
         self.http = http
         self.check_timeout = float(check_timeout)
@@ -241,6 +258,14 @@ class PdfService:
         self.max_redirects = max(1, int(max_redirects))
         self.openalex_api_key = (openalex_api_key or "").strip() or None
         self._check_cache = TTLCache(ttl_seconds=check_cache_ttl_seconds, max_items=512)
+        self.cache = cache
+        self.redis_cache_ttl_seconds = max(60, int(redis_cache_ttl_seconds))
+        self.redis_invalid_cache_ttl_seconds = max(30, int(redis_invalid_cache_ttl_seconds))
+
+    @staticmethod
+    def _cache_key(url: str) -> str:
+        digest = hashlib.sha256(canonicalize_url(url).encode("utf-8")).hexdigest()
+        return f"pdf:check:v2:{digest}"
 
     def _auth_url(self, url: str) -> str:
         """Attach provider credentials server-side; never expose them in tokens."""
@@ -373,11 +398,39 @@ class PdfService:
 
         cached = self._check_cache.get(cleaned)
         if isinstance(cached, PdfCheckResult):
-            return cached
+            return replace(cached, cached=True)
+
+        cache_key = self._cache_key(cleaned)
+        if self.cache is not None:
+            cached_data = await self.cache.get_json(cache_key)
+            if isinstance(cached_data, dict) and cached_data.get("status"):
+                try:
+                    restored = PdfCheckResult(
+                        status=str(cached_data.get("status") or "unreachable"),
+                        message=str(cached_data.get("message") or ""),
+                        is_pdf=bool(cached_data.get("is_pdf")),
+                        direct_access=bool(cached_data.get("direct_access")),
+                        final_url=cached_data.get("final_url"),
+                        http_status=cached_data.get("http_status"),
+                        content_type=cached_data.get("content_type"),
+                        checked_at=str(cached_data.get("checked_at") or utc_now_iso()),
+                        cached=True,
+                    )
+                    self._check_cache.set(cleaned, restored)
+                    return restored
+                except Exception:
+                    pass
 
         result = await self._check_pdf_uncached(cleaned)
         if result.status not in {"timeout"}:
             self._check_cache.set(cleaned, result)
+            if self.cache is not None:
+                ttl = (
+                    self.redis_cache_ttl_seconds
+                    if result.verified
+                    else self.redis_invalid_cache_ttl_seconds
+                )
+                await self.cache.set_json(cache_key, result.to_cache_dict(), ttl)
         return result
 
     async def _check_pdf_uncached(self, cleaned: str) -> PdfCheckResult:

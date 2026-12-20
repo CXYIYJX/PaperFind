@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import logging
 import re
 from collections.abc import AsyncIterator
@@ -9,12 +10,15 @@ from fastapi.responses import StreamingResponse
 
 from app.dependencies import AppDependencies
 from app.errors import PDFUnavailableError, RateLimitExceededError
+from app.routers.common import optional_user_id
 from app.schemas import (
     AdvancedSearchRequest,
     AdvancedSearchResponse,
     AuthorDetailResponse,
     AuthorSearchResponse,
     CitationGraphResponse,
+    FulltextCheckRequest,
+    FulltextCheckResponse,
     MultiSearchResponse,
     SearchResponse,
 )
@@ -57,7 +61,25 @@ async def search_paper(
 ) -> SearchResponse:
     deps = get_deps(request)
     await enforce_rate_limit(deps.search_limiter, request)
-    return await deps.search.search(doi)
+    user_id = optional_user_id(request)
+    response = await deps.search.search(doi)
+    warning = await deps.persistence.save_search_response(response, user_id)
+    if warning:
+        response.warnings = [*response.warnings, warning]
+    return response
+
+
+@router.post("/fulltext/check", response_model=FulltextCheckResponse)
+async def check_fulltext(request: Request, payload: FulltextCheckRequest) -> FulltextCheckResponse:
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.pdf_limiter, request)
+    response = await deps.fulltext_check.check(payload.doi, force_refresh=payload.force_refresh)
+    user_id = optional_user_id(request)
+    if user_id is not None:
+        await deps.persistence.record_history(
+            user_id, "fulltext_check", response.doi, response.verified_pdf_count
+        )
+    return response
 
 
 @router.post("/search/advanced", response_model=AdvancedSearchResponse)
@@ -67,13 +89,30 @@ async def search_advanced(
 ) -> AdvancedSearchResponse:
     deps = get_deps(request)
     await enforce_rate_limit(deps.search_limiter, request)
-    return await deps.advanced_search.search(payload)
+    user_id = optional_user_id(request)
+    response = await deps.advanced_search.search(payload)
+    query_bits = [condition.value for condition in payload.conditions if condition.value]
+    if payload.secondary_query:
+        query_bits.append(payload.secondary_query)
+    query_text = " | ".join(query_bits) or "筛选条件检索"
+    warning = await deps.persistence.save_paper_items(response.results, "advanced", query_text, user_id)
+    if warning:
+        response.warnings = [*response.warnings, warning]
+    return response
 
 
 @router.get("/sources/status")
 async def sources_status(request: Request) -> dict:
     deps = get_deps(request)
-    return await deps.advanced_search.source_status()
+    cache_key = "sources:status:v1"
+    if deps.cache is not None:
+        cached = await deps.cache.get_json(cache_key)
+        if isinstance(cached, dict):
+            return cached
+    data = await deps.advanced_search.source_status()
+    if deps.cache is not None:
+        await deps.cache.set_json(cache_key, data, deps.settings.cache_ttl_source_status_seconds)
+    return data
 
 
 @router.get("/authors/search", response_model=AuthorSearchResponse)
@@ -88,7 +127,7 @@ async def search_authors(
 ) -> AuthorSearchResponse:
     deps = get_deps(request)
     await enforce_rate_limit(deps.search_limiter, request)
-    return await deps.author_service.search(
+    response = await deps.author_service.search(
         q=q,
         orcid=orcid,
         affiliation=affiliation,
@@ -96,13 +135,28 @@ async def search_authors(
         page=page,
         page_size=page_size,
     )
+    warning = await deps.persistence.save_author_search(response)
+    if warning:
+        response.warnings = [*response.warnings, warning]
+    user_id = optional_user_id(request)
+    if user_id is not None:
+        query_text = q or orcid or affiliation or field or ""
+        await deps.persistence.record_history(user_id, "author_search", query_text, response.total)
+    return response
 
 
 @router.get("/authors/{author_id:path}", response_model=AuthorDetailResponse)
 async def author_detail(request: Request, author_id: str) -> AuthorDetailResponse:
     deps = get_deps(request)
     await enforce_rate_limit(deps.search_limiter, request)
-    return await deps.author_service.get_author(author_id)
+    response = await deps.author_service.get_author(author_id)
+    warning = await deps.persistence.save_author_detail(response)
+    if warning:
+        response.warnings = [*response.warnings, warning]
+    user_id = optional_user_id(request)
+    if user_id is not None:
+        await deps.persistence.record_history(user_id, "author_detail", author_id, response.works_total)
+    return response
 
 
 @router.get("/citations/paper", response_model=CitationGraphResponse)
@@ -116,13 +170,20 @@ async def citation_paper(
 ) -> CitationGraphResponse:
     deps = get_deps(request)
     await enforce_rate_limit(deps.search_limiter, request)
-    return await deps.citation_service.get_citation_graph(
+    response = await deps.citation_service.get_citation_graph(
         doi,
         year_from=year_from,
         year_to=year_to,
         page=page,
         page_size=page_size,
     )
+    warning = await deps.persistence.save_citation_graph(response)
+    if warning:
+        response.warnings = [*response.warnings, warning]
+    user_id = optional_user_id(request)
+    if user_id is not None:
+        await deps.persistence.record_history(user_id, "citation", response.doi, response.cited_by_total)
+    return response
 
 
 @router.get("/search/multi", response_model=MultiSearchResponse)
@@ -135,7 +196,31 @@ async def search_multi(
 ) -> MultiSearchResponse:
     deps = get_deps(request)
     await enforce_rate_limit(deps.search_limiter, request)
-    return await deps.multi_search.search(mode=mode, query=q, page=page, page_size=page_size)
+    cache_key = "search:multi:v2:" + hashlib.sha256(
+        f"{mode.strip().lower()}|{' '.join(q.split()).lower()}|{page}|{page_size}".encode("utf-8")
+    ).hexdigest()
+    cached_data = await deps.cache.get_json(cache_key) if deps.cache is not None else None
+    from_cache = False
+    if isinstance(cached_data, dict):
+        try:
+            response = MultiSearchResponse.model_validate(cached_data)
+            from_cache = True
+        except Exception:
+            from_cache = False
+    if not from_cache:
+        response = await deps.multi_search.search(mode=mode, query=q, page=page, page_size=page_size)
+        if deps.cache is not None and response.result_state != "source_error":
+            ttl = deps.settings.cache_ttl_title_search_seconds
+            await deps.cache.set_json(cache_key, response.model_dump(mode="json"), ttl)
+    if isinstance(cached_data, dict) and from_cache:
+        pass
+    user_id = optional_user_id(request)
+    warning = await deps.persistence.save_paper_items(
+        response.results, mode.strip().lower() or "title", q, user_id
+    )
+    if warning:
+        response.warnings = [*response.warnings, warning]
+    return response
 
 
 def _safe_filename(doi: str) -> str:

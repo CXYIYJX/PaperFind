@@ -76,10 +76,34 @@ def _year(value: Any) -> int | None:
 class AuthorService:
     """OpenAlex + ORCID author search and detail service with real IDs and caching."""
 
-    def __init__(self, http: HttpClient, settings: Settings) -> None:
+    def __init__(self, http: HttpClient, settings: Settings, cache: Any | None = None) -> None:
         self.http = http
         self.settings = settings
+        self.redis_cache = cache
         self._cache = TTLCache(ttl_seconds=max(60.0, float(settings.source_cache_ttl_seconds or 300)), max_items=256)
+
+    async def _load_cached(self, cache_key: str, model_cls: Any) -> Any | None:
+        cached = self._cache.get(cache_key)
+        if isinstance(cached, model_cls):
+            return cached.model_copy(deep=True)
+        if self.redis_cache is not None:
+            data = await self.redis_cache.get_json(cache_key)
+            if isinstance(data, dict):
+                try:
+                    restored = model_cls.model_validate(data)
+                    self._cache.set(cache_key, restored)
+                    return restored.model_copy(deep=True)
+                except Exception:
+                    pass
+        return None
+
+    async def _store_cached(self, cache_key: str, response: Any, ttl_seconds: int) -> None:
+        self._cache.set(cache_key, response)
+        if self.redis_cache is not None:
+            try:
+                await self.redis_cache.set_json(cache_key, response.model_dump(mode="json"), ttl_seconds)
+            except Exception:
+                pass
 
     def _oa_params(self, extra: dict[str, Any] | None = None) -> dict[str, Any]:
         params: dict[str, Any] = {}
@@ -255,9 +279,9 @@ class AuthorService:
         page = max(1, int(page or 1))
         page_size = max(1, min(int(page_size or 10), 25))
         cache_key = f"author-search:{query}:{norm_orcid}:{aff}:{field_name}:{page}:{page_size}"
-        cached = self._cache.get(cache_key)
-        if isinstance(cached, AuthorSearchResponse):
-            return cached.model_copy(deep=True)
+        cached = await self._load_cached(cache_key, AuthorSearchResponse)
+        if cached is not None:
+            return cached
 
         warnings: list[str] = []
         statuses: list[Phase3SourceStatus] = []
@@ -418,7 +442,7 @@ class AuthorService:
             ),
             updated_at=utc_now_iso(),
         )
-        self._cache.set(cache_key, response)
+        await self._store_cached(cache_key, response, self.settings.cache_ttl_author_search_seconds)
         return response.model_copy(deep=True)
 
     # ------------------------------------------------------------------
@@ -654,9 +678,9 @@ class AuthorService:
         oa_id, orcid = self._normalize_author_identifier(author_id)
         canonical_id = oa_id or orcid or author_id
         cache_key = f"author-detail:{canonical_id.upper()}"
-        cached = self._cache.get(cache_key)
-        if isinstance(cached, AuthorDetailResponse):
-            return cached.model_copy(deep=True)
+        cached = await self._load_cached(cache_key, AuthorDetailResponse)
+        if cached is not None:
+            return cached
 
         warnings: list[str] = []
         statuses: list[Phase3SourceStatus] = []
@@ -898,7 +922,7 @@ class AuthorService:
             warnings=warnings,
             same_name_warning=same_name_warning,
         )
-        self._cache.set(cache_key, response)
+        await self._store_cached(cache_key, response, self.settings.cache_ttl_author_detail_seconds)
         return response.model_copy(deep=True)
 
     async def _get_orcid_only_author_detail(
@@ -991,5 +1015,5 @@ class AuthorService:
             warnings=warnings,
             same_name_warning="当前仅使用 ORCID 公共记录，未匹配到 OpenAlex 作者；被引、合作者、机构和代表论文信息可能缺失。",
         )
-        self._cache.set(cache_key, response)
+        await self._store_cached(cache_key, response, self.settings.cache_ttl_author_detail_seconds)
         return response.model_copy(deep=True)

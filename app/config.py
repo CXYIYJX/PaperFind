@@ -63,6 +63,43 @@ class Settings:
     source_cache_ttl_seconds: int = 300
     pdf_check_cache_ttl_seconds: int = 300
 
+    # ---- Phase 4: PostgreSQL / Redis / Auth / cache TTLs ----
+    database_url: str | None = None
+    redis_url: str | None = None
+    db_pool_size: int = 5
+    db_max_overflow: int = 5
+    db_pool_timeout_seconds: float = 10.0
+    db_connect_timeout_seconds: int = 5
+    cache_ttl_doi_seconds: int = 7 * 24 * 3600
+    cache_ttl_title_search_seconds: int = 12 * 3600
+    cache_ttl_author_search_seconds: int = 12 * 3600
+    cache_ttl_author_detail_seconds: int = 24 * 3600
+    cache_ttl_citation_seconds: int = 24 * 3600
+    cache_ttl_pdf_result_seconds: int = 24 * 3600
+    cache_ttl_pdf_invalid_seconds: int = 3600
+    cache_ttl_source_status_seconds: int = 300
+    auth_rate_limit_per_minute: int = 10
+    session_ttl_seconds: int = 7 * 24 * 3600
+    session_cookie_secure: bool | None = None
+    login_max_failed_attempts: int = 10
+
+    @property
+    def normalized_database_url(self) -> str | None:
+        raw = _clean(self.database_url)
+        if not raw:
+            return None
+        if raw.startswith("postgres://"):
+            return "postgresql+psycopg://" + raw[len("postgres://"):]
+        if raw.startswith("postgresql://") and "+psycopg" not in raw:
+            return "postgresql+psycopg://" + raw[len("postgresql://"):]
+        return raw
+
+    @property
+    def cookie_secure(self) -> bool:
+        if self.session_cookie_secure is not None:
+            return self.session_cookie_secure
+        return self.app_env.lower() in {"production", "prod"}
+
     @property
     def contact_email(self) -> str | None:
         return self.unpaywall_email or self.crossref_mailto or self.openalex_mailto
@@ -99,4 +136,26 @@ class Settings:
             enable_dns_guard=_bool_env("ENABLE_DNS_GUARD", True),
             source_cache_ttl_seconds=max(0, _int_env("SOURCE_CACHE_TTL_SECONDS", 300)),
             pdf_check_cache_ttl_seconds=max(0, _int_env("PDF_CHECK_CACHE_TTL_SECONDS", 300)),
+            database_url=_clean(os.getenv("DATABASE_URL")),
+            redis_url=_clean(os.getenv("REDIS_URL")),
+            db_pool_size=max(1, _int_env("DB_POOL_SIZE", 5)),
+            db_max_overflow=max(0, _int_env("DB_MAX_OVERFLOW", 5)),
+            db_pool_timeout_seconds=max(1.0, _float_env("DB_POOL_TIMEOUT_SECONDS", 10.0)),
+            db_connect_timeout_seconds=max(1, _int_env("DB_CONNECT_TIMEOUT_SECONDS", 5)),
+            cache_ttl_doi_seconds=max(60, _int_env("CACHE_TTL_DOI_SECONDS", 7 * 24 * 3600)),
+            cache_ttl_title_search_seconds=max(60, _int_env("CACHE_TTL_TITLE_SEARCH_SECONDS", 12 * 3600)),
+            cache_ttl_author_search_seconds=max(60, _int_env("CACHE_TTL_AUTHOR_SEARCH_SECONDS", 12 * 3600)),
+            cache_ttl_author_detail_seconds=max(60, _int_env("CACHE_TTL_AUTHOR_DETAIL_SECONDS", 24 * 3600)),
+            cache_ttl_citation_seconds=max(60, _int_env("CACHE_TTL_CITATION_SECONDS", 24 * 3600)),
+            cache_ttl_pdf_result_seconds=max(60, _int_env("CACHE_TTL_PDF_RESULT_SECONDS", 24 * 3600)),
+            cache_ttl_pdf_invalid_seconds=max(30, _int_env("CACHE_TTL_PDF_INVALID_SECONDS", 3600)),
+            cache_ttl_source_status_seconds=max(30, _int_env("CACHE_TTL_SOURCE_STATUS_SECONDS", 300)),
+            auth_rate_limit_per_minute=max(1, _int_env("AUTH_RATE_LIMIT_PER_MINUTE", 10)),
+            session_ttl_seconds=max(300, _int_env("SESSION_TTL_SECONDS", 7 * 24 * 3600)),
+            session_cookie_secure=(
+                _bool_env("SESSION_COOKIE_SECURE", True)
+                if _clean(os.getenv("SESSION_COOKIE_SECURE")) is not None
+                else None
+            ),
+            login_max_failed_attempts=max(1, _int_env("LOGIN_MAX_FAILED_ATTEMPTS", 10)),
         )

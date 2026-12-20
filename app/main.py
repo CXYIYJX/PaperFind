@@ -10,12 +10,13 @@ from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import Settings
 from app.dependencies import build_dependencies
 from app.errors import PaperFindError, RateLimitExceededError
-from app.routers import api, pages
+from app.routers import api, auth as auth_router, library as library_router, pages, system as system_router
 from app.services.http_client import HttpClient
 
 logger = logging.getLogger(__name__)
@@ -113,6 +114,8 @@ def _register_exception_handlers(app: FastAPI) -> None:
 def create_app(
     settings: Settings | None = None,
     http_client: HttpClient | None = None,
+    *,
+    redis_client: object | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
 
@@ -127,10 +130,37 @@ def create_app(
             user_agent=user_agent,
             max_retries=settings.upstream_max_retries,
         )
-        app.state.deps = build_dependencies(settings, client)
+        deps = build_dependencies(settings, client, redis_client=redis_client)
+        app.state.deps = deps
         try:
+            if deps.database.configured:
+                try:
+                    await run_in_threadpool(deps.database.check_connection)
+                    logger.info(
+                        "Database connection verified (dialect=%s, migration=%s)",
+                        deps.database.dialect_name(),
+                        deps.database.migration_revision(),
+                    )
+                except Exception as exc:
+                    logger.error("Database configured via DATABASE_URL but connection failed: %s", type(exc).__name__)
+                    raise RuntimeError(
+                        "数据库连接失败：应用配置了 DATABASE_URL，但启动时无法连接数据库。"
+                        "请检查 Railway PostgreSQL 服务状态与 DATABASE_URL 环境变量；"
+                        "在数据库恢复前不会静默假装持久化成功。"
+                    ) from exc
+            await deps.cache.startup()
+            if deps.cache.configured and not deps.cache.connected:
+                logger.warning("Redis 未连接，已自动降级为进程内缓存；检索仍可用。")
             yield
         finally:
+            try:
+                await deps.cache.close()
+            except Exception:
+                pass
+            try:
+                deps.database.dispose()
+            except Exception:
+                pass
             await client.aclose()
 
     app = FastAPI(
@@ -146,6 +176,9 @@ def create_app(
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
     app.include_router(pages.router)
     app.include_router(api.router)
+    app.include_router(auth_router.router)
+    app.include_router(library_router.router)
+    app.include_router(system_router.router)
 
     @app.get("/health", include_in_schema=False)
     async def health() -> dict[str, str]:

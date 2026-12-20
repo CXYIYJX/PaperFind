@@ -707,6 +707,24 @@
       card.append(relations);
     }
 
+    const actionDoi = meta.doi || data.query_doi;
+    if (actionDoi) {
+      card.append(
+        make("div", { className: "paper-actions-row" }, [
+          make("button", {
+            className: "btn btn--ghost btn--sm js-favorite-btn",
+            text: "收藏",
+            attrs: { type: "button", "data-favorite-doi": actionDoi, title: "加入我的文献" },
+          }),
+          make("button", {
+            className: "btn btn--ghost btn--sm js-check-fulltext",
+            text: "检查全文",
+            attrs: { type: "button", "data-check-fulltext": actionDoi, title: "按需重新检查开放获取全文" },
+          }),
+        ])
+      );
+    }
+
     return card;
   }
 
@@ -1407,6 +1425,18 @@
         runSearch(item.doi, { pushHistory: true });
       });
       actions.append(detailButton);
+      actions.append(
+        make("button", {
+          className: "btn btn--ghost btn--sm js-favorite-btn",
+          text: "收藏",
+          attrs: { type: "button", "data-favorite-doi": item.doi, title: "加入我的文献" },
+        }),
+        make("button", {
+          className: "btn btn--ghost btn--sm js-check-fulltext",
+          text: "检查全文",
+          attrs: { type: "button", "data-check-fulltext": item.doi, title: "按需检查开放获取全文" },
+        })
+      );
     } else {
       actions.append(make("span", { className: "multi-card__hint", text: "该记录暂无 DOI，无法自动核验免费 PDF。" }));
     }

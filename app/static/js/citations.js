@@ -241,6 +241,10 @@
       el("h2", { className: "cite-summary__title", text: data.title || `DOI：${data.doi}` }),
       el("div", { className: "p3-summary__meta" }, meta),
       sources,
+      el("div", { className: "p4-card__actions" }, [
+        el("button", { type: "button", className: "btn btn--ghost btn--sm js-favorite-btn", "data-favorite-doi": data.doi, text: "收藏" }),
+        el("button", { type: "button", className: "btn btn--ghost btn--sm js-check-fulltext", "data-check-fulltext": data.doi, text: "检查全文" }),
+      ]),
       counts,
       el("p", { className: "cite-source-note", text: "说明：OpenAlex 与 Crossref 的引用统计口径不同，不能把两个数字直接相加；页面分别展示并标注来源与更新时间。" })
     );
@@ -414,6 +418,18 @@
     if (item.doi) {
       actions.append(el("a", { href: `/?doi=${encodeURIComponent(item.doi)}`, text: "查看论文与免费全文 →" }));
       actions.append(el("a", { href: `/citations?doi=${encodeURIComponent(item.doi)}`, text: "查看它的引文网络 →" }));
+      actions.append(el("button", {
+        type: "button",
+        className: "btn btn--ghost btn--sm js-favorite-btn",
+        "data-favorite-doi": item.doi,
+        text: "收藏",
+      }));
+      actions.append(el("button", {
+        type: "button",
+        className: "btn btn--ghost btn--sm js-check-fulltext",
+        "data-check-fulltext": item.doi,
+        text: "检查全文",
+      }));
     }
     if (item.openalex_id) {
       const oaUrl = safeHttpUrl(`https://openalex.org/${encodeURIComponent(item.openalex_id)}`);

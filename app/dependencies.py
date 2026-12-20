@@ -4,19 +4,25 @@ import secrets
 from dataclasses import dataclass
 
 from app.config import Settings
+from app.database import Database
 from app.security import PdfTokenSigner
 from app.services.arxiv import ArxivService
 from app.services.advanced_search import AdvancedSearchService
+from app.services.auth_service import AuthService
 from app.services.author_service import AuthorService
 from app.services.citation_service import CitationService
 from app.services.crossref import CrossrefService
 from app.services.fulltext.aggregator import FullTextAggregator
+from app.services.fulltext_check import FulltextCheckService
 from app.services.http_client import HttpClient
+from app.services.library_service import LibraryService
 from app.services.multi_search import MultiSearchService
 from app.services.openalex import OpenAlexService
 from app.services.pdf_service import PdfService
+from app.services.persistence import PersistenceService
 from app.services.pubmed import PubMedService
 from app.services.rate_limit import SlidingWindowRateLimiter
+from app.services.redis_cache import RedisCache
 from app.services.search_service import SearchService
 from app.services.stats import StatsStore
 from app.services.unpaywall import UnpaywallService
@@ -26,6 +32,12 @@ from app.services.unpaywall import UnpaywallService
 class AppDependencies:
     settings: Settings
     http: HttpClient
+    database: Database
+    cache: RedisCache
+    persistence: PersistenceService
+    auth: AuthService
+    library: LibraryService
+    fulltext_check: FulltextCheckService
     pdf: PdfService
     signer: PdfTokenSigner
     crossref: CrossrefService
@@ -41,11 +53,14 @@ class AppDependencies:
     citation_service: CitationService
     search_limiter: SlidingWindowRateLimiter
     pdf_limiter: SlidingWindowRateLimiter
+    auth_limiter: SlidingWindowRateLimiter
 
 
-def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
+def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: object | None = None) -> AppDependencies:
     secret = settings.app_secret_key or secrets.token_urlsafe(48)
     signer = PdfTokenSigner(secret, ttl_seconds=settings.pdf_token_ttl_seconds)
+    database = Database(settings)
+    cache = RedisCache(settings.redis_url, client=redis_client)
 
     pdf_service = PdfService(
         http,
@@ -53,6 +68,9 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
         resolve_dns=settings.enable_dns_guard,
         openalex_api_key=settings.openalex_api_key,
         check_cache_ttl_seconds=settings.pdf_check_cache_ttl_seconds,
+        cache=cache,
+        redis_cache_ttl_seconds=settings.cache_ttl_pdf_result_seconds,
+        redis_invalid_cache_ttl_seconds=settings.cache_ttl_pdf_invalid_seconds,
     )
     crossref = CrossrefService(http, mailto=settings.crossref_mailto)
     openalex = OpenAlexService(http, mailto=settings.openalex_mailto)
@@ -76,6 +94,8 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
         core_api_key=settings.core_api_key,
         contact_email=settings.contact_email,
         source_cache_ttl_seconds=settings.source_cache_ttl_seconds,
+        cache=cache,
+        doi_cache_ttl_seconds=settings.cache_ttl_doi_seconds,
     )
     multi_search = MultiSearchService(
         crossref=crossref,
@@ -93,12 +113,22 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
         settings=settings,
         stats=stats,
     )
-    author_service = AuthorService(http, settings)
-    citation_service = CitationService(http, openalex, crossref, settings)
+    author_service = AuthorService(http, settings, cache=cache)
+    citation_service = CitationService(http, openalex, crossref, settings, cache=cache)
+    persistence = PersistenceService(database, settings)
+    auth = AuthService(persistence, settings, secret)
+    library = LibraryService(persistence, search)
+    fulltext_check = FulltextCheckService(search, cache)
 
     return AppDependencies(
         settings=settings,
         http=http,
+        database=database,
+        cache=cache,
+        persistence=persistence,
+        auth=auth,
+        library=library,
+        fulltext_check=fulltext_check,
         pdf=pdf_service,
         signer=signer,
         crossref=crossref,
@@ -114,4 +144,5 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
         citation_service=citation_service,
         search_limiter=SlidingWindowRateLimiter(settings.rate_limit_per_minute),
         pdf_limiter=SlidingWindowRateLimiter(settings.pdf_rate_limit_per_minute),
+        auth_limiter=SlidingWindowRateLimiter(settings.auth_rate_limit_per_minute),
     )

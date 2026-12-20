@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import logging
 import math
 import time
@@ -135,6 +136,7 @@ class AdvancedSearchService:
         self.pdf_service = pdf_service
         self.settings = settings
         self.stats = stats
+        self._background_tasks: set[asyncio.Task[Any]] = set()
 
     # ------------------------------------------------------------------
     # Validation / query planning
@@ -792,17 +794,25 @@ class AdvancedSearchService:
         return True
 
     async def _check_pdf_availability(
-        self, papers: list[Any], warnings: list[str]
+        self,
+        papers: list[Any],
+        warnings: list[str],
+        *,
+        enrich: bool = True,
     ) -> None:
-        limit = min(len(papers), MAX_PDF_CHECKS)
-        if len(papers) > limit:
-            warnings.append(
-                f"PDF 可用性筛选仅对前 {MAX_PDF_CHECKS} 条候选执行实时检查，更多候选未逐一检查。"
-            )
-        check_papers = papers[:limit]
+        """Verify PDFs for all explicitly supplied candidates (with PDF cached in Redis).
+
+        No fixed first-20 truncation: callers decide which page / candidate slice
+        needs checking (current page on normal queries, all filtered candidates for
+        has_pdf filters, next page in a background warm-up task).
+        """
+
+        if not papers:
+            return
         # Unpaywall may expose an additional publisher PDF URL when OpenAlex's first URL is blocked.
-        await self._enrich_unpaywall(check_papers, warnings)
-        semaphore = asyncio.Semaphore(6)
+        if enrich:
+            await self._enrich_unpaywall(papers, warnings)
+        semaphore = asyncio.Semaphore(8)
 
         async def check(paper: Any) -> None:
             candidates: list[str] = []
@@ -851,10 +861,41 @@ class AdvancedSearchService:
             paper.pdf_verified = False
             paper.pdf_check_status = last_status
 
-        await asyncio.gather(*(check(paper) for paper in check_papers))
-        for paper in papers[limit:]:
-            paper.pdf_verified = None
-            paper.pdf_check_status = "unchecked_coverage_limit"
+        await asyncio.gather(*(check(paper) for paper in papers))
+
+    async def _warm_page_pdfs(self, papers: list[Any]) -> None:
+        try:
+            snapshot = copy.deepcopy(papers)
+            await self._check_pdf_availability(snapshot, [], enrich=True)
+            # PDF check results are cached by PdfService (Redis when configured);
+            # a future request for this page will hit the cache instead of the network.
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.exception("Background PDF warm-up failed")
+
+    def _schedule_background_pdf_check(self, papers: list[Any]) -> None:
+        if not papers:
+            return
+        if self.settings.app_env.lower() in {"test", "testing"}:
+            return
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return
+        task = loop.create_task(self._warm_page_pdfs(papers))
+        self._background_tasks.add(task)
+
+        def _done(t: asyncio.Task[Any]) -> None:
+            self._background_tasks.discard(t)
+            try:
+                t.result()
+            except asyncio.CancelledError:
+                pass
+            except Exception:
+                logger.exception("Background PDF prefetch task failed")
+
+        task.add_done_callback(_done)
 
     # ------------------------------------------------------------------
     # Ranking / response construction
@@ -970,8 +1011,8 @@ class AdvancedSearchService:
             FilterCapability(
                 filter_key="has_pdf",
                 label="是否存在可验证 PDF",
-                applied_mode="本地实时 PDF 检查（最多前 20 条）",
-                note="只对候选集中前 20 条有 PDF 直链的记录执行真实 HTTP/PDF 文件头检查，超过上限会在 warnings 中说明。",
+                applied_mode="本地实时 PDF 检查（按当前筛选/分页触发，结果缓存）",
+                note="开启该筛选时对当前条件命中的全部候选执行真实 HTTP/PDF 文件头检查（不再只查前 20 条）；普通检索只检查当前页并后台预热下一页，PDF 验证结果会缓存以复用。",
             ),
         ]
 
@@ -1056,8 +1097,13 @@ class AdvancedSearchService:
         page_papers = filtered[start : start + page_size]
 
         # Enrich page items with Unpaywall OA info when DOI exists (same behavior as multi-search).
-        if page_papers:
+        # For the has_pdf filter all matching candidates were already enriched/checked
+        # before filtering; otherwise only the current page is checked synchronously and
+        # the next page is warmed asynchronously using the PDF verification cache.
+        page_already_checked = request.has_pdf is not None
+        if page_papers and not page_already_checked:
             await self._enrich_unpaywall(page_papers, warnings)
+            await self._check_pdf_availability(page_papers, warnings, enrich=False)
 
         result_state = None
         result_state_label = None
@@ -1094,7 +1140,7 @@ class AdvancedSearchService:
             ),
         )
 
-        return AdvancedSearchResponse(
+        response = AdvancedSearchResponse(
             query=seed_query,
             conditions=request.conditions,
             page=page,
@@ -1112,6 +1158,11 @@ class AdvancedSearchService:
             secondary_query=request.secondary_query,
             match_counts=match_counts,
         )
+        if not page_already_checked and page < total_pages:
+            next_start = page * page_size
+            next_papers = filtered[next_start : next_start + page_size]
+            self._schedule_background_pdf_check(next_papers)
+        return response
 
     async def _enrich_unpaywall(self, papers: list[Any], warnings: list[str]) -> None:
         if not self.settings.unpaywall_email:

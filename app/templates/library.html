@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}我的文献 · PaperFind{% endblock %}
+
+{% block content %}
+<section class="p4-hero">
+  <div class="container">
+    <div class="eyebrow p4-hero__eyebrow">
+      <span class="eyebrow__line" aria-hidden="true"></span>
+      PERSONAL LIBRARY
+    </div>
+    <h1 class="p4-hero__title">我的文献</h1>
+    <p class="p4-hero__lead">
+      登录后管理你的论文收藏、文献分类、阅读状态、阅读笔记与检索历史。个人收藏和笔记仅当前账户可见；公共论文元数据来自 PaperFind 的真实检索数据源。
+    </p>
+  </div>
+</section>
+
+<section class="container p4-shell" id="library-app" aria-label="个人文献管理工作区">
+  <div id="library-loading" class="p4-loading">
+    <span class="p4-loading__dot" aria-hidden="true"></span>
+    <span>正在读取登录状态与个人文献数据…</span>
+  </div>
+
+  <div id="library-auth" class="p4-panel p4-auth" hidden>
+    <div class="p4-auth-tabs" role="tablist" aria-label="账户操作">
+      <button type="button" class="p4-auth-tab is-active" data-auth-tab="login" role="tab" aria-selected="true">登录</button>
+      <button type="button" class="p4-auth-tab" data-auth-tab="register" role="tab" aria-selected="false">注册</button>
+    </div>
+    <h2 id="library-auth-title" class="p4-panel__title">登录 PaperFind</h2>
+    <p class="p4-panel__desc">使用邮箱和密码登录；密码使用 Argon2id 哈希存储，不会明文保存。</p>
+    <form id="library-auth-form" class="p4-form" autocomplete="on">
+      <label class="p4-field">邮箱
+        <input id="auth-email" type="email" maxlength="254" required autocomplete="email" placeholder="name@example.com">
+      </label>
+      <label class="p4-field" id="auth-name-wrap" hidden>昵称（可选）
+        <input id="auth-name" type="text" maxlength="80" autocomplete="nickname" placeholder="例如 张同学">
+      </label>
+      <label class="p4-field">密码
+        <input id="auth-password" type="password" minlength="8" maxlength="128" required autocomplete="current-password" placeholder="至少 8 个字符">
+      </label>
+      <p id="library-auth-error" class="p4-error" role="alert" hidden></p>
+      <div class="p4-actions">
+        <button id="auth-submit" type="submit" class="btn btn--primary">登录</button>
+        <span id="library-auth-hint" class="p4-note">登录后可在检索结果中直接点击“收藏”。</span>
+      </div>
+    </form>
+  </div>
+
+  <div id="library-dashboard" hidden>
+    <div class="p4-panel p4-account-bar">
+      <div class="p4-account-bar__identity">
+        <div class="p4-account-bar__avatar" aria-hidden="true">PF</div>
+        <div>
+          <strong id="library-user-name">PaperFind 用户</strong>
+          <small id="library-user-email"></small>
+        </div>
+      </div>
+      <button id="library-logout" type="button" class="btn btn--ghost btn--sm">退出登录</button>
+    </div>
+
+    <div id="library-overview" class="p4-stats" aria-live="polite"></div>
+    <div id="library-message" class="p4-message" role="status" hidden></div>
+
+    <div class="p4-tabs" id="library-tabs" role="tablist" aria-label="个人文献管理">
+      <button type="button" class="p4-tab is-active" data-library-tab="favorites" role="tab" aria-selected="true">我的收藏</button>
+      <button type="button" class="p4-tab" data-library-tab="collections" role="tab" aria-selected="false">我的分类</button>
+      <button type="button" class="p4-tab" data-library-tab="notes" role="tab" aria-selected="false">我的笔记</button>
+      <button type="button" class="p4-tab" data-library-tab="history" role="tab" aria-selected="false">检索历史</button>
+      <button type="button" class="p4-tab" data-library-tab="import" role="tab" aria-selected="false">导入与导出</button>
+    </div>
+
+    <section class="p4-panel p4-tab-panel" id="library-panel-favorites" data-panel="favorites">
+      <div class="p4-panel__head">
+        <div>
+          <h2 class="p4-panel__title">我的收藏</h2>
+          <p class="p4-panel__desc">支持管理阅读状态、修改分类、添加个人笔记与删除收藏；删除收藏不会删除公共论文元数据。</p>
+        </div>
+      </div>
+      <form id="fav-add-form" class="p4-add-form" autocomplete="off">
+        <label for="fav-add-doi" class="sr-only">输入 DOI 添加收藏</label>
+        <input id="fav-add-doi" type="text" maxlength="300" placeholder="输入 DOI 添加文献，例如 10.1371/journal.pone.0261234">
+        <button id="fav-add-submit" type="submit" class="btn btn--primary btn--sm">通过 DOI 添加</button>
+      </form>
+      <div class="p4-filters">
+        <label class="p4-field">标题 / 作者 / DOI 筛选
+          <input id="fav-search" type="text" maxlength="120" placeholder="在当前收藏中筛选">
+        </label>
+        <label class="p4-field">阅读状态
+          <select id="fav-status-filter">
+            <option value="">全部状态</option>
+            <option value="unread">未阅读</option>
+            <option value="reading">阅读中</option>
+            <option value="read">已读</option>
+            <option value="key">重点文献</option>
+          </select>
+        </label>
+        <label class="p4-field">文献分类
+          <select id="fav-collection-filter">
+            <option value="">全部分类</option>
+            <option value="0">未分类</option>
+          </select>
+        </label>
+      </div>
+      <p id="fav-error" class="p4-error" role="alert" hidden></p>
+      <div id="fav-list" class="p4-list"></div>
+    </section>
+
+    <section class="p4-panel p4-tab-panel" id="library-panel-collections" data-panel="collections" hidden>
+      <h2 class="p4-panel__title">我的文献分类</h2>
+      <p class="p4-panel__desc">可创建“毕业论文、研究背景、研究方法、实验数据、参考文献、待阅读”等分类，并在收藏中为论文修改分类。</p>
+      <form id="collection-create-form" class="p4-add-form" autocomplete="off">
+        <label for="collection-name" class="sr-only">分类名称</label>
+        <input id="collection-name" type="text" maxlength="80" required placeholder="分类名称，例如 毕业论文">
+        <label for="collection-desc" class="sr-only">分类说明</label>
+        <input id="collection-desc" type="text" maxlength="500" placeholder="分类说明（可选）">
+        <button id="collection-create-submit" type="submit" class="btn btn--primary btn--sm">新建分类</button>
+      </form>
+      <p id="collection-error" class="p4-error" role="alert" hidden></p>
+      <div id="collection-list" class="p4-list"></div>
+    </section>
+
+    <section class="p4-panel p4-tab-panel" id="library-panel-notes" data-panel="notes" hidden>
+      <h2 class="p4-panel__title">我的阅读笔记</h2>
+      <p class="p4-panel__desc">笔记仅当前账户可见，不会作为公共学术数据展示。</p>
+      <div id="notes-list" class="p4-list"></div>
+    </section>
+
+    <section class="p4-panel p4-tab-panel" id="library-panel-history" data-panel="history" hidden>
+      <div class="p4-panel__head">
+        <div>
+          <h2 class="p4-panel__title">检索历史</h2>
+          <p class="p4-panel__desc">记录你在登录状态下使用的 DOI、标题、作者、引文与全文检查检索。</p>
+        </div>
+        <button id="history-clear" type="button" class="btn btn--ghost btn--sm">清空历史</button>
+      </div>
+      <div id="history-list" class="p4-list"></div>
+    </section>
+
+    <section class="p4-panel p4-tab-panel" id="library-panel-import" data-panel="import" hidden>
+      <h2 class="p4-panel__title">批量导入与导出</h2>
+      <p class="p4-panel__desc">每行输入一个 DOI（一次最多 20 个），系统会通过真实检索数据源解析论文信息并加入收藏；导出支持 BibTeX、RIS 与 JSON。</p>
+      <form id="import-form" class="p4-import-form" autocomplete="off">
+        <label class="p4-field">DOI 列表（一行一个）
+          <textarea id="import-dois" rows="6" maxlength="10000" placeholder="10.1371/journal.pone.0261234&#10;10.1145/3065386"></textarea>
+        </label>
+        <label class="p4-field">导入到分类
+          <select id="import-collection"><option value="">不指定分类</option></select>
+        </label>
+        <div class="p4-actions">
+          <button id="import-submit" type="submit" class="btn btn--primary btn--sm">开始导入</button>
+          <span class="p4-note">导入结果会逐条显示成功或失败原因，不影响其他 DOI。</span>
+        </div>
+        <p id="import-error" class="p4-error" role="alert" hidden></p>
+      </form>
+      <div id="import-results" class="p4-list"></div>
+
+      <div class="p4-divider"></div>
+      <h3 class="p4-section-title">导出我的收藏</h3>
+      <div class="p4-export-row">
+        <label class="p4-field">导出范围
+          <select id="export-collection"><option value="">全部收藏</option></select>
+        </label>
+        <div class="p4-actions">
+          <button type="button" class="btn btn--ghost btn--sm" data-export-format="bibtex">导出 BibTeX</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-export-format="ris">导出 RIS</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-export-format="json">导出 JSON</button>
+        </div>
+      </div>
+      <p id="export-error" class="p4-error" role="alert" hidden></p>
+    </section>
+  </div>
+</section>
+{% endblock %}

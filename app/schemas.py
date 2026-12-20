@@ -246,6 +246,28 @@ class AdvancedSearchResponse(BaseModel):
     match_counts: dict[str, int] = Field(default_factory=dict)
 
 
+class FulltextCheckRequest(BaseModel):
+    doi: str
+    force_refresh: bool = False
+
+
+class FulltextCheckResponse(BaseModel):
+    doi: str
+    title: str | None = None
+    status: str = "C"
+    status_label: str = "C · 未发现可用开放全文"
+    reason: str = ""
+    result_state: str = "no_free_fulltext"
+    result_state_label: str = "C · 有论文信息，暂未找到免费全文"
+    checked_at: str
+    cached: bool = False
+    verified_pdf_count: int = 0
+    candidate_count: int = 0
+    pdf_sources: list[PdfSource] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    source_statuses: list[SourceStatus] = Field(default_factory=list)
+
+
 class Phase3SourceStatus(BaseModel):
     source: str
     status: str = "ok"

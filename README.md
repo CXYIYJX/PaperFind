@@ -12,11 +12,15 @@
 
 ## 核心功能
 
+- 个人文献管理页面 `/library`（第四阶段）：邮箱注册/登录/退出登录（Argon2id 密码哈希 + HMAC-SHA256 签名 HttpOnly Cookie）、我的收藏、文献分类、阅读状态（未阅读/阅读中/已读/重点文献）、私人阅读笔记、检索历史、通过 DOI 添加、批量 DOI 导入（逐条结果，最多 20 个/次）、BibTeX / RIS / JSON 导出、删除收藏（不删除公共论文元数据）；所有个人数据严格按登录用户隔离，未登录返回 401。
+- PostgreSQL 持久化（第四阶段）：SQLAlchemy 2.x + Alembic；表 `papers / authors / author_affiliations / paper_authors / references / citations / paper_citation_metrics / users / user_collections / user_favorites / user_notes / search_history / source_records`；`authors.display_name` 不唯一，作者以 OpenAlex ID/ORCID 标识避免同名合并；DOI 小写唯一索引、PMID/arXiv 条件唯一索引、引用与来源记录防重复；`scripts/start.py` 在启动 Web 服务前执行 `alembic upgrade head`；配置了 `DATABASE_URL` 但连接失败时明确启动失败，不静默假装持久化。
+- Redis 缓存与降级（第四阶段）：DOI 元数据 7 天、标题/作者检索 12 小时、作者详情/引文/PDF 验证结果 24 小时、PDF 失效结果 1 小时、来源状态 5 分钟；缓存键包含查询条件与分页/筛选参数；Redis 不可用时自动降级为进程内 TTL 缓存；`GET /api/system/status` 可查看数据库迁移版本、Redis 命中与降级状态（不返回任何密码）。
+- PDF 全文发现升级（第四阶段）：高级检索不再固定只检查前 20 条；普通检索检查当前展示页并在后台异步预热下一页（PDF 验证结果缓存复用）；`has_pdf` 筛选对命中候选逐一验证；用户可在检索结果或“我的文献”点击“检查全文”按需重新验证（`POST /api/fulltext/check`），返回 A–E 状态；仍严格检查 HTTP 状态、Content-Type 与 `%PDF-` 文件头，识别 HTML 登录/错误页。
 - 作者检索页面 `/authors`（第三阶段）：支持作者姓名、ORCID、所属机构、研究领域检索；优先调用 OpenAlex Authors API 与 ORCID 公共检索 API；按 OpenAlex Author ID / ORCID 区分作者，**不按姓名合并同名作者**；ORCID-only 记录单独展示并标注风险；响应包含同名作者消歧说明、覆盖说明与逐来源状态。
 - 作者详情页 `/authors/{OpenAlex ID 或 ORCID}`（第三阶段）：展示姓名、ORCID、所属机构、研究领域、关键词、公开主页、论文数、被引次数（标注来源）、h-index/i10-index、代表论文（前 20 篇）、共同作者（前 20 位，基于作品作者列表聚合）与数据更新时间；缺失字段明确显示“暂无数据”，不伪造。
 - 引文检索页面 `/citations`（第三阶段）：输入 DOI 查看论文元数据、OpenAlex 与 Crossref 分别统计的被引次数与更新时间（口径不同、不可相加）、参考文献（OpenAlex 最多解析 20 条 + Crossref 最多解析 30 条，分来源展示）、被引论文（分页 + 年份筛选）、相似论文（OpenAlex related_works，最多 10 条）、共同作者、引用趋势（OpenAlex 按发表年份分组）与基于真实节点/边的引文关系图；同时展示逐来源状态与数据口径说明。
 - 论文关系入口：DOI 检索结果页与多方式/高级检索结果卡片中的作者名在存在 OpenAlex ID / ORCID 时直接跳转作者详情，否则跳转作者姓名检索；DOI 结果页提供“引文网络 / 参考文献 / 被引论文 / 相似论文”快捷入口。
-- 数据库设计增量：`database/phase3_schema.sql` 提供 PostgreSQL 的 `papers / authors / author_affiliations / paper_authors / "references" / citations / paper_citation_metrics / search_history` 等 DDL；`authors.display_name` 不设唯一约束，要求每位作者至少具备可验证的 OpenAlex ID 或 ORCID，支持同名作者消歧。当前 Railway 实例仍以实时 API 无状态运行，尚未接入 PostgreSQL/Redis 持久化。
+- 数据库设计增量：`database/phase3_schema.sql` 提供第三阶段 PostgreSQL 参考 DDL；第四阶段已由 SQLAlchemy 模型 `app/database.py` 与 Alembic 迁移 `alembic/versions/0001_phase4_initial.py` 实际建表，Railway 线上已配置真实 PostgreSQL 与 Redis 服务。
 - 多种检索方式：支持 DOI、论文标题（完整/部分匹配）、多个关键词、作者姓名、PMID、arXiv ID（支持 `1706.03762`、`arXiv:1706.03762` 与 arxiv.org 链接）。
 - 高级检索页面 `/advanced`：支持动态多个检索条件（主题、篇名、关键词、作者、第一作者、通讯作者、作者单位、摘要、期刊名称、DOI），条件支持 AND / OR / NOT 与包含/精确/模糊匹配；支持年份、作者、期刊、机构、学科、文献类型、中英文、开放获取状态、可验证 PDF 筛选；支持相关度/发表时间/被引次数排序、分页、每页数量选择、二次检索、批量选择与 BibTeX / RIS / GB/T 7714 导出。
 - 来源与覆盖透明：高级检索响应返回逐来源诊断（启用、配置、响应状态、抓取/命中数量、耗时、错误、跳过原因）；候选总数明确标注为有限候选集结果，不是全球数据库全部命中数。被跳过来源命中为 null，不计为零命中。
@@ -36,7 +40,7 @@
 
 ## 技术栈
 
-Python 3.13 · FastAPI · Jinja2 · 原生 HTML / CSS / JavaScript · Crossref API · OpenAlex API · ORCID 公共 API · Unpaywall API · Europe PMC API · PubMed Central API · DOAJ API · CORE API · arXiv API · bioRxiv / medRxiv API · pytest · Playwright
+Python 3.13 · FastAPI · Jinja2 · 原生 HTML / CSS / JavaScript · SQLAlchemy 2.x · Alembic · PostgreSQL · Redis · Argon2id · Crossref API · OpenAlex API · ORCID 公共 API · Unpaywall API · Europe PMC API · PubMed Central API · DOAJ API · CORE API · arXiv API · bioRxiv / medRxiv API · pytest · Playwright
 
 ## 本地运行
 
@@ -52,6 +56,17 @@ Copy-Item .env.example .env
 ```
 
 浏览器打开 <http://127.0.0.1:8000>。
+
+本地体验第四阶段账户与个人文献管理（SQLite 本地库 + 自动迁移，可选启动 Redis；不配置 Redis 时自动降级为进程内缓存）：
+
+```powershell
+$env:DATABASE_URL = "sqlite:///data/paperfind_local.db"
+$env:APP_ENV = "development"
+$env:SESSION_COOKIE_SECURE = "false"
+.\.venv\Scripts\python.exe scripts\start.py
+```
+
+启动后访问 <http://127.0.0.1:8080/library> 注册/登录并管理个人文献；`GET /api/system/status` 查看数据库与缓存状态。本地 HTTP 调试需设置 `SESSION_COOKIE_SECURE=false`；线上 HTTPS 生产环境保持 `true`。
 
 如果未设置 `UNPAYWALL_EMAIL`，应用仍可运行，但只会使用 OpenAlex 的开放获取数据，并在结果中显示提示。
 
@@ -75,7 +90,7 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe tests\phase3_quality.py --base-url https://paperfind-production.up.railway.app --label online --output phase3_online_results.json
 ```
 
-最新结果：`115 passed`（本地单元测试）；本地质量测试 20/20；线上质量测试 20/20。完整报告见 `phase3_test_report.md` 与 `phase3_local_results.json` / `phase3_online_results.json`。
+最新结果：`129 passed`（本地单元测试：原有 115 项 + 第四阶段 14 项）；本地与线上第四阶段质量测试、完整报告见 `phase4_test_report.md`、`phase4_local_results.json` / `phase4_online_results.json`。第三阶段记录见 `phase3_test_report.md` 与 `phase3_local_results.json` / `phase3_online_results.json`。
 
 ## 环境变量
 
@@ -93,6 +108,12 @@ Copy-Item .env.example .env
 | `RATE_LIMIT_PER_MINUTE` / `PDF_RATE_LIMIT_PER_MINUTE` | 单 IP 每分钟检索/PDF 请求上限，默认 20 / 30 |
 | `ENABLE_DNS_GUARD` | 是否阻止代理访问本机/私网地址，默认 true |
 | `STATS_FILE` | 统计 JSONL 路径，默认 `data/stats.jsonl` |
+| `DATABASE_URL` | 第四阶段 PostgreSQL 连接串（Railway 使用 `${{postgres.POSTGRES_PASSWORD}}` 与 `${{postgres.RAILWAY_PRIVATE_DOMAIN}}` 引用变量）；本地可设 SQLite URL；留空保持旧无状态模式 |
+| `REDIS_URL` | 第四阶段 Redis 连接串（Railway 使用 `${{redis.REDIS_PASSWORD}}` 与 `${{redis.RAILWAY_PRIVATE_DOMAIN}}` 引用变量）；留空或连接失败自动降级进程内缓存 |
+| `DB_POOL_SIZE` / `DB_MAX_OVERFLOW` / `DB_POOL_TIMEOUT_SECONDS` / `DB_CONNECT_TIMEOUT_SECONDS` | SQLAlchemy 连接池与超时配置（默认 5 / 5 / 10 / 5） |
+| `CACHE_TTL_*_SECONDS` | 第四阶段缓存 TTL：DOI 7 天、标题/作者检索 12 小时、作者详情/引文/PDF 有效结果 24 小时、PDF 失效 1 小时、来源状态 5 分钟 |
+| `AUTH_RATE_LIMIT_PER_MINUTE` / `SESSION_TTL_SECONDS` | 登录注册限流（默认 10 次/分钟）与会话有效期（默认 7 天） |
+| `SESSION_COOKIE_SECURE` | 生产环境默认 `true`（仅 HTTPS 发送 Cookie）；本地 HTTP 调试可设 `false` |
 
 ## API
 
@@ -103,7 +124,21 @@ Copy-Item .env.example .env
 | `GET /authors` | 独立作者检索页面（姓名 / ORCID / 机构 / 研究领域） |
 | `GET /authors/{author_id}` | 作者详情页面（支持 OpenAlex Author ID 或 ORCID） |
 | `GET /citations` | 引文检索页面（支持 `?doi=...&tab=references|cited_by|similar|coauthors|graph`） |
-| `GET /health` | 健康检查 |
+| `GET /library` | 第四阶段个人文献管理页面（登录/注册、收藏、分类、阅读状态、笔记、检索历史、导入导出） |
+| `GET /health` | 健康检查（响应格式保持不变） |
+| `GET /api/system/status` | 第四阶段运行状态：数据库连接/方言/迁移版本、Redis 缓存状态与 TTL（不含任何密码） |
+| `POST /api/auth/register` | 注册并设置会话 Cookie（邮箱、密码≥8 位、可选昵称；认证接口限流） |
+| `POST /api/auth/login` / `POST /api/auth/logout` | 登录 / 退出登录 |
+| `GET /api/auth/me` / `PATCH /api/auth/profile` | 当前登录用户信息 / 修改昵称 |
+| `GET /api/library/overview` | 当前用户的收藏、分类、笔记、历史数量概览 |
+| `GET/POST /api/library/favorites`、`PATCH/DELETE /api/library/favorites/{id}` | 收藏列表/筛选、通过 DOI 添加收藏、修改阅读状态/分类、删除收藏（需登录） |
+| `GET /api/library/favorite-dois` | 当前用户已收藏的 DOI 列表 |
+| `GET/POST /api/library/collections`、`PATCH/DELETE /api/library/collections/{id}` | 文献分类管理 |
+| `GET/POST /api/library/notes`、`PATCH/DELETE /api/library/notes/{id}` | 私人阅读笔记管理 |
+| `GET/DELETE /api/library/history`、`DELETE /api/library/history/{id}` | 检索历史查询、清空与单条删除 |
+| `POST /api/library/import` | 批量导入 DOI（每行一个，最多 20 个，逐条返回成功/失败原因） |
+| `GET /api/library/export?format=bibtex\|ris\|json&collection_id=` | 导出收藏文献 |
+| `POST /api/fulltext/check` | 按需检查论文全文状态（A–E）并返回已验证 PDF 的预览/下载链接；可传 `force_refresh: true` |
 | `GET /api/authors/search?q=&orcid=&affiliation=&field=&page=1&page_size=10` | 作者检索：OpenAlex Authors + ORCID 公共检索；按 ID/ORCID 区分同名作者；`page_size` 1–25 |
 | `GET /api/authors/{author_id}` | 作者详情：支持 `A...` 或 ORCID；返回机构、领域、论文、共同作者、被引与来源状态；无效标识 400，不存在 404 `author_not_found` |
 | `GET /api/citations/paper?doi=...&year_from=&year_to=&page=1&page_size=10` | 引文网络：OpenAlex + Crossref 分来源引用计数、参考文献、被引论文分页/年份筛选、相似论文、共同作者、趋势与真实关系图；无效 DOI 400，不存在 404 `doi_not_found` |
@@ -126,16 +161,26 @@ Copy-Item .env.example .env
 ```text
 PaperFind/
 ├─ app/
-│  ├─ main.py                  # FastAPI 应用工厂、异常处理与安全响应头
-│  ├─ config.py                # 环境变量配置
+│  ├─ main.py                  # FastAPI 应用工厂、启动数据库检查、异常处理与安全响应头
+│  ├─ config.py                # 环境变量配置（含数据库/Redis/缓存 TTL/认证）
+│  ├─ database.py              # 第四阶段 SQLAlchemy 2.x 模型与 Database 封装
 │  ├─ dependencies.py          # 服务装配
 │  ├─ errors.py                # 统一业务错误
 │  ├─ schemas.py               # API 数据结构
 │  ├─ security.py              # PDF 访问令牌签名与校验
 │  ├─ routers/
-│  │  ├─ pages.py              # 首页
-│  │  └─ api.py                # 检索、PDF 预览/下载、统计接口
+│  │  ├─ pages.py              # 首页、高级检索、作者、引文、我的文献页面
+│  │  ├─ api.py                # 检索、PDF 预览/下载、来源状态、按需全文检查接口
+│  │  ├─ auth.py               # 第四阶段注册/登录/退出/会话接口
+│  │  ├─ library.py            # 第四阶段个人文献管理接口（按用户隔离）
+│  │  ├─ system.py             # 第四阶段 /api/system/status
+│  │  └─ common.py             # 登录鉴权、限流与客户端标识辅助
 │  ├─ services/
+│  │  ├─ persistence.py        # 第四阶段 PostgreSQL 持久化服务
+│  │  ├─ redis_cache.py        # 第四阶段 Redis JSON 缓存与内存降级
+│  │  ├─ auth_service.py       # 第四阶段 Argon2id 密码哈希与会话签名
+│  │  ├─ library_service.py    # 第四阶段收藏/笔记/导入导出业务
+│  │  ├─ fulltext_check.py     # 第四阶段按需全文检查 A–E 状态
 │  │  ├─ doi.py                # DOI 清洗与校验
 │  │  ├─ http_client.py        # 统一超时、重试、并发限制
 │  │  ├─ crossref.py           # Crossref 元数据
@@ -163,20 +208,28 @@ PaperFind/
 │  │  ├─ advanced.html
 │  │  ├─ authors.html          # 第三阶段作者检索页
 │  │  ├─ author_detail.html    # 第三阶段作者详情页
-│  │  └─ citations.html        # 第三阶段引文检索页
+│  │  ├─ citations.html        # 第三阶段引文检索页
+│  │  └─ library.html          # 第四阶段个人文献管理页
 │  └─ static/
 │     ├─ favicon.svg
 │     ├─ css/style.css
 │     ├─ css/phase3.css        # 第三阶段样式
+│     ├─ css/phase4.css        # 第四阶段样式
 │     └─ js/
 │        ├─ main.js
 │        ├─ advanced.js
 │        ├─ authors.js
 │        ├─ author_detail.js
-│        └─ citations.js
+│        ├─ citations.js
+│        └─ library.js         # 第四阶段登录、收藏、分类、笔记、检查全文交互
+├─ alembic.ini                 # 第四阶段 Alembic 配置
+├─ alembic/                    # 第四阶段数据库迁移（0001_phase4）
+├─ scripts/
+│  └─ start.py                 # 启动前执行 alembic upgrade head 再启动 uvicorn
 ├─ database/
 │  └─ phase3_schema.sql        # 第三阶段 PostgreSQL 增量 DDL（作者/论文作者/机构/参考文献/引文）
 ├─ tests/
+│  └─ test_phase4.py           # 第四阶段数据库/缓存/账户隔离/收藏/PDF 缓存测试
 ├─ phase3_local_results.json   # 本地真实 API + Playwright 结果
 ├─ phase3_online_results.json  # 线上真实 API + Playwright 结果
 ├─ phase3_evidence/            # 截图证据
@@ -196,12 +249,15 @@ PaperFind/
 
 ## 部署到 Railway（当前线上方案）
 
-1. 将代码推送到 GitHub 仓库（`.env`、`.venv`、`data/*.jsonl` 已被忽略）。
-2. 在 Railway 新建项目并连接 GitHub 仓库 `CXYIYJX/PaperFind`，分支 `main`。
-3. Builder 选择 Dockerfile，Build Command 留空或保持 `pip install -r requirements.txt`，Start Command 设为 `uvicorn app.main:app --host 0.0.0.0 --port 8080`。
-4. 在 Variables 中配置 `UNPAYWALL_EMAIL`（真实有效邮箱）、`APP_SECRET_KEY`（随机长字符串）、`APP_ENV=production`、`RATE_LIMIT_PER_MINUTE=20`、`PDF_RATE_LIMIT_PER_MINUTE=30`、`ENABLE_DNS_GUARD=true`。
-5. Public Networking 生成域名后，把 Target port 设为 `8080`；Healthcheck Path 设为 `/health`。
-6. 部署完成后访问 `/health` 确认，再用测试 DOI 做线上验收。
+1. 将代码推送到 GitHub 仓库（`.env`、`.venv`、`data/`、`.tools/` 已被忽略，禁止提交密码/邮箱/令牌）。
+2. Railway 项目 `profound-adventure` 已包含 `paperfind`、`postgres`（PostgreSQL 16 + 持久卷）与 `redis`（Redis 7 + AOF 持久卷）三个服务，均在同一私有网络。
+3. `paperfind` 服务使用 Dockerfile 构建，Start Command 设为 `python scripts/start.py`（启动前自动执行 `alembic upgrade head`，可重复部署不覆盖已有数据）；Public Networking 域名端口 `8080`，Healthcheck Path `/health`。
+4. 在 `paperfind` Variables 中配置引用变量（不要把真实密码写进仓库）：
+   - `DATABASE_URL=postgresql+psycopg://paperfind:${{postgres.POSTGRES_PASSWORD}}@${{postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/paperfind`
+   - `REDIS_URL=redis://:${{redis.REDIS_PASSWORD}}@${{redis.RAILWAY_PRIVATE_DOMAIN}}:6379/0`
+   - 既有变量保持：`UNPAYWALL_EMAIL`、`APP_SECRET_KEY`、`APP_ENV=production`、`SESSION_COOKIE_SECURE=true`、`RATE_LIMIT_PER_MINUTE=20`、`PDF_RATE_LIMIT_PER_MINUTE=30`、`AUTH_RATE_LIMIT_PER_MINUTE=10`、`ENABLE_DNS_GUARD=true`、`PYTHON_VERSION=3.13.17`。
+5. `redis` 服务启动命令：`sh -c 'exec redis-server --appendonly yes --save 60 1 --requirepass "$REDIS_PASSWORD"'`，并挂载 `/data` 持久卷；`postgres` 挂载 `/var/lib/postgresql/data` 持久卷。
+6. 部署后访问 `/health` 与 `/api/system/status` 确认 `database.connected=true`、`migration_revision=0001_phase4`、`redis.backend=redis`，再进行线上验收。
 
 > Railway 免费计划：无需绑卡，每月含 $5 使用额度；服务闲置 5–10 分钟后会休眠，下一次请求会自动唤醒（首次访问可能慢一些）。免费实例的文件系统是临时的，`data/stats.jsonl` 可能在重启或重新部署后重置。
 

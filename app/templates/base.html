@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="stylesheet" href="/static/css/style.css?v={{ app_version|default('1.0.0') }}">
   <link rel="stylesheet" href="/static/css/phase3.css?v={{ app_version|default('1.0.0') }}">
+  <link rel="stylesheet" href="/static/css/phase4.css?v={{ app_version|default('1.0.0') }}">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -64,7 +65,7 @@
         <a href="/authors"{% if request.url.path.startswith('/authors') %} class="is-active" aria-current="page"{% endif %}>作者检索</a>
         <a href="/citations"{% if request.url.path.startswith('/citations') %} class="is-active" aria-current="page"{% endif %}>引文检索</a>
         <span class="site-nav__disabled" aria-disabled="true" title="后续阶段开放">期刊检索</span>
-        <span class="site-nav__disabled" aria-disabled="true" title="后续阶段开放">我的文献</span>
+        <a href="/library"{% if request.url.path.startswith('/library') %} class="is-active" aria-current="page"{% endif %}>我的文献</a>
       </nav>
 
       <div class="header-badge" title="只检索公开的开放获取来源，不绕过付费墙">
@@ -108,6 +109,7 @@
   </footer>
 
   <script src="/static/js/main.js?v={{ app_version|default('1.0.0') }}" defer></script>
+  <script src="/static/js/library.js?v={{ app_version|default('1.0.0') }}" defer></script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

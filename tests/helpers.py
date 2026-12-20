@@ -43,6 +43,8 @@ def make_settings(tmp_path: Path, **overrides: Any) -> Settings:
 def make_test_client(
     tmp_path: Path,
     handler: Callable[[httpx.Request], httpx.Response],
+    *,
+    redis_client: Any | None = None,
     **overrides: Any,
 ) -> tuple[TestClient, Any]:
     settings = make_settings(tmp_path, **overrides)
@@ -53,7 +55,7 @@ def make_test_client(
         retry_backoff=0,
         transport=transport,
     )
-    app = create_app(settings=settings, http_client=http_client)
+    app = create_app(settings=settings, http_client=http_client, redis_client=redis_client)
     return TestClient(app), app
 
 

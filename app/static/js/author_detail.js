@@ -143,6 +143,18 @@
       if (work.doi) {
         actions.append(el("a", { href: `/?doi=${encodeURIComponent(work.doi)}`, text: "查看论文与免费全文 →" }));
         actions.append(el("a", { href: `/citations?doi=${encodeURIComponent(work.doi)}`, text: "引文网络 →" }));
+        actions.append(el("button", {
+          type: "button",
+          className: "btn btn--ghost btn--sm js-favorite-btn",
+          "data-favorite-doi": work.doi,
+          text: "收藏",
+        }));
+        actions.append(el("button", {
+          type: "button",
+          className: "btn btn--ghost btn--sm js-check-fulltext",
+          "data-check-fulltext": work.doi,
+          text: "检查全文",
+        }));
       }
       const ext = safeHttpUrl(work.url);
       if (ext) actions.append(el("a", { href: ext, target: "_blank", rel: "noopener noreferrer", text: "OpenAlex 记录 ↗" }));

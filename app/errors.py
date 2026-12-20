@@ -87,3 +87,39 @@ class PDFUnavailableError(PaperFindError):
     code = "pdf_unavailable"
     status_code = 502
     default_message = "该 PDF 链接当前无法访问，请稍后重试或重新检索。"
+
+
+class AuthenticationError(PaperFindError):
+    code = "not_authenticated"
+    status_code = 401
+    default_message = "请先登录后再访问个人文献数据。"
+
+
+class InvalidCredentialsError(PaperFindError):
+    code = "invalid_credentials"
+    status_code = 401
+    default_message = "邮箱或密码不正确。"
+
+
+class EmailAlreadyExistsError(PaperFindError):
+    code = "email_exists"
+    status_code = 409
+    default_message = "该邮箱已注册，请直接登录。"
+
+
+class DatabaseUnavailableError(PaperFindError):
+    code = "database_unavailable"
+    status_code = 503
+    default_message = "数据库暂时不可用，请稍后重试。"
+
+
+class ResourceNotFoundError(PaperFindError):
+    code = "not_found"
+    status_code = 404
+    default_message = "未找到对应记录，或无权访问该记录。"
+
+
+class ConflictError(PaperFindError):
+    code = "conflict"
+    status_code = 409
+    default_message = "数据已存在或与现有记录冲突。"

@@ -75,11 +75,19 @@ def _clean_doi(value: Any) -> str | None:
 class CitationService:
     """OpenAlex + Crossref citation-network service with isolated failures and caching."""
 
-    def __init__(self, http: HttpClient, openalex: OpenAlexService, crossref: CrossrefService, settings: Settings) -> None:
+    def __init__(
+        self,
+        http: HttpClient,
+        openalex: OpenAlexService,
+        crossref: CrossrefService,
+        settings: Settings,
+        cache: Any | None = None,
+    ) -> None:
         self.http = http
         self.openalex = openalex
         self.crossref = crossref
         self.settings = settings
+        self.redis_cache = cache
         self._cache = TTLCache(
             ttl_seconds=max(60.0, float(settings.source_cache_ttl_seconds or 300)),
             max_items=256,
@@ -351,6 +359,15 @@ class CitationService:
         cached = self._cache.get(cache_key)
         if isinstance(cached, CitationGraphResponse):
             return cached.model_copy(deep=True)
+        if self.redis_cache is not None:
+            cached_data = await self.redis_cache.get_json(cache_key)
+            if isinstance(cached_data, dict):
+                try:
+                    restored = CitationGraphResponse.model_validate(cached_data)
+                    self._cache.set(cache_key, restored)
+                    return restored.model_copy(deep=True)
+                except Exception:
+                    pass
 
         warnings: list[str] = []
         statuses: list[Phase3SourceStatus] = []
@@ -666,6 +683,13 @@ class CitationService:
             warnings=warnings,
         )
         self._cache.set(cache_key, response)
+        if self.redis_cache is not None:
+            try:
+                await self.redis_cache.set_json(
+                    cache_key, response.model_dump(mode="json"), self.settings.cache_ttl_citation_seconds
+                )
+            except Exception:
+                pass
         return response.model_copy(deep=True)
 
     @staticmethod
