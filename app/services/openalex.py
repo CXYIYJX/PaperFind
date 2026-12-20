@@ -123,24 +123,31 @@ def _extract_keywords(work: dict[str, Any]) -> list[str]:
     return keywords
 
 
-def _extract_oa_pdf_url(work: dict[str, Any]) -> str | None:
+def _extract_oa_pdf_urls(work: dict[str, Any]) -> list[str]:
+    urls: list[str] = []
+
+    def add(raw_url: Any) -> None:
+        cleaned = clean_http_url(raw_url)
+        if cleaned and cleaned not in urls:
+            urls.append(cleaned)
+
     best = work.get("best_oa_location")
     if isinstance(best, dict):
-        pdf_url = clean_http_url(best.get("pdf_url"))
-        if pdf_url:
-            return pdf_url
+        add(best.get("pdf_url"))
     locations = work.get("locations")
     if isinstance(locations, list):
         for location in locations:
-            if not isinstance(location, dict) or location.get("is_oa") is False:
-                continue
-            pdf_url = clean_http_url(location.get("pdf_url"))
-            if pdf_url:
-                return pdf_url
+            if isinstance(location, dict) and location.get("is_oa") is not False:
+                add(location.get("pdf_url"))
     primary = work.get("primary_location")
     if isinstance(primary, dict):
-        return clean_http_url(primary.get("pdf_url"))
-    return None
+        add(primary.get("pdf_url"))
+    return urls
+
+
+def _extract_oa_pdf_url(work: dict[str, Any]) -> str | None:
+    urls = _extract_oa_pdf_urls(work)
+    return urls[0] if urls else None
 
 
 def _extract_pages(work: dict[str, Any]) -> str | None:
@@ -152,6 +159,71 @@ def _extract_pages(work: dict[str, Any]) -> str | None:
     if first and last and first != last:
         return f"{first}-{last}"
     return first or last
+
+
+def _extract_corresponding_authors(work: dict[str, Any]) -> list[str]:
+    names: list[str] = []
+    for authorship in work.get("authorships") or []:
+        if not isinstance(authorship, dict) or not authorship.get("is_corresponding"):
+            continue
+        author = authorship.get("author")
+        name = _clean(author.get("display_name")) if isinstance(author, dict) else None
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+def _extract_affiliations(work: dict[str, Any]) -> list[str]:
+    values: list[str] = []
+    for authorship in work.get("authorships") or []:
+        if not isinstance(authorship, dict):
+            continue
+        for institution in authorship.get("institutions") or []:
+            if isinstance(institution, dict):
+                name = _clean(institution.get("display_name"))
+                if name and name not in values:
+                    values.append(name)
+        for raw in authorship.get("raw_affiliation_strings") or []:
+            name = _clean(raw)
+            if name and name not in values:
+                values.append(name)
+    return values[:10]
+
+
+def _extract_subjects(work: dict[str, Any]) -> list[str]:
+    values: list[str] = []
+
+    def add(raw: Any) -> None:
+        name = _clean(raw)
+        if name and name not in values:
+            values.append(name)
+
+    primary_topic = work.get("primary_topic")
+    if isinstance(primary_topic, dict):
+        add(primary_topic.get("display_name"))
+        for key in ("subfield", "field", "domain"):
+            item = primary_topic.get(key)
+            if isinstance(item, dict):
+                add(item.get("display_name"))
+    for topic in work.get("topics") or []:
+        if isinstance(topic, dict):
+            add(topic.get("display_name"))
+    for concept in work.get("concepts") or []:
+        if isinstance(concept, dict):
+            add(concept.get("display_name"))
+    return values[:12]
+
+
+def _extract_language(work: dict[str, Any]) -> str | None:
+    raw = _clean(work.get("language"))
+    if not raw:
+        return None
+    value = raw.lower()
+    if value.startswith(("zh", "chi", "zho")):
+        return "zh"
+    if value.startswith(("en", "eng")):
+        return "en"
+    return value
 
 
 class OpenAlexService:
@@ -282,12 +354,17 @@ class OpenAlexService:
         if not oa_license and isinstance(primary, dict):
             oa_license = _clean(primary.get("license"))
 
+        raw_cited = work.get("cited_by_count")
+        cited_by_count = raw_cited if isinstance(raw_cited, int) and raw_cited >= 0 else None
+        authors = _extract_authors(work)
+        first_author = authors[0].name if authors else None
+
         return MetadataRecord(
             source="OpenAlex",
             doi=doi,
             pmid=_extract_pmid(work),
             title=title,
-            authors=_extract_authors(work),
+            authors=authors,
             journal=_extract_journal(work),
             year=year,
             volume=volume,
@@ -301,7 +378,16 @@ class OpenAlexService:
             oa_url=oa_url,
             keywords=_extract_keywords(work),
             oa_pdf_url=_extract_oa_pdf_url(work),
+            oa_pdf_urls=_extract_oa_pdf_urls(work),
             oa_version=oa_version,
             oa_license=oa_license,
             oa_source="OpenAlex" if (is_oa is not None or oa_status) else None,
+            cited_by_count=cited_by_count,
+            cited_by_source="OpenAlex" if cited_by_count is not None else None,
+            document_type=_clean(work.get("type")),
+            language=_extract_language(work),
+            subjects=_extract_subjects(work),
+            affiliations=_extract_affiliations(work),
+            first_author=first_author,
+            corresponding_authors=_extract_corresponding_authors(work),
         )

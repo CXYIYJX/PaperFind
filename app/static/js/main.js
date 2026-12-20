@@ -1277,7 +1277,10 @@
     const oa = item.open_access || {};
     const card = make("article", { className: "multi-card", attrs: { "aria-label": `检索结果：${item.title || "论文"}` } });
     const state = item.result_state || "no_free_fulltext";
+    const matchLabel = item.match_label || "关键词相关匹配";
+    const matchVariant = item.match_type === "exact" ? "ok" : item.match_type === "high" ? "info" : "neutral";
     const badges = make("div", { className: "multi-card__badges" }, [
+      tag(matchLabel, matchVariant),
       tag(item.result_state_label || "C · 有论文信息，暂未找到免费全文", resultStateVariant(state)),
       tag(oa.status_label || "开放获取状态未知", oa.is_oa === true ? "ok" : "neutral"),
       tag(item.free_pdf_label || "开放获取状态未知", freePdfVariant(item.free_pdf_status)),
@@ -1303,7 +1306,14 @@
         })
       : null;
 
-    const journalParts = [item.journal, item.year ? String(item.year) : null].filter(Boolean);
+    const journalParts = [
+      item.journal,
+      item.year ? String(item.year) : null,
+      item.document_type_label || null,
+      item.cited_by_count !== null && item.cited_by_count !== undefined
+        ? `被引 ${item.cited_by_count} 次（${item.cited_by_source || "来源未标注"}）`
+        : null,
+    ].filter(Boolean);
     const meta = make("p", { className: "multi-card__meta", text: journalParts.join(" · ") || "期刊与年份暂缺" });
 
     const idRow = make("div", { className: "multi-card__ids" });
@@ -1459,10 +1469,13 @@
     if (!results.length) {
       resultsContent.append(renderMultiEmpty(data.query, data.mode, data));
     } else {
+      const summaryText =
+        data.coverage_note ||
+        `共找到 ${data.total} 条候选论文，当前显示第 ${data.page} 页。点击“查看免费全文”后，会继续调用原有的 DOI 元数据补全、Unpaywall 查询与 PDF 可靠性检查。`;
       resultsContent.append(
         make("p", {
           className: "multi-summary",
-          text: `共找到 ${data.total} 条相关论文，当前显示第 ${data.page} 页。点击“查看免费全文”后，会继续调用原有的 DOI 元数据补全、Unpaywall 查询与 PDF 可靠性检查。`,
+          text: `候选结果共 ${data.total} 条，当前显示第 ${data.page} 页。${summaryText} 精确标题匹配优先展示，并区分高相似度与关键词相关结果。`,
         })
       );
       const list = make("div", { className: "multi-list" });

@@ -151,9 +151,13 @@ class ArxivService:
             arxiv_id=arxiv_id,
             keywords=categories,
             oa_pdf_url=pdf_url,
+            oa_pdf_urls=[pdf_url] if pdf_url else [],
             oa_version="submittedVersion",
             oa_license=license_value,
             oa_source="arXiv",
+            document_type="preprint",
+            subjects=list(categories),
+            first_author=authors[0].name if authors else None,
         )
 
     async def fetch(self, arxiv_id: str) -> MetadataRecord | None:

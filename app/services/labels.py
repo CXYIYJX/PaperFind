@@ -93,3 +93,59 @@ def result_state_label(state: str | None) -> str:
     if not state:
         return RESULT_STATE_LABELS["no_free_fulltext"]
     return RESULT_STATE_LABELS.get(state, state)
+
+
+DOCUMENT_TYPE_LABELS = {
+    "journal": "学术期刊",
+    "conference": "会议论文",
+    "thesis": "学位论文",
+    "book": "图书",
+    "newspaper": "报纸",
+    "patent": "专利",
+    "standard": "标准",
+    "preprint": "预印本",
+    "report": "研究报告",
+    "other": "其他类型",
+}
+
+_MATCH_TYPE_LABELS = {
+    "exact": "精确匹配",
+    "high": "高相似度匹配",
+    "keyword": "关键词相关匹配",
+}
+
+
+def normalize_document_type(raw: str | None) -> str:
+    """Map heterogeneous Crossref/OpenAlex/PubMed type strings to a small stable set."""
+
+    value = (raw or "").strip().lower()
+    if not value:
+        return "unknown"
+    if any(token in value for token in ("journal", "article")) and "proceedings" not in value:
+        return "journal"
+    if any(token in value for token in ("proceeding", "conference", "workshop", "symposium")):
+        return "conference"
+    if any(token in value for token in ("dissertation", "thesis")):
+        return "thesis"
+    if any(token in value for token in ("book", "chapter", "monograph")):
+        return "book"
+    if any(token in value for token in ("newspaper", "magazine")):
+        return "newspaper"
+    if "patent" in value:
+        return "patent"
+    if "standard" in value:
+        return "standard"
+    if any(token in value for token in ("preprint", "posted-content", "arxiv")):
+        return "preprint"
+    if any(token in value for token in ("report", "techreport")):
+        return "report"
+    return "other"
+
+
+def document_type_label(raw: str | None) -> str:
+    key = normalize_document_type(raw)
+    return DOCUMENT_TYPE_LABELS.get(key, "其他类型")
+
+
+def match_type_label(match_type: str | None) -> str:
+    return _MATCH_TYPE_LABELS.get(match_type or "", "关键词相关匹配")

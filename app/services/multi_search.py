@@ -19,7 +19,14 @@ from app.errors import (
 from app.schemas import Author, MultiSearchResponse, OpenAccessInfo, PaperSearchItem
 from app.services.arxiv import ArxivService, normalize_arxiv_id
 from app.services.crossref import CrossrefService
-from app.services.labels import oa_status_label, result_state_label, version_label
+from app.services.labels import (
+    document_type_label,
+    match_type_label,
+    normalize_document_type,
+    oa_status_label,
+    result_state_label,
+    version_label,
+)
 from app.services.openalex import OpenAlexService
 from app.services.pubmed import PubMedService
 from app.services.records import MetadataRecord
@@ -117,6 +124,7 @@ class _MergedPaper:
     oa_status: str | None = None
     oa_url: str | None = None
     oa_pdf_url: str | None = None
+    oa_pdf_urls: list[str] = field(default_factory=list)
     oa_pdf_source: str | None = None
     oa_version: str | None = None
     oa_license: str | None = None
@@ -124,8 +132,20 @@ class _MergedPaper:
     landing_page_url: str | None = None
     abstract: str | None = None
     keywords: list[str] = field(default_factory=list)
+    subjects: list[str] = field(default_factory=list)
+    affiliations: list[str] = field(default_factory=list)
+    first_author: str | None = None
+    corresponding_authors: list[str] = field(default_factory=list)
+    document_type: str | None = None
+    language: str | None = None
+    cited_by_count: int | None = None
+    cited_by_source: str | None = None
     sources: list[str] = field(default_factory=list)
     relevance: float = 0.0
+    match_type: str = "keyword"
+    relevance_score: float | None = None
+    pdf_verified: bool | None = None
+    pdf_check_status: str | None = None
 
 
 def _record_identity(record: MetadataRecord) -> tuple[str | None, list[str]]:
@@ -183,6 +203,10 @@ def _merge_record(paper: _MergedPaper, record: MetadataRecord) -> None:
     if record.oa_pdf_url and (not paper.oa_pdf_url or (strong_oa_source and paper.oa_pdf_source != "Unpaywall")):
         paper.oa_pdf_url = record.oa_pdf_url
         paper.oa_pdf_source = record.source
+    for pdf_url in [*record.oa_pdf_urls, record.oa_pdf_url]:
+        cleaned_pdf = clean_http_url(pdf_url)
+        if cleaned_pdf and cleaned_pdf not in paper.oa_pdf_urls:
+            paper.oa_pdf_urls.append(cleaned_pdf)
     if record.oa_version and (not paper.oa_version or strong_oa_source):
         paper.oa_version = record.oa_version
     if record.oa_license and (not paper.oa_license or strong_oa_source):
@@ -191,6 +215,37 @@ def _merge_record(paper: _MergedPaper, record: MetadataRecord) -> None:
         paper.oa_source = record.oa_source
     if record.source == "Unpaywall" and record.oa_pdf_url:
         paper.oa_pdf_source = "Unpaywall"
+
+    if record.first_author and not paper.first_author:
+        paper.first_author = record.first_author
+    if not paper.first_author and paper.authors:
+        paper.first_author = paper.authors[0].name
+    for affiliation in record.affiliations:
+        if affiliation and affiliation not in paper.affiliations:
+            paper.affiliations.append(affiliation)
+    for author in record.authors:
+        if author.affiliation and author.affiliation not in paper.affiliations:
+            paper.affiliations.append(author.affiliation)
+    for author_name in record.corresponding_authors:
+        if author_name and author_name not in paper.corresponding_authors:
+            paper.corresponding_authors.append(author_name)
+    for subject in record.subjects:
+        if subject and subject not in paper.subjects:
+            paper.subjects.append(subject)
+    for keyword in record.keywords:
+        if keyword and keyword not in paper.subjects:
+            paper.subjects.append(keyword)
+    if record.language and not paper.language:
+        paper.language = record.language
+    if record.document_type and (not paper.document_type or record.source == "OpenAlex"):
+        paper.document_type = record.document_type
+    if record.cited_by_count is not None:
+        if record.source == "OpenAlex":
+            paper.cited_by_count = record.cited_by_count
+            paper.cited_by_source = record.cited_by_source or "OpenAlex"
+        elif paper.cited_by_count is None:
+            paper.cited_by_count = record.cited_by_count
+            paper.cited_by_source = record.cited_by_source or record.source
 
 
 def _title_similarity(left: str | None, right: str | None) -> float:
@@ -325,6 +380,28 @@ def _term_hits(tokens: list[str], haystack: str) -> int:
     if not tokens or not haystack:
         return 0
     return sum(1 for token in tokens if token in haystack)
+
+
+def classify_title_match(query: str, title: str | None) -> str:
+    """Classify how a candidate title matches the user query: exact/high/keyword."""
+
+    normalized_query = normalize_text(query)
+    normalized_title = normalize_text(title)
+    if not normalized_query or not normalized_title:
+        return "keyword"
+    if normalized_query == normalized_title:
+        return "exact"
+    if _title_similarity(normalized_query, normalized_title) >= 0.82:
+        return "high"
+    query_tokens = [token for token in tokenize(normalized_query) if len(token) >= 2]
+    if query_tokens:
+        hits = sum(1 for token in query_tokens if token in normalized_title)
+        if hits / len(query_tokens) >= 0.8:
+            return "high"
+    return "keyword"
+
+
+MATCH_RANK = {"exact": 0, "high": 1, "keyword": 2}
 
 
 def compute_relevance(mode: str, query: str, tokens: list[str], paper: _MergedPaper) -> float:
@@ -653,15 +730,23 @@ class MultiSearchService:
     def _to_item(paper: _MergedPaper) -> PaperSearchItem:
         status, status_label = _free_pdf_status(paper)
         landing = paper.oa_url or paper.landing_page_url
-        if status == "likely":
+        if paper.pdf_verified is False and status == "likely":
+            status, status_label = "none", "PDF 实时检查未通过"
+        if paper.pdf_verified is True:
+            status, status_label = "likely", "已验证存在可访问 PDF"
+        elif status == "likely":
             state = "free_pdf"
         elif status == "landing_only":
             state = "landing_only"
         else:
             state = "no_free_fulltext"
+        if paper.pdf_verified is True:
+            state = "free_pdf"
         version = paper.oa_version if paper.oa_version in {"publishedVersion", "acceptedVersion", "submittedVersion"} else None
         if version is None and paper.arxiv_id:
             version = "submittedVersion"
+        match_type = paper.match_type or "keyword"
+        relevance = paper.relevance_score if paper.relevance_score is not None else paper.relevance
         return PaperSearchItem(
             key=paper.key,
             title=paper.title or "标题暂缺",
@@ -673,6 +758,20 @@ class MultiSearchService:
             arxiv_id=paper.arxiv_id,
             arxiv_url=f"https://arxiv.org/abs/{paper.arxiv_id}" if paper.arxiv_id else None,
             abstract=paper.abstract,
+            first_author=paper.first_author or (paper.authors[0].name if paper.authors else None),
+            corresponding_authors=list(paper.corresponding_authors),
+            affiliations=list(paper.affiliations)[:10],
+            subjects=list(paper.subjects)[:12],
+            document_type=normalize_document_type(paper.document_type) if paper.document_type else None,
+            document_type_label=document_type_label(paper.document_type) if paper.document_type else None,
+            language=paper.language,
+            cited_by_count=paper.cited_by_count,
+            cited_by_source=paper.cited_by_source,
+            match_type=match_type,
+            match_label=match_type_label(match_type),
+            relevance_score=round(relevance, 1),
+            pdf_verified=paper.pdf_verified,
+            pdf_check_status=paper.pdf_check_status,
             open_access=OpenAccessInfo(
                 is_oa=paper.is_oa,
                 status=paper.oa_status,
@@ -719,19 +818,36 @@ class MultiSearchService:
         papers = merge_records(records)
         for paper in papers:
             paper.relevance = compute_relevance(normalized_mode, raw_query, tokens, paper)
+            if normalized_mode in {"doi", "pmid", "arxiv"}:
+                paper.match_type = "exact"
+            elif normalized_mode == "title":
+                paper.match_type = classify_title_match(raw_query, paper.title)
+            else:
+                paper.match_type = "keyword"
+            paper.relevance_score = paper.relevance
 
         if normalized_mode == "title" and tokens:
             papers = [paper for paper in papers if paper.relevance > 0]
         elif normalized_mode == "author" and tokens:
             papers = [paper for paper in papers if paper.relevance >= 90.0]
 
-        papers.sort(
-            key=lambda paper: (
-                -paper.relevance,
-                -(paper.year or 0),
-                normalize_text(paper.title),
+        if normalized_mode == "title":
+            papers.sort(
+                key=lambda paper: (
+                    MATCH_RANK.get(paper.match_type, 2),
+                    -paper.relevance,
+                    -(paper.year or 0),
+                    normalize_text(paper.title),
+                )
             )
-        )
+        else:
+            papers.sort(
+                key=lambda paper: (
+                    -paper.relevance,
+                    -(paper.year or 0),
+                    normalize_text(paper.title),
+                )
+            )
 
         total = len(papers)
         total_pages = max(1, math.ceil(total / page_size)) if total else 1
@@ -756,4 +872,17 @@ class MultiSearchService:
             warnings=warnings,
             result_state=response_state,
             result_state_label=response_state_label,
+            candidate_limit_per_source=FETCH_LIMIT,
+            coverage_note=(
+                f"当前结果是 Crossref、OpenAlex、NCBI PubMed、arXiv 等来源的有限候选集"
+                f"（每来源最多抓取约 {FETCH_LIMIT} 条）合并去重后的候选结果，"
+                "不是全球学术数据库的全部命中数量。"
+            ),
+            sources_queried=(
+                ["PubMed"]
+                if normalized_mode == "pmid"
+                else ["arXiv", "Crossref", "OpenAlex"]
+                if normalized_mode == "arxiv"
+                else ["Crossref", "OpenAlex", "NCBI PubMed", "arXiv"]
+            ),
         )

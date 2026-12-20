@@ -73,6 +73,12 @@ class PubMedService:
             return f"{cleaned}[Title]"
         if mode == "author":
             return f"{cleaned}[Author]"
+        if mode == "journal":
+            return f"{cleaned}[Journal]"
+        if mode == "affiliation":
+            return f"{cleaned}[Affiliation]"
+        if mode == "doi":
+            return f"{cleaned}[doi]"
         return cleaned
 
     async def _get_json(self, endpoint: str, params: dict[str, Any]) -> dict[str, Any]:
@@ -117,6 +123,10 @@ class PubMedService:
         doi = _extract_doi(item)
         pubmed_url = f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
 
+        raw_types = item.get("pubtype")
+        doc_type: str | None = None
+        if isinstance(raw_types, list) and raw_types:
+            doc_type = str(raw_types[0])
         return MetadataRecord(
             source="PubMed",
             doi=doi,
@@ -126,6 +136,8 @@ class PubMedService:
             journal=journal,
             year=year,
             landing_page_url=pubmed_url,
+            document_type=doc_type,
+            first_author=authors[0].name if authors else None,
         )
 
     async def search(

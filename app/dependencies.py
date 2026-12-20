@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from app.config import Settings
 from app.security import PdfTokenSigner
 from app.services.arxiv import ArxivService
+from app.services.advanced_search import AdvancedSearchService
 from app.services.crossref import CrossrefService
 from app.services.fulltext.aggregator import FullTextAggregator
 from app.services.http_client import HttpClient
@@ -33,6 +34,7 @@ class AppDependencies:
     stats: StatsStore
     search: SearchService
     multi_search: MultiSearchService
+    advanced_search: AdvancedSearchService
     search_limiter: SlidingWindowRateLimiter
     pdf_limiter: SlidingWindowRateLimiter
 
@@ -78,6 +80,15 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
         unpaywall=unpaywall,
         arxiv=arxiv,
     )
+    advanced_search = AdvancedSearchService(
+        crossref=crossref,
+        openalex=openalex,
+        pubmed=pubmed,
+        arxiv=arxiv,
+        pdf_service=pdf_service,
+        settings=settings,
+        stats=stats,
+    )
 
     return AppDependencies(
         settings=settings,
@@ -92,6 +103,7 @@ def build_dependencies(settings: Settings, http: HttpClient) -> AppDependencies:
         stats=stats,
         search=search,
         multi_search=multi_search,
+        advanced_search=advanced_search,
         search_limiter=SlidingWindowRateLimiter(settings.rate_limit_per_minute),
         pdf_limiter=SlidingWindowRateLimiter(settings.pdf_rate_limit_per_minute),
     )

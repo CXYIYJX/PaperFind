@@ -26,6 +26,15 @@ class MetadataRecord:
     arxiv_id: str | None = None
     keywords: list[str] = field(default_factory=list)
     oa_pdf_url: str | None = None
+    oa_pdf_urls: list[str] = field(default_factory=list)
     oa_version: str | None = None
     oa_license: str | None = None
     oa_source: str | None = None
+    cited_by_count: int | None = None
+    cited_by_source: str | None = None
+    document_type: str | None = None
+    language: str | None = None
+    subjects: list[str] = field(default_factory=list)
+    affiliations: list[str] = field(default_factory=list)
+    first_author: str | None = None
+    corresponding_authors: list[str] = field(default_factory=list)

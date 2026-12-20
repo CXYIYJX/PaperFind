@@ -57,9 +57,13 @@
       </a>
 
       <nav class="site-nav" aria-label="主导航">
-        <a href="/#how-it-works">检索机制</a>
-        <a href="/#principles">开放获取原则</a>
-        <a href="/api/stats" target="_blank" rel="noopener">运行统计</a>
+        <a href="/"{% if request.url.path == '/' %} class="is-active" aria-current="page"{% endif %}>首页</a>
+        <a href="/#search">综合检索</a>
+        <a href="/advanced"{% if request.url.path.startswith('/advanced') %} class="is-active" aria-current="page"{% endif %}>高级检索</a>
+        <span class="site-nav__disabled" aria-disabled="true" title="后续阶段开放">作者检索</span>
+        <span class="site-nav__disabled" aria-disabled="true" title="后续阶段开放">引文检索</span>
+        <span class="site-nav__disabled" aria-disabled="true" title="后续阶段开放">期刊检索</span>
+        <span class="site-nav__disabled" aria-disabled="true" title="后续阶段开放">我的文献</span>
       </nav>
 
       <div class="header-badge" title="只检索公开的开放获取来源，不绕过付费墙">
@@ -103,5 +107,6 @@
   </footer>
 
   <script src="/static/js/main.js?v={{ app_version|default('1.0.0') }}" defer></script>
+  {% block extra_scripts %}{% endblock %}
 </body>
 </html>

@@ -13,6 +13,8 @@
 ## 核心功能
 
 - 多种检索方式：支持 DOI、论文标题（完整/部分匹配）、多个关键词、作者姓名、PMID、arXiv ID（支持 `1706.03762`、`arXiv:1706.03762` 与 arxiv.org 链接）。
+- 高级检索页面 `/advanced`：支持动态多个检索条件（主题、篇名、关键词、作者、第一作者、通讯作者、作者单位、摘要、期刊名称、DOI），条件支持 AND / OR / NOT 与包含/精确/模糊匹配；支持年份、作者、期刊、机构、学科、文献类型、中英文、开放获取状态、可验证 PDF 筛选；支持相关度/发表时间/被引次数排序、分页、每页数量选择、二次检索、批量选择与 BibTeX / RIS / GB/T 7714 导出。
+- 来源与覆盖透明：高级检索响应返回逐来源诊断（启用、配置、响应状态、抓取/命中数量、耗时、错误、跳过原因）；候选总数明确标注为有限候选集结果，不是全球数据库全部命中数。被跳过来源命中为 null，不计为零命中。
 - DOI 单篇检索：支持裸 DOI、`doi:` 前缀与 `https://doi.org/...` 链接。
 - 元数据聚合：Crossref + OpenAlex 交叉补全标题、作者、期刊、年份、卷期页码、摘要、出版商。
 - 医学文献检索：接入 NCBI PubMed E-utilities，支持 PMID 精确查询以及标题/关键词/作者检索中的医学文献补充。
@@ -79,9 +81,12 @@ Copy-Item .env.example .env
 | 路径 | 说明 |
 | --- | --- |
 | `GET /` | 网站首页与检索界面（支持 `/?doi=...` 深链） |
+| `GET /advanced` | 独立高级检索页面 |
 | `GET /health` | 健康检查 |
 | `GET /api/search?doi=...` | 检索论文信息与免费全文 |
 | `GET /api/search/multi?mode=...&q=...&page=1&page_size=10` | 多方式检索：`title` / `keywords` / `author` / `pmid` / `arxiv`，返回分页结果列表与结果状态 |
+| `POST /api/search/advanced` | 高级检索：动态条件 AND/OR/NOT、真实筛选、排序、分页、二次检索与来源诊断 |
+| `GET /api/sources/status` | 数据源启用/配置/跳过原因与历史统计（跳过来源不计为零命中） |
 | `GET /api/pdf/view?token=...` | 在线预览已验证 PDF（inline） |
 | `GET /api/pdf/download?token=...&name=...` | 下载已验证 PDF（attachment） |
 | `GET /api/stats` | 免费全文命中率统计汇总 |
@@ -115,6 +120,7 @@ PaperFind/
 │  │  ├─ pdf_service.py        # PDF 可靠性检查、落地页解析与流式校验
 │  │  ├─ pubmed.py             # NCBI PubMed E-utilities（PMID / 医学文献）
 │  │  ├─ arxiv.py              # arXiv 官方 API（arXiv ID / 标题 / 关键词 / 作者）
+│  │  ├─ advanced_search.py    # 高级检索：布尔条件、筛选、排序、PDF 筛选、来源诊断
 │  │  ├─ search_service.py     # DOI 单篇检索流程编排
 │  │  ├─ multi_search.py       # 标题/关键词/作者/PMID/arXiv 多方式检索、合并去重、分页
 │  │  ├─ stats.py              # 命中率统计

@@ -121,11 +121,15 @@ class CrossrefService:
                 if text and text not in keywords:
                     keywords.append(text)
 
+        raw_cited = message.get("is-referenced-by-count")
+        cited_by_count = raw_cited if isinstance(raw_cited, int) and raw_cited >= 0 else None
+        authors = _extract_authors(message)
+
         return MetadataRecord(
             source="Crossref",
             doi=doi,
             title=_text(message.get("title")) or _text(message.get("original-title")),
-            authors=_extract_authors(message),
+            authors=authors,
             journal=_text(message.get("container-title"))
             or _text(message.get("short-container-title")),
             year=_extract_year(message),
@@ -136,6 +140,12 @@ class CrossrefService:
             abstract=_strip_markup(message.get("abstract")),
             landing_page_url=landing,
             keywords=keywords,
+            subjects=list(keywords),
+            cited_by_count=cited_by_count,
+            cited_by_source="Crossref" if cited_by_count is not None else None,
+            document_type=_text(message.get("type")),
+            first_author=authors[0].name if authors else None,
+            affiliations=[author.affiliation for author in authors if author.affiliation],
         )
 
     async def fetch(self, doi: str) -> MetadataRecord | None:
@@ -190,6 +200,10 @@ class CrossrefService:
             params["query.author"] = query
         elif mode == "title":
             params["query.title"] = query
+        elif mode == "journal":
+            params["query.container-title"] = query
+        elif mode == "affiliation":
+            params["query.affiliation"] = query
         else:
             params["query.bibliographic"] = query
 

@@ -9,7 +9,7 @@ from fastapi.responses import StreamingResponse
 
 from app.dependencies import AppDependencies
 from app.errors import PDFUnavailableError, RateLimitExceededError
-from app.schemas import MultiSearchResponse, SearchResponse
+from app.schemas import AdvancedSearchRequest, AdvancedSearchResponse, MultiSearchResponse, SearchResponse
 from app.services.labels import provider_label
 from app.services.rate_limit import SlidingWindowRateLimiter
 
@@ -50,6 +50,22 @@ async def search_paper(
     deps = get_deps(request)
     await enforce_rate_limit(deps.search_limiter, request)
     return await deps.search.search(doi)
+
+
+@router.post("/search/advanced", response_model=AdvancedSearchResponse)
+async def search_advanced(
+    request: Request,
+    payload: AdvancedSearchRequest,
+) -> AdvancedSearchResponse:
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.search_limiter, request)
+    return await deps.advanced_search.search(payload)
+
+
+@router.get("/sources/status")
+async def sources_status(request: Request) -> dict:
+    deps = get_deps(request)
+    return await deps.advanced_search.source_status()
 
 
 @router.get("/search/multi", response_model=MultiSearchResponse)

@@ -25,3 +25,16 @@ async def home(request: Request) -> HTMLResponse:
             "app_version": "1.0.0",
         },
     )
+
+
+@router.get("/advanced", response_class=HTMLResponse, include_in_schema=False)
+async def advanced(request: Request) -> HTMLResponse:
+    deps = request.app.state.deps
+    return templates.TemplateResponse(
+        request=request,
+        name="advanced.html",
+        context={
+            "unpaywall_configured": bool(deps.settings.unpaywall_email),
+            "app_version": "1.0.0",
+        },
+    )
