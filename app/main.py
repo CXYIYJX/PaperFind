@@ -20,6 +20,7 @@ from app.routers import (
     api,
     auth as auth_router,
     library as library_router,
+    ops_backup as ops_backup_router,
     pages,
     phase5 as phase5_router,
     system as system_router,
@@ -194,6 +195,7 @@ def create_app(
     app.include_router(phase5_router.router)
     app.include_router(auth_router.router)
     app.include_router(library_router.router)
+    app.include_router(ops_backup_router.router)
     app.include_router(system_router.router)
 
     @app.get("/health", include_in_schema=False)
