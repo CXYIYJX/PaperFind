@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.errors import InvalidSearchQueryError, ResourceNotFoundError
-from app.routers.common import enforce_rate_limit, get_deps, require_user
+from app.routers.common import enforce_rate_limit, get_deps, require_permission, require_user
 
 router = APIRouter(prefix="/api/library")
 
@@ -57,7 +57,16 @@ async def overview(request: Request) -> dict:
     user = await require_user(request)
     deps = get_deps(request)
     data = await run_in_threadpool(deps.persistence.library_overview_sync, user["id"])
+    shared_favorites = await run_in_threadpool(deps.shared_library.list_shared_favorites_sync, user_id=user["id"])
+    data["shared_favorites"] = shared_favorites["total"]
     return {"overview": data, "user": user}
+
+
+@router.get("/shared-favorites")
+async def list_shared_favorites(request: Request) -> dict:
+    user = await require_permission(request, "shared:view")
+    deps = get_deps(request)
+    return await run_in_threadpool(deps.shared_library.list_shared_favorites_sync, user_id=user["id"])
 
 
 @router.get("/favorites")

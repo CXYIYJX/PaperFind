@@ -20,10 +20,12 @@ from app.routers import (
     admin as admin_router,
     api,
     auth as auth_router,
+    files as files_router,
     invitations as invitations_router,
     library as library_router,
     pages,
     phase5 as phase5_router,
+    shared_library as shared_library_router,
     system as system_router,
 )
 from app.services.http_client import HttpClient
@@ -201,6 +203,8 @@ def create_app(
     app.include_router(auth_router.router)
     app.include_router(invitations_router.router)
     app.include_router(admin_router.router)
+    app.include_router(files_router.router)
+    app.include_router(shared_library_router.router)
     app.include_router(library_router.router)
     app.include_router(system_router.router)
 

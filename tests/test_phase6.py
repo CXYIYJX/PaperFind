@@ -525,6 +525,426 @@ def test_multiple_admins_concurrent_operations_do_not_conflict(tmp_path: Path) -
         assert denied
 
 
+# ---------------------------------------------------------------------------
+# Stage 3: private PDF storage, sharing requests, review and authorized access
+# ---------------------------------------------------------------------------
+
+
+def make_pdf_bytes(pages: list[str] | None = None) -> bytes:
+    import pymupdf
+
+    pages = pages or ["Private PDF page one: introduction and methods.", "Private PDF page two: results and conclusion."]
+    doc = pymupdf.open()
+    for text in pages:
+        page = doc.new_page()
+        page.insert_text((50, 70), text[:100], fontsize=11)
+    data = doc.tobytes()
+    doc.close()
+    return data
+
+
+def upload_pdf(
+    client: httpx.Client,
+    data: bytes,
+    *,
+    filename: str = "author_manuscript.pdf",
+    content_type: str = "application/pdf",
+    title: str = "Author Manuscript on Shared PDF Access",
+    doi: str = "10.5555/p6.upload",
+    authors: str = "Alice Zhang, Bob Li",
+    year: str = "2026",
+    source_info: str = "作者个人主页公开存档（作者合法公开版本）",
+    license_info: str = "作者授权（Author permission）",
+    version_type: str = "acceptedVersion",
+    reading_status: str = "unread",
+    private_note: str = "PRIVATE-NOTE-DO-NOT-LEAK",
+) -> httpx.Response:
+    form: dict[str, str] = {
+        "title": title,
+        "doi": doi,
+        "authors": authors,
+        "year": year,
+        "source_info": source_info,
+        "license_info": license_info,
+        "version_type": version_type,
+        "reading_status": reading_status,
+        "private_note": private_note,
+    }
+    return client.post(
+        "/api/files/upload",
+        files={"file": (filename, data, content_type)},
+        data=form,
+    )
+
+
+def setup_stage3_users(client: httpx.Client, app: Any) -> dict[str, int]:
+    login_root(client)
+    invite = create_invite(client, max_uses=10)
+    for email, username in (
+        ("a@example.com", "author_a"),
+        ("b@example.com", "reader_b"),
+        ("c@example.com", "reader_c"),
+    ):
+        assert register_via_api(client, email=email, username=username, invitation_code=invite["code"]).status_code == 200
+    login_root(client)
+    users = {u["username"]: u for u in client.get("/api/admin/users", params={"page_size": 100}).json()["items"]}
+    return {name: users[name]["id"] for name in ("author_a", "reader_b", "reader_c", ROOT_USERNAME)}
+
+
+def test_private_pdf_upload_validation_ownership_and_tokens(tmp_path: Path) -> None:
+    pdf_bytes = make_pdf_bytes()
+    client, app = make_p6_client(tmp_path)
+    with client:
+        ids = setup_stage3_users(client, app)
+        assert login(client, "a@example.com", "member-pass-123").status_code == 200
+
+        # Happy-path upload: metadata, checksum, private note and signed links.
+        created = upload_pdf(client, pdf_bytes, filename="../../etc/passwd.pdf")
+        assert created.status_code == 200, created.text
+        item = created.json()["pdf"]
+        pdf_id = item["id"]
+        assert item["title"] == "Author Manuscript on Shared PDF Access"
+        assert item["authors"] == ["Alice Zhang", "Bob Li"]
+        assert item["year"] == 2026
+        assert item["reading_status"] == "unread"
+        assert item["private_note"] == "PRIVATE-NOTE-DO-NOT-LEAK"
+        assert item["share_status"] == "not_shared"
+        assert item["original_filename"] == "passwd.pdf"  # path stripped, stored in private blob, never on static disk
+        assert len(item["sha256"]) == 64
+        assert item["page_count"] == 2
+        assert item["preview_path"].startswith(f"/api/files/{pdf_id}/preview?token=")
+        assert item["download_path"].startswith(f"/api/files/{pdf_id}/download?token=")
+
+        # Same user cannot upload identical bytes again (SHA-256 duplicate).
+        duplicate = upload_pdf(client, pdf_bytes)
+        assert duplicate.status_code == 409
+        assert "SHA-256" in duplicate.json()["error"]["message"]
+
+        # Invalid extension / MIME / header / corrupted / dangerous PDFs.
+        assert upload_pdf(client, pdf_bytes, filename="paper.txt").status_code == 400
+        assert upload_pdf(client, pdf_bytes, content_type="text/plain").status_code == 400
+        assert upload_pdf(client, b"not a pdf at all", filename="fake.pdf").status_code == 400
+        assert upload_pdf(client, b"%PDF-1.4\nthis is broken\n%%EOF\n", filename="broken.pdf").status_code == 400
+        js_pdf = b"%PDF-1.4\n1 0 obj << /JavaScript 1 >> endobj\n%%EOF\n"
+        dangerous = upload_pdf(client, js_pdf, filename="evil.pdf")
+        assert dangerous.status_code == 400
+
+        # Owner preview/download works with signed links and valid PDF response headers.
+        preview = client.get(item["preview_path"])
+        assert preview.status_code == 200, preview.text
+        assert preview.headers["content-type"].startswith("application/pdf")
+        assert preview.content.startswith(b"%PDF-")
+        assert "inline" in preview.headers["content-disposition"]
+        assert preview.headers["cache-control"] == "private, no-store"
+        download = client.get(item["download_path"])
+        assert download.status_code == 200
+        assert "attachment" in download.headers["content-disposition"]
+        assert download.content == pdf_bytes
+
+        # Another user cannot list, read, preview, download, update or delete A's private PDF (even guessing IDs).
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        assert client.get("/api/files").json()["total"] == 0
+        assert client.get(f"/api/files/{pdf_id}").status_code == 404
+        assert client.patch(f"/api/files/{pdf_id}", json={"private_note": "stolen"}).status_code == 404
+        assert client.delete(f"/api/files/{pdf_id}").status_code == 404
+        assert client.get(f"/api/files/{pdf_id}/preview").status_code == 404
+        assert client.get(f"/api/files/{pdf_id}/download").status_code == 404
+        # Signed link copied from owner is bound to owner user id and rejected for B.
+        assert client.get(item["preview_path"]).status_code == 403
+
+        # Admin/super admin has no implicit access to a private PDF or its private note.
+        assert login(client, ROOT_EMAIL, ROOT_PASSWORD).status_code == 200
+        assert client.get(f"/api/files/{pdf_id}").status_code == 404
+        assert client.get(f"/api/files/{pdf_id}/preview").status_code == 404
+        users_text = client.get("/api/admin/users", params={"page_size": 100}).text
+        assert "PRIVATE-NOTE-DO-NOT-LEAK" not in users_text
+        # Ordinary admin also cannot access private file via admin APIs (no such route).
+        assert login(client, "c@example.com", "member-pass-123").status_code == 200
+        uploaded_c = upload_pdf(client, pdf_bytes, title="C's copy", doi="10.5555/p6.c")
+        assert uploaded_c.status_code == 200  # same bytes can exist in another user's private library (blob reused)
+        c_pdf_id = uploaded_c.json()["pdf"]["id"]
+        with app.state.deps.database.session() as session:
+            from app.database import PdfBlob
+
+            blobs = session.query(PdfBlob).all()
+            assert len(blobs) == 1  # content-addressed dedupe; per-user records remain independent
+
+        # Update own metadata/note/status; other user's id cannot be touched.
+        assert login(client, "a@example.com", "member-pass-123").status_code == 200
+        updated = client.patch(
+            f"/api/files/{pdf_id}",
+            json={"private_note": "updated private note", "reading_status": "key", "title": "Updated Title"},
+        )
+        assert updated.status_code == 200
+        assert updated.json()["private_note"] == "updated private note"
+        assert updated.json()["reading_status"] == "key"
+        assert updated.json()["title"] == "Updated Title"
+
+        # Expired / tampered signed token is rejected even for the owner.
+        import time as _time
+
+        expired = app.state.deps.file_signer.sign(
+            file_type="user_pdf", file_id=pdf_id, user_id=ids["author_a"], action="preview", now=_time.time() - 10_000
+        )
+        assert client.get(f"/api/files/{pdf_id}/preview?token={expired}").status_code == 403
+        assert client.get(f"/api/files/{pdf_id}/preview?token=bad.token").status_code == 403
+
+        # Delete: owner can delete an unshared PDF; deleting C's copy must not remove A's blob.
+        assert login(client, "c@example.com", "member-pass-123").status_code == 200
+        deleted_c = client.delete(f"/api/files/{c_pdf_id}")
+        assert deleted_c.status_code == 200
+        assert client.get(f"/api/files/{c_pdf_id}").status_code == 404
+        assert login(client, "a@example.com", "member-pass-123").status_code == 200
+        assert client.get(f"/api/files/{pdf_id}/preview").status_code == 200
+        deleted_a = client.delete(f"/api/files/{pdf_id}")
+        assert deleted_a.status_code == 200
+        assert client.get(f"/api/files/{pdf_id}").status_code == 404
+
+    # Oversize limit returns 413 (dedicated client with 1 MB test limit).
+    big_dir = tmp_path / "big"
+    client_big, app_big = make_p6_client(big_dir, private_pdf_max_bytes=1024 * 1024)
+    with client_big:
+        login_root(client_big)
+        inv = create_invite(client_big, max_uses=2)
+        assert register_via_api(client_big, email="big@example.com", username="big_uploader", invitation_code=inv["code"]).status_code == 200
+        oversized = upload_pdf(client_big, b"%PDF-1.7\n" + b"0" * (1024 * 1024 + 10))
+        assert oversized.status_code == 413
+
+
+def test_sharing_request_validation_review_visibility_and_access_control(tmp_path: Path) -> None:
+    pdf1 = make_pdf_bytes(["Shared paper one page A", "Shared paper one page B"])
+    pdf2 = make_pdf_bytes(["Shared paper two"])
+    pdf3 = make_pdf_bytes(["Shared paper three"])
+    client, app = make_p6_client(tmp_path)
+    with client:
+        ids = setup_stage3_users(client, app)
+
+        # A uploads three PDFs while logged in as A.
+        assert login(client, "a@example.com", "member-pass-123").status_code == 200
+        up1 = upload_pdf(client, pdf1, title="Shared Paper One", doi="10.5555/p6.one", license_info="CC BY 4.0", source_info="作者个人主页（作者授权公开）").json()["pdf"]
+        up2 = upload_pdf(client, pdf2, title="Shared Paper Two", doi="10.5555/p6.two", license_info="CC BY 4.0", source_info="机构知识库公开存档").json()["pdf"]
+        up3 = upload_pdf(client, pdf3, title="Shared Paper Three", doi="10.5555/p6.three", license_info="CC BY 4.0", source_info="机构知识库公开存档").json()["pdf"]
+
+        # B cannot submit a sharing request for A's private PDF id.
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        assert client.post("/api/shared-library/requests", json={
+            "user_pdf_id": up1["id"], "source_info": "作者主页", "license_info": "CC BY 4.0",
+            "version_type": "acceptedVersion", "copyright_confirmed": True,
+        }).status_code == 404
+
+        # A's submission validation: copyright confirmation, unknown/disallowed license, missing source.
+        assert login(client, "a@example.com", "member-pass-123").status_code == 200
+        base = {"user_pdf_id": up1["id"], "source_info": "作者主页", "license_info": "CC BY 4.0", "version_type": "acceptedVersion", "copyright_confirmed": True}
+        assert client.post("/api/shared-library/requests", json={**base, "copyright_confirmed": False}).status_code == 400
+        assert client.post("/api/shared-library/requests", json={**base, "license_info": "许可不明 unknown"}).status_code == 400
+        assert client.post("/api/shared-library/requests", json={**base, "license_info": "All rights reserved"}).status_code == 400
+        assert client.post("/api/shared-library/requests", json={**base, "license_info": "随便写的许可"}).status_code == 400
+        assert client.post("/api/shared-library/requests", json={**base, "source_info": ""}).status_code == 400
+
+        req1 = client.post("/api/shared-library/requests", json=base)
+        assert req1.status_code == 200, req1.text
+        request1 = req1.json()
+        assert request1["status"] == "pending"
+        assert "review_preview_path" not in request1
+        # Duplicate pending request rejected.
+        assert client.post("/api/shared-library/requests", json=base).status_code == 409
+        # Pending shared content must not be visible to B.
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        assert client.get("/api/shared-library").json()["total"] == 0
+        assert client.get("/api/shared-library/requests", params={"scope": "all"}).status_code == 403
+
+        # Admin review queue includes preview path; normal user cannot open it.
+        assert login(client, ROOT_EMAIL, ROOT_PASSWORD).status_code == 200
+        queue = client.get("/api/admin/sharing/requests", params={"status": "pending"}).json()
+        assert queue["total"] == 1
+        review_item = queue["items"][0]
+        assert review_item["review_preview_path"]
+        preview_review = client.get(review_item["review_preview_path"])
+        assert preview_review.status_code == 200
+        assert preview_review.content == pdf1
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        assert client.get(review_item["review_preview_path"]).status_code == 403
+
+        # Reject requires a reason and never enters the shared library.
+        assert login(client, ROOT_EMAIL, ROOT_PASSWORD).status_code == 200
+        assert client.post(f"/api/shared-library/requests/{request1['id']}/reject", json={"review_note": ""}).status_code == 400
+        rejected = client.post(f"/api/shared-library/requests/{request1['id']}/reject", json={"review_note": "许可说明不足，暂不通过"})
+        assert rejected.status_code == 200
+        assert rejected.json()["status"] == "rejected"
+        # Second review decision on already processed request conflicts (no duplicate approval).
+        assert client.post(f"/api/shared-library/requests/{request1['id']}/approve", json={"download_allowed": True}).status_code == 409
+        assert client.get("/api/shared-library").json()["total"] == 0
+
+        # A can resubmit after rejection.
+        assert login(client, "a@example.com", "member-pass-123").status_code == 200
+        req1b = client.post("/api/shared-library/requests", json=base)
+        assert req1b.status_code == 200
+        request1b = req1b.json()
+
+        # Admin approves with download allowed.
+        assert login(client, ROOT_EMAIL, ROOT_PASSWORD).status_code == 200
+        approved = client.post(
+            f"/api/shared-library/requests/{request1b['id']}/approve",
+            json={"download_allowed": True, "review_note": "来源与 CC BY 许可已核验"},
+        )
+        assert approved.status_code == 200, approved.text
+        shared = approved.json()
+        shared_id = shared["id"]
+        assert shared["status"] == "approved"
+        assert shared["download_allowed"] is True
+        assert shared["license_info"] == "CC BY 4.0"
+        assert shared["version_type"] == "acceptedVersion"
+        assert shared["owner_username"] == "author_a"
+
+        # Sharing history blocks deleting the underlying personal PDF.
+        assert login(client, "a@example.com", "member-pass-123").status_code == 200
+        assert client.delete(f"/api/files/{up1['id']}").status_code == 409
+
+        # B sees approved shared item, can preview/download with own signed links, favorite and report.
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        library = client.get("/api/shared-library").json()
+        assert library["total"] == 1
+        shared_b = library["items"][0]
+        assert shared_b["id"] == shared_id
+        assert shared_b["favorite"] is False
+        assert shared_b["preview_path"] and shared_b["download_path"]
+        assert client.get(shared_b["preview_path"]).status_code == 200
+        dl = client.get(shared_b["download_path"])
+        assert dl.status_code == 200 and dl.content == pdf1 and "attachment" in dl.headers["content-disposition"]
+        # C cannot reuse B's signed link (token is bound to user B).
+        assert login(client, "c@example.com", "member-pass-123").status_code == 200
+        assert client.get(shared_b["preview_path"]).status_code == 403
+        assert client.get(shared_b["download_path"]).status_code == 403
+        # C can still preview/download directly as a logged-in member (approved + download allowed).
+        assert client.get(f"/api/shared-library/{shared_id}/preview").status_code == 200
+        assert client.get(f"/api/shared-library/{shared_id}/download").status_code == 200
+
+        # Favorites are personal and appear in the personal library.
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        assert client.post(f"/api/shared-library/{shared_id}/favorite").status_code == 200
+        assert client.get("/api/shared-library").json()["items"][0]["favorite"] is True
+        assert client.get("/api/library/shared-favorites").json()["total"] == 1
+        assert client.get("/api/library/overview").json()["overview"]["shared_favorites"] == 1
+        assert login(client, "c@example.com", "member-pass-123").status_code == 200
+        assert client.get("/api/library/shared-favorites").json()["total"] == 0
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        assert client.delete(f"/api/shared-library/{shared_id}/favorite").status_code == 200
+        assert client.get("/api/library/shared-favorites").json()["total"] == 0
+
+        # Reports: duplicate open report rejected; admin can dismiss or resolve + disable paper.
+        report = client.post(f"/api/shared-library/{shared_id}/report", json={"reason": "copyright", "details": "请核对许可"})
+        assert report.status_code == 200
+        report_id = report.json()["id"]
+        assert client.post(f"/api/shared-library/{shared_id}/report", json={"reason": "wrong_file"}).status_code == 409
+        assert client.get("/api/admin/reports").status_code == 403  # normal user has no admin permission
+        assert login(client, ROOT_EMAIL, ROOT_PASSWORD).status_code == 200
+        reports = client.get("/api/admin/reports", params={"status": "open"}).json()
+        assert reports["total"] == 1
+        dismissed = client.post(f"/api/admin/reports/{report_id}/resolve", json={"status": "dismissed", "resolution_note": "许可有效"})
+        assert dismissed.status_code == 200
+        assert dismissed.json()["status"] == "dismissed"
+        assert client.post(f"/api/admin/reports/{report_id}/resolve", json={"status": "resolved"}).status_code == 409
+
+        # Admin disables shared paper: existing signed links and direct access stop working immediately.
+        disabled = client.post(f"/api/shared-library/{shared_id}/disable", json={"note": "版权复核期间暂停"})
+        assert disabled.status_code == 200
+        assert disabled.json()["status"] == "disabled"
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        assert client.get("/api/shared-library").json()["total"] == 0
+        assert client.get(shared_b["preview_path"]).status_code == 404
+        assert client.get(f"/api/shared-library/{shared_id}/preview").status_code == 404
+        assert client.get(f"/api/shared-library/{shared_id}/download").status_code == 404
+
+        # Admin re-enables, then owner withdraws; ordinary users lose shared access immediately.
+        assert login(client, ROOT_EMAIL, ROOT_PASSWORD).status_code == 200
+        assert client.post(f"/api/shared-library/{shared_id}/enable", json={"note": "复核通过"}).status_code == 200
+        assert login(client, "a@example.com", "member-pass-123").status_code == 200
+        withdrawn = client.post(f"/api/shared-library/{shared_id}/withdraw")
+        assert withdrawn.status_code == 200
+        assert withdrawn.json()["status"] == "withdrawn"
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        assert client.get("/api/shared-library").json()["total"] == 0
+        assert client.get(f"/api/shared-library/{shared_id}/preview").status_code == 404
+        assert client.get(shared_b["preview_path"]).status_code == 404
+        # B cannot withdraw A's shared paper or request.
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        assert client.post(f"/api/shared-library/{shared_id}/withdraw").status_code == 404
+        assert client.post(f"/api/shared-library/requests/{request1b['id']}/withdraw").status_code == 404
+
+        # Admin approves upload #2 with preview-only (download not allowed).
+        assert login(client, "a@example.com", "member-pass-123").status_code == 200
+        req2 = client.post("/api/shared-library/requests", json={
+            **base, "user_pdf_id": up2["id"], "source_info": "机构知识库公开存档", "license_info": "CC BY 4.0",
+        })
+        assert req2.status_code == 200
+        request2 = req2.json()
+        assert login(client, ROOT_EMAIL, ROOT_PASSWORD).status_code == 200
+        preview_only = client.post(f"/api/shared-library/requests/{request2['id']}/approve", json={"download_allowed": False, "review_note": "仅在线预览"})
+        assert preview_only.status_code == 200
+        shared2_id = preview_only.json()["id"]
+        assert preview_only.json()["download_allowed"] is False
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        p2 = client.get("/api/shared-library").json()["items"][0]
+        assert p2["id"] == shared2_id
+        assert p2["preview_path"]
+        assert p2["download_path"] is None
+        assert client.get(p2["preview_path"]).status_code == 200
+        assert client.get(f"/api/shared-library/{shared2_id}/download").status_code == 403
+
+        # Report followed by resolution that disables the paper.
+        report2 = client.post(f"/api/shared-library/{shared2_id}/report", json={"reason": "copyright", "details": "要求暂停"})
+        assert report2.status_code == 200
+        assert login(client, ROOT_EMAIL, ROOT_PASSWORD).status_code == 200
+        resolved = client.post(f"/api/admin/reports/{report2.json()['id']}/resolve", json={"status": "resolved", "resolution_note": "暂停共享", "disable_paper": True})
+        assert resolved.status_code == 200
+        assert resolved.json()["shared_status"] == "disabled"
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        assert client.get(f"/api/shared-library/{shared2_id}/preview").status_code == 404
+
+        # Admin can withdraw a pending request on behalf of no one? Owner-only: test A withdraws pending #3.
+        assert login(client, "a@example.com", "member-pass-123").status_code == 200
+        req3 = client.post("/api/shared-library/requests", json={**base, "user_pdf_id": up3["id"]})
+        assert req3.status_code == 200
+        request3_id = req3.json()["id"]
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        assert client.post(f"/api/shared-library/requests/{request3_id}/withdraw").status_code == 404
+        assert login(client, "a@example.com", "member-pass-123").status_code == 200
+        w3 = client.post(f"/api/shared-library/requests/{request3_id}/withdraw")
+        assert w3.status_code == 200 and w3.json()["status"] == "withdrawn"
+        # Withdrawn pending request never appears in shared library.
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        assert client.get("/api/shared-library").json()["total"] == 0
+
+        # Super-admin policy switches gate shared upload, library browsing and download.
+        assert login(client, ROOT_EMAIL, ROOT_PASSWORD).status_code == 200
+        client.patch("/api/admin/settings", json={"shared_upload_enabled": False, "shared_library_enabled": False, "shared_download_enabled": False})
+        assert login(client, "a@example.com", "member-pass-123").status_code == 200
+        assert client.post("/api/shared-library/requests", json={**base, "user_pdf_id": up2["id"]}).status_code == 403
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        assert client.get("/api/shared-library").status_code == 403
+        assert client.get(f"/api/shared-library/{shared_id}/preview").status_code == 403
+        assert login(client, ROOT_EMAIL, ROOT_PASSWORD).status_code == 200
+        client.patch("/api/admin/settings", json={"shared_upload_enabled": True, "shared_library_enabled": True, "shared_download_enabled": True})
+
+        # Admin/super admin audit + file access logs; ordinary admin cannot see private upload logs.
+        logs = client.get("/api/admin/audit-logs", params={"page_size": 200}).json()["items"]
+        actions = {log["action"] for log in logs}
+        assert {"sharing.approve", "sharing.reject", "sharing.disable", "sharing.enable", "sharing.withdraw", "report.resolve"} <= actions
+        assert "PRIVATE-NOTE-DO-NOT-LEAK" not in json.dumps(logs, ensure_ascii=False)
+        root_access_logs = client.get("/api/admin/file-access-logs", params={"page_size": 200}).json()["items"]
+        assert any(log["action"] == "upload" for log in root_access_logs)
+        assert any(log["action"] == "download" and log["file_type"] == "shared_pdf" for log in root_access_logs)
+        # Promote C to admin and verify file-access-log privacy filter.
+        users = {u["username"]: u for u in client.get("/api/admin/users", params={"page_size": 100}).json()["items"]}
+        assert client.patch(f"/api/admin/users/{ids['reader_c']}/role", json={"role": "admin"}).status_code == 200
+        assert login(client, "c@example.com", "member-pass-123").status_code == 200
+        admin_logs = client.get("/api/admin/file-access-logs", params={"page_size": 200})
+        assert admin_logs.status_code == 200
+        assert all(not (log["file_type"] == "user_pdf" and log["action"] in {"upload", "preview", "download", "delete"}) for log in admin_logs.json()["items"])
+        admin_audit = client.get("/api/admin/audit-logs", params={"page_size": 200})
+        assert admin_audit.status_code == 200
+
+
 def test_phase6_migration_backfills_existing_users_and_is_repeatable(tmp_path: Path, monkeypatch) -> None:
     from alembic import command
     from alembic.config import Config

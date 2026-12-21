@@ -2,12 +2,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
-from app.errors import PaperFindError
+from app.errors import FileTokenError, PaperFindError
 from app.routers.common import enforce_rate_limit, get_deps, request_meta, require_permission
+from app.routers.files import pdf_file_response
 
 router = APIRouter(prefix="/api/admin")
 
@@ -26,6 +27,12 @@ class SystemSettingsRequest(BaseModel):
     shared_library_enabled: bool | None = None
     shared_upload_enabled: bool | None = None
     shared_download_enabled: bool | None = None
+
+
+class ReportResolveRequest(BaseModel):
+    status: str = Field(max_length=16)
+    resolution_note: str | None = Field(default=None, max_length=500)
+    disable_paper: bool = False
 
 
 def _system_snapshot(request: Request) -> dict[str, Any]:
@@ -212,6 +219,109 @@ async def delete_user(request: Request, user_id: int) -> dict:
         )
         raise
     return result
+
+
+@router.get("/sharing/requests")
+async def admin_sharing_requests(
+    request: Request,
+    status: str | None = Query(default=None),
+) -> dict:
+    actor = await require_permission(request, "admin:sharing:review")
+    deps = get_deps(request)
+    return await run_in_threadpool(
+        deps.shared_library.list_sharing_requests_sync,
+        requester=actor,
+        scope="all",
+        status=status,
+    )
+
+
+@router.get("/sharing/requests/{request_id}/preview")
+async def admin_preview_sharing_request(
+    request: Request,
+    request_id: int,
+    token: str | None = Query(default=None, max_length=2000),
+) -> Response:
+    actor = await require_permission(request, "admin:sharing:review")
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.pdf_limiter, request)
+    if token:
+        data = deps.file_signer.verify(token)
+        if (
+            data["file_type"] != "sharing_request"
+            or data["file_id"] != request_id
+            or data["user_id"] != actor["id"]
+            or data["action"] != "preview"
+        ):
+            raise FileTokenError("审核预览链接与当前管理员或申请不匹配，请重新获取。")
+    ip_address, user_agent = request_meta(request)
+    content, filename, _mime = await run_in_threadpool(
+        deps.shared_library.read_request_preview_content_sync,
+        actor=actor,
+        request_id=request_id,
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    return pdf_file_response(content, filename, disposition="inline")
+
+
+@router.get("/sharing/papers")
+async def admin_shared_papers(
+    request: Request,
+    status: str | None = Query(default=None),
+) -> dict:
+    actor = await require_permission(request, "admin:shared:manage")
+    deps = get_deps(request)
+    return await run_in_threadpool(deps.shared_library.list_admin_shared_sync, actor=actor, status=status)
+
+
+@router.get("/reports")
+async def admin_reports(
+    request: Request,
+    status: str | None = Query(default=None),
+) -> dict:
+    actor = await require_permission(request, "admin:reports:manage")
+    deps = get_deps(request)
+    return await run_in_threadpool(deps.shared_library.list_reports_sync, actor=actor, status=status)
+
+
+@router.post("/reports/{report_id}/resolve")
+async def admin_resolve_report(request: Request, report_id: int, payload: ReportResolveRequest) -> dict:
+    actor = await require_permission(request, "admin:reports:manage")
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.library_limiter, request)
+    ip_address, user_agent = request_meta(request)
+    report = await run_in_threadpool(
+        deps.shared_library.resolve_report_sync,
+        actor=actor,
+        report_id=report_id,
+        status=payload.status,
+        resolution_note=payload.resolution_note,
+        disable_paper=payload.disable_paper,
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    return {"report": report, **report}
+
+
+@router.get("/file-access-logs")
+async def admin_file_access_logs(
+    request: Request,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=200),
+    action: str | None = Query(default=None, max_length=64),
+    file_type: str | None = Query(default=None, max_length=32),
+) -> dict:
+    actor = await require_permission(request, "admin:audit:view")
+    deps = get_deps(request)
+    return await run_in_threadpool(
+        deps.shared_library.list_file_access_logs_sync,
+        actor=actor,
+        page=page,
+        page_size=page_size,
+        action=action,
+        file_type=file_type,
+    )
 
 
 @router.get("/audit-logs")

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from app.config import Settings
 from app.database import Database
-from app.security import PdfTokenSigner
+from app.security import FileAccessSigner, PdfTokenSigner
 from app.services.ai_service import AIService
 from app.services.arxiv import ArxivService
 from app.services.advanced_search import AdvancedSearchService
@@ -25,7 +25,9 @@ from app.services.openalex import OpenAlexService
 from app.services.pdf_service import PdfService
 from app.services.persistence import PersistenceService
 from app.services.phase5_store import Phase5Store
+from app.services.private_files import PrivateFileService
 from app.services.reader_service import ReaderService
+from app.services.shared_library import SharedLibraryService
 from app.services.pubmed import PubMedService
 from app.services.rate_limit import SlidingWindowRateLimiter
 from app.services.redis_cache import RedisCache
@@ -70,11 +72,15 @@ class AppDependencies:
     ai_limiter: SlidingWindowRateLimiter
     # Phase 6
     collaboration: CollaborationStore
+    file_signer: FileAccessSigner
+    private_files: PrivateFileService
+    shared_library: SharedLibraryService
 
 
 def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: object | None = None) -> AppDependencies:
     secret = settings.app_secret_key or secrets.token_urlsafe(48)
     signer = PdfTokenSigner(secret, ttl_seconds=settings.pdf_token_ttl_seconds)
+    file_signer = FileAccessSigner(secret, ttl_seconds=settings.private_file_token_ttl_seconds)
     database = Database(settings)
     cache = RedisCache(settings.redis_url, client=redis_client)
 
@@ -133,6 +139,8 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
     citation_service = CitationService(http, openalex, crossref, settings, cache=cache)
     persistence = PersistenceService(database, settings)
     collaboration = CollaborationStore(database, settings)
+    private_files = PrivateFileService(database, settings, file_signer)
+    shared_library = SharedLibraryService(database, settings, file_signer, private_files)
     auth = AuthService(persistence, settings, secret, collaboration=collaboration)
     library = LibraryService(persistence, search)
     fulltext_check = FulltextCheckService(search, cache)
@@ -175,4 +183,7 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         reader_service=reader_service,
         ai_limiter=SlidingWindowRateLimiter(settings.ai_rate_limit_per_minute),
         collaboration=collaboration,
+        file_signer=file_signer,
+        private_files=private_files,
+        shared_library=shared_library,
     )

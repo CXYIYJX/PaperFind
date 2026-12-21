@@ -131,6 +131,12 @@ class InvalidInvitationError(PaperFindError):
     default_message = "邀请码无效、已过期或已失效。"
 
 
+class FileTokenError(PaperFindError):
+    code = "invalid_file_token"
+    status_code = 403
+    default_message = "文件访问链接无效或已过期，请重新获取。"
+
+
 class PayloadTooLargeError(PaperFindError):
     code = "payload_too_large"
     status_code = 413
