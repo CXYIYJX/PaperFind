@@ -437,7 +437,9 @@ def test_admin_permissions_audit_and_system_settings(tmp_path: Path) -> None:
         assert logs.status_code == 200
         log_items = logs.json()["items"]
         actions = {log["action"] for log in log_items}
-        assert {"user.role_change", "user.disable", "user.enable", "user.delete"} <= actions
+        assert {"permission.denied", "user.role_change", "user.disable", "user.enable", "user.delete"} <= actions
+        perm_denied = [log for log in log_items if log["action"] == "permission.denied"]
+        assert any(log["target_id"] == "admin:overview" or log["target_id"] == "admin:stats:view" or log["target_id"] == "admin:users:view" for log in perm_denied)
         denied = [log for log in log_items if log["action"] == "user.disable" and log["result"] == "denied"]
         assert len(denied) >= 1
         assert denied[0]["ip_address"]
@@ -943,6 +945,93 @@ def test_sharing_request_validation_review_visibility_and_access_control(tmp_pat
         assert all(not (log["file_type"] == "user_pdf" and log["action"] in {"upload", "preview", "download", "delete"}) for log in admin_logs.json()["items"])
         admin_audit = client.get("/api/admin/audit-logs", params={"page_size": 200})
         assert admin_audit.status_code == 200
+
+
+def test_concurrent_review_conflict_and_malformed_pdf_rejections(tmp_path: Path) -> None:
+    from app.errors import ConflictError as PFConflictError
+
+    client, app = make_p6_client(tmp_path)
+    with client:
+        ids = setup_stage3_users(client, app)
+        # Promote C to admin so we have a super_admin and a normal admin reviewer.
+        login_root(client)
+        assert client.patch(f"/api/admin/users/{ids['reader_c']}/role", json={"role": "admin"}).status_code == 200
+        assert login(client, "a@example.com", "member-pass-123").status_code == 200
+        pdf = make_pdf_bytes(["Concurrent review paper"])
+        uploaded = upload_pdf(client, pdf, title="Concurrent Review Paper", doi="10.5555/p6.concurrent").json()["pdf"]
+        req = client.post("/api/shared-library/requests", json={
+            "user_pdf_id": uploaded["id"],
+            "source_info": "作者个人主页公开存档",
+            "license_info": "CC BY 4.0",
+            "version_type": "acceptedVersion",
+            "copyright_confirmed": True,
+        })
+        assert req.status_code == 200
+        request_id = req.json()["id"]
+
+        store = app.state.deps.shared_library
+        collab = app.state.deps.collaboration
+        actor_super = collab.get_user_by_id_sync(ids[ROOT_USERNAME])
+        actor_admin = collab.get_user_by_id_sync(ids["reader_c"])
+        barrier = threading.Barrier(2)
+        outcomes: list[str] = []
+
+        def approve_worker() -> None:
+            barrier.wait(timeout=10)
+            try:
+                store.approve_request_sync(actor=actor_super, request_id=request_id, download_allowed=True, review_note="approve")
+                outcomes.append("approved")
+            except PFConflictError:
+                outcomes.append("conflict")
+            except Exception as exc:  # noqa: BLE001
+                outcomes.append(f"error:{type(exc).__name__}:{exc}")
+
+        def reject_worker() -> None:
+            barrier.wait(timeout=10)
+            try:
+                store.reject_request_sync(actor=actor_admin, request_id=request_id, review_note="reject")
+                outcomes.append("rejected")
+            except PFConflictError:
+                outcomes.append("conflict")
+            except Exception as exc:  # noqa: BLE001
+                outcomes.append(f"error:{type(exc).__name__}:{exc}")
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f1 = pool.submit(approve_worker)
+            f2 = pool.submit(reject_worker)
+            f1.result(); f2.result()
+        assert outcomes.count("conflict") == 1, outcomes
+        assert len([o for o in outcomes if o in {"approved", "rejected"}]) == 1, outcomes
+        with app.state.deps.database.session() as session:
+            from app.database import SharedPaper, SharingRequest, SharingReview
+
+            request_row = session.get(SharingRequest, request_id)
+            assert request_row.status in {"approved", "rejected"}
+            shared_rows = session.query(SharedPaper).filter(SharedPaper.user_pdf_id == uploaded["id"]).all()
+            if request_row.status == "approved":
+                assert len(shared_rows) == 1
+            else:
+                assert len(shared_rows) == 0
+            reviews = session.query(SharingReview).filter(SharingReview.request_id == request_id).all()
+            assert len(reviews) == 1
+            assert reviews[0].decision == request_row.status
+
+        # Malformed / masquerading files and token-action tampering must be rejected.
+        assert login(client, "b@example.com", "member-pass-123").status_code == 200
+        html_pdf = b"<html><body>Not a PDF login page</body></html>"
+        assert upload_pdf(client, html_pdf, filename="fake.pdf").status_code == 400
+        no_eof = make_pdf_bytes(["eof test"])[:-6]
+        assert upload_pdf(client, no_eof, filename="noeof.pdf").status_code == 400
+        pdf2 = make_pdf_bytes(["Token action binding test"])
+        up_b = upload_pdf(client, pdf2, title="B private token test", doi="10.5555/p6.btoken").json()["pdf"]
+        preview_token = up_b["preview_path"].split("token=", 1)[1]
+        # Using a preview token on the download endpoint must fail.
+        assert client.get(f"/api/files/{up_b['id']}/download?token={preview_token}").status_code == 403
+        # Token issued for another user id cannot be used by B.
+        forged_user_token = app.state.deps.file_signer.sign(
+            file_type="user_pdf", file_id=up_b["id"], user_id=ids["reader_c"], action="preview"
+        )
+        assert client.get(f"/api/files/{up_b['id']}/preview?token={forged_user_token}").status_code == 403
 
 
 def test_phase6_migration_backfills_existing_users_and_is_repeatable(tmp_path: Path, monkeypatch) -> None:

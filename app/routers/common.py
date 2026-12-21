@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+import logging
+
 from fastapi import Request
+from starlette.concurrency import run_in_threadpool
 
 from app.dependencies import AppDependencies
-from app.errors import AuthenticationError, DatabaseUnavailableError, RateLimitExceededError
+from app.errors import AuthenticationError, DatabaseUnavailableError, PermissionDeniedError, RateLimitExceededError
 from app.services.auth_service import SESSION_COOKIE_NAME
 from app.services.rate_limit import SlidingWindowRateLimiter
-from app.errors import PermissionDeniedError
+
+logger = logging.getLogger(__name__)
 
 
 def get_deps(request: Request) -> AppDependencies:
@@ -60,6 +64,22 @@ async def require_permission(request: Request, permission: str) -> dict:
     user = await require_user(request)
     permissions = set(user.get("permissions") or [])
     if permission not in permissions:
+        deps = get_deps(request)
+        ip_address, user_agent = request_meta(request)
+        try:
+            await run_in_threadpool(
+                deps.collaboration.record_audit_sync,
+                actor=user,
+                action="permission.denied",
+                target_type="permission",
+                target_id=permission,
+                result="denied",
+                detail={"method": request.method, "path": request.url.path},
+                ip_address=ip_address,
+                user_agent=user_agent,
+            )
+        except Exception:  # noqa: BLE001
+            logger.exception("Failed to persist permission denial audit log")
         raise PermissionDeniedError(f"当前账户角色（{user.get('role_label', user.get('role', '用户'))}）没有执行该操作的权限。")
     return user
 

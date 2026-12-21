@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import quote
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.config import Settings
@@ -418,13 +418,21 @@ class SharedLibraryService:
                 raise ResourceNotFoundError("共享申请不存在。")
             if request.owner_user_id != owner_user_id:
                 raise ResourceNotFoundError("共享申请不存在，或无权撤回。")
-            if request.status == "withdrawn":
-                raise ConflictError("该共享申请已经撤回。")
-            if request.status == "approved":
-                raise ConflictError("该申请已通过审核，请使用共享文献撤回接口。")
-            if request.status == "rejected":
-                raise ConflictError("该申请已被驳回，无需再次撤回。")
             now = _utcnow()
+            if request.status == "pending":
+                claim = session.execute(
+                    update(SharingRequest)
+                    .where(SharingRequest.id == request.id, SharingRequest.status == "pending")
+                    .values(status="pending", updated_at=now)
+                )
+                if claim.rowcount != 1:
+                    raise ConflictError("该共享申请已处理，不能重复审核。")
+            elif request.status == "withdrawn":
+                raise ConflictError("该共享申请已经撤回。")
+            elif request.status == "approved":
+                raise ConflictError("该申请已通过审核，请使用共享文献撤回接口。")
+            elif request.status == "rejected":
+                raise ConflictError("该申请已被驳回，无需再次撤回。")
             request.status = "withdrawn"
             request.updated_at = now
             session.add(
@@ -468,6 +476,14 @@ class SharedLibraryService:
                 raise ResourceNotFoundError("共享申请不存在。")
             if request.status != "pending":
                 raise ConflictError(f"该共享申请已处理（当前状态：{request.status}），不能重复审核。")
+            # Atomic status claim guards against concurrent admin approvals on SQLite as well as PostgreSQL.
+            claim = session.execute(
+                update(SharingRequest)
+                .where(SharingRequest.id == request.id, SharingRequest.status == "pending")
+                .values(status="pending", updated_at=now)
+            )
+            if claim.rowcount != 1:
+                raise ConflictError("该共享申请已处理，不能重复审核。")
             # Re-validation prevents approval of unknown-license files even if DB was tampered with.
             validate_sharing_submission(
                 source_info=request.source_info,
@@ -601,6 +617,13 @@ class SharedLibraryService:
                 raise ResourceNotFoundError("共享申请不存在。")
             if request.status != "pending":
                 raise ConflictError(f"该共享申请已处理（当前状态：{request.status}），不能重复审核。")
+            claim = session.execute(
+                update(SharingRequest)
+                .where(SharingRequest.id == request.id, SharingRequest.status == "pending")
+                .values(status="pending", updated_at=now)
+            )
+            if claim.rowcount != 1:
+                raise ConflictError("该共享申请已处理，不能重复审核。")
             request.status = "rejected"
             request.review_note = note
             request.reviewed_by = int(actor["id"])
@@ -1053,6 +1076,13 @@ class SharedLibraryService:
             if report is None:
                 raise ResourceNotFoundError("举报记录不存在。")
             if report.status != "open":
+                raise ConflictError("该举报已经处理。")
+            claim = session.execute(
+                update(UserReport)
+                .where(UserReport.id == report.id, UserReport.status == "open")
+                .values(status="open", updated_at=now)
+            )
+            if claim.rowcount != 1:
                 raise ConflictError("该举报已经处理。")
             report.status = status
             report.handled_by = int(actor["id"])

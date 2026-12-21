@@ -411,23 +411,183 @@
 
   async function renderSharing() {
     clear(main);
-    main.append(panel("共享文献审核", "共享申请、审核、举报和共享文献管理。", el("div", { className: "p6-card" }, "正在加载共享审核数据…")));
-    try {
-      const data = await api("/api/admin/sharing/requests?status=pending");
-      clear(main);
-      const rows = (data.items || []).map((item) => el("tr", {}, [
-        el("td", { text: String(item.id) }), el("td", { text: item.title }), el("td", { text: item.owner_username || item.owner_email || "—" }),
-        el("td", { text: item.license_info }), el("td", { text: fmtDate(item.created_at) }),
-        el("td", {}, el("a", { href: item.preview_path || "#", target: "_blank", rel: "noopener", text: "查看文件" })),
-        el("td", { text: "请在完整流程中使用审核接口" }),
-      ]));
-      main.append(panel("待审核共享申请", "审核前请核对来源和许可信息；来源不明、版权不明或禁止传播的文件不得批准。", rows.length ? el("div", { className: "p6-table-wrap" }, el("table", { className: "p6-table" }, [
-        el("thead", {}, el("tr", {}, ["ID", "标题", "申请人", "许可信息", "申请时间", "文件", "操作"].map((h) => el("th", { text: h })))), el("tbody", {}, rows),
-      ])) : el("div", { className: "p6-empty", text: "暂无待审核共享申请。" })));
-    } catch (error) {
-      clear(main);
-      main.append(panel("共享文献审核", "共享审核页面将在第三/四阶段接入；当前无法加载审核数据。", notice(error.message, false)));
+    const messageBox = el("div");
+    const requestsBox = el("div");
+    const papersBox = el("div");
+    const reportsBox = el("div");
+    const statusVariant = { pending: "warn", approved: "ok", rejected: "bad", withdrawn: "", disabled: "bad", resolved: "ok", dismissed: "" };
+
+    async function reload() {
+      try {
+        const [reqData, paperData, reportData] = await Promise.all([
+          api("/api/admin/sharing/requests"),
+          api("/api/admin/sharing/papers"),
+          api("/api/admin/reports"),
+        ]);
+        renderRequests(reqData.items || []);
+        renderPapers(paperData.items || []);
+        renderReports(reportData.items || []);
+      } catch (error) {
+        messageBox.replaceChildren(notice(error.message || "加载共享审核数据失败", false));
+      }
     }
+
+    function renderRequests(items) {
+      clear(requestsBox);
+      const pending = items.filter((item) => item.status === "pending");
+      const rows = items.map((item) => {
+        const actionCell = el("td");
+        if (item.status === "pending") {
+          const noteInput = el("input", { className: "p6-input", placeholder: "审核备注 / 驳回原因（驳回必填）", maxlength: 500, style: "min-width:180px" });
+          const allowDownload = el("input", { type: "checkbox", checked: true });
+          const approve = el("button", { type: "button", className: "p6-btn p6-btn--sm", text: "通过" });
+          const reject = el("button", { type: "button", className: "p6-btn p6-btn--danger p6-btn--sm", text: "驳回" });
+          approve.addEventListener("click", async () => {
+            clear(messageBox);
+            try {
+              await api(`/api/shared-library/requests/${item.id}/approve`, { method: "POST", body: { download_allowed: allowDownload.checked, review_note: noteInput.value.trim() || null } });
+              messageBox.append(notice(`共享申请 #${item.id} 已通过审核`));
+              await reload();
+            } catch (error) { messageBox.append(notice(error.message, false)); }
+          });
+          reject.addEventListener("click", async () => {
+            clear(messageBox);
+            if (!noteInput.value.trim()) {
+              messageBox.append(notice("驳回申请必须填写原因。", false));
+              return;
+            }
+            try {
+              await api(`/api/shared-library/requests/${item.id}/reject`, { method: "POST", body: { review_note: noteInput.value.trim() } });
+              messageBox.append(notice(`共享申请 #${item.id} 已驳回`));
+              await reload();
+            } catch (error) { messageBox.append(notice(error.message, false)); }
+          });
+          actionCell.append(el("div", { className: "p6-actions", style: "gap:6px;margin-bottom:6px" }, [el("label", { className: "p6-inline" }, [allowDownload, el("span", { text: "允许下载" })]), approve, reject]), noteInput);
+        } else {
+          actionCell.append(el("span", { className: "p6-muted", text: item.review_note || "已处理" }));
+        }
+        const fileLink = item.review_preview_path
+          ? el("a", { href: item.review_preview_path, target: "_blank", rel: "noopener", className: "p6-btn p6-btn--ghost p6-btn--sm", text: "审核预览 PDF" })
+          : el("span", { className: "p6-muted", text: "—" });
+        return el("tr", {}, [
+          el("td", { text: String(item.id) }),
+          el("td", {}, badge(item.status, statusVariant[item.status] || "")),
+          el("td", { text: item.title || "—" }),
+          el("td", { text: item.owner_username || "—" }),
+          el("td", { text: item.source_info || "—" }),
+          el("td", { text: item.license_info || "—" }),
+          el("td", { text: `${item.version_label || item.version_type || "—"} · ${Math.round((item.file_size || 0) / 1024)} KB` }),
+          el("td", {}, fileLink),
+          el("td", { text: fmtDate(item.created_at) }),
+          actionCell,
+        ]);
+      });
+      requestsBox.append(
+        el("div", { className: "p6-muted", style: "margin-bottom:8px", text: `待审核 ${pending.length} 条 / 全部 ${items.length} 条。批准前请通过“审核预览 PDF”核对文件、来源与许可；来源不明、版权不明或禁止传播的文件不得批准。` }),
+        rows.length ? el("div", { className: "p6-table-wrap" }, el("table", { className: "p6-table" }, [
+          el("thead", {}, el("tr", {}, ["ID", "状态", "标题", "申请人", "来源", "许可", "版本/大小", "文件预览", "申请时间", "审核操作"].map((h) => el("th", { text: h }))),
+          el("tbody", {}, rows),
+        ])) : el("div", { className: "p6-empty", text: "暂无共享申请。" }),
+      );
+    }
+
+    function renderPapers(items) {
+      clear(papersBox);
+      const rows = items.map((item) => {
+        const actions = el("div", { className: "p6-actions" });
+        if (item.preview_path) {
+          actions.append(el("a", { href: item.preview_path, target: "_blank", rel: "noopener", className: "p6-btn p6-btn--ghost p6-btn--sm", text: "预览" }));
+        }
+        if (item.status === "approved") {
+          const disable = el("button", { type: "button", className: "p6-btn p6-btn--danger p6-btn--sm", text: "暂停共享" });
+          disable.addEventListener("click", async () => {
+            const note = window.prompt("暂停共享原因（可选）：", "管理员暂停共享");
+            if (note === null) return;
+            clear(messageBox);
+            try {
+              await api(`/api/shared-library/${item.id}/disable`, { method: "POST", body: { note: note || null } });
+              messageBox.append(notice(`共享文献 #${item.id} 已暂停`));
+              await reload();
+            } catch (error) { messageBox.append(notice(error.message, false)); }
+          });
+          actions.append(disable);
+        } else if (item.status === "disabled") {
+          const enable = el("button", { type: "button", className: "p6-btn p6-btn--sm", text: "恢复共享" });
+          enable.addEventListener("click", async () => {
+            clear(messageBox);
+            try {
+              await api(`/api/shared-library/${item.id}/enable`, { method: "POST", body: { note: "管理员恢复共享" } });
+              messageBox.append(notice(`共享文献 #${item.id} 已恢复`));
+              await reload();
+            } catch (error) { messageBox.append(notice(error.message, false)); }
+          });
+          actions.append(enable);
+        }
+        return el("tr", {}, [
+          el("td", { text: String(item.id) }),
+          el("td", {}, badge(item.status, statusVariant[item.status] || "")),
+          el("td", { text: item.title }),
+          el("td", { text: item.owner_username || "—" }),
+          el("td", { text: item.license_info }),
+          el("td", { text: item.version_label || item.version_type }),
+          el("td", { text: item.download_allowed ? "允许下载" : "仅预览" }),
+          el("td", { text: fmtDate(item.shared_at) }),
+          el("td", {}, actions),
+        ]);
+      });
+      papersBox.append(rows.length ? el("div", { className: "p6-table-wrap" }, el("table", { className: "p6-table" }, [
+        el("thead", {}, el("tr", {}, ["ID", "状态", "标题", "上传者", "许可", "版本", "下载权限", "共享时间", "操作"].map((h) => el("th", { text: h }))),
+        el("tbody", {}, rows),
+      ])) : el("div", { className: "p6-empty", text: "暂无共享文献记录。" }));
+    }
+
+    function renderReports(items) {
+      clear(reportsBox);
+      const rows = items.map((item) => {
+        const actionCell = el("td");
+        if (item.status === "open") {
+          const noteInput = el("input", { className: "p6-input", placeholder: "处理说明（可选）", maxlength: 500, style: "min-width:160px" });
+          const disablePaper = el("input", { type: "checkbox" });
+          const resolve = el("button", { type: "button", className: "p6-btn p6-btn--sm", text: "标记已处理" });
+          const dismiss = el("button", { type: "button", className: "p6-btn p6-btn--ghost p6-btn--sm", text: "驳回举报" });
+          const submit = async (status) => {
+            clear(messageBox);
+            try {
+              await api(`/api/admin/reports/${item.id}/resolve`, { method: "POST", body: { status, resolution_note: noteInput.value.trim() || null, disable_paper: disablePaper.checked } });
+              messageBox.append(notice(`举报 #${item.id} 已处理`));
+              await reload();
+            } catch (error) { messageBox.append(notice(error.message, false)); }
+          };
+          resolve.addEventListener("click", () => submit("resolved"));
+          dismiss.addEventListener("click", () => submit("dismissed"));
+          actionCell.append(el("div", { className: "p6-actions", style: "gap:6px;margin-bottom:6px" }, [el("label", { className: "p6-inline" }, [disablePaper, el("span", { text: "同时暂停该文献" })]), resolve, dismiss]), noteInput);
+        } else {
+          actionCell.append(el("span", { className: "p6-muted", text: item.resolution_note || "已处理" }));
+        }
+        return el("tr", {}, [
+          el("td", { text: String(item.id) }),
+          el("td", {}, badge(item.status, statusVariant[item.status] || "")),
+          el("td", { text: item.shared_title || `#${item.shared_paper_id}` }),
+          el("td", { text: item.reporter_username || "—" }),
+          el("td", { text: item.reason }),
+          el("td", { text: item.details || "—" }),
+          el("td", { text: fmtDate(item.created_at) }),
+          actionCell,
+        ]);
+      });
+      reportsBox.append(rows.length ? el("div", { className: "p6-table-wrap" }, el("table", { className: "p6-table" }, [
+        el("thead", {}, el("tr", {}, ["ID", "状态", "共享文献", "举报人", "原因", "说明", "时间", "处理"].map((h) => el("th", { text: h }))),
+        el("tbody", {}, rows),
+      ])) : el("div", { className: "p6-empty", text: "暂无举报记录。" }));
+    }
+
+    main.append(
+      messageBox,
+      panel("共享申请审核", "用户主动提交并经版权/许可靠验的共享申请。审核通过后才进入共享文献库；驳回必须填写原因。", requestsBox),
+      panel("共享文献管理", "管理员可暂停或恢复已通过的共享文献；暂停后普通用户立即失去预览与下载权限，操作写入审计日志。", papersBox),
+      panel("举报处理", "处理用户对共享文献的错误或版权举报；可同时暂停该文献。", reportsBox),
+    );
+    await reload();
   }
 
   (async () => {
