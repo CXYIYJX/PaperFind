@@ -10,9 +10,11 @@ from app.services.ai_service import AIService
 from app.services.arxiv import ArxivService
 from app.services.advanced_search import AdvancedSearchService
 from app.services.auth_service import AuthService
+from app.services.author_profile import AuthorProfileDiscovery
 from app.services.author_service import AuthorService
 from app.services.citation_service import CitationService
 from app.services.collaboration_store import CollaborationStore
+from app.services.discovery_store import DiscoveryStore
 from app.services.crossref import CrossrefService
 from app.services.fulltext.aggregator import FullTextAggregator
 from app.services.fulltext_check import FulltextCheckService
@@ -75,6 +77,9 @@ class AppDependencies:
     file_signer: FileAccessSigner
     private_files: PrivateFileService
     shared_library: SharedLibraryService
+    # Phase 7
+    discovery_store: DiscoveryStore
+    author_profile_discovery: AuthorProfileDiscovery
 
 
 def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: object | None = None) -> AppDependencies:
@@ -104,6 +109,8 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         pdf_service,
         source_cache_ttl_seconds=settings.source_cache_ttl_seconds,
     )
+    discovery_store = DiscoveryStore(database, settings)
+    author_profile_discovery = AuthorProfileDiscovery(http, mailto=settings.contact_email) if settings.author_profile_discovery_enabled else None
     search = SearchService(
         crossref=crossref,
         openalex=openalex,
@@ -118,6 +125,16 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         source_cache_ttl_seconds=settings.source_cache_ttl_seconds,
         cache=cache,
         doi_cache_ttl_seconds=settings.cache_ttl_doi_seconds,
+        semantic_scholar_api_key=settings.semantic_scholar_api_key,
+        source_overrides={
+            "openaire": settings.openaire_enabled,
+            "semantic_scholar": settings.semantic_scholar_enabled,
+            "hal": settings.hal_enabled,
+            "zenodo": settings.zenodo_enabled,
+            "figshare": settings.figshare_enabled,
+        },
+        author_profile_discovery=author_profile_discovery,
+        discovery_store=discovery_store,
     )
     multi_search = MultiSearchService(
         crossref=crossref,
@@ -186,4 +203,6 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         file_signer=file_signer,
         private_files=private_files,
         shared_library=shared_library,
+        discovery_store=discovery_store,
+        author_profile_discovery=author_profile_discovery,
     )

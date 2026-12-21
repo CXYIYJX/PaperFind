@@ -97,6 +97,46 @@ class HttpClient:
 
         raise UpstreamError("无法连接外部文献服务，请稍后重试。") from last_error
 
+    async def post(
+        self,
+        url: str,
+        *,
+        json: Any | None = None,
+        params: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+        retries: int | None = None,
+        follow_redirects: bool | None = None,
+    ) -> httpx.Response:
+        attempts = (self.max_retries if retries is None else max(0, int(retries))) + 1
+        last_error: Exception | None = None
+        for attempt in range(attempts):
+            try:
+                async with self._semaphore:
+                    response = await self._client.post(
+                        url,
+                        json=json,
+                        params=params,
+                        headers=headers,
+                        follow_redirects=follow_redirects,
+                    )
+            except httpx.TimeoutException as exc:
+                last_error = exc
+                if attempt + 1 < attempts:
+                    await self._pause(attempt, None)
+                    continue
+                raise UpstreamTimeoutError("外部文献服务响应超时，请稍后重试。") from exc
+            except httpx.HTTPError as exc:
+                last_error = exc
+                if attempt + 1 < attempts:
+                    await self._pause(attempt, None)
+                    continue
+                raise UpstreamError("无法连接外部文献服务，请稍后重试。") from exc
+            if response.status_code in RETRYABLE_STATUS and attempt + 1 < attempts:
+                await self._pause(attempt, response.headers.get("Retry-After"))
+                continue
+            return response
+        raise UpstreamError("无法连接外部文献服务，请稍后重试。") from last_error
+
     @asynccontextmanager
     async def stream(
         self,

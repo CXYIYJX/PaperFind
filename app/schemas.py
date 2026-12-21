@@ -59,6 +59,25 @@ class PdfSource(BaseModel):
     is_recommended: bool = False
     preview_path: str | None = None
     download_path: str | None = None
+    # Phase 7 unified discovery fields
+    paper_id: str | None = None
+    source_name: str | None = None
+    source_url: str | None = None
+    version_type: str = "unknown"
+    version_type_label: str = "未知版本（Unknown Version）"
+    is_open_access: bool | None = True
+    is_downloadable: bool = False
+    is_verified_pdf: bool = False
+    verification_status: str = "unverified"
+    verification_status_label: str = "尚未完成验证"
+    identity_status: str = "source_unverified"
+    identity_match_basis: str | None = None
+    version_evidence: str | None = None
+    embargo: str | None = None
+    access_restriction: str | None = None
+    file_size: int | None = None
+    repository_name: str | None = None
+    institution_name: str | None = None
 
 
 class SourceStatus(BaseModel):
@@ -78,11 +97,103 @@ class VersionGroup(BaseModel):
     count: int = 0
     verified_count: int = 0
     sources: list[str] = Field(default_factory=list)
+    version_type: str | None = None
+    version_type_label: str | None = None
+    licenses: list[str] = Field(default_factory=list)
+
+
+class FulltextVersionFile(BaseModel):
+    source_name: str
+    provider: str | None = None
+    source_url: str | None = None
+    pdf_url: str | None = None
+    license: str | None = None
+    version: str = "unknown"
+    version_label: str = "其他公开版本"
+    version_type: str = "unknown"
+    version_type_label: str = "未知版本（Unknown Version）"
+    version_evidence: str | None = None
+    verification_status: str = "unverified"
+    verification_status_label: str = "尚未完成验证"
+    check_status: str = "unchecked"
+    check_message: str | None = None
+    is_verified_pdf: bool = False
+    is_downloadable: bool = False
+    direct_access: bool = False
+    identity_status: str = "source_unverified"
+    identity_match_basis: str | None = None
+    published_date: str | None = None
+    embargo: str | None = None
+    license_note: str | None = None
+    access_restriction: str | None = None
+    preview_path: str | None = None
+    download_path: str | None = None
+    last_checked_at: str | None = None
+
+
+class FulltextVersion(BaseModel):
+    version: str
+    version_label: str
+    version_type: str
+    version_type_label: str
+    files: list[FulltextVersionFile] = Field(default_factory=list)
+    verified_pdf_count: int = 0
+    sources: list[str] = Field(default_factory=list)
+
+
+class FulltextDiscoverySummary(BaseModel):
+    paper_id: str | None = None
+    total_versions: int = 0
+    verified_pdf_count: int = 0
+    accessible_source_count: int = 0
+    restricted_source_count: int = 0
+    unverified_count: int = 0
+    failed_count: int = 0
+    candidate_count: int = 0
+    last_updated_at: str
+    match_basis: str | None = None
+    note: str = "候选结果来自当前已启用来源，不代表全球全部学术资源总量。"
+
+
+class RepositoryRecord(BaseModel):
+    repository_name: str
+    institution_name: str | None = None
+    source_url: str | None = None
+    pdf_url: str | None = None
+    version_type: str = "unknown"
+    version_label: str = "未知版本（Unknown Version）"
+    license: str | None = None
+    is_verified_pdf: bool = False
+    verification_status: str = "unverified"
+    verification_status_label: str = "尚未完成验证"
+    source_provider: str | None = None
+    source_name: str | None = None
+
+
+class AuthorPublicProfile(BaseModel):
+    author_name: str
+    openalex_id: str | None = None
+    orcid: str | None = None
+    institution: str | None = None
+    profile_url: str | None = None
+    homepage_url: str | None = None
+    source_name: str
+    verified: bool = False
+    contact_note: str | None = None
+    last_checked_at: str | None = None
 
 
 class AccessField(BaseModel):
     label: str
     value: str
+
+
+class AccessChannel(BaseModel):
+    name: str
+    url: str
+    description: str
+    note: str | None = None
+    official: bool = True
 
 
 class AccessOptions(BaseModel):
@@ -91,6 +202,12 @@ class AccessOptions(BaseModel):
     entry_label: str = "前往科研通发布求助"
     help_text: str
     fields: list[AccessField] = Field(default_factory=list)
+    # Phase 7 acquisition assistant
+    author_email_subject: str | None = None
+    author_email_body: str | None = None
+    library_request_text: str | None = None
+    channels: list[AccessChannel] = Field(default_factory=list)
+    publisher_note: str | None = None
 
 
 class SearchResponse(BaseModel):
@@ -108,6 +225,11 @@ class SearchResponse(BaseModel):
     access_options: AccessOptions | None = None
     result_state: str = "no_free_fulltext"
     result_state_label: str = "C · 有论文信息，暂未找到免费全文"
+    # Phase 7 fulltext discovery (optional for backward compatibility with cached responses)
+    fulltext_discovery: FulltextDiscoverySummary | None = None
+    versions: list[FulltextVersion] = Field(default_factory=list)
+    author_profiles: list[AuthorPublicProfile] = Field(default_factory=list)
+    repository_records: list[RepositoryRecord] = Field(default_factory=list)
 
 
 class PaperSearchItem(BaseModel):
@@ -209,6 +331,16 @@ class SourceDiagnostic(BaseModel):
     skipped_attempts: int | None = None
     average_duration_ms: float | None = None
     skip_reason: str | None = None
+    # Phase 7 diagnostics
+    api_key_configured: bool | None = None
+    candidates: int | None = None
+    matched_papers: int | None = None
+    verified_pdf_count: int | None = None
+    last_success_at: str | None = None
+    last_failure_at: str | None = None
+    status_label: str | None = None
+    manual_only: bool = False
+    failure_reason: str | None = None
 
 
 class CandidateCoverage(BaseModel):

@@ -107,6 +107,15 @@ class Settings:
     bootstrap_super_admin_name: str | None = None
     private_pdf_max_bytes: int = 20 * 1024 * 1024
     private_file_token_ttl_seconds: int = 900
+    # ---- Phase 7: global fulltext discovery ----
+    semantic_scholar_api_key: str | None = None
+    semantic_scholar_enabled: bool = True
+    hal_enabled: bool = True
+    zenodo_enabled: bool = True
+    figshare_enabled: bool = True
+    openaire_enabled: bool = True
+    repository_discovery_enabled: bool = True
+    author_profile_discovery_enabled: bool = True
 
     @property
     def ai_configured(self) -> bool:
@@ -208,4 +217,12 @@ class Settings:
             bootstrap_super_admin_name=_clean(os.getenv("BOOTSTRAP_SUPER_ADMIN_NAME")),
             private_pdf_max_bytes=max(1024 * 1024, _int_env("PRIVATE_PDF_MAX_BYTES", 20 * 1024 * 1024)),
             private_file_token_ttl_seconds=max(60, _int_env("PRIVATE_FILE_TOKEN_TTL_SECONDS", 900)),
+            semantic_scholar_api_key=_clean(os.getenv("SEMANTIC_SCHOLAR_API_KEY")),
+            semantic_scholar_enabled=_bool_env("SEMANTIC_SCHOLAR_ENABLED", True),
+            hal_enabled=_bool_env("HAL_ENABLED", True),
+            zenodo_enabled=_bool_env("ZENODO_ENABLED", True),
+            figshare_enabled=_bool_env("FIGSHARE_ENABLED", True),
+            openaire_enabled=_bool_env("OPENAIRE_ENABLED", True),
+            repository_discovery_enabled=_bool_env("REPOSITORY_DISCOVERY_ENABLED", True),
+            author_profile_discovery_enabled=_bool_env("AUTHOR_PROFILE_DISCOVERY_ENABLED", True),
         )

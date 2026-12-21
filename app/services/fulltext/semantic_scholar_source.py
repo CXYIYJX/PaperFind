@@ -1,0 +1,107 @@
+from __future__ import annotations
+
+import asyncio
+import time
+from typing import Any
+from urllib.parse import quote, urlsplit
+
+from app.errors import UpstreamError
+from app.services.fulltext.base import RawLocation
+from app.services.http_client import HttpClient
+from app.services.urls import clean_http_url
+
+API_BASE = "https://api.semanticscholar.org/graph/v1/paper"
+
+
+class SemanticScholarSource:
+    """Semantic Scholar Academic Graph API (official DOI lookup).
+
+    Works without a key under the shared public rate limit; an optional
+    SEMANTIC_SCHOLAR_API_KEY raises limits. On 429/403 it fails isolated.
+    """
+
+    name = "semantic_scholar"
+    provider_label = "Semantic Scholar"
+    _lock = asyncio.Lock()
+    _last_request_at = 0.0
+
+    def __init__(self, http: HttpClient, *, api_key: str | None = None) -> None:
+        self.http = http
+        self.api_key = (api_key or "").strip() or None
+
+    configured = True
+
+    @property
+    def min_interval_seconds(self) -> float:
+        return 0.25 if self.api_key else 1.1
+
+    async def collect(self, doi: str) -> list[RawLocation]:
+        fields = "title,year,venue,externalIds,isOpenAccess,openAccessPdf,publicationTypes,authors"
+        headers = {"Accept": "application/json"}
+        if self.api_key:
+            headers["x-api-key"] = self.api_key
+        async with SemanticScholarSource._lock:
+            wait = self.min_interval_seconds - (time.monotonic() - SemanticScholarSource._last_request_at)
+            if wait > 0:
+                await asyncio.sleep(wait)
+            try:
+                response = await self.http.get(
+                    f"{API_BASE}/DOI:{quote(doi, safe='/:;()._-')}",
+                    params={"fields": fields},
+                    headers=headers,
+                )
+            finally:
+                SemanticScholarSource._last_request_at = time.monotonic()
+
+        if response.status_code == 404:
+            return []
+        if response.status_code == 429:
+            raise UpstreamError("Semantic Scholar 请求频率受限（HTTP 429），请稍后重试或配置 SEMANTIC_SCHOLAR_API_KEY。", service="semantic_scholar")
+        if response.status_code in (401, 403):
+            raise UpstreamError("Semantic Scholar 拒绝访问（HTTP 401/403）。", service="semantic_scholar")
+        if response.status_code != 200:
+            raise UpstreamError(f"Semantic Scholar 返回异常状态（HTTP {response.status_code}）。", service="semantic_scholar")
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise UpstreamError("Semantic Scholar 返回了无法解析的数据。", service="semantic_scholar") from exc
+        if not isinstance(payload, dict):
+            raise UpstreamError("Semantic Scholar 返回的数据结构不完整。", service="semantic_scholar")
+
+        external_ids = payload.get("externalIds") if isinstance(payload.get("externalIds"), dict) else {}
+        returned_doi = str(external_ids.get("DOI") or "").lower()
+        if returned_doi and returned_doi != doi.lower():
+            return []
+
+        oa_pdf = payload.get("openAccessPdf") if isinstance(payload.get("openAccessPdf"), dict) else {}
+        pdf_url = clean_http_url(oa_pdf.get("url"))
+        paper_id = str(payload.get("paperId") or "").strip()
+        landing = clean_http_url(f"https://www.semanticscholar.org/paper/{paper_id}") if paper_id else None
+        if not pdf_url and not landing:
+            return []
+        path = urlsplit(pdf_url).path.lower() if pdf_url else ""
+        if pdf_url and not path.endswith(".pdf"):
+            # openAccessPdf.url is normally a direct PDF; keep landing separately if not obvious.
+            pass
+        license_value = str(oa_pdf.get("license") or "").strip() or None
+        published_date = str(payload.get("year")) if payload.get("year") else None
+        return [
+            RawLocation(
+                provider=self.name,
+                provider_label=self.provider_label,
+                host_name="Semantic Scholar",
+                host_type="repository",
+                version="unknown",
+                license=license_value,
+                pdf_url=pdf_url,
+                landing_page_url=landing,
+                source_url=landing or pdf_url,
+                is_best=bool(pdf_url),
+                published_date=published_date,
+                is_open_access=payload.get("isOpenAccess") if isinstance(payload.get("isOpenAccess"), bool) else True,
+                version_evidence="Semantic Scholar openAccessPdf（未标注具体版本，保守标记为 Unknown Version）",
+                repository_name="Semantic Scholar",
+                match_basis="semantic_scholar_doi_exact",
+                identity_status="source_match",
+            )
+        ]

@@ -901,3 +901,165 @@ class Database:
     def dispose(self) -> None:
         if self.engine is not None:
             self.engine.dispose()
+# ===== Phase 7: global full-text discovery models =====
+
+
+class PaperFulltextSource(Base):
+    __tablename__ = "paper_fulltext_sources"
+    __table_args__ = (
+        UniqueConstraint("paper_id", "source_provider", "file_key", name="ux_paper_fulltext_sources_file"),
+        Index("ix_paper_fulltext_sources_doi_verified", "doi", "is_verified_pdf"),
+        Index("ix_paper_fulltext_sources_checked", "last_checked_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    paper_id: Mapped[str] = mapped_column(String(300), nullable=False, index=True)
+    doi: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    title: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_provider: Mapped[str] = mapped_column(String(64), nullable=False)
+    source_name: Mapped[str] = mapped_column(String(200), nullable=False, default="")
+    source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    pdf_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    file_key: Mapped[str] = mapped_column(String(64), nullable=False)
+    version_type: Mapped[str] = mapped_column(String(32), nullable=False, default="unknown")
+    version_label: Mapped[str] = mapped_column(String(100), nullable=False, default="")
+    version_evidence: Mapped[str | None] = mapped_column(Text, nullable=True)
+    license: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    embargo: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    is_open_access: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    is_downloadable: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_verified_pdf: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    verification_status: Mapped[str] = mapped_column(String(32), nullable=False, default="unverified")
+    identity_status: Mapped[str] = mapped_column(String(32), nullable=False, default="source_unverified")
+    identity_match_basis: Mapped[str | None] = mapped_column(Text, nullable=True)
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class PaperVersion(Base):
+    __tablename__ = "paper_versions"
+    __table_args__ = (
+        UniqueConstraint("paper_id", "version_type", name="ux_paper_versions_paper_type"),
+        Index("ix_paper_versions_doi", "doi"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    paper_id: Mapped[str] = mapped_column(String(300), nullable=False, index=True)
+    doi: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    version_type: Mapped[str] = mapped_column(String(32), nullable=False, default="unknown")
+    version_label: Mapped[str] = mapped_column(String(100), nullable=False, default="")
+    version_evidence: Mapped[str | None] = mapped_column(Text, nullable=True)
+    license: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class PaperVersionFile(Base):
+    __tablename__ = "paper_version_files"
+    __table_args__ = (
+        UniqueConstraint("version_id", "file_key", name="ux_paper_version_files_version_file"),
+        Index("ix_paper_version_files_verified", "is_verified_pdf"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    version_id: Mapped[int] = mapped_column(ForeignKey("paper_versions.id", ondelete="CASCADE"), nullable=False, index=True)
+    file_key: Mapped[str] = mapped_column(String(64), nullable=False)
+    source_name: Mapped[str] = mapped_column(String(200), nullable=False, default="")
+    source_provider: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    pdf_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    license: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    verification_status: Mapped[str] = mapped_column(String(32), nullable=False, default="unverified")
+    identity_status: Mapped[str] = mapped_column(String(32), nullable=False, default="source_unverified")
+    is_verified_pdf: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_downloadable: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class FulltextVerificationRecord(Base):
+    __tablename__ = "fulltext_verification_records"
+    __table_args__ = (
+        Index("ix_fulltext_verification_url_checked", "url_hash", "checked_at"),
+        Index("ix_fulltext_verification_status_checked", "verification_status", "checked_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    url_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    url: Mapped[str] = mapped_column(Text, nullable=False)
+    check_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    verification_status: Mapped[str] = mapped_column(String(32), nullable=False, default="unverified")
+    http_status: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    content_type: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    file_size: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    identity_status: Mapped[str] = mapped_column(String(32), nullable=False, default="unverified")
+    identity_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class RepositorySource(Base):
+    __tablename__ = "repository_sources"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False, unique=True)
+    source_type: Mapped[str] = mapped_column(String(32), nullable=False, default="api")
+    base_url: Mapped[str] = mapped_column(String(500), nullable=False, default="")
+    official_url: Mapped[str] = mapped_column(String(500), nullable=False, default="")
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    requires_key: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    api_key_configured: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    coverage_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    last_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_failure_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class RepositorySearchLog(Base):
+    __tablename__ = "repository_search_logs"
+    __table_args__ = (
+        Index("ix_repository_search_logs_doi_created", "doi", "created_at"),
+        Index("ix_repository_search_logs_repo_created", "repository_name", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    doi: Mapped[str] = mapped_column(String(255), nullable=False)
+    repository_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    query: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    candidates: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    matched: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    verified: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    duration_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="ok")
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class AuthorPublicProfile(Base):
+    __tablename__ = "author_public_profiles"
+    __table_args__ = (
+        UniqueConstraint("profile_key", name="ux_author_public_profiles_key"),
+        Index("ix_author_public_profiles_doi_orcid", "doi", "orcid"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    profile_key: Mapped[str] = mapped_column(String(64), nullable=False)
+    paper_id: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    doi: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    author_key: Mapped[str] = mapped_column(String(200), nullable=False)
+    author_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    openalex_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    orcid: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    institution: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    profile_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    homepage_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_name: Mapped[str] = mapped_column(String(64), nullable=False, default="OpenAlex")
+    verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    contact_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)

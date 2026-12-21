@@ -7,6 +7,8 @@ from collections.abc import AsyncIterator
 
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from app.dependencies import AppDependencies
 from app.errors import PDFUnavailableError, RateLimitExceededError
@@ -104,12 +106,35 @@ async def search_advanced(
 @router.get("/sources/status")
 async def sources_status(request: Request) -> dict:
     deps = get_deps(request)
-    cache_key = "sources:status:v1"
+    cache_key = "sources:status:v2"
     if deps.cache is not None:
         cached = await deps.cache.get_json(cache_key)
         if isinstance(cached, dict):
             return cached
     data = await deps.advanced_search.source_status()
+    try:
+        from app.services.repository_discovery import build_fulltext_source_diagnostics, build_repository_registry
+
+        registry = build_repository_registry(deps.settings)
+        try:
+            await run_in_threadpool(deps.discovery_store.seed_repository_sources_sync, registry)
+            rows = await run_in_threadpool(deps.discovery_store.list_repository_sources_sync)
+        except Exception:
+            rows = []
+        summary = await deps.stats.summary()
+        data["fulltext_diagnostics"] = build_fulltext_source_diagnostics(
+            deps.settings,
+            summary.get("source_metrics") or {},
+            rows,
+        )
+        data["repository_sources"] = registry
+        try:
+            data["discovery_store"] = await run_in_threadpool(deps.discovery_store.stats_sync)
+        except Exception:
+            data["discovery_store"] = {}
+    except Exception:
+        data.setdefault("fulltext_diagnostics", [])
+        data.setdefault("repository_sources", [])
     if deps.cache is not None:
         await deps.cache.set_json(cache_key, data, deps.settings.cache_ttl_source_status_seconds)
     return data
@@ -299,3 +324,97 @@ async def stats_summary(request: Request) -> dict:
     )
     summary["source_labels"] = {name: provider_label(name) for name in providers}
     return summary
+
+
+# ===== Phase 7: global full-text discovery endpoints =====
+
+
+class PdfVerifyRequest(BaseModel):
+    url: str = Field(max_length=2000)
+    expected_doi: str | None = Field(default=None, max_length=300)
+    expected_title: str | None = Field(default=None, max_length=1000)
+    license_info: str | None = Field(default=None, max_length=500)
+
+
+@router.post("/pdf/verify")
+async def verify_pdf_deep(request: Request, payload: PdfVerifyRequest) -> dict:
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.pdf_limiter, request)
+    result = await deps.pdf.check_pdf(
+        payload.url,
+        expected_doi=payload.expected_doi,
+        expected_title=payload.expected_title,
+        license_info=payload.license_info,
+    )
+    try:
+        await run_in_threadpool(deps.discovery_store.record_verification_sync, url=payload.url, result=result)
+    except Exception:
+        logger.warning("Failed to persist verification record", exc_info=True)
+    return {
+        "url": payload.url,
+        "status": result.status,
+        "verification_status": result.verification_status,
+        "verified": result.verified,
+        "is_pdf": result.is_pdf,
+        "direct_access": result.direct_access,
+        "identity_status": result.identity_status,
+        "identity_reason": result.identity_reason,
+        "http_status": result.http_status,
+        "content_type": result.content_type,
+        "file_size": result.file_size,
+        "structure_checked": result.structure_checked,
+        "has_eof": result.has_eof,
+        "access_restriction": result.access_restriction,
+        "message": result.message,
+        "final_url": result.final_url,
+        "checked_at": result.checked_at,
+        "cached": result.cached,
+    }
+
+
+@router.get("/fulltext/stored/{doi:path}")
+async def stored_fulltext_discovery(request: Request, doi: str) -> dict:
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.search_limiter, request)
+    stored = await run_in_threadpool(deps.discovery_store.get_paper_discovery_sync, doi)
+    return {"doi": doi, "stored": stored}
+
+
+@router.get("/fulltext/discovery/{doi:path}")
+async def fulltext_discovery(request: Request, doi: str) -> dict:
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.search_limiter, request)
+    response = await deps.search.search(doi)
+    try:
+        stored = await run_in_threadpool(deps.discovery_store.get_paper_discovery_sync, doi)
+    except Exception:
+        stored = {}
+    return {
+        "query_doi": response.query_doi,
+        "title": response.metadata.title,
+        "result_state": response.result_state,
+        "result_state_label": response.result_state_label,
+        "fulltext_discovery": response.fulltext_discovery.model_dump() if response.fulltext_discovery else None,
+        "versions": [v.model_dump() for v in response.versions],
+        "author_profiles": [p.model_dump() for p in response.author_profiles],
+        "repository_records": [r.model_dump() for r in response.repository_records],
+        "pdf_sources": [p.model_dump() for p in response.pdf_sources],
+        "source_statuses": [s.model_dump() for s in response.source_statuses],
+        "access_options": response.access_options.model_dump() if response.access_options else None,
+        "stored": stored,
+    }
+
+
+@router.get("/repository/sources")
+async def repository_sources(request: Request) -> dict:
+    deps = get_deps(request)
+    from app.services.repository_discovery import build_repository_registry
+
+    registry = build_repository_registry(deps.settings)
+    rows: list[dict] = []
+    try:
+        await run_in_threadpool(deps.discovery_store.seed_repository_sources_sync, registry)
+        rows = await run_in_threadpool(deps.discovery_store.list_repository_sources_sync)
+    except Exception:
+        logger.warning("Repository registry database access failed", exc_info=True)
+    return {"registry": registry, "database": rows}

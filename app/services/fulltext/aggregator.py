@@ -12,7 +12,17 @@ from app.schemas import PdfSource, SourceStatus
 from app.services.cache import TTLCache
 from app.services.clock import utc_now_iso
 from app.services.fulltext.base import FullTextSource, RawLocation
-from app.services.labels import host_type_label, oa_status_label, version_group_label, version_label
+from app.services.labels import (
+    host_type_label,
+    oa_status_label,
+    verification_status_from_check,
+    verification_status_label,
+    version_group_label,
+    version_label,
+    version_type_key,
+    version_type_label,
+)
+from app.services.fulltext.matching import normalize_doi
 from app.services.pdf_service import PdfCheckResult, PdfService
 from app.services.urls import canonicalize_url
 
@@ -44,43 +54,62 @@ class _CandidateState:
     direct_access: bool = False
     resolved_from_landing: bool = False
     score: int = 0
+    version_type: str = "unknown"
+    version_evidence: str | None = None
+    verification_status: str = "unverified"
+    identity_status: str = "source_unverified"
+    identity_basis: str | None = None
+    file_size: int | None = None
+    access_restriction: str | None = None
 
 
 def _raw_score(raw: RawLocation) -> int:
-    score = 0
-    if raw.is_best:
-        score += 20
-    if raw.provider == "unpaywall":
-        score += 8
-    elif raw.provider == "openalex":
-        score += 6
-    elif raw.provider == "openalex_content":
-        score += 7
-    elif raw.provider == "europepmc":
-        score += 5
-    elif raw.provider == "pmc":
+    """Phase 7 scoring: verification is applied later; here favor better versions/licenses."""
+
+    version_type = version_type_key(raw.version, host_type=raw.host_type, pdf_url=raw.pdf_url)
+    version_score = {
+        "published_pdf": 30,
+        "version_of_record": 26,
+        "accepted_manuscript": 18,
+        "preprint": 12,
+        "unknown": 5,
+    }.get(version_type, 5)
+    score = version_score
+    if raw.license:
         score += 4
-    elif raw.provider in {"arxiv", "biorxiv", "medrxiv"}:
-        score += 4
-    elif raw.provider == "doaj":
-        score += 3
-    elif raw.provider == "core":
-        score += 2
-    if raw.host_type == "publisher":
-        score += 6
-    if raw.version == "publishedVersion":
-        score += 6
-    elif raw.version == "acceptedVersion":
-        score += 3
-    elif raw.version == "submittedVersion":
-        score += 2
     if raw.pdf_url:
-        score += 5
+        score += 4
+    if raw.is_best:
+        score += 3
+    if raw.host_type == "publisher":
+        score += 2
+    if raw.host_type == "repository":
+        score += 2
     if raw.host_name:
         score += 1
     if raw.published_date:
         score += 1
-    return score
+    if raw.source_url or raw.landing_page_url:
+        score += 1
+    # Provider name is only a tiny tie-breaker; never let it outweigh verification/version.
+    provider_tie = {
+        "unpaywall": 2,
+        "openalex": 2,
+        "openaire": 2,
+        "semantic_scholar": 2,
+        "openalex_content": 1,
+        "europepmc": 1,
+        "pmc": 1,
+        "arxiv": 1,
+        "biorxiv": 1,
+        "medrxiv": 1,
+        "doaj": 1,
+        "hal": 1,
+        "zenodo": 1,
+        "figshare": 1,
+        "core": 1,
+    }.get(raw.provider, 0)
+    return score + provider_tie
 
 
 def _location_keys(raw: RawLocation) -> set[str]:
@@ -113,6 +142,107 @@ def _merge_raw(target: RawLocation, incoming: RawLocation) -> None:
         target.has_tei = True
     if incoming.is_best:
         target.is_best = True
+    if not target.source_url and incoming.source_url:
+        target.source_url = incoming.source_url
+    if not target.version_evidence and incoming.version_evidence:
+        target.version_evidence = incoming.version_evidence
+    if not target.embargo and incoming.embargo:
+        target.embargo = incoming.embargo
+    if not target.repository_name and incoming.repository_name:
+        target.repository_name = incoming.repository_name
+    if not target.institution_name and incoming.institution_name:
+        target.institution_name = incoming.institution_name
+    if not target.match_basis and incoming.match_basis:
+        target.match_basis = incoming.match_basis
+
+
+def build_versions(candidates: list[PdfSource]) -> list[dict[str, Any]]:
+    """Group all version files for one paper; never drops distinct versions."""
+
+    grouped: dict[str, dict[str, Any]] = {}
+    ordered_types = ("published_pdf", "version_of_record", "accepted_manuscript", "preprint", "unknown")
+    for candidate in candidates:
+        vtype = candidate.version_type or "unknown"
+        bucket = grouped.get(vtype)
+        if bucket is None:
+            bucket = {
+                "version": candidate.version or "unknown",
+                "version_label": candidate.version_label,
+                "version_type": vtype,
+                "version_type_label": candidate.version_type_label,
+                "files": [],
+                "verified_pdf_count": 0,
+                "sources": [],
+            }
+            grouped[vtype] = bucket
+        bucket["files"].append(
+            {
+                "source_name": candidate.source_name or candidate.provider_label,
+                "provider": candidate.provider,
+                "source_url": candidate.source_url or candidate.landing_page_url,
+                "pdf_url": candidate.pdf_url,
+                "license": candidate.license,
+                "version": candidate.version or "unknown",
+                "version_label": candidate.version_label,
+                "version_type": vtype,
+                "version_type_label": candidate.version_type_label,
+                "version_evidence": candidate.version_evidence,
+                "verification_status": candidate.verification_status,
+                "verification_status_label": candidate.verification_status_label,
+                "check_status": candidate.check_status,
+                "check_message": candidate.check_message,
+                "is_verified_pdf": candidate.is_verified_pdf,
+                "is_downloadable": candidate.is_downloadable,
+                "direct_access": candidate.direct_access,
+                "identity_status": candidate.identity_status,
+                "identity_match_basis": candidate.identity_match_basis,
+                "published_date": candidate.published_date,
+                "embargo": candidate.embargo,
+                "license_note": candidate.access_restriction,
+                "access_restriction": candidate.access_restriction,
+                "preview_path": candidate.preview_path,
+                "download_path": candidate.download_path,
+                "last_checked_at": candidate.last_checked_at,
+            }
+        )
+        if candidate.is_verified_pdf:
+            bucket["verified_pdf_count"] += 1
+        source_name = candidate.source_name or candidate.provider_label
+        if source_name not in bucket["sources"]:
+            bucket["sources"].append(source_name)
+    ordered = [grouped[key] for key in ordered_types if key in grouped]
+    extra = [grouped[key] for key in grouped if key not in ordered_types]
+    return ordered + extra
+
+
+def build_discovery_summary(
+    *,
+    paper_id: str | None,
+    candidates: list[PdfSource],
+    last_updated_at: str,
+    match_basis: str | None = None,
+) -> dict[str, Any]:
+    version_keys = {candidate.version_type or "unknown" for candidate in candidates}
+    verified = [c for c in candidates if c.is_verified_pdf]
+    accessible_sources = {
+        (c.source_name or c.provider_label) for c in candidates if c.verification_status == "verified"
+    }
+    restricted = [c for c in candidates if c.verification_status in {"restricted", "blocked"}]
+    unverified = [c for c in candidates if c.verification_status == "unverified"]
+    failed = [c for c in candidates if c.verification_status in {"invalid", "unavailable", "mismatch"}]
+    return {
+        "paper_id": paper_id,
+        "total_versions": len(version_keys),
+        "verified_pdf_count": len(verified),
+        "accessible_source_count": len(accessible_sources),
+        "restricted_source_count": len(restricted),
+        "unverified_count": len(unverified),
+        "failed_count": len(failed),
+        "candidate_count": len(candidates),
+        "last_updated_at": last_updated_at,
+        "match_basis": match_basis or "doi_query",
+        "note": "候选结果来自当前已启用来源，不代表全球全部学术资源总量。",
+    }
 
 
 class FullTextAggregator:
@@ -122,7 +252,7 @@ class FullTextAggregator:
         self,
         pdf_service: PdfService,
         *,
-        max_candidates: int = 10,
+        max_candidates: int = 14,
         check_concurrency: int = 6,
         source_cache_ttl_seconds: int = 300,
         candidate_timeout_seconds: float = 6.0,
@@ -218,6 +348,13 @@ class FullTextAggregator:
         state.http_status = result.http_status
         state.content_type = result.content_type
         state.direct_access = result.verified
+        state.verification_status = getattr(result, "verification_status", "") or verification_status_from_check(
+            result.status, verified=result.verified
+        )
+        state.identity_status = getattr(result, "identity_status", None) or "unverified"
+        state.identity_basis = getattr(result, "identity_reason", None)
+        state.file_size = getattr(result, "file_size", None)
+        state.access_restriction = getattr(result, "access_restriction", None)
 
     async def _safe_resolve_candidates(self, landing_url: str | None) -> list[str]:
         if not landing_url:
@@ -228,11 +365,11 @@ class FullTextAggregator:
             logger.exception("Landing-page PDF discovery failed for %s", landing_url)
             return []
 
-    async def _prepare(self, state: _CandidateState) -> None:
+    async def _prepare(self, state: _CandidateState, *, expected_doi: str | None = None, expected_title: str | None = None) -> None:
         async with self._check_semaphore:
             try:
                 await asyncio.wait_for(
-                    self._prepare_impl(state),
+                    self._prepare_impl(state, expected_doi=expected_doi, expected_title=expected_title),
                     timeout=self.candidate_timeout_seconds,
                 )
             except asyncio.TimeoutError:
@@ -240,17 +377,20 @@ class FullTextAggregator:
                 state.check_message = "检查该来源超时，已跳过此候选，未计入可用全文。"
                 state.last_checked_at = utc_now_iso()
                 state.direct_access = False
+                state.verification_status = "unavailable"
             except Exception as exc:
                 logger.exception("Unexpected PDF check failure")
                 state.check_status = "unreachable"
                 state.check_message = "检查该来源时出现异常，暂时无法确认是否可直接访问。"
                 state.last_checked_at = utc_now_iso()
                 state.direct_access = False
+                state.verification_status = "unavailable"
                 _ = exc
 
-    async def _prepare_impl(self, state: _CandidateState) -> None:
+    async def _prepare_impl(self, state: _CandidateState, *, expected_doi: str | None = None, expected_title: str | None = None) -> None:
+        check_kwargs = {"expected_doi": expected_doi, "expected_title": expected_title, "license_info": state.raw.license}
         if state.pdf_url:
-            result = await self.pdf_service.check_pdf(state.pdf_url)
+            result = await self.pdf_service.check_pdf(state.pdf_url, **check_kwargs)
             if (
                 not result.verified
                 and state.landing_page_url
@@ -260,7 +400,7 @@ class FullTextAggregator:
                 for candidate_url in resolved:
                     if canonicalize_url(candidate_url) == canonicalize_url(state.pdf_url):
                         continue
-                    alternative = await self.pdf_service.check_pdf(candidate_url)
+                    alternative = await self.pdf_service.check_pdf(candidate_url, **check_kwargs)
                     if alternative.verified:
                         state.pdf_url = candidate_url
                         state.resolved_from_landing = True
@@ -276,7 +416,7 @@ class FullTextAggregator:
             resolved = await self._safe_resolve_candidates(state.landing_page_url)
             last_result: PdfCheckResult | None = None
             for candidate_url in resolved:
-                result = await self.pdf_service.check_pdf(candidate_url)
+                result = await self.pdf_service.check_pdf(candidate_url, **check_kwargs)
                 if result.verified:
                     state.pdf_url = candidate_url
                     state.resolved_from_landing = True
@@ -293,11 +433,13 @@ class FullTextAggregator:
                 state.check_status = "landing_page_only"
                 state.check_message = "该记录只提供来源页面，未自动发现可直接访问的 PDF 直链。"
                 state.last_checked_at = utc_now_iso()
+                state.verification_status = "unverified"
             return
 
         state.check_status = "unchecked"
         state.check_message = "缺少可检查的 PDF 地址或来源页面。"
         state.last_checked_at = utc_now_iso()
+        state.verification_status = "unverified"
 
     async def search(
         self,
@@ -305,6 +447,9 @@ class FullTextAggregator:
         sources: list[FullTextSource],
         *,
         oa_status: str | None,
+        title: str | None = None,
+        authors: list[str] | None = None,
+        year: int | None = None,
     ) -> AggregationResult:
         collected = await asyncio.gather(*(self._collect_one(source, doi) for source in sources))
         raw_locations: list[RawLocation] = []
@@ -317,26 +462,52 @@ class FullTextAggregator:
                 errors.append(error)
 
         deduplicated = self._deduplicate(raw_locations)[: self.max_candidates]
-        states = [
-            _CandidateState(
-                raw=raw,
-                pdf_url=raw.pdf_url,
-                landing_page_url=raw.landing_page_url,
-                score=_raw_score(raw),
+        states: list[_CandidateState] = []
+        for raw in deduplicated:
+            if not raw.source_url:
+                raw.source_url = raw.landing_page_url
+            if not raw.paper_id:
+                raw.paper_id = f"doi:{normalize_doi(doi) or doi}"
+            version_type = version_type_key(raw.version, host_type=raw.host_type, pdf_url=raw.pdf_url)
+            version_evidence = raw.version_evidence or (
+                f"{raw.provider_label} 返回 version={raw.version}" if raw.version else "来源未提供版本信息"
             )
-            for raw in deduplicated
-        ]
+            source_match_basis = raw.match_basis or "doi_query"
+            source_identity = "source_match" if raw.identity_status == "source_match" or raw.match_basis else "source_unverified"
+            states.append(
+                _CandidateState(
+                    raw=raw,
+                    pdf_url=raw.pdf_url,
+                    landing_page_url=raw.landing_page_url,
+                    score=_raw_score(raw),
+                    version_type=version_type,
+                    version_evidence=version_evidence,
+                    verification_status="unverified",
+                    identity_status=source_identity,
+                    identity_basis=source_match_basis,
+                )
+            )
 
-        await asyncio.gather(*(self._prepare(state) for state in states))
+        await asyncio.gather(*(self._prepare(state, expected_doi=doi, expected_title=title) for state in states))
 
-        def sort_key(state: _CandidateState) -> tuple[int, int, str]:
+        def sort_key(state: _CandidateState) -> tuple[int, int, int, int, int, str]:
             if state.check_status == "verified_pdf" and state.direct_access:
                 group = 0
             elif state.check_status in {"landing_page_only", "unchecked"}:
                 group = 1
             else:
                 group = 2
-            return (group, -state.score, (state.pdf_url or state.landing_page_url or "").lower())
+            # Prefer verified PDF > Version of Record/Published PDF > accepted > preprint > unknown.
+            verification_rank = 0 if state.verification_status == "verified" else 1
+            version_rank = {
+                "published_pdf": 0,
+                "version_of_record": 1,
+                "accepted_manuscript": 2,
+                "preprint": 3,
+                "unknown": 4,
+            }.get(state.version_type, 4)
+            license_rank = 0 if state.raw.license else 1
+            return (group, verification_rank, version_rank, license_rank, -state.score, (state.pdf_url or state.landing_page_url or "").lower())
 
         states.sort(key=sort_key)
 
@@ -359,11 +530,18 @@ class FullTextAggregator:
             if is_recommended:
                 recommended_assigned = True
 
+            verification_status = state.verification_status or verification_status_from_check(
+                state.check_status, verified=verified
+            )
+            identity_status = state.identity_status
+            if verification_status == "mismatch":
+                verified = False
+            downloadable = bool(verified and verification_status == "verified" and identity_status != "mismatch")
             candidates.append(
                 PdfSource(
                     provider=raw.provider,
                     provider_label=raw.provider_label,
-                    host_name=raw.host_name,
+                    host_name=raw.host_name or raw.repository_name,
                     host_type=raw.host_type,
                     host_type_label=host_type_label(raw.host_type),
                     version=raw.version or "unknown",
@@ -384,6 +562,24 @@ class FullTextAggregator:
                     http_status=state.http_status,
                     content_type=state.content_type,
                     is_recommended=is_recommended,
+                    paper_id=raw.paper_id,
+                    source_name=raw.provider_label,
+                    source_url=raw.source_url or raw.landing_page_url,
+                    version_type=state.version_type,
+                    version_type_label=version_type_label(state.version_type),
+                    is_open_access=raw.is_open_access,
+                    is_downloadable=downloadable,
+                    is_verified_pdf=verified,
+                    verification_status=verification_status,
+                    verification_status_label=verification_status_label(verification_status),
+                    identity_status=identity_status,
+                    identity_match_basis=state.identity_basis,
+                    version_evidence=state.version_evidence,
+                    embargo=raw.embargo,
+                    access_restriction=state.access_restriction,
+                    file_size=state.file_size,
+                    repository_name=raw.repository_name or raw.host_name,
+                    institution_name=raw.institution_name,
                 )
             )
 

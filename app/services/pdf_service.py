@@ -16,7 +16,9 @@ import httpx
 from app.errors import PDFUnavailableError
 from app.services.cache import TTLCache
 from app.services.clock import utc_now_iso
+from app.services.fulltext.matching import extract_dois, normalize_doi, normalize_title
 from app.services.http_client import HttpClient
+from app.services.labels import verification_status_from_check
 from app.services.urls import canonicalize_url, clean_http_url, host_of
 
 logger = logging.getLogger(__name__)
@@ -24,6 +26,25 @@ logger = logging.getLogger(__name__)
 REDIRECT_STATUSES = {301, 302, 303, 307, 308}
 HTML_CONTENT_TYPES = {"text/html", "application/xhtml+xml"}
 PDF_MAGIC = b"%PDF-"
+CAPTCHA_HINTS = (
+    "captcha",
+    "verify you are human",
+    "are you a robot",
+    "cloudflare",
+    "checking your browser",
+    "robot check",
+    "人机验证",
+    "验证码",
+)
+RESTRICTED_LICENSE_HINTS = (
+    "all rights reserved",
+    "保留所有权利",
+    "禁止传播",
+    "未经授权不得传播",
+    "no reuse",
+    "not for redistribution",
+)
+DANGEROUS_PDF_MARKERS = (b"/javascript", b"/js", b"/launch", b"/embeddedfile", b"/openaction")
 PAYWALL_HINTS = (
     "sign in",
     "log in",
@@ -60,10 +81,24 @@ class PdfCheckResult:
     content_type: str | None = None
     checked_at: str = field(default_factory=utc_now_iso)
     cached: bool = False
+    # Phase 7 deep verification fields
+    verification_status: str = ""
+    identity_status: str = "unverified"
+    identity_reason: str | None = None
+    file_size: int | None = None
+    structure_checked: bool = False
+    has_eof: bool = False
+    access_restriction: str | None = None
 
     @property
     def verified(self) -> bool:
-        return self.status == "verified_pdf" and self.is_pdf and self.direct_access
+        return (
+            self.status == "verified_pdf"
+            and self.is_pdf
+            and self.direct_access
+            and self.identity_status != "mismatch"
+            and self.verification_status not in {"mismatch", "restricted"}
+        )
 
     def to_cache_dict(self) -> dict[str, Any]:
         return {
@@ -75,6 +110,13 @@ class PdfCheckResult:
             "http_status": self.http_status,
             "content_type": self.content_type,
             "checked_at": self.checked_at,
+            "verification_status": self.verification_status,
+            "identity_status": self.identity_status,
+            "identity_reason": self.identity_reason,
+            "file_size": self.file_size,
+            "structure_checked": self.structure_checked,
+            "has_eof": self.has_eof,
+            "access_restriction": self.access_restriction,
         }
 
 
@@ -263,9 +305,10 @@ class PdfService:
         self.redis_invalid_cache_ttl_seconds = max(30, int(redis_invalid_cache_ttl_seconds))
 
     @staticmethod
-    def _cache_key(url: str) -> str:
-        digest = hashlib.sha256(canonicalize_url(url).encode("utf-8")).hexdigest()
-        return f"pdf:check:v2:{digest}"
+    def _cache_key(url: str, expected_doi: str | None = None, expected_title: str | None = None) -> str:
+        scope = f"|{normalize_doi(expected_doi) or ''}|{normalize_title(expected_title)[:120]}" if (expected_doi or expected_title) else ""
+        digest = hashlib.sha256((canonicalize_url(url) + scope).encode("utf-8")).hexdigest()
+        return f"pdf:check:v3:{digest}"
 
     def _auth_url(self, url: str) -> str:
         """Attach provider credentials server-side; never expose them in tokens."""
@@ -325,6 +368,13 @@ class PdfService:
         http_status: int | None = None,
         content_type: str | None = None,
         verified: bool = False,
+        verification_status: str | None = None,
+        identity_status: str = "unverified",
+        identity_reason: str | None = None,
+        file_size: int | None = None,
+        structure_checked: bool = False,
+        has_eof: bool = False,
+        access_restriction: str | None = None,
     ) -> PdfCheckResult:
         return PdfCheckResult(
             status=status,
@@ -334,7 +384,44 @@ class PdfService:
             final_url=final_url,
             http_status=http_status,
             content_type=content_type,
+            verification_status=verification_status
+            or verification_status_from_check(status, verified=verified, identity_status=identity_status),
+            identity_status=identity_status,
+            identity_reason=identity_reason,
+            file_size=file_size,
+            structure_checked=structure_checked,
+            has_eof=has_eof,
+            access_restriction=access_restriction,
         )
+
+    @staticmethod
+    def _detect_identity(
+        head: bytes,
+        expected_doi: str | None,
+        expected_title: str | None,
+    ) -> tuple[str, str | None]:
+        """Conservatively check DOI/title evidence visible in the PDF header bytes.
+
+        Never declares a mismatch without positive conflicting evidence.
+        """
+
+        target_doi = normalize_doi(expected_doi)
+        if not target_doi and not expected_title:
+            return "not_applicable", None
+        text = head[:4096].decode("latin-1", errors="ignore")
+        found_dois = extract_dois(text)
+        if target_doi and found_dois:
+            if target_doi in found_dois:
+                return "match", f"PDF 文件头出现目标 DOI（{target_doi}）"
+            return "mismatch", f"PDF 文件头出现不同 DOI：{found_dois[0]}"
+        target_norm = normalize_title(expected_title)
+        tokens = [token for token in target_norm.split() if len(token) >= 4]
+        if tokens:
+            lowered = text.lower()
+            hits = sum(1 for token in tokens[:12] if token in lowered)
+            if hits >= max(2, int(len(tokens[:12]) * 0.6)):
+                return "match", "PDF 文件头文本与目标论文标题高度一致"
+        return "unverified", "PDF 文件头未出现可用于身份核验的 DOI/标题证据（不代表不匹配）"
 
     def _classify_non_pdf(
         self,
@@ -351,6 +438,15 @@ class PdfService:
             or "<!doctype html" in lowered
         )
         if is_html:
+            if any(hint in lowered for hint in CAPTCHA_HINTS):
+                return self._result(
+                    "blocked",
+                    "来源返回了人机验证/反爬页面，不是可直接访问的 PDF。",
+                    final_url=final_url,
+                    http_status=http_status,
+                    content_type=content_type,
+                    verification_status="blocked",
+                )
             if any(hint in lowered for hint in PAYWALL_HINTS):
                 return self._result(
                     "blocked",
@@ -358,6 +454,7 @@ class PdfService:
                     final_url=final_url,
                     http_status=http_status,
                     content_type=content_type,
+                    verification_status="blocked",
                 )
             return self._result(
                 "not_pdf",
@@ -365,6 +462,7 @@ class PdfService:
                 final_url=final_url,
                 http_status=http_status,
                 content_type=content_type,
+                verification_status="invalid",
             )
         if content_type and "json" in content_type:
             return self._result(
@@ -391,16 +489,24 @@ class PdfService:
             content_type=content_type,
         )
 
-    async def check_pdf(self, url: str) -> PdfCheckResult:
+    async def check_pdf(
+        self,
+        url: str,
+        *,
+        expected_doi: str | None = None,
+        expected_title: str | None = None,
+        license_info: str | None = None,
+    ) -> PdfCheckResult:
         cleaned = clean_http_url(url)
         if not cleaned:
-            return self._result("unreachable", "PDF 链接格式无效。")
+            return self._result("unreachable", "PDF 链接格式无效。", verification_status="unavailable")
 
-        cached = self._check_cache.get(cleaned)
+        mem_key = cleaned + f"|{normalize_doi(expected_doi) or ''}|{normalize_title(expected_title)[:120]}|{(license_info or '')[:80]}"
+        cached = self._check_cache.get(mem_key)
         if isinstance(cached, PdfCheckResult):
             return replace(cached, cached=True)
 
-        cache_key = self._cache_key(cleaned)
+        cache_key = self._cache_key(cleaned, expected_doi, expected_title)
         if self.cache is not None:
             cached_data = await self.cache.get_json(cache_key)
             if isinstance(cached_data, dict) and cached_data.get("status"):
@@ -415,15 +521,30 @@ class PdfService:
                         content_type=cached_data.get("content_type"),
                         checked_at=str(cached_data.get("checked_at") or utc_now_iso()),
                         cached=True,
+                        verification_status=str(
+                            cached_data.get("verification_status")
+                            or verification_status_from_check(str(cached_data.get("status") or ""), verified=bool(cached_data.get("is_pdf")))
+                        ),
+                        identity_status=str(cached_data.get("identity_status") or "unverified"),
+                        identity_reason=cached_data.get("identity_reason"),
+                        file_size=cached_data.get("file_size"),
+                        structure_checked=bool(cached_data.get("structure_checked")),
+                        has_eof=bool(cached_data.get("has_eof")),
+                        access_restriction=cached_data.get("access_restriction"),
                     )
-                    self._check_cache.set(cleaned, restored)
+                    self._check_cache.set(mem_key, restored)
                     return restored
                 except Exception:
                     pass
 
-        result = await self._check_pdf_uncached(cleaned)
+        result = await self._check_pdf_uncached(
+            cleaned,
+            expected_doi=expected_doi,
+            expected_title=expected_title,
+            license_info=license_info,
+        )
         if result.status not in {"timeout"}:
-            self._check_cache.set(cleaned, result)
+            self._check_cache.set(mem_key, result)
             if self.cache is not None:
                 ttl = (
                     self.redis_cache_ttl_seconds
@@ -433,7 +554,40 @@ class PdfService:
                 await self.cache.set_json(cache_key, result.to_cache_dict(), ttl)
         return result
 
-    async def _check_pdf_uncached(self, cleaned: str) -> PdfCheckResult:
+    async def _fetch_tail_has_eof(self, url: str, final_url: str | None, total_size: int) -> tuple[bool, bool]:
+        """Fetch the last bytes of a remote PDF to check %%EOF. Returns (checked, has_eof)."""
+
+        target = final_url or url
+        start = max(0, total_size - 2048)
+        headers = {"Range": f"bytes={start}-{max(start, total_size - 1)}", "Accept": "application/pdf,*/*;q=0.8"}
+        try:
+            async with self.http.stream(
+                "GET",
+                self._auth_url(target),
+                headers=headers,
+                follow_redirects=True,
+                timeout=min(4.0, max(2.0, self.check_timeout / 2)),
+            ) as response:
+                if response.status_code not in (200, 206):
+                    return False, False
+                tail = bytearray()
+                async for part in response.aiter_bytes():
+                    tail.extend(part)
+                    if len(tail) > 8192:
+                        break
+                data = bytes(tail)
+                return True, b"%%EOF" in data[-2048:]
+        except Exception:  # noqa: BLE001 - tail check is best-effort, never crash verification
+            return False, False
+
+    async def _check_pdf_uncached(
+        self,
+        cleaned: str,
+        *,
+        expected_doi: str | None = None,
+        expected_title: str | None = None,
+        license_info: str | None = None,
+    ) -> PdfCheckResult:
         headers = {
             "Range": "bytes=0-2047",
             "Accept": "application/pdf,*/*;q=0.8",
@@ -444,6 +598,15 @@ class PdfService:
                 final_url = str(response.url)
                 raw_content_type = response.headers.get("content-type") or ""
                 content_type = raw_content_type.split(";", 1)[0].strip().lower() or None
+                content_range = response.headers.get("content-range") or ""
+                content_length = response.headers.get("content-length") or ""
+                total_size: int | None = None
+                if "/" in content_range:
+                    tail = content_range.rsplit("/", 1)[-1].strip()
+                    if tail.isdigit():
+                        total_size = int(tail)
+                elif content_length.isdigit():
+                    total_size = int(content_length)
 
                 if http_status in (401, 403):
                     return self._result(
@@ -452,6 +615,8 @@ class PdfService:
                         final_url=final_url,
                         http_status=http_status,
                         content_type=content_type,
+                        verification_status="blocked",
+                        file_size=total_size,
                     )
                 if http_status in (404, 410):
                     return self._result(
@@ -460,6 +625,7 @@ class PdfService:
                         final_url=final_url,
                         http_status=http_status,
                         content_type=content_type,
+                        verification_status="unavailable",
                     )
                 if http_status == 429:
                     return self._result(
@@ -468,6 +634,7 @@ class PdfService:
                         final_url=final_url,
                         http_status=http_status,
                         content_type=content_type,
+                        verification_status="blocked",
                     )
                 if http_status not in (200, 206):
                     return self._result(
@@ -476,6 +643,7 @@ class PdfService:
                         final_url=final_url,
                         http_status=http_status,
                         content_type=content_type,
+                        verification_status="unavailable",
                     )
 
                 chunk = bytearray()
@@ -491,6 +659,7 @@ class PdfService:
                         final_url=final_url,
                         http_status=http_status,
                         content_type=content_type,
+                        verification_status="unavailable",
                     )
                 except httpx.HTTPError:
                     return self._result(
@@ -499,36 +668,114 @@ class PdfService:
                         final_url=final_url,
                         http_status=http_status,
                         content_type=content_type,
+                        verification_status="unavailable",
                     )
 
                 head = bytes(chunk[:2048])
-                if PDF_MAGIC in head[:1024]:
+                if len(head) == 0:
                     return self._result(
-                        "verified_pdf",
-                        "已通过 PDF 可靠性检查。",
+                        "unreachable",
+                        "来源返回了空内容。",
                         final_url=final_url,
                         http_status=http_status,
                         content_type=content_type,
-                        verified=True,
+                        verification_status="invalid",
+                        file_size=total_size or 0,
                     )
-                return self._classify_non_pdf(
-                    head,
-                    content_type=content_type,
+                if PDF_MAGIC not in head[:1024]:
+                    return self._classify_non_pdf(
+                        head,
+                        content_type=content_type,
+                        final_url=final_url,
+                        http_status=http_status,
+                    )
+                lowered_head = head.lower()
+                if any(marker in lowered_head for marker in DANGEROUS_PDF_MARKERS):
+                    return self._result(
+                        "invalid_pdf",
+                        "PDF 包含 /JavaScript、/Launch、/EmbeddedFile 或 /OpenAction 等潜在危险标记，已拒绝。",
+                        final_url=final_url,
+                        http_status=http_status,
+                        content_type=content_type,
+                        verification_status="invalid",
+                        file_size=total_size,
+                    )
+                has_eof = b"%%EOF" in head
+                if total_size is None and http_status == 200:
+                    total_size = len(head)
+                if not has_eof and total_size and total_size > len(head):
+                    checked, tail_eof = await self._fetch_tail_has_eof(cleaned, final_url, total_size)
+                    if checked:
+                        has_eof = tail_eof
+                structural_markers = (b" obj", b"endobj", b"xref", b"/type", b"/catalog", b"trailer")
+                structured = has_eof or any(marker in lowered_head for marker in structural_markers)
+                if not structured:
+                    return self._result(
+                        "invalid_pdf",
+                        "PDF 文件头存在，但缺少有效对象结构或 %%EOF 结束标记，可能已损坏。",
+                        final_url=final_url,
+                        http_status=http_status,
+                        content_type=content_type,
+                        verification_status="invalid",
+                        file_size=total_size,
+                    )
+                identity_status, identity_reason = self._detect_identity(head, expected_doi, expected_title)
+                if identity_status == "mismatch":
+                    return self._result(
+                        "mismatch",
+                        f"PDF 与目标论文身份不匹配：{identity_reason or '文件内容出现冲突 DOI'}。",
+                        final_url=final_url,
+                        http_status=http_status,
+                        content_type=content_type,
+                        verification_status="mismatch",
+                        identity_status="mismatch",
+                        identity_reason=identity_reason,
+                        file_size=total_size,
+                        structure_checked=True,
+                        has_eof=has_eof,
+                    )
+                license_text = (license_info or "").strip()
+                if license_text and any(hint in license_text.lower() for hint in RESTRICTED_LICENSE_HINTS):
+                    return self._result(
+                        "restricted",
+                        "PDF 结构有效，但来源许可明确限制访问或再分发，仅提供原始来源链接。",
+                        final_url=final_url,
+                        http_status=http_status,
+                        content_type=content_type,
+                        verification_status="restricted",
+                        identity_status=identity_status,
+                        identity_reason=identity_reason,
+                        file_size=total_size,
+                        structure_checked=True,
+                        has_eof=has_eof,
+                        access_restriction=license_text[:300],
+                    )
+                return self._result(
+                    "verified_pdf",
+                    "已通过 PDF 可靠性检查。",
                     final_url=final_url,
                     http_status=http_status,
+                    content_type=content_type,
+                    verified=True,
+                    verification_status="verified",
+                    identity_status=identity_status,
+                    identity_reason=identity_reason,
+                    file_size=total_size,
+                    structure_checked=True,
+                    has_eof=has_eof,
                 )
         except UnsafeURLError as exc:
-            return self._result("blocked", f"出于安全考虑，已拒绝访问该地址：{exc}。")
+            return self._result("blocked", f"出于安全考虑，已拒绝访问该地址：{exc}。", verification_status="blocked")
         except URLResolutionError as exc:
-            return self._result("unreachable", f"无法访问来源站点：{exc}。")
+            return self._result("unreachable", f"无法访问来源站点：{exc}。", verification_status="unavailable")
         except RedirectError as exc:
-            return self._result("unreachable", f"链接跳转异常：{exc}。")
+            return self._result("unreachable", f"链接跳转异常：{exc}。", verification_status="unavailable")
         except httpx.TimeoutException:
-            return self._result("timeout", "检查 PDF 链接超时。")
+            return self._result("timeout", "检查 PDF 链接超时。", verification_status="unavailable")
         except httpx.HTTPError:
-            return self._result("unreachable", "无法连接到 PDF 来源站点。")
+            return self._result("unreachable", "无法连接到 PDF 来源站点。", verification_status="unavailable")
         except OSError:
-            return self._result("unreachable", "无法连接到 PDF 来源站点。")
+            return self._result("unreachable", "无法连接到 PDF 来源站点。", verification_status="unavailable")
 
     async def resolve_pdf_candidates(self, landing_url: str) -> list[str]:
         """Try to discover an explicitly exposed PDF link from a public OA landing page."""
@@ -660,4 +907,9 @@ class PdfService:
         data = b"".join(chunks)
         if not data.startswith(b"%PDF-"):
             raise PDFUnavailableError("下载内容不是有效 PDF（缺少 %PDF- 文件头）。")
+        if b"%%EOF" not in data[-4096:]:
+            raise PDFUnavailableError("下载的 PDF 不完整（缺少 %%EOF 结束标记）。")
+        lowered = data[:65536].lower()
+        if any(marker in lowered for marker in DANGEROUS_PDF_MARKERS):
+            raise PDFUnavailableError("PDF 包含潜在危险标记，已拒绝解析。")
         return data

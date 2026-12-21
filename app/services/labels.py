@@ -12,12 +12,32 @@ OA_STATUS_LABELS = {
 
 VERSION_LABELS = {
     "publishedVersion": "出版社正式版",
+    "published_pdf": "出版社正式发布 PDF（Published PDF）",
     "acceptedVersion": "作者接受稿",
     "submittedVersion": "预印本",
     "unknown": "其他公开版本",
 }
 
-VERSION_ORDER = ("publishedVersion", "acceptedVersion", "submittedVersion", "unknown")
+VERSION_ORDER = ("publishedVersion", "published_pdf", "acceptedVersion", "submittedVersion", "unknown")
+
+VERSION_TYPE_LABELS = {
+    "version_of_record": "正式出版版（Version of Record）",
+    "published_pdf": "出版社正式发布 PDF（Published PDF）",
+    "accepted_manuscript": "作者接收稿（Accepted Manuscript）",
+    "preprint": "预印本（Preprint）",
+    "unknown": "未知版本（Unknown Version）",
+}
+
+VERIFICATION_STATUS_LABELS = {
+    "verified": "已验证 PDF（真实 PDF 且来源匹配）",
+    "unverified": "尚未完成验证",
+    "blocked": "需要登录或访问受限",
+    "invalid": "不是有效 PDF",
+    "mismatch": "PDF 与目标论文不匹配",
+    "unavailable": "来源失效或暂时无法访问",
+    "restricted": "存在明确访问或许可限制",
+    "landing_page_only": "仅来源页面，未验证 PDF",
+}
 
 HOST_TYPE_LABELS = {
     "publisher": "出版社",
@@ -36,6 +56,13 @@ PROVIDER_LABELS = {
     "arxiv": "arXiv",
     "biorxiv": "bioRxiv",
     "medrxiv": "medRxiv",
+    "openaire": "OpenAIRE",
+    "semantic_scholar": "Semantic Scholar",
+    "hal": "HAL",
+    "zenodo": "Zenodo",
+    "figshare": "Figshare",
+    "repository_discovery": "机构知识库检索",
+    "author_homepage": "作者公开主页",
 }
 
 CHECK_STATUS_LABELS = {
@@ -43,6 +70,9 @@ CHECK_STATUS_LABELS = {
     "landing_page_only": "仅来源页面",
     "not_pdf": "不是 PDF 文件",
     "blocked": "需要登录或受限",
+    "restricted": "访问或再分发受限",
+    "mismatch": "PDF 与目标论文不匹配",
+    "invalid_pdf": "PDF 文件损坏或结构无效",
     "unreachable": "链接无法访问",
     "timeout": "检查超时",
     "unchecked": "尚未检查",
@@ -70,9 +100,61 @@ def version_label(version: str | None) -> str:
 
 
 def version_group(version: str | None) -> str:
-    if version in {"publishedVersion", "acceptedVersion", "submittedVersion"}:
+    if version in {"publishedVersion", "published_pdf", "acceptedVersion", "submittedVersion"}:
         return version
     return "unknown"
+
+
+def version_type_key(version: str | None, *, host_type: str | None = None, pdf_url: str | None = None) -> str:
+    """Map heterogeneous version markers to the Phase 7 canonical version type."""
+
+    if version == "published_pdf":
+        return "published_pdf"
+    if version == "acceptedVersion":
+        return "accepted_manuscript"
+    if version == "submittedVersion":
+        return "preprint"
+    if version == "publishedVersion":
+        if (host_type or "").lower() == "publisher" and pdf_url:
+            return "published_pdf"
+        return "version_of_record"
+    return "unknown"
+
+
+def version_type_label(version_type: str | None) -> str:
+    return VERSION_TYPE_LABELS.get(version_type or "unknown", VERSION_TYPE_LABELS["unknown"])
+
+
+def verification_status_from_check(
+    check_status: str | None,
+    *,
+    verified: bool = False,
+    identity_status: str | None = None,
+    restricted: bool = False,
+) -> str:
+    if identity_status == "mismatch":
+        return "mismatch"
+    if restricted:
+        return "restricted"
+    if verified:
+        return "verified"
+    mapping = {
+        "verified_pdf": "verified",
+        "landing_page_only": "unverified",
+        "unchecked": "unverified",
+        "blocked": "blocked",
+        "not_pdf": "invalid",
+        "invalid_pdf": "invalid",
+        "mismatch": "mismatch",
+        "restricted": "restricted",
+        "unreachable": "unavailable",
+        "timeout": "unavailable",
+    }
+    return mapping.get(check_status or "", "unverified")
+
+
+def verification_status_label(status: str | None) -> str:
+    return VERIFICATION_STATUS_LABELS.get(status or "unverified", VERIFICATION_STATUS_LABELS["unverified"])
 
 
 def version_group_label(version: str | None) -> str:

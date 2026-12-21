@@ -11,13 +11,18 @@ from app.services.access_assistant import build_access_options
 from app.services.clock import utc_now_iso
 from app.services.crossref import CrossrefService
 from app.services.doi import doi_url, normalize_doi
-from app.services.fulltext.aggregator import FullTextAggregator
+from app.services.fulltext.aggregator import FullTextAggregator, build_discovery_summary, build_versions
 from app.services.fulltext.arxiv_source import ArxivSource
 from app.services.fulltext.base import FullTextSource
 from app.services.fulltext.biorxiv_source import BiorxivSource
 from app.services.fulltext.core_source import CoreSource
 from app.services.fulltext.doaj_source import DoajSource
 from app.services.fulltext.europepmc_source import EuropePmcSource
+from app.services.fulltext.figshare_source import FigshareSource
+from app.services.fulltext.hal_source import HalSource
+from app.services.fulltext.openaire_source import OpenAireSource
+from app.services.fulltext.semantic_scholar_source import SemanticScholarSource
+from app.services.fulltext.zenodo_source import ZenodoSource
 from app.services.fulltext.openalex_content_source import OpenAlexContentSource
 from app.services.fulltext.openalex_source import OpenAlexSource
 from app.services.fulltext.pmc_source import PmcSource
@@ -31,6 +36,7 @@ from app.services.labels import (
     version_label,
 )
 from app.services.openalex import OpenAlexService
+from app.services.repository_discovery import build_repository_logs, build_repository_records
 from app.services.records import MetadataRecord
 from app.services.stats import StatsStore
 from app.services.unpaywall import UnpaywallService
@@ -55,6 +61,10 @@ class SearchService:
         source_cache_ttl_seconds: int = 300,
         cache: Any | None = None,
         doi_cache_ttl_seconds: int = 7 * 24 * 3600,
+        semantic_scholar_api_key: str | None = None,
+        source_overrides: dict[str, bool] | None = None,
+        author_profile_discovery: Any | None = None,
+        discovery_store: Any | None = None,
     ) -> None:
         self.crossref = crossref
         self.openalex = openalex
@@ -69,14 +79,24 @@ class SearchService:
         self.source_cache_ttl_seconds = source_cache_ttl_seconds
         self.cache = cache
         self.doi_cache_ttl_seconds = max(60, int(doi_cache_ttl_seconds))
+        self.semantic_scholar_api_key = (semantic_scholar_api_key or "").strip() or None
+        self.source_overrides = dict(source_overrides or {})
+        self.author_profile_discovery = author_profile_discovery
+        self.discovery_store = discovery_store
 
     @staticmethod
     def _refresh_pdf_tokens(response: SearchResponse, signer: PdfTokenSigner) -> None:
+        token_map: dict[str, tuple[str, str]] = {}
         for candidate in response.pdf_sources:
             if candidate.check_status == "verified_pdf" and candidate.direct_access and candidate.pdf_url:
                 token = signer.sign(candidate.pdf_url)
                 candidate.preview_path = f"/api/pdf/view?token={token}"
                 candidate.download_path = f"/api/pdf/download?token={token}"
+                token_map[candidate.pdf_url] = (candidate.preview_path, candidate.download_path)
+        for version in response.versions or []:
+            for version_file in version.files:
+                if version_file.pdf_url in token_map and version_file.is_verified_pdf:
+                    version_file.preview_path, version_file.download_path = token_map[version_file.pdf_url]
 
     @staticmethod
     def _doi_cache_key(doi: str) -> str:
@@ -314,9 +334,27 @@ class SearchService:
             if metadata.title and metadata.title != "标题暂缺":
                 sources.append(ArxivSource(self.http, title=metadata.title))
             sources.append(BiorxivSource(self.http))
+            # Phase 7 global sources (each fails isolated in FullTextAggregator)
+            if self.source_overrides.get("openaire", True):
+                sources.append(OpenAireSource(self.http))
+            if self.source_overrides.get("semantic_scholar", True):
+                sources.append(SemanticScholarSource(self.http, api_key=self.semantic_scholar_api_key))
+            if self.source_overrides.get("hal", True):
+                sources.append(HalSource(self.http))
+            if self.source_overrides.get("zenodo", True):
+                sources.append(ZenodoSource(self.http))
+            if self.source_overrides.get("figshare", True):
+                sources.append(FigshareSource(self.http))
 
         try:
-            aggregation = await self.aggregator.search(doi, sources, oa_status=oa_info.status)
+            aggregation = await self.aggregator.search(
+                doi,
+                sources,
+                oa_status=oa_info.status,
+                title=metadata.title,
+                authors=[author.name for author in metadata.authors],
+                year=metadata.year,
+            )
         except Exception:
             logger.exception("Full-text aggregation failed")
             aggregation = None
@@ -338,6 +376,28 @@ class SearchService:
                 candidate.preview_path = f"/api/pdf/view?token={token}"
                 candidate.download_path = f"/api/pdf/download?token={token}"
 
+        scanned_at = utc_now_iso()
+        versions = build_versions(pdf_sources)
+        discovery_summary = build_discovery_summary(
+            paper_id=f"doi:{doi}",
+            candidates=pdf_sources,
+            last_updated_at=scanned_at,
+            match_basis="doi_query",
+        )
+        repository_records = build_repository_records(pdf_sources)
+        repository_logs = build_repository_logs(source_statuses, pdf_sources)
+        author_profiles: list[dict[str, Any]] = []
+        if self.author_profile_discovery is not None:
+            try:
+                author_profiles = await self.author_profile_discovery.discover(
+                    doi=doi,
+                    openalex_work=openalex_work,
+                    authors=metadata.authors,
+                )
+            except Exception:
+                logger.warning("Author public profile discovery failed", exc_info=True)
+                author_profiles = []
+
         fallback_message: str | None = None
         if verified_count == 0:
             if not pdf_sources:
@@ -357,6 +417,10 @@ class SearchService:
             journal=metadata.journal,
             year=metadata.year,
             publisher_url=metadata.publisher_url,
+            pages=metadata.pages,
+            volume=metadata.volume,
+            issue=metadata.issue,
+            has_verified_pdf=verified_count > 0,
         )
 
         await self._record_safely(
@@ -383,13 +447,31 @@ class SearchService:
             publisher_url=doi_url(doi),
             fallback_message=fallback_message,
             warnings=warnings,
-            scanned_at=utc_now_iso(),
+            scanned_at=scanned_at,
             source_statuses=source_statuses,
             version_groups=version_groups,
             access_options=access_options,
             result_state=state,
             result_state_label=result_state_label(state),
+            fulltext_discovery=discovery_summary,
+            versions=versions,
+            author_profiles=author_profiles,
+            repository_records=repository_records,
         )
+        if self.discovery_store is not None:
+            try:
+                await asyncio.to_thread(
+                    self.discovery_store.save_discovery_sync,
+                    doi=doi,
+                    title=metadata.title,
+                    pdf_sources=pdf_sources,
+                    versions=versions,
+                    summary=discovery_summary,
+                    repository_logs=repository_logs,
+                    author_profiles=author_profiles,
+                )
+            except Exception:
+                logger.warning("Failed to persist Phase 7 discovery snapshot", exc_info=True)
         if self.cache is not None and state != "source_error":
             try:
                 await self.cache.set_json(
