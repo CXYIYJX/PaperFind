@@ -1,0 +1,77 @@
+{
+  "disabled_shared_papers": [
+    {
+      "id": 4,
+      "title": "PaperFind Persistence Check 21508d29"
+    },
+    {
+      "id": 3,
+      "title": "PaperFind Persistence Check 1544888b"
+    },
+    {
+      "id": 2,
+      "title": "PaperFind Persistence Check cc9ce2a3"
+    }
+  ],
+  "disabled_test_users": [
+    {
+      "id": 23,
+      "username": "persist_b_21508d29"
+    },
+    {
+      "id": 22,
+      "username": "persist_a_21508d29"
+    },
+    {
+      "id": 21,
+      "username": "persist_b_1544888b"
+    },
+    {
+      "id": 20,
+      "username": "persist_a_1544888b"
+    },
+    {
+      "id": 19,
+      "username": "persist_b_cc9ce2a3"
+    },
+    {
+      "id": 18,
+      "username": "persist_a_cc9ce2a3"
+    },
+    {
+      "id": 17,
+      "username": "ui_reader_cc81ffb4"
+    },
+    {
+      "id": 16,
+      "username": "ui_author_cc81ffb4"
+    }
+  ],
+  "kept_active_shared": [
+    {
+      "id": 1,
+      "status": "disabled",
+      "title": "PaperFind UI Shared Test Paper cc81ffb4"
+    }
+  ],
+  "errors": [],
+  "overview_after_cleanup": {
+    "users": {
+      "total": 23,
+      "active": 15,
+      "disabled": 8,
+      "roles": {
+        "user": 22,
+        "admin": 0,
+        "super_admin": 1
+      }
+    },
+    "shared_library": {
+      "total": 4,
+      "approved": 0,
+      "pending_requests": 0,
+      "open_reports": 0,
+      "favorites": 4
+    }
+  }
+}

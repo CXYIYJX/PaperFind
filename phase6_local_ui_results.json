@@ -1,0 +1,192 @@
+{
+  "mode": "local",
+  "base_url": "http://127.0.0.1:8770",
+  "finished_at": "2026-12-21T04:51:47Z",
+  "total": 30,
+  "passed": 30,
+  "failed": 0,
+  "steps": [
+    {
+      "name": "admin_login_and_admin_nav",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "admin_generate_invitation_ui",
+      "passed": true,
+      "detail": {
+        "masked": "PF-ZQ…"
+      }
+    },
+    {
+      "name": "member_a_register_with_invitation_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "member_a_upload_pdf_and_request_share_ui",
+      "passed": true,
+      "detail": {
+        "message": "PDF 已上传到你的私人文献库；共享申请已提交，等待管理员审核。"
+      }
+    },
+    {
+      "name": "member_a_private_pdf_card_visible",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "member_b_register_with_invitation_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "member_b_forbidden_admin_page",
+      "passed": true,
+      "detail": {
+        "title": "无访问权限"
+      }
+    },
+    {
+      "name": "member_b_shared_empty_before_approval",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "admin_review_preview_pdf",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "bytes": 1018
+      }
+    },
+    {
+      "name": "admin_approve_shared_request_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "member_b_sees_approved_shared_pdf",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "member_b_favorite_shared_pdf_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "member_b_preview_and_download_shared_pdf",
+      "passed": true,
+      "detail": {
+        "preview_status": 200,
+        "download_status": 200,
+        "bytes": 1018
+      }
+    },
+    {
+      "name": "member_b_report_shared_pdf_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "member_b_shared_favorite_shown_in_library",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "member_b_profile_update_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "member_b_password_change_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "member_b_old_password_rejected_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "member_b_login_with_new_password_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "admin_resolve_report_disable_paper_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "member_b_loses_access_after_disable",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "disabled_shared_old_signed_link_rejected",
+      "passed": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "name": "admin_promote_member_b_via_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "member_b_sees_admin_role_after_promotion",
+      "passed": true,
+      "detail": {
+        "role": "管理员"
+      }
+    },
+    {
+      "name": "admin_demote_member_b_via_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "admin_audit_log_page_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "admin_overview_page_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "mobile_shared_library_page_loads",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "browser_console_errors_empty",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "browser_page_errors_empty",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "console_errors": [],
+  "expected_console_errors": [
+    {
+      "context": "member_b",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "expected_reason": "intentional normal-user /admin 403 page"
+    },
+    {
+      "context": "member_b",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "expected_reason": "intentional wrong-password login 401"
+    }
+  ],
+  "page_errors": [],
+  "evidence_dir": "phase6_evidence"
+}

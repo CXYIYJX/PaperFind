@@ -1,0 +1,244 @@
+{
+  "health": {
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "service": "paperfind",
+      "version": "1.0.0"
+    }
+  },
+  "system_status_public": {
+    "status": 200,
+    "body": {
+      "service": "paperfind",
+      "version": "1.0.0",
+      "environment": "production",
+      "database": {
+        "configured": true,
+        "connected": true,
+        "dialect": "postgresql",
+        "migration_revision": "0003_phase6",
+        "persistence_enabled": true,
+        "error": null
+      },
+      "redis": {
+        "configured": true,
+        "connected": true,
+        "backend": "redis",
+        "fallback": false,
+        "hits": 0,
+        "misses": 0,
+        "sets": 0,
+        "deletes": 0,
+        "errors": 0,
+        "last_error": null
+      },
+      "cache_ttls": {
+        "doi_seconds": 604800,
+        "title_search_seconds": 43200,
+        "author_search_seconds": 43200,
+        "author_detail_seconds": 86400,
+        "citation_seconds": 86400,
+        "pdf_verified_seconds": 86400,
+        "pdf_invalid_seconds": 3600,
+        "source_status_seconds": 300
+      },
+      "fulltext": {
+        "worker": {
+          "enabled": true,
+          "running": true,
+          "worker_id": "worker-rep-a92cce91-c8c1e682e5f-d8fa8e98",
+          "poll_seconds": 2.0,
+          "max_attempts": 3,
+          "timeout_seconds": 120,
+          "processed_in_process": 0,
+          "failed_in_process": 0,
+          "last_error": null
+        },
+        "max_pdf_bytes": 31457280,
+        "max_pages": 300
+      },
+      "ai": {
+        "configured": false,
+        "mode": "extractive_fallback",
+        "model": null
+      },
+      "timestamp": "2026-12-21T05:00:38Z"
+    }
+  },
+  "temporary_backup_endpoint_removed": {
+    "status": 404
+  },
+  "login_page": {
+    "status": 200,
+    "has_form": true
+  },
+  "register_page": {
+    "status": 200,
+    "has_form": true
+  },
+  "shared_library_anon": {
+    "status": 302,
+    "location": "/login?next=/shared-library"
+  },
+  "bootstrap_admin_login": {
+    "status": 200,
+    "user": {
+      "email": "paperfind-admin@example.com",
+      "username": "paperfind_admin",
+      "display_name": "PaperFind 超级管理员",
+      "role": "super_admin"
+    }
+  },
+  "admin_system_status": {
+    "status": 200,
+    "body": {
+      "app_env": "production",
+      "database": {
+        "configured": true,
+        "connected": true,
+        "dialect": "postgresql",
+        "migration_revision": "0003_phase6"
+      },
+      "redis": {
+        "configured": true,
+        "connected": true,
+        "backend": "redis",
+        "fallback": false,
+        "hits": 0,
+        "misses": 0,
+        "errors": 0
+      },
+      "fulltext_worker": {
+        "enabled": true,
+        "running": true,
+        "worker_id": "worker-rep-a92cce91-c8c1e682e5f-d8fa8e98",
+        "poll_seconds": 2.0,
+        "max_attempts": 3,
+        "timeout_seconds": 120,
+        "processed_in_process": 0,
+        "failed_in_process": 0,
+        "last_error": null
+      },
+      "ai": {
+        "configured": false,
+        "mode": "extractive_fallback"
+      }
+    }
+  },
+  "admin_overview": {
+    "status": 200,
+    "body": {
+      "users": {
+        "total": 15,
+        "active": 15,
+        "disabled": 0,
+        "roles": {
+          "user": 14,
+          "admin": 0,
+          "super_admin": 1
+        }
+      },
+      "invitations": {
+        "total": 0,
+        "active": 0
+      },
+      "papers": {
+        "total": 104
+      },
+      "storage": {
+        "private_pdf_count": 0,
+        "private_pdf_bytes": 0
+      },
+      "shared_library": {
+        "total": 0,
+        "approved": 0,
+        "pending_requests": 0,
+        "open_reports": 0,
+        "favorites": 0
+      },
+      "viewer_role": "super_admin",
+      "permissions": [
+        "admin:access",
+        "admin:admins:manage",
+        "admin:audit:view",
+        "admin:invitations:manage",
+        "admin:reports:manage",
+        "admin:shared:manage",
+        "admin:sharing:review",
+        "admin:stats:view",
+        "admin:system:settings",
+        "admin:system:status",
+        "admin:users:create",
+        "admin:users:delete",
+        "admin:users:disable",
+        "admin:users:role",
+        "admin:users:view",
+        "library:manage",
+        "shared:favorite",
+        "shared:report",
+        "shared:upload_request",
+        "shared:view"
+      ],
+      "actor": {
+        "id": 15,
+        "username": "paperfind_admin",
+        "role": "super_admin",
+        "role_label": "超级管理员"
+      },
+      "system": {
+        "app_env": "production",
+        "database": {
+          "configured": true,
+          "connected": true,
+          "dialect": "postgresql",
+          "migration_revision": "0003_phase6"
+        },
+        "redis": {
+          "configured": true,
+          "connected": true,
+          "backend": "redis",
+          "fallback": false,
+          "hits": 0,
+          "misses": 0,
+          "errors": 0
+        },
+        "fulltext_worker": {
+          "enabled": true,
+          "running": true,
+          "worker_id": "worker-rep-a92cce91-c8c1e682e5f-d8fa8e98",
+          "poll_seconds": 2.0,
+          "max_attempts": 3,
+          "timeout_seconds": 120,
+          "processed_in_process": 0,
+          "failed_in_process": 0,
+          "last_error": null
+        },
+        "ai": {
+          "configured": false,
+          "mode": "extractive_fallback"
+        }
+      }
+    }
+  },
+  "admin_settings": {
+    "status": 200,
+    "body": {
+      "settings": {
+        "site_notice": "",
+        "shared_library_enabled": true,
+        "shared_upload_enabled": true,
+        "shared_download_enabled": true
+      }
+    }
+  },
+  "home": {
+    "status": 200,
+    "contains_brand": true
+  },
+  "doi_search": {
+    "status": 400,
+    "body_keys": "{\"error\":{\"code\":\"invalid_request\",\"message\":\"请求参数缺失或格式不正确，请检查输入后重试。\"}}"
+  },
+  "checked_at": "2026-12-21T05:00:41Z"
+}

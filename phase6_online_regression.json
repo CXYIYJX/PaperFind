@@ -1,0 +1,290 @@
+{
+  "base_url": "https://paperfind-production.up.railway.app",
+  "started_at": "2026-12-21T05:11:18Z",
+  "checks": [
+    {
+      "name": "page /",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "ms": 784
+      }
+    },
+    {
+      "name": "page /advanced",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "ms": 312
+      }
+    },
+    {
+      "name": "page /authors",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "ms": 313
+      }
+    },
+    {
+      "name": "page /citations",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "ms": 312
+      }
+    },
+    {
+      "name": "page /fulltext",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "ms": 311
+      }
+    },
+    {
+      "name": "page /ai",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "ms": 312
+      }
+    },
+    {
+      "name": "page /login",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "ms": 310
+      }
+    },
+    {
+      "name": "page /register",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "ms": 310
+      }
+    },
+    {
+      "name": "advanced_hint_updated",
+      "passed": true,
+      "detail": {
+        "old_phrase_present": false,
+        "new_phrase_present": true
+      }
+    },
+    {
+      "name": "protected /shared-library anon redirect",
+      "passed": true,
+      "detail": {
+        "status": 302,
+        "location": "/login?next=/shared-library"
+      }
+    },
+    {
+      "name": "protected /admin anon redirect",
+      "passed": true,
+      "detail": {
+        "status": 302,
+        "location": "/login?next=/admin"
+      }
+    },
+    {
+      "name": "library page renders auth gate for anon",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "legacy DOI search works",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "ms": 398,
+        "keys": [
+          "query_doi",
+          "metadata",
+          "open_access",
+          "pdf_sources",
+          "verified_pdf_count",
+          "publisher_url",
+          "fallback_message",
+          "warnings",
+          "scanned_at",
+          "source_statuses",
+          "version_groups",
+          "access_options",
+          "result_state",
+          "result_state_label"
+        ],
+        "title": "Sharing Detailed Research Data Is Associated with Increased Citation Rate"
+      }
+    },
+    {
+      "name": "legacy DOI search repeat",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "invalid DOI handled clearly",
+      "passed": true,
+      "detail": {
+        "status": 404,
+        "error": {
+          "code": "doi_not_found",
+          "message": "未查询到 DOI「10.1234/invalid-doi-999」对应的论文，请确认 DOI 是否完整、正确。"
+        }
+      }
+    },
+    {
+      "name": "invalid DOI not reported as timeout",
+      "passed": true,
+      "detail": {
+        "code": "doi_not_found"
+      }
+    },
+    {
+      "name": "title search works",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "ms": 522,
+        "results": 5,
+        "keys": [
+          "mode",
+          "query",
+          "page",
+          "page_size",
+          "total",
+          "total_pages",
+          "results",
+          "warnings",
+          "result_state",
+          "result_state_label",
+          "candidate_limit_per_source",
+          "coverage_note"
+        ],
+        "first_title": "Deep Residual Learning for Image Recognition"
+      }
+    },
+    {
+      "name": "keyword search works",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "results": 3
+      }
+    },
+    {
+      "name": "author search works",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "authors": 7,
+        "first": "Geoffrey E. Hinton"
+      }
+    },
+    {
+      "name": "author detail works",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "author_id": "A5108093963"
+      }
+    },
+    {
+      "name": "citation graph works",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "keys": [
+          "doi",
+          "title",
+          "year",
+          "journal",
+          "openalex_id",
+          "authors",
+          "citation_counts",
+          "references",
+          "references_count_by_source",
+          "cited_by",
+          "cited_by_total",
+          "cited_by_total_unfiltered",
+          "cited_by_page",
+          "cited_by_page_size",
+          "cited_by_total_pages"
+        ]
+      }
+    },
+    {
+      "name": "fulltext status works",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "fulltext search endpoint responds",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "sources status works",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "keys": [
+          "generated_at",
+          "sources",
+          "notes"
+        ]
+      }
+    },
+    {
+      "name": "system PostgreSQL+Redis connected",
+      "passed": true,
+      "detail": {
+        "db": "0003_phase6",
+        "redis": {
+          "configured": true,
+          "connected": true,
+          "backend": "redis",
+          "fallback": false,
+          "hits": 19,
+          "misses": 7,
+          "sets": 3,
+          "deletes": 0,
+          "errors": 0,
+          "last_error": null
+        }
+      }
+    },
+    {
+      "name": "redis counters after searches",
+      "passed": true,
+      "detail": {
+        "redis": {
+          "configured": true,
+          "connected": true,
+          "backend": "redis",
+          "fallback": false,
+          "hits": 19,
+          "misses": 7,
+          "sets": 3,
+          "deletes": 0,
+          "errors": 0,
+          "last_error": null
+        }
+      }
+    }
+  ],
+  "finished_at": "2026-12-21T05:11:28Z",
+  "passed": 26,
+  "total": 26
+}

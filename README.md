@@ -16,6 +16,7 @@
 - PDF 全文提取与持久化后台队列（第五阶段）：`pymupdf==1.26.7` 保留逐页原文与页码，识别标题/作者/摘要/章节/参考文献；数据库持久化 `fulltext_jobs` 队列（PostgreSQL `FOR UPDATE SKIP LOCKED`，排队、去重、最大重试、执行超时、进度与日志、启动恢复超时任务）；扫描版/无文本层 PDF 标记为 `needs_ocr`，不把空文本当作成功提取；不保存或公开再分发原始 PDF 文件。
 - 全文搜索 `/fulltext`（第五阶段）：只搜索 `paper_fulltexts.status='ready'` 的论文页面，返回命中的正文片段、页码、章节、来源与阅读器定位链接；PostgreSQL 使用 `to_tsvector('simple', text) @@ plainto_tsquery` + GIN 索引并按需 LIKE fallback，中文使用 CJK bigram 分词 + LIKE fallback；支持 DOI/标题/作者/章节/年份/文献类型/仅收藏筛选与分页；`scope=metadata` 明确标注为仅元数据范围，不把未提取全文论文伪装成支持全文搜索。
 - 论文结构化解析与 AI 研究辅助（第五阶段）：识别摘要/关键词/研究背景/研究问题/方法/实验设计/数据集/结果/讨论/结论/局限/未来方向/参考文献，未识别字段显示“未识别”；独立页面 `/paper/{paper_id}/analysis` 生成带页码引用的单篇总结；`/ai` 支持 2–6 篇多篇对比、基于已提取全文片段的文献问答（无依据时明确说明证据不足）与 2–10 篇文献综述辅助；未配置 `AI_API_KEY` 时使用可追溯抽取式引擎并标注 `generated_by=extractive`，所有输出均来源于真实 PDF 提取文本并附页码引用，不凭空编造论文内容。
+- 第六阶段私人协作版：邀请码注册（`/register`，邀请码仅保存 SHA-256 摘要并以数据库条件更新原子占用次数）、RBAC 三角色（`super_admin` / `admin` / `user`，后端统一 `require_permission` 校验并记录拒绝审计）、多管理员后台（`/admin`、`/admin/users`、`/admin/invitations`、`/admin/sharing`、`/admin/audit-logs`）、个人私有 PDF 上传（PostgreSQL `pdf_blobs` 内容寻址存储，SHA-256/文件头/`%%EOF`/危险标记/PyMuPDF 解析校验，仅本人可访问）、经审核的共享文献库（`/shared-library`，申请→审核→通过/驳回→撤回/暂停/恢复/举报）、短时 HMAC 文件令牌（仍每次校验登录与当前归属/共享状态）、文件访问日志与管理员操作审计。初始超级管理员仅通过 `BOOTSTRAP_SUPER_ADMIN_*` 环境变量在无超管时创建，不提供公开默认密码；详情见 `phase6_test_report.md`。
 - 个人文献管理页面 `/library`（第四阶段）：邮箱注册/登录/退出登录（Argon2id 密码哈希 + HMAC-SHA256 签名 HttpOnly Cookie）、我的收藏、文献分类、阅读状态（未阅读/阅读中/已读/重点文献）、私人阅读笔记、检索历史、通过 DOI 添加、批量 DOI 导入（逐条结果，最多 20 个/次）、BibTeX / RIS / JSON 导出、删除收藏（不删除公共论文元数据）；所有个人数据严格按登录用户隔离，未登录返回 401。
 - PostgreSQL 持久化（第四阶段）：SQLAlchemy 2.x + Alembic；表 `papers / authors / author_affiliations / paper_authors / references / citations / paper_citation_metrics / users / user_collections / user_favorites / user_notes / search_history / source_records`；`authors.display_name` 不唯一，作者以 OpenAlex ID/ORCID 标识避免同名合并；DOI 小写唯一索引、PMID/arXiv 条件唯一索引、引用与来源记录防重复；`scripts/start.py` 在启动 Web 服务前执行 `alembic upgrade head`；配置了 `DATABASE_URL` 但连接失败时明确启动失败，不静默假装持久化。
 - Redis 缓存与降级（第四阶段）：DOI 元数据 7 天、标题/作者检索 12 小时、作者详情/引文/PDF 验证结果 24 小时、PDF 失效结果 1 小时、来源状态 5 分钟；缓存键包含查询条件与分页/筛选参数；Redis 不可用时自动降级为进程内 TTL 缓存；`GET /api/system/status` 可查看数据库迁移版本、Redis 命中与降级状态（不返回任何密码）。
@@ -94,7 +95,7 @@ $env:SESSION_COOKIE_SECURE = "false"
 .\.venv\Scripts\python.exe tests\phase3_quality.py --base-url https://paperfind-production.up.railway.app --label online --output phase3_online_results.json
 ```
 
-最新结果：`137 passed`（本地单元测试：原有 115 项 + 第四阶段 14 项 + 第五阶段 8 项）；第五阶段本地与线上真实 API / Playwright 质量测试见 `phase5_test_report.md`、`phase5_local_results.json` / `phase5_online_results.json`；第四阶段与第三阶段记录见 `phase4_test_report.md`、`phase3_test_report.md` 及各阶段结果 JSON。
+最新结果：`149 passed`（本地完整回归，含原有 115 项、第四/五阶段测试与阶段 6 测试 `tests/test_phase6.py`）；第六阶段本地与线上真实测试、截图及交付报告见 `phase6_test_report.md`、`phase6_local_ui_results.json`、`phase6_online_ui_results.json`、`phase6_online_restart_check.json`、`phase6_online_regression.json`；第五阶段记录见 `phase5_test_report.md`，第四/三阶段见 `phase4_test_report.md`、`phase3_test_report.md`。
 
 ## 环境变量
 
@@ -123,6 +124,9 @@ $env:SESSION_COOKIE_SECURE = "false"
 | `AI_TIMEOUT_SECONDS` / `AI_MAX_OUTPUT_TOKENS` / `AI_RATE_LIMIT_PER_MINUTE` / `AI_CONTEXT_CHARS` | AI 请求超时、输出 token、每分钟限流与上下文截断长度 |
 | `AUTH_RATE_LIMIT_PER_MINUTE` / `LIBRARY_RATE_LIMIT_PER_MINUTE` / `SESSION_TTL_SECONDS` | 登录注册限流（默认 10 次/分钟）、个人文献接口限流（默认 120 次/分钟）与会话有效期（默认 7 天） |
 | `SESSION_COOKIE_SECURE` | 生产环境默认 `true`（仅 HTTPS 发送 Cookie）；本地 HTTP 调试可设 `false` |
+| `BOOTSTRAP_SUPER_ADMIN_EMAIL` / `BOOTSTRAP_SUPER_ADMIN_USERNAME` / `BOOTSTRAP_SUPER_ADMIN_PASSWORD` / `BOOTSTRAP_SUPER_ADMIN_NAME` | 第六阶段初始超级管理员引导变量；仅当数据库无任何 `super_admin` 且变量齐全时在启动阶段创建一次，密码不写入代码/仓库/日志 |
+| `BOOTSTRAP_SUPER_ADMIN_MIN_PASSWORD_LENGTH` | 引导超管密码最小长度，默认 12 |
+| `PRIVATE_PDF_MAX_BYTES` / `PRIVATE_FILE_TOKEN_TTL_SECONDS` | 第六阶段私有 PDF 上传大小上限（默认 20 MiB）与短时文件 token 有效期（默认 900 秒） |
 
 ## API
 

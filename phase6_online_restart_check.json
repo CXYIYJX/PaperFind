@@ -1,0 +1,366 @@
+{
+  "base_url": "https://paperfind-production.up.railway.app",
+  "steps": [
+    {
+      "name": "admin_login",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "create_invite_1",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "create_invite_2",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "register_a",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "register_b",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "upload_private_pdf_a",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "body": "{\"pdf\":{\"id\":4,\"user_id\":22,\"title\":\"PaperFind Persistence Check 21508d29\",\"doi\":\"10.5555/phase6.persist.21508d29\",\"authors\":[\"Persist Author A\"],\"year\":2026,\"original_filename\":\"persist_21508d29.pdf\""
+      }
+    },
+    {
+      "name": "private_pdf_has_id",
+      "passed": true,
+      "detail": {
+        "pdf_id": 4
+      }
+    },
+    {
+      "name": "a_reads_private_note",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "a_previews_private_pdf",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "bytes": 1012
+      }
+    },
+    {
+      "name": "b_cannot_read_a_private_pdf_metadata",
+      "passed": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "name": "b_cannot_preview_a_private_pdf",
+      "passed": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "name": "super_admin_cannot_read_private_pdf_by_default",
+      "passed": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "name": "create_sharing_request",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "body": "{\"request\":{\"id\":4,\"user_pdf_id\":4,\"owner_user_id\":22,\"owner_username\":\"persist_a_21508d29\",\"title\":\"PaperFind Persistence Check 21508d29\",\"doi\":\"10.5555/phase6.persist.21508d29\",\"authors\":[\"Persist A"
+      }
+    },
+    {
+      "name": "sharing_request_has_id",
+      "passed": true,
+      "detail": {
+        "request_id": 4
+      }
+    },
+    {
+      "name": "shared_not_visible_before_approval",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "admin_review_preview_pending_pdf",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "admin_approve_sharing_request",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "body": "{\"shared_paper\":{\"id\":4,\"request_id\":4,\"owner_username\":\"persist_a_21508d29\",\"title\":\"PaperFind Persistence Check 21508d29\",\"doi\":\"10.5555/phase6.persist.21508d29\",\"authors\":[\"Persist Author A\"],\"year"
+      }
+    },
+    {
+      "name": "shared_paper_has_id",
+      "passed": true,
+      "detail": {
+        "shared_id": 4
+      }
+    },
+    {
+      "name": "b_sees_approved_shared_pdf",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "count": 3
+      }
+    },
+    {
+      "name": "shared_item_has_access_paths",
+      "passed": true,
+      "detail": {
+        "preview_path": "/api/shared-library/4/preview?token=eyJ0Ijoic2hhcmVkX3BkZiIsImkiOjQsInUiOjIzLCJh",
+        "download_path": "/api/shared-library/4/download?token=eyJ0Ijoic2hhcmVkX3BkZiIsImkiOjQsInUiOjIzLCJ"
+      }
+    },
+    {
+      "name": "b_previews_shared_pdf",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "b_downloads_shared_pdf",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "bytes": 1012
+      }
+    },
+    {
+      "name": "b_favorites_shared_pdf",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "body": "{\"ok\":true,\"favorite\":true,\"shared_paper_id\":4}"
+      }
+    },
+    {
+      "name": "b_shared_favorites_listed",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "admin_overview_pre_restart",
+      "passed": true,
+      "detail": {
+        "users": 23,
+        "shared": {
+          "total": 4,
+          "approved": 3,
+          "pending_requests": 0,
+          "open_reports": 0,
+          "favorites": 4
+        }
+      }
+    },
+    {
+      "name": "audit_has_phase6_actions",
+      "passed": true,
+      "detail": {
+        "recent": [
+          "sharing.approve",
+          "invitation.create",
+          "invitation.create",
+          "sharing.approve",
+          "invitation.create",
+          "invitation.create",
+          "sharing.approve",
+          "invitation.create"
+        ]
+      }
+    },
+    {
+      "name": "railway_restart_completed_successfully",
+      "passed": true,
+      "detail": {
+        "deployment": {
+          "id": "a92cce91-9cfd-4fa3-8ffc-6c420e5c9171",
+          "status": "SUCCESS",
+          "createdAt": "2026-12-21T04:56:28.877Z"
+        },
+        "worker_before": "worker-rep-a92cce91-c8c1e682e5f-d97a7b78",
+        "worker_after": "worker-rep-a92cce91-c8c1e682e5f-2150aeee"
+      }
+    },
+    {
+      "name": "online_health_after_restart",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "private_pdf_and_note_persist_after_restart",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "private_pdf_preview_persists_after_restart",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "isolation_persists_after_restart",
+      "passed": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "name": "shared_favorite_persists_after_restart",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "shared_preview_persists_after_restart",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "fresh_login_a_after_restart",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "fresh_login_lists_persisted_pdf",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "fresh_admin_login_after_restart",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "admin_counts_persist_after_restart",
+      "passed": true,
+      "detail": {
+        "users": 23,
+        "shared": {
+          "total": 4,
+          "approved": 3,
+          "pending_requests": 0,
+          "open_reports": 0,
+          "favorites": 4
+        }
+      }
+    },
+    {
+      "name": "audit_logs_persist_after_restart",
+      "passed": true,
+      "detail": {
+        "recent": [
+          "sharing.approve",
+          "invitation.create",
+          "invitation.create",
+          "sharing.approve",
+          "invitation.create",
+          "invitation.create",
+          "sharing.approve",
+          "invitation.create"
+        ]
+      }
+    },
+    {
+      "name": "db_migration_and_redis_after_restart",
+      "passed": true,
+      "detail": {
+        "db": {
+          "configured": true,
+          "connected": true,
+          "dialect": "postgresql",
+          "migration_revision": "0003_phase6"
+        },
+        "redis": {
+          "configured": true,
+          "connected": true,
+          "backend": "redis",
+          "fallback": false,
+          "hits": 0,
+          "misses": 0,
+          "errors": 0
+        }
+      }
+    }
+  ],
+  "started_at": "2026-12-21T05:07:55Z",
+  "deployment_before_restart": {
+    "id": "a92cce91-9cfd-4fa3-8ffc-6c420e5c9171",
+    "status": "SUCCESS",
+    "createdAt": "2026-12-21T04:56:28.877Z"
+  },
+  "worker_id_before_restart": "worker-rep-a92cce91-c8c1e682e5f-d97a7b78",
+  "restart_mutation_response": {
+    "deploymentRestart": true
+  },
+  "worker_id_after_restart": "worker-rep-a92cce91-c8c1e682e5f-2150aeee",
+  "deployment_after_restart": {
+    "id": "a92cce91-9cfd-4fa3-8ffc-6c420e5c9171",
+    "status": "SUCCESS",
+    "createdAt": "2026-12-21T04:56:28.877Z"
+  },
+  "persisted_ids": {
+    "pdf_id": 4,
+    "request_id": 4,
+    "shared_id": 4,
+    "user_a_id": null,
+    "title": "PaperFind Persistence Check 21508d29",
+    "emails": [
+      "persist_a_21508d29@example.com",
+      "persist_b_21508d29@example.com"
+    ]
+  },
+  "passed": 39,
+  "total": 39,
+  "finished_at": "2026-12-21T05:08:32Z"
+}

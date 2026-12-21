@@ -85,11 +85,16 @@ def api_login(client: httpx.Client, base_url: str, email: str, password: str) ->
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", required=True)
-    parser.add_argument("--admin-email", required=True)
-    parser.add_argument("--admin-password", required=True)
+    parser.add_argument("--admin-email", default="")
+    parser.add_argument("--admin-password", default="")
+    parser.add_argument("--credentials", default="", help="Optional JSON file with admin email/password")
     parser.add_argument("--prefix", default="local")
     parser.add_argument("--output", default="")
     args = parser.parse_args()
+    if args.credentials:
+        creds = json.loads(Path(args.credentials).read_text(encoding="utf-8"))
+        args.admin_email = args.admin_email or creds["email"]
+        args.admin_password = args.admin_password or creds["password"]
     base = args.base_url.rstrip("/")
     prefix = args.prefix
     suffix = uuid.uuid4().hex[:8]
