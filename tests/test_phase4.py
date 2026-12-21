@@ -139,8 +139,8 @@ def test_alembic_initial_migration_is_repeatable_and_creates_schema(tmp_path: Pa
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_file.as_posix()}")
     config = Config("alembic.ini")
     config.set_main_option("script_location", "alembic")
-    command.upgrade(config, "head")
-    command.upgrade(config, "head")  # idempotent repeat deployment must not destroy data
+    command.upgrade(config, "0001_phase4")
+    command.upgrade(config, "0001_phase4")  # idempotent repeat deployment must not destroy data
     con = sqlite3.connect(db_file)
     try:
         tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/static/css/style.css?v={{ app_version|default('1.0.0') }}">
   <link rel="stylesheet" href="/static/css/phase3.css?v={{ app_version|default('1.0.0') }}">
   <link rel="stylesheet" href="/static/css/phase4.css?v={{ app_version|default('1.0.0') }}">
+  <link rel="stylesheet" href="/static/css/phase5.css?v={{ app_version|default('1.0.0') }}">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -64,6 +65,8 @@
         <a href="/advanced"{% if request.url.path.startswith('/advanced') %} class="is-active" aria-current="page"{% endif %}>高级检索</a>
         <a href="/authors"{% if request.url.path.startswith('/authors') %} class="is-active" aria-current="page"{% endif %}>作者检索</a>
         <a href="/citations"{% if request.url.path.startswith('/citations') %} class="is-active" aria-current="page"{% endif %}>引文检索</a>
+        <a href="/fulltext"{% if request.url.path.startswith('/fulltext') %} class="is-active" aria-current="page"{% endif %}>全文检索</a>
+        <a href="/ai"{% if request.url.path.startswith('/ai') or request.url.path.startswith('/paper/') %} class="is-active" aria-current="page"{% endif %}>AI 研究</a>
         <span class="site-nav__disabled" aria-disabled="true" title="后续阶段开放">期刊检索</span>
         <a href="/library"{% if request.url.path.startswith('/library') %} class="is-active" aria-current="page"{% endif %}>我的文献</a>
       </nav>

@@ -84,6 +84,26 @@ class Settings:
     session_cookie_secure: bool | None = None
     login_max_failed_attempts: int = 10
 
+    # ---- Phase 5: PDF reader / fulltext extraction / AI research assistant ----
+    fulltext_max_pdf_bytes: int = 30 * 1024 * 1024
+    fulltext_max_pages: int = 300
+    fulltext_job_max_attempts: int = 3
+    fulltext_job_timeout_seconds: int = 120
+    fulltext_worker_enabled: bool = True
+    fulltext_worker_poll_seconds: float = 2.0
+    fulltext_search_candidate_limit: int = 500
+    ai_api_key: str | None = None
+    ai_base_url: str = "https://api.openai.com/v1"
+    ai_model: str = "gpt-4o-mini"
+    ai_timeout_seconds: float = 45.0
+    ai_max_output_tokens: int = 1400
+    ai_rate_limit_per_minute: int = 20
+    ai_context_chars: int = 14000
+
+    @property
+    def ai_configured(self) -> bool:
+        return bool(self.ai_api_key and self.ai_base_url and self.ai_model)
+
     @property
     def normalized_database_url(self) -> str | None:
         raw = _clean(self.database_url)
@@ -160,4 +180,18 @@ class Settings:
                 else None
             ),
             login_max_failed_attempts=max(1, _int_env("LOGIN_MAX_FAILED_ATTEMPTS", 10)),
+            fulltext_max_pdf_bytes=max(1024 * 1024, _int_env("FULLTEXT_MAX_PDF_BYTES", 30 * 1024 * 1024)),
+            fulltext_max_pages=max(10, _int_env("FULLTEXT_MAX_PAGES", 300)),
+            fulltext_job_max_attempts=max(1, _int_env("FULLTEXT_JOB_MAX_ATTEMPTS", 3)),
+            fulltext_job_timeout_seconds=max(10, _int_env("FULLTEXT_JOB_TIMEOUT_SECONDS", 120)),
+            fulltext_worker_enabled=_bool_env("FULLTEXT_WORKER_ENABLED", True),
+            fulltext_worker_poll_seconds=max(0.2, _float_env("FULLTEXT_WORKER_POLL_SECONDS", 2.0)),
+            fulltext_search_candidate_limit=max(50, _int_env("FULLTEXT_SEARCH_CANDIDATE_LIMIT", 500)),
+            ai_api_key=_clean(os.getenv("AI_API_KEY")),
+            ai_base_url=(_clean(os.getenv("AI_BASE_URL")) or "https://api.openai.com/v1").rstrip("/"),
+            ai_model=_clean(os.getenv("AI_MODEL")) or "gpt-4o-mini",
+            ai_timeout_seconds=max(5.0, _float_env("AI_TIMEOUT_SECONDS", 45.0)),
+            ai_max_output_tokens=max(200, _int_env("AI_MAX_OUTPUT_TOKENS", 1400)),
+            ai_rate_limit_per_minute=max(1, _int_env("AI_RATE_LIMIT_PER_MINUTE", 20)),
+            ai_context_chars=max(2000, _int_env("AI_CONTEXT_CHARS", 14000)),
         )

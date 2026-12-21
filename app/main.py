@@ -16,7 +16,14 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.config import Settings
 from app.dependencies import build_dependencies
 from app.errors import PaperFindError, RateLimitExceededError
-from app.routers import api, auth as auth_router, library as library_router, pages, system as system_router
+from app.routers import (
+    api,
+    auth as auth_router,
+    library as library_router,
+    pages,
+    phase5 as phase5_router,
+    system as system_router,
+)
 from app.services.http_client import HttpClient
 
 logger = logging.getLogger(__name__)
@@ -151,8 +158,16 @@ def create_app(
             await deps.cache.startup()
             if deps.cache.configured and not deps.cache.connected:
                 logger.warning("Redis 未连接，已自动降级为进程内缓存；检索仍可用。")
+            try:
+                await deps.fulltext_queue.startup()
+            except Exception:  # noqa: BLE001
+                logger.exception("Fulltext queue startup failed; extraction jobs remain queued in database.")
             yield
         finally:
+            try:
+                await deps.fulltext_queue.shutdown()
+            except Exception:
+                pass
             try:
                 await deps.cache.close()
             except Exception:
@@ -176,6 +191,7 @@ def create_app(
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
     app.include_router(pages.router)
     app.include_router(api.router)
+    app.include_router(phase5_router.router)
     app.include_router(auth_router.router)
     app.include_router(library_router.router)
     app.include_router(system_router.router)

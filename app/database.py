@@ -10,6 +10,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -323,6 +324,153 @@ class SearchHistory(Base):
     query_text: Mapped[str] = mapped_column(Text, nullable=False)
     result_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, index=True)
+
+
+class PaperFulltext(Base):
+    __tablename__ = "paper_fulltexts"
+    __table_args__ = (
+        UniqueConstraint("paper_id", "source_url_hash", name="ux_paper_fulltexts_paper_source"),
+        Index("ix_paper_fulltexts_status", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"), nullable=False, index=True)
+    source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_url_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    source_provider: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    pdf_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    file_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    page_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    char_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
+    ocr_status: Mapped[str] = mapped_column(String(32), nullable=False, default="not_required")
+    has_text_layer: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    parser_version: Mapped[str] = mapped_column(String(32), nullable=False, default="phase5-pymupdf-1")
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    structured_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class PaperPage(Base):
+    __tablename__ = "paper_pages"
+    __table_args__ = (
+        UniqueConstraint("fulltext_id", "page_number", name="ux_paper_pages_fulltext_page"),
+        Index("ix_paper_pages_paper_id", "paper_id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    fulltext_id: Mapped[int] = mapped_column(ForeignKey("paper_fulltexts.id", ondelete="CASCADE"), nullable=False, index=True)
+    paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"), nullable=False)
+    page_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    char_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class PaperSection(Base):
+    __tablename__ = "paper_sections"
+    __table_args__ = (
+        Index("ix_paper_sections_fulltext_order", "fulltext_id", "order_index"),
+        Index("ix_paper_sections_paper_id", "paper_id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    fulltext_id: Mapped[int] = mapped_column(ForeignKey("paper_fulltexts.id", ondelete="CASCADE"), nullable=False, index=True)
+    paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"), nullable=False)
+    section_name: Mapped[str] = mapped_column(Text, nullable=False)
+    section_type: Mapped[str] = mapped_column(String(64), nullable=False, default="other")
+    section_text: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    start_page: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    end_page: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    extraction_method: Mapped[str] = mapped_column(String(64), nullable=False, default="pymupdf_heading_heuristic")
+    confidence: Mapped[float] = mapped_column(Float, nullable=False, default=0.6)
+    order_index: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class PaperChunk(Base):
+    __tablename__ = "paper_chunks"
+    __table_args__ = (
+        UniqueConstraint("fulltext_id", "chunk_index", name="ux_paper_chunks_fulltext_index"),
+        Index("ix_paper_chunks_paper_id", "paper_id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    fulltext_id: Mapped[int] = mapped_column(ForeignKey("paper_fulltexts.id", ondelete="CASCADE"), nullable=False, index=True)
+    paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"), nullable=False)
+    chunk_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    page_start: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    page_end: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    section_name: Mapped[str | None] = mapped_column(Text, nullable=True)
+    text: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    char_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class FulltextJob(Base):
+    __tablename__ = "fulltext_jobs"
+    __table_args__ = (
+        Index("ix_fulltext_jobs_status_created", "status", "created_at"),
+        Index("ix_fulltext_jobs_paper_id", "paper_id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"), nullable=False)
+    fulltext_id: Mapped[int | None] = mapped_column(ForeignKey("paper_fulltexts.id", ondelete="SET NULL"), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="queued")
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    max_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
+    progress: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_provider: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    pdf_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    worker_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    logs_json: Mapped[list[Any]] = mapped_column(JSON, nullable=False, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class ReadingProgress(Base):
+    __tablename__ = "reading_progress"
+    __table_args__ = (
+        UniqueConstraint("user_id", "paper_id", name="ux_reading_progress_user_paper"),
+        CheckConstraint("current_page >= 1", name="reading_progress_page_check"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"), nullable=False, index=True)
+    current_page: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    total_pages: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    progress_percent: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    reading_status: Mapped[str] = mapped_column(String(32), nullable=False, default="reading")
+    last_read_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class PaperAnalysis(Base):
+    __tablename__ = "paper_analyses"
+    __table_args__ = (
+        Index("ix_paper_analyses_paper_type", "paper_id", "analysis_type"),
+        UniqueConstraint("paper_id", "analysis_type", "source_fulltext_id", name="ux_paper_analyses_paper_type_source"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    paper_id: Mapped[int] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"), nullable=False, index=True)
+    analysis_type: Mapped[str] = mapped_column(String(32), nullable=False, default="summary")
+    model_name: Mapped[str] = mapped_column(String(128), nullable=False, default="extractive")
+    content_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    source_fulltext_id: Mapped[int | None] = mapped_column(ForeignKey("paper_fulltexts.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 
 
 # Functional / partial unique indexes declared after all mapped classes exist.

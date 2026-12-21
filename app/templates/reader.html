@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}PDF 阅读器 · PaperFind{% endblock %}
+{% block content %}
+<div id="reader-app" class="reader-app" data-paper-id="{{ paper_id or '' }}" data-doi="{{ doi or '' }}">
+  <div class="reader-topbar">
+    <div class="reader-topbar__left">
+      <a href="/library" class="reader-back" title="返回我的文献">← 我的文献</a>
+      <button type="button" class="reader-icon-btn" id="reader-toggle-left" aria-label="切换目录与缩略图面板" title="目录 / 缩略图">☰</button>
+      <strong id="reader-paper-title" class="reader-topbar__title">正在加载论文…</strong>
+    </div>
+    <div class="reader-topbar__tools" role="toolbar" aria-label="PDF 阅读控制">
+      <button type="button" class="reader-tool" id="reader-prev" title="上一页 (←)">上一页</button>
+      <label class="reader-pagebox">第 <input id="reader-page-input" type="number" min="1" value="1" aria-label="当前页码"> / <span id="reader-page-total">–</span> 页</label>
+      <button type="button" class="reader-tool" id="reader-next" title="下一页 (→)">下一页</button>
+      <span class="reader-tool-sep" aria-hidden="true"></span>
+      <button type="button" class="reader-tool" id="reader-zoom-out" title="缩小">－</button>
+      <span id="reader-zoom-label" class="reader-zoom-label">100%</span>
+      <button type="button" class="reader-tool" id="reader-zoom-in" title="放大">＋</button>
+      <button type="button" class="reader-tool" id="reader-fit-width" title="适合页面宽度">适宽</button>
+      <button type="button" class="reader-tool" id="reader-fit-height" title="适合页面高度">适高</button>
+      <button type="button" class="reader-tool" id="reader-rotate" title="旋转页面">旋转</button>
+      <button type="button" class="reader-tool" id="reader-fullscreen" title="全屏阅读">全屏</button>
+      <button type="button" class="reader-icon-btn" id="reader-toggle-right" aria-label="切换论文信息与 AI 面板" title="论文信息 / 笔记 / AI">ℹ AI</button>
+    </div>
+  </div>
+  <div id="reader-error" class="reader-error" role="alert" hidden></div>
+  <div class="reader-workspace">
+    <aside class="reader-side reader-side--left" id="reader-left" aria-label="页面导航">
+      <div class="reader-tabs" role="tablist">
+        <button type="button" class="reader-tab is-active" data-left-tab="thumbs">缩略图</button>
+        <button type="button" class="reader-tab" data-left-tab="outline">目录</button>
+        <button type="button" class="reader-tab" data-left-tab="search">文内搜索</button>
+      </div>
+      <div class="reader-side__panel" data-left-panel="thumbs">
+        <div id="reader-thumbs" class="reader-thumbs"></div>
+      </div>
+      <div class="reader-side__panel" data-left-panel="outline" hidden>
+        <div id="reader-outline" class="reader-outline"></div>
+      </div>
+      <div class="reader-side__panel" data-left-panel="search" hidden>
+        <form id="reader-search-form" class="reader-search-form">
+          <input id="reader-search-input" type="search" maxlength="80" placeholder="在当前 PDF 中搜索…">
+          <button type="submit" class="btn btn--primary btn--sm">搜索</button>
+        </form>
+        <p id="reader-search-summary" class="reader-note"></p>
+        <div id="reader-search-results" class="reader-search-results"></div>
+      </div>
+    </aside>
+
+    <section class="reader-main" id="reader-main" aria-label="PDF 正文">
+      <div class="reader-stage-wrap" id="reader-stage-wrap">
+        <div class="reader-page-loading" id="reader-page-loading" hidden>正在渲染页面…</div>
+      </div>
+      <div class="reader-statusbar">
+        <span id="reader-source-label">PDF 来源：加载中…</span>
+        <span id="reader-progress-label">阅读进度：–</span>
+      </div>
+    </section>
+
+    <aside class="reader-side reader-side--right" id="reader-right" aria-label="论文信息与笔记">
+      <div class="reader-tabs" role="tablist">
+        <button type="button" class="reader-tab is-active" data-right-tab="info">论文信息</button>
+        <button type="button" class="reader-tab" data-right-tab="notes">我的笔记</button>
+        <button type="button" class="reader-tab" data-right-tab="ai">AI 总结</button>
+      </div>
+      <div class="reader-side__panel" data-right-panel="info">
+        <h2 id="reader-info-title" class="reader-panel-title">加载中…</h2>
+        <p id="reader-info-meta" class="reader-note"></p>
+        <p id="reader-info-doi" class="reader-note"></p>
+        <div class="reader-info-actions">
+          <span id="reader-favorite-wrap"></span>
+          <a id="reader-analysis-link" class="btn btn--ghost btn--sm" href="#">AI 分析详情 →</a>
+        </div>
+        <div class="reader-reading-row">
+          <label for="reader-reading-status">阅读状态</label>
+          <select id="reader-reading-status">
+            <option value="unread">未阅读</option>
+            <option value="reading">阅读中</option>
+            <option value="read">已读</option>
+            <option value="key">重点文献</option>
+          </select>
+        </div>
+        <div class="reader-divider"></div>
+        <h3 class="reader-panel-subtitle">全文提取与结构化解析</h3>
+        <p id="reader-fulltext-status" class="reader-note">加载中…</p>
+        <div id="reader-fulltext-progress" class="reader-progressbar" hidden><span></span></div>
+        <div class="reader-info-actions">
+          <button type="button" class="btn btn--primary btn--sm" id="reader-process-fulltext">提取全文并建立索引</button>
+          <a id="reader-structured-link" class="btn btn--ghost btn--sm" href="#" hidden>查看结构化解析 →</a>
+        </div>
+        <p id="reader-fulltext-job" class="reader-note"></p>
+        <p id="reader-login-hint" class="reader-note" hidden>登录后可保存阅读进度、收藏、笔记并使用 AI 总结。<a href="/library">去登录 →</a></p>
+      </div>
+      <div class="reader-side__panel" data-right-panel="notes" hidden>
+        <h3 class="reader-panel-subtitle">我的阅读笔记</h3>
+        <p class="reader-note">笔记仅当前登录账户可见，不会作为公共学术数据展示。</p>
+        <textarea id="reader-note-text" class="reader-note-text" rows="10" maxlength="10000" placeholder="登录后可在此记录阅读笔记…"></textarea>
+        <div class="reader-info-actions">
+          <button type="button" class="btn btn--primary btn--sm" id="reader-note-save">保存笔记</button>
+          <span id="reader-note-status" class="reader-note"></span>
+        </div>
+      </div>
+      <div class="reader-side__panel" data-right-panel="ai" hidden>
+        <h3 class="reader-panel-subtitle">AI 单篇论文总结</h3>
+        <p class="reader-note">仅基于真实提取的 PDF 原文生成，每条要点标注来源页码；未配置 AI 模型时使用可追溯抽取式摘要。</p>
+        <div class="reader-info-actions">
+          <button type="button" class="btn btn--primary btn--sm" id="reader-ai-generate">生成 AI 总结</button>
+          <button type="button" class="btn btn--ghost btn--sm" id="reader-ai-regenerate" hidden>重新生成</button>
+        </div>
+        <div id="reader-ai-result" class="reader-ai-result" aria-live="polite"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/vendor/pdfjs/pdf.min.js?v=3.11.174" defer></script>
+<script src="/static/js/reader.js?v={{ app_version|default('1.0.0') }}" defer></script>
+{% endblock %}

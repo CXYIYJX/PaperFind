@@ -12,6 +12,10 @@
 
 ## 核心功能
 
+- PDF.js 在线阅读器 `/reader/{paper_id}` 与 `/reader/doi/{doi}`（第五阶段）：使用 Mozilla 官方 PDF.js 3.11.174（本地自托管 `pdf.min.js` / `pdf.worker.min.js` / cmaps / standard_fonts）；支持按 Range 代理加载、上一页/下一页、页码跳转、缩放、适宽/适高、旋转、全屏、键盘翻页、页面缩略图、目录大纲、文内搜索高亮与定位、文本层选择、阅读进度保存与恢复、移动端面板切换；右侧显示论文信息、PDF 来源/版本/许可、全文提取与结构化解析状态、个人笔记、收藏状态与 AI 总结入口。
+- PDF 全文提取与持久化后台队列（第五阶段）：`pymupdf==1.26.7` 保留逐页原文与页码，识别标题/作者/摘要/章节/参考文献；数据库持久化 `fulltext_jobs` 队列（PostgreSQL `FOR UPDATE SKIP LOCKED`，排队、去重、最大重试、执行超时、进度与日志、启动恢复超时任务）；扫描版/无文本层 PDF 标记为 `needs_ocr`，不把空文本当作成功提取；不保存或公开再分发原始 PDF 文件。
+- 全文搜索 `/fulltext`（第五阶段）：只搜索 `paper_fulltexts.status='ready'` 的论文页面，返回命中的正文片段、页码、章节、来源与阅读器定位链接；PostgreSQL 使用 `to_tsvector('simple', text) @@ plainto_tsquery` + GIN 索引并按需 LIKE fallback，中文使用 CJK bigram 分词 + LIKE fallback；支持 DOI/标题/作者/章节/年份/文献类型/仅收藏筛选与分页；`scope=metadata` 明确标注为仅元数据范围，不把未提取全文论文伪装成支持全文搜索。
+- 论文结构化解析与 AI 研究辅助（第五阶段）：识别摘要/关键词/研究背景/研究问题/方法/实验设计/数据集/结果/讨论/结论/局限/未来方向/参考文献，未识别字段显示“未识别”；独立页面 `/paper/{paper_id}/analysis` 生成带页码引用的单篇总结；`/ai` 支持 2–6 篇多篇对比、基于已提取全文片段的文献问答（无依据时明确说明证据不足）与 2–10 篇文献综述辅助；未配置 `AI_API_KEY` 时使用可追溯抽取式引擎并标注 `generated_by=extractive`，所有输出均来源于真实 PDF 提取文本并附页码引用，不凭空编造论文内容。
 - 个人文献管理页面 `/library`（第四阶段）：邮箱注册/登录/退出登录（Argon2id 密码哈希 + HMAC-SHA256 签名 HttpOnly Cookie）、我的收藏、文献分类、阅读状态（未阅读/阅读中/已读/重点文献）、私人阅读笔记、检索历史、通过 DOI 添加、批量 DOI 导入（逐条结果，最多 20 个/次）、BibTeX / RIS / JSON 导出、删除收藏（不删除公共论文元数据）；所有个人数据严格按登录用户隔离，未登录返回 401。
 - PostgreSQL 持久化（第四阶段）：SQLAlchemy 2.x + Alembic；表 `papers / authors / author_affiliations / paper_authors / references / citations / paper_citation_metrics / users / user_collections / user_favorites / user_notes / search_history / source_records`；`authors.display_name` 不唯一，作者以 OpenAlex ID/ORCID 标识避免同名合并；DOI 小写唯一索引、PMID/arXiv 条件唯一索引、引用与来源记录防重复；`scripts/start.py` 在启动 Web 服务前执行 `alembic upgrade head`；配置了 `DATABASE_URL` 但连接失败时明确启动失败，不静默假装持久化。
 - Redis 缓存与降级（第四阶段）：DOI 元数据 7 天、标题/作者检索 12 小时、作者详情/引文/PDF 验证结果 24 小时、PDF 失效结果 1 小时、来源状态 5 分钟；缓存键包含查询条件与分页/筛选参数；Redis 不可用时自动降级为进程内 TTL 缓存；`GET /api/system/status` 可查看数据库迁移版本、Redis 命中与降级状态（不返回任何密码）。
@@ -90,7 +94,7 @@ $env:SESSION_COOKIE_SECURE = "false"
 .\.venv\Scripts\python.exe tests\phase3_quality.py --base-url https://paperfind-production.up.railway.app --label online --output phase3_online_results.json
 ```
 
-最新结果：`129 passed`（本地单元测试：原有 115 项 + 第四阶段 14 项）；本地与线上第四阶段质量测试、完整报告见 `phase4_test_report.md`、`phase4_local_results.json` / `phase4_online_results.json`。第三阶段记录见 `phase3_test_report.md` 与 `phase3_local_results.json` / `phase3_online_results.json`。
+最新结果：`137 passed`（本地单元测试：原有 115 项 + 第四阶段 14 项 + 第五阶段 8 项）；第五阶段本地与线上真实 API / Playwright 质量测试见 `phase5_test_report.md`、`phase5_local_results.json` / `phase5_online_results.json`；第四阶段与第三阶段记录见 `phase4_test_report.md`、`phase3_test_report.md` 及各阶段结果 JSON。
 
 ## 环境变量
 
@@ -112,6 +116,11 @@ $env:SESSION_COOKIE_SECURE = "false"
 | `REDIS_URL` | 第四阶段 Redis 连接串（Railway 使用 `${{redis.REDIS_PASSWORD}}` 与 `${{redis.RAILWAY_PRIVATE_DOMAIN}}` 引用变量）；留空或连接失败自动降级进程内缓存 |
 | `DB_POOL_SIZE` / `DB_MAX_OVERFLOW` / `DB_POOL_TIMEOUT_SECONDS` / `DB_CONNECT_TIMEOUT_SECONDS` | SQLAlchemy 连接池与超时配置（默认 5 / 5 / 10 / 5） |
 | `CACHE_TTL_*_SECONDS` | 第四阶段缓存 TTL：DOI 7 天、标题/作者检索 12 小时、作者详情/引文/PDF 有效结果 24 小时、PDF 失效 1 小时、来源状态 5 分钟 |
+| `FULLTEXT_WORKER_ENABLED` / `FULLTEXT_WORKER_POLL_SECONDS` | 第五阶段全文提取后台 worker 开关与轮询间隔（默认开启、2 秒） |
+| `FULLTEXT_JOB_MAX_ATTEMPTS` / `FULLTEXT_JOB_TIMEOUT_SECONDS` | 全文提取任务最大尝试次数（默认 3）与单任务超时（默认 120 秒） |
+| `FULLTEXT_MAX_PDF_BYTES` / `FULLTEXT_MAX_PAGES` / `FULLTEXT_SEARCH_CANDIDATE_LIMIT` | 全文提取 PDF 大小上限（30 MiB）、最大页数（300）、全文搜索候选上限（500） |
+| `AI_API_KEY` / `AI_BASE_URL` / `AI_MODEL` | 第五阶段可选 OpenAI 兼容 Chat Completions 配置；留空自动使用可追溯抽取式引擎（`generated_by=extractive`），不得把 Key 提交到 GitHub |
+| `AI_TIMEOUT_SECONDS` / `AI_MAX_OUTPUT_TOKENS` / `AI_RATE_LIMIT_PER_MINUTE` / `AI_CONTEXT_CHARS` | AI 请求超时、输出 token、每分钟限流与上下文截断长度 |
 | `AUTH_RATE_LIMIT_PER_MINUTE` / `LIBRARY_RATE_LIMIT_PER_MINUTE` / `SESSION_TTL_SECONDS` | 登录注册限流（默认 10 次/分钟）、个人文献接口限流（默认 120 次/分钟）与会话有效期（默认 7 天） |
 | `SESSION_COOKIE_SECURE` | 生产环境默认 `true`（仅 HTTPS 发送 Cookie）；本地 HTTP 调试可设 `false` |
 
@@ -149,6 +158,17 @@ $env:SESSION_COOKIE_SECURE = "false"
 | `GET /api/pdf/view?token=...` | 在线预览已验证 PDF（inline） |
 | `GET /api/pdf/download?token=...&name=...` | 下载已验证 PDF（attachment） |
 | `GET /api/stats` | 免费全文命中率统计汇总 |
+| `GET /reader/{paper_id}`、`GET /reader/doi/{doi}` | 第五阶段 PDF.js 在线阅读器页面（支持 DOI 跳转、深链定位页码与文内搜索参数） |
+| `GET /fulltext` | 第五阶段全文检索页面（已提取全文页面搜索 + 元数据范围搜索） |
+| `GET /paper/{paper_id}/analysis`、`GET /ai` | 第五阶段论文结构化解析/AI 总结页与 AI 多篇对比/问答/综述工作台 |
+| `GET /api/reader/bootstrap?paper_id=&doi=&token=&page=&q=` | 阅读器初始化：论文、已验证 PDF 令牌、全文/任务状态、当前用户收藏/笔记/进度 |
+| `GET/POST /api/reader/{paper_id}/progress` | 获取/保存当前用户阅读进度（需登录，按用户隔离） |
+| `POST /api/papers/{paper_id}/fulltext/process` | 将论文加入全文提取持久化队列（可传已验证 PDF token；重新提取用 `force: true`） |
+| `GET /api/papers/{paper_id}/fulltext/status`、`GET /api/fulltext/jobs/{job_id}`、`GET /api/fulltext/status` | 论文全文/OCR 状态、任务进度与日志、索引统计与 worker 状态 |
+| `GET /api/papers/{paper_id}/fulltext` | 返回章节、结构化字段、分块与最近任务（需登录，不返回需授权 PDF 字节） |
+| `GET /api/fulltext/search?q=&scope=fulltext\|metadata&...` | 全文页面片段检索（返回命中片段/页码/章节/来源/阅读器定位链接）或元数据范围检索 |
+| `GET/POST /api/papers/{paper_id}/analysis` | 读取/生成单篇结构化解析与带页码引用的 AI 总结（需登录；未配置 AI Key 时抽取式） |
+| `POST /api/ai/compare`、`POST /api/ai/qa`、`POST /api/ai/review` | 2–6 篇对比 / 1–10 篇（或收藏分类）文献问答 / 2–10 篇文献综述辅助；仅使用已提取全文并带页码引用，缺全文返回 409 |
 
 错误响应统一为：
 

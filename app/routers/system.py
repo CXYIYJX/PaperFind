@@ -50,5 +50,15 @@ async def system_status(request: Request) -> dict:
             "pdf_invalid_seconds": settings.cache_ttl_pdf_invalid_seconds,
             "source_status_seconds": settings.cache_ttl_source_status_seconds,
         },
+        "fulltext": {
+            "worker": deps.fulltext_queue.status(),
+            "max_pdf_bytes": settings.fulltext_max_pdf_bytes,
+            "max_pages": settings.fulltext_max_pages,
+        },
+        "ai": {
+            "configured": bool(settings.ai_configured),
+            "mode": "llm" if settings.ai_configured else "extractive_fallback",
+            "model": settings.ai_model if settings.ai_configured else None,
+        },
         "timestamp": utc_now_iso(),
     }

@@ -721,6 +721,11 @@
             text: "检查全文",
             attrs: { type: "button", "data-check-fulltext": actionDoi, title: "按需重新检查开放获取全文" },
           }),
+          make("a", {
+            className: "btn btn--ghost btn--sm",
+            text: "PDF 阅读器 →",
+            attrs: { href: `/reader/doi/${encodeURIComponent(actionDoi)}` },
+          }),
         ])
       );
     }

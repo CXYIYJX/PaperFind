@@ -123,3 +123,15 @@ class ConflictError(PaperFindError):
     code = "conflict"
     status_code = 409
     default_message = "数据已存在或与现有记录冲突。"
+
+
+class FulltextNotReadyError(PaperFindError):
+    code = "fulltext_not_ready"
+    status_code = 409
+    default_message = "该论文尚未完成全文提取与结构化解析，请先执行全文提取。"
+
+
+class AIRequestError(PaperFindError):
+    code = "ai_request_failed"
+    status_code = 502
+    default_message = "AI 分析暂时不可用，请稍后重试或使用抽取式结果。"

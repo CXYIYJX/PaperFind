@@ -74,3 +74,48 @@ async def library_page(request: Request) -> HTMLResponse:
         name="library.html",
         context={"app_version": "1.0.0"},
     )
+
+
+@router.get("/reader/doi/{doi:path}", response_class=HTMLResponse, include_in_schema=False)
+async def reader_doi_page(request: Request, doi: str) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="reader.html",
+        context={"paper_id": None, "doi": doi, "app_version": "1.0.0"},
+    )
+
+
+@router.get("/reader/{paper_id}", response_class=HTMLResponse, include_in_schema=False)
+async def reader_page(request: Request, paper_id: str) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="reader.html",
+        context={"paper_id": paper_id, "doi": None, "app_version": "1.0.0"},
+    )
+
+
+@router.get("/fulltext", response_class=HTMLResponse, include_in_schema=False)
+async def fulltext_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="fulltext.html",
+        context={"app_version": "1.0.0"},
+    )
+
+
+@router.get("/paper/{paper_id}/analysis", response_class=HTMLResponse, include_in_schema=False)
+async def paper_analysis_page(request: Request, paper_id: str) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="analysis.html",
+        context={"paper_id": paper_id, "app_version": "1.0.0"},
+    )
+
+
+@router.get("/ai", response_class=HTMLResponse, include_in_schema=False)
+async def ai_assistant_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="ai.html",
+        context={"app_version": "1.0.0"},
+    )

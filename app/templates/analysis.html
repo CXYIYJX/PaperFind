@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}AI 论文分析 · PaperFind{% endblock %}
+{% block content %}
+<section class="p5-hero">
+  <div class="container">
+    <div class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>AI PAPER ANALYSIS</div>
+    <h1 class="p5-hero__title">论文智能解析</h1>
+    <p class="p5-hero__lead">AI 总结与结构化解析只基于真实 PDF 提取文本与页码，不会仅凭论文标题编造内容；未识别字段明确显示“未识别”，未配置 AI 模型时使用可追溯抽取式摘要。</p>
+  </div>
+</section>
+<section class="container p5-shell" id="analysis-app" data-paper-id="{{ paper_id }}">
+  <div class="p5-panel">
+    <div class="p5-panel-head">
+      <div>
+        <h2 id="analysis-title" class="p4-panel__title">正在加载论文…</h2>
+        <p id="analysis-meta" class="p4-note"></p>
+      </div>
+      <div class="p5-actions">
+        <a id="analysis-reader-link" class="btn btn--ghost btn--sm" href="#">打开阅读器 →</a>
+        <a class="btn btn--ghost btn--sm" href="/ai">返回 AI 研究助手</a>
+      </div>
+    </div>
+    <div id="analysis-error" class="p4-error" role="alert" hidden></div>
+    <div id="analysis-fulltext-box" class="p5-status-box"></div>
+    <div class="p5-actions">
+      <button type="button" class="btn btn--primary" id="analysis-generate">生成 AI 总结</button>
+      <button type="button" class="btn btn--ghost" id="analysis-regenerate" hidden>重新生成 AI 总结</button>
+      <span id="analysis-ai-status" class="p4-note"></span>
+    </div>
+  </div>
+  <div id="analysis-result" class="p5-analysis-result" hidden></div>
+  <div class="p5-panel" id="analysis-structure-panel" hidden>
+    <h2 class="p4-panel__title">结构化解析结果</h2>
+    <p class="p4-note">以下字段来自 PyMuPDF 文本与启发式章节识别，无法识别的字段显示“未识别”，不代表论文不存在该内容。</p>
+    <div id="analysis-structure" class="p5-structure-grid"></div>
+  </div>
+  <div class="p5-panel" id="analysis-sections-panel" hidden>
+    <h2 class="p4-panel__title">章节结构</h2>
+    <div id="analysis-sections" class="p5-section-list"></div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/analysis.js?v={{ app_version|default('1.0.0') }}" defer></script>
+{% endblock %}

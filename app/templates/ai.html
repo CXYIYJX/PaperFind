@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}AI 研究助手 · PaperFind{% endblock %}
+{% block content %}
+<section class="p5-hero">
+  <div class="container">
+    <div class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>AI RESEARCH WORKSPACE</div>
+    <h1 class="p5-hero__title">AI 研究助手</h1>
+    <p class="p5-hero__lead">从你的收藏中选择已提取全文的论文，进行多篇论文对比、基于原文的文献问答与文献综述辅助。所有回答与对比均基于真实 PDF 文本并附来源页码，不会凭空生成内容。</p>
+  </div>
+</section>
+<section class="container p5-shell" id="ai-app">
+  <div id="ai-auth-gate" class="p5-panel" hidden>
+    <h2 class="p4-panel__title">需要登录</h2>
+    <p class="p4-panel__desc">AI 研究助手基于你的收藏与全文提取结果工作，所有分析记录关联当前账户。</p>
+    <a class="btn btn--primary" href="/library?next=/ai">登录 / 注册 →</a>
+  </div>
+  <div id="ai-workspace" hidden>
+    <div class="p5-panel">
+      <div class="p5-panel-head">
+        <div>
+          <h2 class="p4-panel__title">选择论文（来自“我的收藏”）</h2>
+          <p class="p4-panel__desc">只有已经完成全文提取的论文才能参与对比、问答和综述；未提取全文的论文会标记出来并提示先到阅读器提取。</p>
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm" id="ai-refresh-favorites">刷新收藏</button>
+      </div>
+      <div id="ai-paper-list" class="p5-paper-picker"></div>
+      <p id="ai-selection-summary" class="p4-note"></p>
+      <p id="ai-error" class="p4-error" role="alert" hidden></p>
+    </div>
+
+    <div class="p5-panel">
+      <div class="p5-scope-tabs" role="tablist" aria-label="AI 研究功能">
+        <button type="button" class="p5-scope-tab is-active" data-ai-tab="compare">多篇论文对比</button>
+        <button type="button" class="p5-scope-tab" data-ai-tab="qa">文献问答</button>
+        <button type="button" class="p5-scope-tab" data-ai-tab="review">文献综述辅助</button>
+      </div>
+      <div class="p5-ai-panel" data-ai-panel="compare">
+        <label class="p4-field">对比重点（可选）<input id="ai-compare-focus" type="text" maxlength="300" placeholder="例如：研究方法、数据集、局限性"></label>
+        <div class="p5-actions"><button type="button" class="btn btn--primary" id="ai-compare-btn">生成多篇对比（2–6 篇）</button></div>
+      </div>
+      <div class="p5-ai-panel" data-ai-panel="qa" hidden>
+        <label class="p4-field">向所选题录论文提问<textarea id="ai-qa-question" rows="3" maxlength="500" placeholder="例如：这篇论文使用了什么研究方法和数据集？主要结果是什么？"></textarea></label>
+        <div class="p5-actions"><button type="button" class="btn btn--primary" id="ai-qa-btn">基于原文回答</button></div>
+      </div>
+      <div class="p5-ai-panel" data-ai-panel="review" hidden>
+        <label class="p4-field">综述主题（可选）<input id="ai-review-topic" type="text" maxlength="300" placeholder="例如：网页布局美学评估研究进展"></label>
+        <div class="p5-actions"><button type="button" class="btn btn--primary" id="ai-review-btn">生成文献综述辅助提纲（2–10 篇）</button></div>
+      </div>
+    </div>
+    <div id="ai-loading" class="p4-loading" hidden><span class="p4-loading__dot" aria-hidden="true"></span><span>正在基于真实全文内容生成…</span></div>
+    <div id="ai-result" class="p5-ai-result"></div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/ai.js?v={{ app_version|default('1.0.0') }}" defer></script>
+{% endblock %}

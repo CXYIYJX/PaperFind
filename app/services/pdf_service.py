@@ -577,8 +577,8 @@ class PdfService:
             return []
 
     @asynccontextmanager
-    async def stream_verified(self, url: str) -> AsyncIterator[httpx.Response]:
-        """Validate and open a PDF stream for inline preview or download."""
+    async def stream_verified(self, url: str, *, range_header: str | None = None) -> AsyncIterator[httpx.Response]:
+        """Validate and open a PDF stream for inline preview, Range reading or download."""
 
         check = await self.check_pdf(url)
         if not check.verified:
@@ -589,6 +589,8 @@ class PdfService:
             raise PDFUnavailableError("PDF 链接格式无效。")
 
         headers = {"Accept": "application/pdf,*/*;q=0.8"}
+        if range_header and range_header.startswith("bytes="):
+            headers["Range"] = range_header.strip()[:80]
         try:
             async with self.http.stream(
                 "GET",
@@ -610,3 +612,52 @@ class PdfService:
             raise PDFUnavailableError("连接 PDF 来源超时，请稍后重试。") from exc
         except httpx.HTTPError as exc:
             raise PDFUnavailableError("PDF 文件传输中断，请稍后重试。") from exc
+
+    async def fetch_verified_bytes(self, url: str, *, max_bytes: int = 30 * 1024 * 1024) -> bytes:
+        """Download a verified PDF into memory for server-side text extraction.
+
+        The PDF is never persisted as a raw file; only extracted structured text is
+        stored. Size limit and %PDF- header checks are enforced.
+        """
+        cleaned = clean_http_url(url)
+        if not cleaned:
+            raise PDFUnavailableError("PDF 链接格式无效。")
+        check = await self.check_pdf(cleaned)
+        if not check.verified:
+            raise PDFUnavailableError(check.message or "该 PDF 链接当前无法直接访问。")
+        target = check.final_url or cleaned
+        chunks: list[bytes] = []
+        total = 0
+        headers = {"Accept": "application/pdf,*/*;q=0.8"}
+        try:
+            async with self.http.stream(
+                "GET",
+                target,
+                headers=headers,
+                follow_redirects=True,
+                timeout=max(self.check_timeout, 20.0),
+            ) as response:
+                if response.status_code not in (200, 206):
+                    raise PDFUnavailableError(f"PDF 来源返回异常状态（HTTP {response.status_code}）。")
+                raw_type = (response.headers.get("content-type") or "").split(";", 1)[0].strip().lower()
+                if raw_type in HTML_CONTENT_TYPES:
+                    raise PDFUnavailableError("PDF 来源返回了网页而不是文件。")
+                async for chunk in response.aiter_bytes(64 * 1024):
+                    if not chunk:
+                        continue
+                    total += len(chunk)
+                    if total > max_bytes:
+                        raise PDFUnavailableError(
+                            f"PDF 文件超过全文解析大小上限（{max_bytes // (1024 * 1024)} MB），未执行全文提取。"
+                        )
+                    chunks.append(chunk)
+        except PDFUnavailableError:
+            raise
+        except httpx.TimeoutException as exc:
+            raise PDFUnavailableError("下载 PDF 超时，请稍后重试。") from exc
+        except httpx.HTTPError as exc:
+            raise PDFUnavailableError("PDF 文件传输中断，请稍后重试。") from exc
+        data = b"".join(chunks)
+        if not data.startswith(b"%PDF-"):
+            raise PDFUnavailableError("下载内容不是有效 PDF（缺少 %PDF- 文件头）。")
+        return data

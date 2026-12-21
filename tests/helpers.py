@@ -35,6 +35,7 @@ def make_settings(tmp_path: Path, **overrides: Any) -> Settings:
         "stats_file": tmp_path / "stats.jsonl",
         "pdf_token_ttl_seconds": 3600,
         "enable_dns_guard": False,
+        "fulltext_worker_enabled": False,
     }
     data.update(overrides)
     return Settings(**data)

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}全文检索 · PaperFind{% endblock %}
+{% block content %}
+<section class="p5-hero">
+  <div class="container">
+    <div class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>FULL-TEXT SEARCH</div>
+    <h1 class="p5-hero__title">全文检索</h1>
+    <p class="p5-hero__lead">搜索已经成功提取并建立索引的论文正文，定位到具体页码与章节；也可以切换到“仅元数据”范围搜索已保存的论文信息。未提取全文的论文不会被显示为支持全文搜索。</p>
+  </div>
+</section>
+<section class="container p5-shell" id="fulltext-app">
+  <form id="fulltext-form" class="p5-panel p5-search-form">
+    <div class="p5-scope-tabs" role="tablist" aria-label="检索范围">
+      <button type="button" class="p5-scope-tab is-active" data-scope="fulltext">全文内容（已提取全文）</button>
+      <button type="button" class="p5-scope-tab" data-scope="metadata">仅论文元数据</button>
+    </div>
+    <div class="p5-search-main">
+      <label class="p4-field p5-grow">正文关键词 / 问题短语
+        <input id="ft-q" type="search" maxlength="200" placeholder="例如：webpage layout aesthetic evaluation 或 中文关键词">
+      </label>
+      <button type="submit" class="btn btn--primary" id="ft-submit">搜索全文</button>
+    </div>
+    <p class="p4-note" id="ft-scope-note">当前范围：只搜索已成功提取全文并建立索引的论文页面；扫描版或无文本层 PDF 会标记为需要 OCR，不参与正文检索。</p>
+    <div class="p5-filter-grid">
+      <label class="p4-field">DOI<input id="ft-doi" type="text" maxlength="300" placeholder="可选：精确 DOI"></label>
+      <label class="p4-field">论文标题<input id="ft-title" type="text" maxlength="200" placeholder="可选：标题部分匹配"></label>
+      <label class="p4-field">作者<input id="ft-author" type="text" maxlength="120" placeholder="可选：作者姓名"></label>
+      <label class="p4-field">章节范围<input id="ft-section" type="text" maxlength="80" placeholder="如 methods / results / 方法"></label>
+      <label class="p4-field">起始年份<input id="ft-year-from" type="number" min="1400" max="2200" placeholder="如 2020"></label>
+      <label class="p4-field">结束年份<input id="ft-year-to" type="number" min="1400" max="2200" placeholder="如 2026"></label>
+      <label class="p4-field">文献类型
+        <select id="ft-doc-type">
+          <option value="">全部类型</option>
+          <option value="journal">学术期刊</option>
+          <option value="conference">会议论文</option>
+          <option value="preprint">预印本</option>
+          <option value="book">图书</option>
+          <option value="thesis">学位论文</option>
+          <option value="report">研究报告</option>
+        </select>
+      </label>
+      <label class="p5-check"><input id="ft-favorites-only" type="checkbox"> 只搜索我的收藏（需登录）</label>
+    </div>
+    <div class="p5-form-footer">
+      <label class="p5-inline">每页 <select id="ft-page-size"><option value="10">10</option><option value="20">20</option><option value="30">30</option></select> 条</label>
+      <span id="ft-index-status" class="p4-note">正在读取全文索引状态…</span>
+    </div>
+  </form>
+  <p id="ft-error" class="p4-error" role="alert" hidden></p>
+  <div id="ft-coverage" class="p5-coverage" hidden></div>
+  <div id="ft-loading" class="p4-loading" hidden><span class="p4-loading__dot" aria-hidden="true"></span><span>正在检索全文索引…</span></div>
+  <div id="ft-results" class="p5-list"></div>
+  <div id="ft-pagination" class="p5-pagination"></div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/fulltext.js?v={{ app_version|default('1.0.0') }}" defer></script>
+{% endblock %}

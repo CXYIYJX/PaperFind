@@ -196,6 +196,7 @@
   });
 
   window.PaperFindLibrary = {
+    showToast,
     addFavorite: async (doi) => {
       await apiJson("/api/library/favorites", { method: "POST", body: { doi } });
       showToast("已加入我的文献");
@@ -481,6 +482,8 @@
         });
         const actions = el("div", { className: "p4-card__actions" }, [
           saveNoteBtn,
+          el("a", { href: `/reader/${paper.id}`, text: "PDF 阅读器 →" }),
+          el("a", { href: `/paper/${paper.id}/analysis`, text: "AI 解析 →" }),
           el("a", { href: `/?doi=${encodeURIComponent(paper.doi)}`, text: "查看论文与全文 →" }),
           el("a", { href: `/citations?doi=${encodeURIComponent(paper.doi)}`, text: "引文网络 →" }),
         ]);

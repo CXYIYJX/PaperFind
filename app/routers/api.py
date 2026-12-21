@@ -235,7 +235,10 @@ async def _serve_pdf(request: Request, token: str, *, attachment: bool) -> Strea
     await enforce_rate_limit(deps.pdf_limiter, request)
 
     original_url = deps.signer.verify(token)
-    context = deps.pdf.stream_verified(original_url)
+    range_header = request.headers.get("range") if not attachment else None
+    if range_header and not range_header.startswith("bytes="):
+        range_header = None
+    context = deps.pdf.stream_verified(original_url, range_header=range_header)
     try:
         upstream = await context.__aenter__()
     except PDFUnavailableError:
@@ -261,8 +264,14 @@ async def _serve_pdf(request: Request, token: str, *, attachment: bool) -> Strea
         "Content-Disposition": f'{disposition}; filename="{filename}"',
         "Cache-Control": "private, no-store, max-age=0",
         "X-Content-Type-Options": "nosniff",
+        "Accept-Ranges": "bytes",
     }
-    return StreamingResponse(body(), media_type="application/pdf", headers=headers)
+    for header_name in ("content-range", "content-length"):
+        value = upstream.headers.get(header_name)
+        if value:
+            headers[header_name] = value
+    status_code = 206 if (not attachment and upstream.status_code == 206) else 200
+    return StreamingResponse(body(), status_code=status_code, media_type="application/pdf", headers=headers)
 
 
 @router.get("/pdf/view")

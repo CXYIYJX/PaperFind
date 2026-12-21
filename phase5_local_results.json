@@ -1,0 +1,986 @@
+{
+  "phase": "phase5",
+  "mode": "local",
+  "base_url": "http://127.0.0.1:8765",
+  "started_at": "2026-12-21T03:25:29+00:00",
+  "finished_at": "2026-12-21T03:26:29+00:00",
+  "summary": {
+    "total": 53,
+    "passed": 53,
+    "failed": 0,
+    "by_kind": {
+      "api": {
+        "total": 47,
+        "passed": 47,
+        "failed": 0
+      },
+      "browser": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0
+      }
+    },
+    "all_passed": true
+  },
+  "meta": {
+    "paper_id_1": 2,
+    "paper_id_2": 3,
+    "account_email": "p5qa_1797823529_7ee677@example.com",
+    "password_used": "shared QA password (not a real user credential)",
+    "range_http_status": 200,
+    "ft_total_pages_hit": 12,
+    "paper1_section_names": [
+      "前置内容",
+      "OPEN ACCESS",
+      "RESEARCH ARTICLE",
+      "Abstract",
+      "Introduction",
+      "Study design",
+      "Results",
+      "COPD",
+      "Discussion",
+      "Conclusion",
+      "Acknowledgments",
+      "References",
+      "0000000000000557 PMID: 26351777",
+      "207962 PMID: 27015801",
+      "0000000000002085 PMID: 27655324"
+    ],
+    "job_timeline_paper1": [
+      {
+        "status": "queued",
+        "progress": 0,
+        "attempts": 0,
+        "message": "全文提取任务已进入队列，等待后台 Worker 处理。"
+      },
+      {
+        "status": "running",
+        "progress": 58,
+        "attempts": 1,
+        "message": "PDF 下载完成，正在提取文本、章节与页码。"
+      },
+      {
+        "status": "succeeded",
+        "progress": 100,
+        "attempts": 1,
+        "message": "全文提取完成：12 页，39196 字符，15 个章节，46 个检索分块。"
+      }
+    ],
+    "job_timeline_paper2": [
+      {
+        "status": "queued",
+        "progress": 0,
+        "attempts": 0,
+        "message": "全文提取任务已进入队列，等待后台 Worker 处理。"
+      },
+      {
+        "status": "succeeded",
+        "progress": 100,
+        "attempts": 1,
+        "message": "全文提取完成：5 页，31627 字符，9 个章节，38 个检索分块。"
+      }
+    ]
+  },
+  "failed_cases": [],
+  "cases": [
+    {
+      "name": "health_check",
+      "kind": "api",
+      "method": "GET",
+      "path": "/health",
+      "input": null,
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 34,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"status\": \"ok\", \"service\": \"paperfind\"}"
+    },
+    {
+      "name": "system_status_phase5_migration_and_sources",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/system/status",
+      "input": null,
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 7,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"database\": {\"connected\": true, \"dialect\": \"sqlite\", \"migration_revision\": \"0002_phase5\"}, \"redis_backend\": \"memory_fallback\", \"redis_available\": null, \"fulltext_worker\": {\"enabled\": true, \"running\": true, \"worker_id\": \"worker-DESKTOP-24GJ35N-0ffec061\", \"poll_seconds\": 0.5, \"max_attempts\": 3, \"timeout_seconds\": 120, \"processed_in_process\": 0, \"failed_in_process\": 0, \"last_error\": null}, \"fulltext_limits\": null, \"ai\": {\"configured\": false, \"mode\": \"extractive_fallback\", \"model\": null}}"
+    },
+    {
+      "name": "regression_doi_search_paywalled_paper",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/search",
+      "input": {
+        "doi": "10.1016/j.ins.2021.06.071"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 2069,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"title\": \"A novel webpage layout aesthetic evaluation model for quantifying webpage layout design\", \"doi\": \"10.1016/j.ins.2021.06.071\", \"journal\": \"Information Sciences\", \"year\": 2021, \"open_access\": {\"is_oa\": false, \"status\": \"closed\", \"status_label\": \"非开放获取\", \"source\": \"Unpaywall\"}, \"verified_pdf_count\": 0, \"result_state\": \"no_free_fulltext\"}"
+    },
+    {
+      "name": "error_invalid_doi",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/search",
+      "input": {
+        "doi": "10.1234/invalid-doi-999"
+      },
+      "expected_status": [
+        400,
+        404
+      ],
+      "http_status": 404,
+      "duration_ms": 359,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"status\": 404, \"body\": \"{\\\"error\\\": {\\\"code\\\": \\\"doi_not_found\\\", \\\"message\\\": \\\"未查询到 DOI「10.1234/invalid-doi-999」对应的论文，请确认 DOI 是否完整、正确。\\\"}}\"}"
+    },
+    {
+      "name": "auth_register_user_a",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "input": {
+        "email": "p5qa_1797823529_7ee677@example.com",
+        "password": "Phase5-pass-123!",
+        "display_name": "Phase5 QA A"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 85,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"user\": {\"id\": 1, \"email\": \"p5qa_1797823529_7ee677@example.com\", \"display_name\": \"Phase5 QA A\", \"is_active\": true, \"created_at\": \"2026-12-21T03:25:32.315547+00:00\"}, \"cookie_set\": false}"
+    },
+    {
+      "name": "library_add_favorite_pid1",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/library/favorites",
+      "input": {
+        "doi": "10.1371/journal.pone.0261234"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 1988,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"paper_id\": 2, \"title\": \"Expanding the utility of the ROX index among patients with acute hypoxemic respiratory failure\", \"doi\": \"10.1371/journal.pone.0261234\", \"year\": 2022}"
+    },
+    {
+      "name": "library_add_favorite_pid2",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/library/favorites",
+      "input": {
+        "doi": "10.1371/journal.pone.0000308"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 4810,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"paper_id\": 3, \"title\": \"Sharing Detailed Research Data Is Associated with Increased Citation Rate\", \"doi\": \"10.1371/journal.pone.0000308\", \"year\": 2007}"
+    },
+    {
+      "name": "reader_bootstrap_real_paper",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/reader/bootstrap",
+      "input": {
+        "paper_id": 2
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 20,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"available\": true, \"source_provider\": \"unpaywall\", \"pdf_version\": \"出版社正式版\", \"license\": \"cc-by\", \"preview_path_has_token\": true, \"download_path_has_token\": true, \"title\": \"Expanding the utility of the ROX index among patients with acute hypoxemic respiratory failure\", \"fulltext_status\": null, \"authenticated\": true}"
+    },
+    {
+      "name": "pdf_preview_range_stream",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/pdf/view",
+      "input": {
+        "token": "eyJ1IjoiaHR0cHM6Ly9qb3VybmFscy5wbG9zLm9yZy9wbG9zb25lL2FydGljbGUvZmlsZT9pZD0xMC4xMzcxL2pvdXJuYWwucG9uZS4wMjYxMjM0JnR5cGU9cHJpbnRhYmxlIiwiZSI6MTc5Nzg0NTEzOX0.MGF62kraBtaRjjSv6vcfbg9otr5_MUnpW5CpJZN_Qpo"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 1533,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"status\": 200, \"content_type\": \"application/pdf\", \"bytes\": 717584, \"magic\": \"%PDF-\", \"content_range\": null, \"accept_ranges\": \"bytes\"}"
+    },
+    {
+      "name": "pdf_download_attachment",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/pdf/download",
+      "input": {
+        "token": "eyJ1IjoiaHR0cHM6Ly9qb3VybmFscy5wbG9zLm9yZy9wbG9zb25lL2FydGljbGUvZmlsZT9pZD0xMC4xMzcxL2pvdXJuYWwucG9uZS4wMjYxMjM0JnR5cGU9cHJpbnRhYmxlIiwiZSI6MTc5Nzg0NTEzOX0.MGF62kraBtaRjjSv6vcfbg9otr5_MUnpW5CpJZN_Qpo"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 961,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"status\": 200, \"content_type\": \"application/pdf\", \"content_disposition\": \"attachment; filename=\\\"paperfind-preview.pdf\\\"\", \"bytes\": 717584, \"magic\": \"%PDF-\"}"
+    },
+    {
+      "name": "pdf_invalid_token_rejected",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/pdf/view",
+      "input": {
+        "token": "invalid.token.value"
+      },
+      "expected_status": [
+        400
+      ],
+      "http_status": 400,
+      "duration_ms": 2,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"error\": {\"code\": \"invalid_pdf_token\", \"message\": \"PDF 访问链接无效，请重新检索。\"}}"
+    },
+    {
+      "name": "reader_progress_save_user_a",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/reader/2/progress",
+      "input": {
+        "current_page": 2,
+        "total_pages": 12,
+        "progress_percent": 16.7,
+        "reading_status": "reading"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 53,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"progress\": {\"paper_id\": 2, \"current_page\": 2, \"total_pages\": 12, \"progress_percent\": 16.7, \"reading_status\": \"reading\", \"last_read_at\": \"2026-12-21T03:25:41.660494+00:00\", \"updated_at\": \"2026-12-21T03:25:41.660494+00:00\"}}"
+    },
+    {
+      "name": "auth_logout_user_a",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "input": null,
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 2,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"body\": {\"ok\": true}}"
+    },
+    {
+      "name": "auth_register_user_b",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "input": {
+        "email": "p5qb_1797823529_7ee677@example.com",
+        "password": "Phase5-pass-123!",
+        "display_name": "Phase5 QA B"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 91,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"user\": {\"id\": 2, \"email\": \"p5qb_1797823529_7ee677@example.com\", \"display_name\": \"Phase5 QA B\", \"is_active\": true, \"created_at\": \"2026-12-21T03:25:41.778235+00:00\"}}"
+    },
+    {
+      "name": "isolation_user_b_progress_empty",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/reader/2/progress",
+      "input": null,
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 8,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"progress\": null}"
+    },
+    {
+      "name": "isolation_user_b_favorites_empty",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/library/favorites",
+      "input": null,
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 7,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"total\": 0, \"keys\": [\"items\", \"total\"]}"
+    },
+    {
+      "name": "isolation_user_b_cannot_search_a_favorites_fulltext",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/fulltext/search",
+      "input": {
+        "q": "ROX index",
+        "favorites_only": "true"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 20,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"total\": 0, \"paper_ids\": []}"
+    },
+    {
+      "name": "auth_logout_user_b",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "input": null,
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 2,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"body\": {\"ok\": true}}"
+    },
+    {
+      "name": "auth_login_user_a",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "input": {
+        "email": "p5qa_1797823529_7ee677@example.com",
+        "password": "Phase5-pass-123!"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 68,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"user\": {\"id\": 1, \"email\": \"p5qa_1797823529_7ee677@example.com\", \"display_name\": \"Phase5 QA A\", \"is_active\": true, \"created_at\": \"2026-12-21T03:25:32.315547+00:00\"}}"
+    },
+    {
+      "name": "isolation_user_a_progress_untouched",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/reader/2/progress",
+      "input": null,
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 7,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"progress\": {\"paper_id\": 2, \"current_page\": 2, \"total_pages\": 12, \"progress_percent\": 16.7, \"reading_status\": \"reading\", \"last_read_at\": \"2026-12-21T03:25:41.660494+00:00\", \"updated_at\": \"2026-12-21T03:25:41.660494+00:00\"}}"
+    },
+    {
+      "name": "fulltext_status_before_extraction",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/papers/2/fulltext/status",
+      "input": null,
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 8,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"ready\": false, \"latest_job\": null}"
+    },
+    {
+      "name": "fulltext_enqueue_paper1",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/papers/2/fulltext/process",
+      "input": {
+        "force": false,
+        "token": "eyJ1IjoiaHR0cHM6Ly9qb3VybmFscy5wbG9zLm9yZy9wbG9zb25lL2FydGljbGUvZmlsZT9pZD0xMC4xMzcxL2pvdXJuYWwucG9uZS4wMjYxMjM0JnR5cGU9cHJpbnRhYmxlIiwiZSI6MTc5Nzg0NTEzOX0.MGF62kraBtaRjjSv6vcfbg9otr5_MUnpW5CpJZN_Qpo"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 56,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"job_id\": 1, \"status\": \"queued\", \"deduplicated\": false, \"already_processed\": false, \"message\": \"全文提取任务已进入队列。\"}"
+    },
+    {
+      "name": "fulltext_job_wait_paper1",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/fulltext/jobs/1",
+      "input": {
+        "paper_id": 2
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": null,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"job_id\": 1, \"status\": \"succeeded\", \"progress\": 100, \"attempts\": 1, \"max_attempts\": 3, \"message\": \"全文提取完成：12 页，39196 字符，15 个章节，46 个检索分块。\", \"timeline\": [{\"status\": \"queued\", \"progress\": 0, \"attempts\": 0, \"message\": \"全文提取任务已进入队列，等待后台 Worker 处理。\"}, {\"status\": \"running\", \"progress\": 58, \"attempts\": 1, \"message\": \"PDF 下载完成，正在提取文本、章节与页码。\"}, {\"status\": \"succeeded\", \"progress\": 100, \"attempts\": 1, \"message\": \"全文提取完成：12 页，39196 字符，15 个章节，46 个检索分块。\"}], \"deduplicated\": false, \"fulltext_id\": 1}"
+    },
+    {
+      "name": "fulltext_status_ready_paper1",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/papers/2/fulltext/status",
+      "input": null,
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 7,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"ready\": true, \"status\": \"ready\", \"page_count\": 12, \"char_count\": 39196, \"has_text_layer\": true, \"ocr_status\": \"not_required\", \"parser_version\": \"phase5-pymupdf-1\", \"source_provider\": \"unpaywall\", \"pdf_version\": \"publishedVersion\"}"
+    },
+    {
+      "name": "fulltext_bundle_structured_parse_paper1",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/papers/2/fulltext",
+      "input": null,
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 16,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"sections_count\": 15, \"section_names\": [\"前置内容\", \"OPEN ACCESS\", \"RESEARCH ARTICLE\", \"Abstract\", \"Introduction\", \"Study design\", \"Results\", \"COPD\", \"Discussion\", \"Conclusion\", \"Acknowledgments\", \"References\"], \"chunks_count\": 46, \"field_keys\": [\"abstract\", \"conclusion\", \"datasets\", \"discussion\", \"experimental_design\", \"future_work\", \"keywords\", \"limitations\", \"methods\", \"references\", \"research_background\", \"research_question\", \"results\", \"title\"], \"abstract_preview\": \"Delaying intubation in pati…"
+    },
+    {
+      "name": "fulltext_search_keyword_with_pages",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/fulltext/search",
+      "input": {
+        "q": "ROX index",
+        "page_size": 5
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 27,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"total_pages_hit\": 12, \"total_pages\": 3, \"first\": {\"paper_id\": 2, \"page_number\": 8, \"section_name\": \"COPD\", \"source_provider\": \"unpaywall\", \"pdf_version\": \"publishedVersion\", \"reader_url\": \"/reader/2?page=8&q=ROX index\"}, \"first_snippet\": \"PLOS ONE Expanding the utility of the ROX index among patients with acute hypodermic respiratory failure index of <6.24 at HFNC initiation …\", \"coverage\": {\"scope\": \"fulltext\", \"searched_fulltext\": true, \"indexed_papers\": 1, \"indexed_pages\": 12, \"indexed_sec…"
+    },
+    {
+      "name": "fulltext_search_pagination_page2",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/fulltext/search",
+      "input": {
+        "q": "ROX index",
+        "page": 2,
+        "page_size": 5
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 17,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"page\": 2, \"page_size\": 5, \"total\": 12, \"total_pages\": 3, \"titles\": [\"Expanding the utility of the ROX index among pati…\", \"Expanding the utility of the ROX index among pati…\", \"Expanding the utility of the ROX index among pati…\", \"Expanding the utility of the ROX index among pati…\", \"Expanding the utility of the ROX index among pati…\"]}"
+    },
+    {
+      "name": "fulltext_search_filters_year_doi_favorites",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/fulltext/search",
+      "input": {
+        "q": "ROX",
+        "doi": "10.1371/journal.pone.0261234",
+        "year_from": 2022,
+        "year_to": 2022,
+        "favorites_only": "true",
+        "page_size": 10
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 19,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"total\": 12, \"paper_ids\": [2], \"years\": [2022], \"sections\": [\"Abstract\", \"COPD\", \"Discussion\", \"Introduction\", \"References\", \"Results\", \"Study design\", \"前置内容\"]}"
+    },
+    {
+      "name": "fulltext_search_year_range_outside_zero",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/fulltext/search",
+      "input": {
+        "q": "ROX",
+        "year_from": 1990,
+        "year_to": 1995
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 11,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"total\": 0, \"total_pages\": 0}"
+    },
+    {
+      "name": "fulltext_search_chinese_bigram_fallback_runs",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/fulltext/search",
+      "input": {
+        "q": "呼吸 患者",
+        "page_size": 5
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 12,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"total\": 0, \"query\": \"呼吸 患者\", \"coverage_note\": \"仅搜索 PaperFind 已成功提取全文并建立索引的论文页面；统计不是全球论文总量。扫描版/无文本层 PDF 会标记为需要 OCR，不参与全文检索。\"}"
+    },
+    {
+      "name": "fulltext_search_metadata_scope_labeled",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/fulltext/search",
+      "input": {
+        "q": "ROX index",
+        "scope": "metadata",
+        "page_size": 5
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 90,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"total\": 1, \"scope\": \"metadata\", \"item_result_scope\": [\"metadata_only\"], \"searched_fulltext\": false, \"paper_statuses\": [[2, \"ready\", true]], \"coverage_note\": \"当前为“仅元数据”检索：只匹配 PaperFind 已保存的论文元数据（标题、摘要、作者、期刊、DOI），未搜索 PDF 正文；不代表全球论文总量。\"}"
+    },
+    {
+      "name": "fulltext_search_missing_query_rejected",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/fulltext/search",
+      "input": null,
+      "expected_status": [
+        400
+      ],
+      "http_status": 400,
+      "duration_ms": 2,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"error\": {\"code\": \"invalid_search_query\", \"message\": \"请至少输入全文关键词、DOI、标题、作者、章节或其他筛选条件。\"}}"
+    },
+    {
+      "name": "reader_bootstrap_paper2",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/reader/bootstrap",
+      "input": {
+        "paper_id": 3
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 9,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"available\": true, \"source_provider\": \"unpaywall\", \"pdf_version\": \"出版社正式版\", \"title\": \"Sharing Detailed Research Data Is Associated with Increased Citation Rate\"}"
+    },
+    {
+      "name": "fulltext_enqueue_paper2",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/papers/3/fulltext/process",
+      "input": {
+        "force": false,
+        "token": "eyJ1IjoiaHR0cHM6Ly9qb3VybmFscy5wbG9zLm9yZy9wbG9zb25lL2FydGljbGUvZmlsZT9pZD0xMC4xMzcxL2pvdXJuYWwucG9uZS4wMDAwMzA4JnR5cGU9cHJpbnRhYmxlIiwiZSI6MTc5Nzg0NTE0Nn0.v4lV_RP3RukPklpS9ERPZwvg2uLo6IqBgv2xJcTnl_M"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 46,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"job_id\": 2, \"status\": \"queued\", \"deduplicated\": false, \"already_processed\": false, \"message\": \"全文提取任务已进入队列。\"}"
+    },
+    {
+      "name": "fulltext_job_wait_paper2",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/fulltext/jobs/2",
+      "input": {
+        "paper_id": 3
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": null,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"job_id\": 2, \"status\": \"succeeded\", \"progress\": 100, \"attempts\": 1, \"max_attempts\": 3, \"message\": \"全文提取完成：5 页，31627 字符，9 个章节，38 个检索分块。\", \"timeline\": [{\"status\": \"queued\", \"progress\": 0, \"attempts\": 0, \"message\": \"全文提取任务已进入队列，等待后台 Worker 处理。\"}, {\"status\": \"succeeded\", \"progress\": 100, \"attempts\": 1, \"message\": \"全文提取完成：5 页，31627 字符，9 个章节，38 个检索分块。\"}], \"deduplicated\": false, \"fulltext_id\": 2}"
+    },
+    {
+      "name": "fulltext_status_ready_paper2",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/papers/3/fulltext/status",
+      "input": null,
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 6,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"ready\": true, \"status\": \"ready\", \"page_count\": 5, \"char_count\": 31627, \"has_text_layer\": true, \"ocr_status\": \"not_required\", \"parser_version\": \"phase5-pymupdf-1\", \"source_provider\": \"unpaywall\", \"pdf_version\": \"publishedVersion\"}"
+    },
+    {
+      "name": "fulltext_index_stats_and_worker_status",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/fulltext/status",
+      "input": null,
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 9,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"index\": {\"indexed_papers\": 2, \"pages\": 17, \"sections\": 24, \"chunks\": 84, \"ready_fulltexts\": 2, \"needs_ocr\": 0, \"failed\": 0, \"queued_jobs\": 0, \"running_jobs\": 0}, \"worker\": {\"enabled\": true, \"running\": true, \"worker_id\": \"worker-DESKTOP-24GJ35N-0ffec061\", \"poll_seconds\": 0.5, \"max_attempts\": 3, \"timeout_seconds\": 120, \"processed_in_process\": 2, \"failed_in_process\": 0, \"last_error\": null}}"
+    },
+    {
+      "name": "ai_summary_paper1_grounded",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/papers/2/analysis",
+      "input": {
+        "analysis_type": "summary"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 38,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"generated_by\": \"extractive\", \"ai_configured\": false, \"fallback_reason\": \"未配置 AI 模型（AI_API_KEY），使用可追溯抽取式结果。\", \"one_sentence\": \"Delaying intubation in patients who fail high-flow nasal cannula (HFNC) may result in increased mortality.\", \"citations_count\": 10, \"citation_pages\": [1, 1, 1, 2, 3, 4, 8, 8], \"fields_count\": 10, \"unidentified\": [], \"notice\": \"本结果基于真实下载并解析的 PDF 文本（PyMuPDF 页码定位），每条内容均带来源页码。当前为可追溯抽取式摘要。未配置 AI 模型（AI_API_KEY），使用可追溯抽取式结果。\"}"
+    },
+    {
+      "name": "ai_summary_cached_get",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/papers/2/analysis",
+      "input": null,
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 13,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"exists\": true, \"generated_by\": \"extractive\"}"
+    },
+    {
+      "name": "ai_compare_two_papers",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/ai/compare",
+      "input": {
+        "paper_ids": [
+          2,
+          3
+        ],
+        "focus": "research methods and limitations"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 18,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"generated_by\": \"extractive\", \"dimensions\": [\"研究问题\", \"研究背景\", \"研究方法\", \"实验设计\", \"数据集\", \"主要结果\", \"局限性\", \"研究结论\", \"未来方向\"], \"cells\": 18, \"extracted_cells\": 16, \"not_identified_cells\": 2, \"citations_count\": 17, \"sample\": [{\"dimension\": \"研究问题\", \"cells\": [{\"status\": \"extracted\", \"pages\": [1], \"value\": \"In this study, we validate the ROX index among AHRF In this study, we aimed to …\"}, {\"status\": \"extracted\", \"pages\": [1], \"value\": \"In this study, we explored the relationship between the citation\"}]}, {\"d…"
+    },
+    {
+      "name": "ai_qa_grounded_question",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/ai/qa",
+      "input": {
+        "question": "What is the ROX index and how was high-flow nasal cannula failure evaluated?",
+        "paper_ids": [
+          2,
+          3
+        ]
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 28,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"generated_by\": \"extractive\", \"insufficient_evidence\": false, \"answer\": \"根据已提取的论文原文（抽取式）：ed to improve the ROX index [18] and explore its utility as a predictor of weaning failure [19]. Current evidence supporting the use of the ROX index is limited to pneumonia patients mainly at later time…\", \"citations_count\": 4, \"citation_pages\": [[2, 2], [2, 10], [2, 11], [2, 1]]}"
+    },
+    {
+      "name": "ai_qa_no_evidence_not_fabricated",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/ai/qa",
+      "input": {
+        "question": "zzzqqq flibbertigibbet xylophone quasar?",
+        "paper_ids": [
+          2,
+          3
+        ]
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 22,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"insufficient_evidence\": true, \"answer\": \"未在所选题录论文的已提取全文中找到与该问题直接相关的内容，无法基于原文回答，也不会凭空推断。\", \"citations_count\": 0, \"generated_by\": \"retrieval_only\"}"
+    },
+    {
+      "name": "ai_review_two_papers",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/ai/review",
+      "input": {
+        "paper_ids": [
+          2,
+          3
+        ],
+        "topic": "Clinical prediction models and sharing research data"
+      },
+      "expected_status": [
+        200
+      ],
+      "http_status": 200,
+      "duration_ms": 16,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"generated_by\": \"extractive\", \"topic\": \"Clinical prediction models and sharing research data\", \"sections\": [{\"title\": \"研究主题概述\", \"items\": 2}, {\"title\": \"研究方法与数据\", \"items\": 6}, {\"title\": \"主要发现与结论\", \"items\": 3}, {\"title\": \"局限性与研究空白\", \"items\": 3}], \"items_count\": 14, \"citations_count\": 17, \"caveats\": [\"本综述辅助仅基于你选定的已提取全文论文，不是领域全部文献的系统综述，也不替代人工检索与批判性阅读。\", \"所有要点均来自真实 PDF 提取文本并带页码；请点击页码回到阅读器核对原文。\"]}"
+    },
+    {
+      "name": "ai_compare_missing_paper_handled",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/ai/compare",
+      "input": {
+        "paper_ids": [
+          2,
+          99999999
+        ],
+        "focus": "methods"
+      },
+      "expected_status": [
+        404
+      ],
+      "http_status": 404,
+      "duration_ms": 10,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"error\": {\"code\": \"not_found\", \"message\": \"论文不存在。\"}}"
+    },
+    {
+      "name": "anonymous_progress_rejected",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/reader/2/progress",
+      "input": null,
+      "expected_status": [
+        401
+      ],
+      "http_status": 401,
+      "duration_ms": 3,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"error\": {\"code\": \"not_authenticated\", \"message\": \"请先登录后再访问个人文献数据。\"}}"
+    },
+    {
+      "name": "anonymous_analysis_rejected",
+      "kind": "api",
+      "method": "POST",
+      "path": "/api/papers/2/analysis",
+      "input": {
+        "analysis_type": "summary"
+      },
+      "expected_status": [
+        401
+      ],
+      "http_status": 401,
+      "duration_ms": 2,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"error\": {\"code\": \"not_authenticated\", \"message\": \"请先登录后再访问个人文献数据。\"}}"
+    },
+    {
+      "name": "anonymous_favorites_fulltext_rejected",
+      "kind": "api",
+      "method": "GET",
+      "path": "/api/fulltext/search",
+      "input": {
+        "q": "ROX",
+        "favorites_only": "true"
+      },
+      "expected_status": [
+        401
+      ],
+      "http_status": 401,
+      "duration_ms": 2,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"error\": {\"code\": \"not_authenticated\", \"message\": \"使用“只搜索我的收藏”需要先登录。\"}}"
+    },
+    {
+      "name": "ui_login_library_dashboard",
+      "kind": "browser",
+      "method": "PLAYWRIGHT",
+      "path": "/library",
+      "input": null,
+      "expected_status": "browser assertions pass",
+      "http_status": null,
+      "duration_ms": 1018,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"url\": \"http://127.0.0.1:8765/library\", \"dashboard_visible\": true}",
+      "evidence": null
+    },
+    {
+      "name": "ui_reader_pdfjs_full_flow",
+      "kind": "browser",
+      "method": "PLAYWRIGHT",
+      "path": "/reader/2",
+      "input": null,
+      "expected_status": "browser assertions pass",
+      "http_status": null,
+      "duration_ms": 22271,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"canvas\": {\"w\": 836, \"h\": 1081}, \"pages_total\": \"12\", \"zoom_initial\": \"137%\", \"source_label\": \"PDF 来源：unpaywall · 版本：出版社正式版 · 许可：cc-by\", \"progress_label\": \"第 2 / 12 页（17%）\", \"fulltext_status_label\": \"已提取全文并建立索引：12 页，39196 字符；OCR 状态：无需 OCR（存在文本层）；解析版本：phase5-pymupdf-1。\", \"text_layer_spans\": 90, \"thumbnail_canvases_initial\": 12, \"error_box_visible\": false, \"page_before_next\": 2, \"next_page_value\": \"3\", \"next_page_ok\": true, \"page_jump_5_ok\": true, \"zoom_in\": {\"before\": \"137%\", \"after\": \"164%\", \"changed\": true}, \"zoom_fit_width\": \"137%\", \"zoom_fit_height\": \"350%\", \"rotate_clicked\": true, \"fullscreen_supported_in_headless\": true, \"fullscreen_exited\": true, \"keyboard_next\": {\"before\": \"5\", \"after\": \"6\", \"changed\": true}, \"page_jump_7_ok\": true, \"saved_progress\": {\"paper_id\": 2, \"current_page\": 7, \"total_pages\": 12, \"progress_percent\": 58.3, \"reading_status\": \"reading\", \"last_read_at\": \"2026-12-21T03:26:05.759673+00:00\", \"updated_at\": \"2026-12-21T03:26:05.759673+00:00\"}, \"progress_restored_after_reload\": true, \"page_after_reload\": \"7\", \"pdf_search_hits\": 36, \"pdf_search_summary\": \"找到 36 处匹配（按页码排列，点击定位）。\", \"pdf_search_highlight_count\": 5, \"pdf_search_after_click_page\": \"1\", \"pdf_search_located\": true, \"thumbnail_canvases_after_tab\": 12, \"note_save_status\": \"笔记已保存\", \"note_saved\": true, \"reader_ai_summary_loaded\": true, \"reader_ai_preview\": \"一句话总结\\nDelaying intubation in patients who fail high-flow nasal cannula (HFNC) may result in increased mortality.第1页\\n主要结果\\nPatient characteristics and outcomes E…\", \"console_errors\": [], \"page_errors\": []}",
+      "evidence": "local_reader.png"
+    },
+    {
+      "name": "ui_fulltext_search_page",
+      "kind": "browser",
+      "method": "PLAYWRIGHT",
+      "path": "/fulltext?q=ROX+index",
+      "input": null,
+      "expected_status": "browser assertions pass",
+      "http_status": null,
+      "duration_ms": 1529,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"card_count\": 10, \"coverage\": \"仅搜索 PaperFind 已成功提取全文并建立索引的论文页面；统计不是全球论文总量。扫描版/无文本层 PDF 会标记为需要 OCR，不参与全文检索。 已索引论文 2 篇 / 17 页；本次命中 12 个页面片段，涉及 1 篇论文。\", \"first_card\": \"全文匹配\\n第 8 页\\n章节：COPD\\n来源：unpaywall\\n版本：publishedVersion\\nExpanding the utility of the ROX index among patients with acute hypoxemic respiratory failure\\n\\nAndrew Li · Matthew Edward Cove · Jason Phua · Ser Hon Puah · Vicky Ng …\", \"error_visible\": false, \"metadata_scope_toggle_ok\": true, \"metadata_coverage\": \"当前为“仅元数据”检索：只匹配 PaperFind 已保存的论文元数据（标题、摘要、作者、期刊、DOI），未搜索 PDF 正文；不代表全球论文总量。 已保存元数据候选上限 500；当前结果 1 条。\", \"console_errors\": [], \"page_errors\": []}",
+      "evidence": "local_fulltext.png"
+    },
+    {
+      "name": "ui_analysis_structured_summary_page",
+      "kind": "browser",
+      "method": "PLAYWRIGHT",
+      "path": "/paper/2/analysis",
+      "input": null,
+      "expected_status": "browser assertions pass",
+      "http_status": null,
+      "duration_ms": 2635,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"title\": \"Expanding the utility of the ROX index among patients with acute hypoxemic respiratory failure\", \"result_visible\": true, \"result_preview\": \"可追溯抽取式摘要\\n缓存结果\\n来源全文 ID：1\\nAI 单篇论文总结\\n\\n一句话总结：Delaying intubation in patients who fail high-flow nasal cannula (HFNC) may result in increased mortality. 第1页\\n\\n关键要点（带来源页码）\\n[主要结果] Patient characteristics and outcomes Eight ICUs participated in thi…\", \"field_items\": 13, \"section_items\": 15, \"structure_preview\": \"摘要第1页\\n\\nDelaying intubation in patients who fail high-flow nasal cannula (HFNC) may result in increased mortality. The ROX index has been validated to predict HFNC failure among pneumonia patients with acute hypoxemic re…\", \"error_visible\": false, \"console_errors\": [], \"page_errors\": []}",
+      "evidence": "local_analysis.png"
+    },
+    {
+      "name": "ui_ai_compare_qa_review_page",
+      "kind": "browser",
+      "method": "PLAYWRIGHT",
+      "path": "/ai",
+      "input": null,
+      "expected_status": "browser assertions pass",
+      "http_status": null,
+      "duration_ms": 1975,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"paper_options\": 2, \"enabled_options\": 2, \"compare_ok\": true, \"compare_preview\": \"可追溯抽取式结果\\n2 篇论文\\n多篇论文对比（基于真实全文提取）\\n对比维度\\tExpanding the utility of the ROX index among patients with acute hypoxemic respiratory failure\\tSharing Detailed Research Data Is Associated with Increased Citatio…\", \"qa_ok\": true, \"qa_preview\": \"可追溯抽取式结果\\n参考 2 篇论文\\n文献问答：What is the ROX index used for?\\n根据已提取的论文原文（抽取式）：Currently, there are few stud- ies investigating HFNC use among this population and they mainly focused on d…\", \"review_ok\": true, \"review_preview\": \"可追溯抽取式结果\\n基于 2 篇所选论文\\n文献综述辅助：Clinical prediction models\\n\\n本综述辅助仅基于你选定的已提取全文论文，不是领域全部文献的系统综述，也不替代人工检索与批判性阅读。 所有要点均来自真实 PDF 提取文本并带页码；请点击页码回到阅读器核对原文。\\n\\n研究主题概述\\n\\n汇总所选题录论文的核心研究问题与一句话总结；仅覆盖已…\", \"console_errors\": [], \"page_errors\": []}",
+      "evidence": "local_ai.png"
+    },
+    {
+      "name": "ui_reader_mobile_adaptation",
+      "kind": "browser",
+      "method": "PLAYWRIGHT",
+      "path": "/reader/2 (390x844)",
+      "input": null,
+      "expected_status": "browser assertions pass",
+      "http_status": null,
+      "duration_ms": 6181,
+      "passed": true,
+      "failure_reason": null,
+      "result_summary": "{\"load_attempts\": 1, \"canvas\": {\"w\": 346, \"h\": 447}, \"viewport\": [390, 844], \"scroll_width\": 390, \"client_width\": 390, \"left_open_before\": false, \"left_open_after\": true, \"page_errors\": []}",
+      "evidence": "local_reader_mobile.png"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from app.config import Settings
 from app.database import Database
 from app.security import PdfTokenSigner
+from app.services.ai_service import AIService
 from app.services.arxiv import ArxivService
 from app.services.advanced_search import AdvancedSearchService
 from app.services.auth_service import AuthService
@@ -14,12 +15,16 @@ from app.services.citation_service import CitationService
 from app.services.crossref import CrossrefService
 from app.services.fulltext.aggregator import FullTextAggregator
 from app.services.fulltext_check import FulltextCheckService
+from app.services.fulltext_queue import FulltextQueue
+from app.services.fulltext_search import FulltextSearchService
 from app.services.http_client import HttpClient
 from app.services.library_service import LibraryService
 from app.services.multi_search import MultiSearchService
 from app.services.openalex import OpenAlexService
 from app.services.pdf_service import PdfService
 from app.services.persistence import PersistenceService
+from app.services.phase5_store import Phase5Store
+from app.services.reader_service import ReaderService
 from app.services.pubmed import PubMedService
 from app.services.rate_limit import SlidingWindowRateLimiter
 from app.services.redis_cache import RedisCache
@@ -55,6 +60,13 @@ class AppDependencies:
     pdf_limiter: SlidingWindowRateLimiter
     auth_limiter: SlidingWindowRateLimiter
     library_limiter: SlidingWindowRateLimiter
+    # Phase 5
+    phase5_store: Phase5Store
+    fulltext_queue: FulltextQueue
+    fulltext_search: FulltextSearchService
+    ai_service: AIService
+    reader_service: ReaderService
+    ai_limiter: SlidingWindowRateLimiter
 
 
 def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: object | None = None) -> AppDependencies:
@@ -120,6 +132,11 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
     auth = AuthService(persistence, settings, secret)
     library = LibraryService(persistence, search)
     fulltext_check = FulltextCheckService(search, cache)
+    phase5_store = Phase5Store(database, settings)
+    fulltext_queue = FulltextQueue(phase5_store, pdf_service, search, settings)
+    fulltext_search = FulltextSearchService(phase5_store)
+    ai_service = AIService(settings, phase5_store)
+    reader_service = ReaderService(phase5_store, search, persistence, signer, settings)
 
     return AppDependencies(
         settings=settings,
@@ -147,4 +164,10 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         pdf_limiter=SlidingWindowRateLimiter(settings.pdf_rate_limit_per_minute),
         auth_limiter=SlidingWindowRateLimiter(settings.auth_rate_limit_per_minute),
         library_limiter=SlidingWindowRateLimiter(settings.library_rate_limit_per_minute),
+        phase5_store=phase5_store,
+        fulltext_queue=fulltext_queue,
+        fulltext_search=fulltext_search,
+        ai_service=ai_service,
+        reader_service=reader_service,
+        ai_limiter=SlidingWindowRateLimiter(settings.ai_rate_limit_per_minute),
     )
