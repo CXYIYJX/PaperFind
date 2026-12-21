@@ -1,0 +1,42 @@
+{
+  "mode": "online",
+  "base_url": "https://paperfind-production.up.railway.app",
+  "code_commit": "f77f10df9c2692edf4b6a82a18be489c877cec36",
+  "deployment_id": "4ea7e423-f9c2-4803-9e25-9920174e3e56",
+  "restart_verified_at": "2026-12-21T03:32:00+00:00",
+  "checks": {
+    "system_status": {
+      "database_connected": true,
+      "database_dialect": "postgresql",
+      "migration_revision": "0002_phase5",
+      "redis_backend": "redis",
+      "fulltext_worker_running": true,
+      "worker_id_after_restart": "worker-rep-4ea7e423-3a1f4e549fb-bf75aa19",
+      "ai_mode": "extractive_fallback",
+      "ai_configured": false
+    },
+    "login_after_restart": {"http_status": 200},
+    "favorites_after_restart": {"total": 2, "paper_ids": [1, 82]},
+    "reading_progress_after_restart": {
+      "paper_id": 1,
+      "current_page": 7,
+      "total_pages": 12,
+      "progress_percent": 58.3,
+      "reading_status": "reading"
+    },
+    "fulltext_after_restart": {"ready": true, "page_count": 12, "char_count": 39196},
+    "analysis_after_restart": {"exists": true, "generated_by": "extractive"},
+    "fulltext_index_after_restart": {
+      "indexed_papers": 2,
+      "pages": 17,
+      "sections": 24,
+      "chunks": 84,
+      "ready_fulltexts": 2,
+      "needs_ocr": 0,
+      "failed": 0,
+      "queued_jobs": 0,
+      "running_jobs": 0
+    }
+  },
+  "passed": true
+}
