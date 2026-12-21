@@ -1,0 +1,66 @@
+{
+  "checked_at": "2026-12-21T15:11:18Z",
+  "base_url": "https://paperfind-production.up.railway.app",
+  "cases": [
+    {
+      "requested_state": "A",
+      "doi": "10.1177/19485506241248271",
+      "url": "https://paperfind-production.up.railway.app/?doi=10.1177/19485506241248271",
+      "elapsed_s": 15.56,
+      "screenshot": "phase8_round2_evidence\\online_state_A_f50_015.png",
+      "console_errors": [],
+      "result_bar_text": "检索结果\n10.1177/19485506241248271\nA · 已确认论文身份并找到合法免费 PDF\n最后检查 2026/12/21 22:58\n重新检索",
+      "has_identity_text": true,
+      "has_verified_text": true,
+      "has_unverified_text": true,
+      "source_card_count": 2,
+      "preview_buttons": 4,
+      "download_links": 5
+    },
+    {
+      "requested_state": "B",
+      "doi": "10.1093/eurpub/ckaf161.331",
+      "url": "https://paperfind-production.up.railway.app/?doi=10.1093/eurpub/ckaf161.331",
+      "elapsed_s": 5.75,
+      "screenshot": "phase8_round2_evidence\\online_state_B_f50_031.png",
+      "console_errors": [],
+      "result_bar_text": "检索结果\n10.1093/eurpub/ckaf161.331\nB · 找到 PDF 文件，论文身份待确认\n最后检查 2026/12/21 23:02\n重新检索",
+      "has_identity_text": true,
+      "has_verified_text": true,
+      "has_unverified_text": true,
+      "source_card_count": 3,
+      "preview_buttons": 0,
+      "download_links": 1
+    },
+    {
+      "requested_state": "C",
+      "doi": "10.1080/03007995.2020.1734782",
+      "url": "https://paperfind-production.up.railway.app/?doi=10.1080/03007995.2020.1734782",
+      "elapsed_s": 7.49,
+      "screenshot": "phase8_round2_evidence\\online_state_C_f50_009.png",
+      "console_errors": [],
+      "result_bar_text": "检索结果\n10.1080/03007995.2020.1734782\nC · 已找到论文来源页面，暂未找到可验证 PDF\n最后检查 2026/12/21 22:56\n重新检索",
+      "has_identity_text": true,
+      "has_verified_text": true,
+      "has_unverified_text": true,
+      "source_card_count": 1,
+      "preview_buttons": 0,
+      "download_links": 1
+    },
+    {
+      "requested_state": "D",
+      "doi": "10.1148/ryai.2019190058",
+      "url": "https://paperfind-production.up.railway.app/?doi=10.1148/ryai.2019190058",
+      "elapsed_s": 6.1,
+      "screenshot": "phase8_round2_evidence\\online_state_D_f50_002.png",
+      "console_errors": [],
+      "result_bar_text": "检索结果\n10.1148/ryai.2019190058\nD · 暂未找到合法免费全文（可能仅有付费或受限版本）\n最后检查 2026/12/21 22:55\n重新检索",
+      "has_identity_text": true,
+      "has_verified_text": true,
+      "has_unverified_text": false,
+      "source_card_count": 2,
+      "preview_buttons": 0,
+      "download_links": 1
+    }
+  ]
+}

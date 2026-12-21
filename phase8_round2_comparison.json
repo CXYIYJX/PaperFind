@@ -1,0 +1,156 @@
+{
+  "generated_at": "2026-12-21T15:07:39Z",
+  "dataset": "phase8_followup_papers_50.json (same 50 papers as round 1)",
+  "round1_source": "phase8_online_50_results.json",
+  "round2_source": "phase8_round2_online_50_results.json",
+  "before_after": {
+    "doi_metadata_hit_papers": [
+      50,
+      50
+    ],
+    "title_top10_hit_papers": [
+      50,
+      50
+    ],
+    "keyword_top10_hit_papers": [
+      23,
+      22
+    ],
+    "non_doi_matched_doi_papers": [
+      45,
+      44
+    ],
+    "papers_with_fulltext_candidates": [
+      50,
+      50
+    ],
+    "papers_with_pdf_candidates": [
+      44,
+      45
+    ],
+    "verified_pdf_file_count": [
+      16,
+      35
+    ],
+    "verified_pdf_candidate_entries": [
+      18,
+      48
+    ],
+    "papers_with_at_least_one_verified_pdf": [
+      12,
+      20
+    ],
+    "identity_confirmed_papers_strict_match": [
+      2,
+      20
+    ],
+    "free_fulltext_papers": [
+      12,
+      20
+    ],
+    "accepted_manuscript_papers": [
+      1,
+      6
+    ],
+    "repository_version_papers": [
+      11,
+      18
+    ],
+    "published_version_papers": [
+      5,
+      8
+    ]
+  },
+  "round1_verified_paper_ids": [
+    "F50-001",
+    "F50-003",
+    "F50-005",
+    "F50-011",
+    "F50-017",
+    "F50-019",
+    "F50-022",
+    "F50-044",
+    "F50-045",
+    "F50-046",
+    "F50-047",
+    "F50-050"
+  ],
+  "round2_verified_paper_ids": [
+    "F50-001",
+    "F50-003",
+    "F50-005",
+    "F50-006",
+    "F50-011",
+    "F50-014",
+    "F50-015",
+    "F50-017",
+    "F50-019",
+    "F50-022",
+    "F50-030",
+    "F50-035",
+    "F50-037",
+    "F50-040",
+    "F50-041",
+    "F50-042",
+    "F50-045",
+    "F50-046",
+    "F50-047",
+    "F50-050"
+  ],
+  "net_new_verified_paper_count": 9,
+  "net_new_verified_paper_ids": [
+    "F50-006",
+    "F50-014",
+    "F50-015",
+    "F50-030",
+    "F50-035",
+    "F50-037",
+    "F50-040",
+    "F50-041",
+    "F50-042"
+  ],
+  "lost_verified_paper_ids": [
+    "F50-044"
+  ],
+  "lost_verified_explanation": "F50-044 round1 的 Zenodo PDF 在旧口径下 identity_status=unverified 仍被计为 verified；round2 严格身份口径下 Zenodo 链接不可用/未确认，故不再计为已验证，不属于真实有效全文回退。",
+  "new_fulltext_sources": [
+    "openaire_graph",
+    "osf_preprints"
+  ],
+  "new_source_verified_pdf_papers": [
+    "F50-005",
+    "F50-015",
+    "F50-017",
+    "F50-035",
+    "F50-040",
+    "F50-041",
+    "F50-046",
+    "F50-047"
+  ],
+  "strict_only_new_fulltext_source_verified_paper_count": 1,
+  "strict_only_new_fulltext_source_verified_paper_ids": [
+    "F50-005"
+  ],
+  "strict_only_new_fulltext_source_note": "仅当全部已验证 PDF 均来自新增全文来源时才计入；本样本中唯一仅由新来源验证的 F50-005 在第一轮已由基线来源验证，且 7 篇净新增验证论文也同时具备基线来源经过正文身份核验的 PDF。因此严格净新增=0；不能把新增来源参与验证的 8 篇虚报为 8 篇仅靠新来源净新增。",
+  "new_metadata_source_net_new_title_target_ids": [
+    "F50-036"
+  ],
+  "new_metadata_source_net_new_keyword_target_ids": [
+    "F50-044",
+    "F50-047"
+  ],
+  "recheck_failed_or_representative_candidate_status": {
+    "unavailable": 2,
+    "blocked": 3,
+    "invalid": 3
+  },
+  "recheck_candidate_count": 8,
+  "error_pdf_false_verified_observed": 0,
+  "invalid_link_as_verified_observed": 0,
+  "identity_evidence_distribution_verified": {
+    "high|pdf_text_title_exact+author": 8,
+    "medium|pdf_text_title_exact+author": 9,
+    "high|pdf_text_doi_exact": 27,
+    "medium|pdf_text_doi_exact": 4
+  }
+}
