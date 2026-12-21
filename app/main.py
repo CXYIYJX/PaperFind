@@ -23,6 +23,7 @@ from app.routers import (
     files as files_router,
     invitations as invitations_router,
     library as library_router,
+    ops_backup as ops_backup_router,
     pages,
     phase5 as phase5_router,
     shared_library as shared_library_router,
@@ -206,6 +207,7 @@ def create_app(
     app.include_router(files_router.router)
     app.include_router(shared_library_router.router)
     app.include_router(library_router.router)
+    app.include_router(ops_backup_router.router)
     app.include_router(system_router.router)
 
     @app.get("/health", include_in_schema=False)
