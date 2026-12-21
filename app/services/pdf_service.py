@@ -19,7 +19,13 @@ from app.services.clock import utc_now_iso
 from app.services.fulltext.matching import extract_dois, normalize_doi, normalize_title
 from app.services.http_client import HttpClient
 from app.services.labels import verification_status_from_check
-from app.services.pdf_identity import PdfIdentityResult, PdfTextExtraction, extract_pdf_first_pages, identify_pdf_identity
+from app.services.pdf_identity import (
+    PdfIdentityResult,
+    PdfTextExtraction,
+    detect_dangerous_pdf_actions,
+    extract_pdf_first_pages,
+    identify_pdf_identity,
+)
 from app.services.urls import canonicalize_url, clean_http_url, host_of
 
 logger = logging.getLogger(__name__)
@@ -45,7 +51,7 @@ RESTRICTED_LICENSE_HINTS = (
     "no reuse",
     "not for redistribution",
 )
-DANGEROUS_PDF_MARKERS = (b"/javascript", b"/js", b"/launch", b"/embeddedfile")
+DANGEROUS_PDF_MARKERS = (b"/javascript", b"/launch", b"/embeddedfile")
 PAYWALL_HINTS = (
     "sign in",
     "log in",
@@ -750,12 +756,9 @@ class PdfService:
         data = b"".join(chunks)
         if not data.startswith(PDF_MAGIC):
             return None, "下载内容缺少 %PDF- 文件头，无法提取身份证据"
-        lowered = data[:65536].lower()
-        # /OpenAction with a simple page destination is common in legitimate journal PDFs;
-        # only active-content/action markers reject parsing for identity extraction.
-        identity_danger_markers = (b"/javascript", b"/js", b"/launch", b"/embeddedfile")
-        if any(marker in lowered for marker in identity_danger_markers):
-            return None, "PDF 包含 JavaScript、Launch 或 EmbeddedFile 等潜在危险动作标记，拒绝解析正文"
+        dangerous = detect_dangerous_pdf_actions(data)
+        if dangerous:
+            return None, f"{dangerous}，拒绝解析正文"
         return data, ""
 
     async def _check_pdf_uncached(
@@ -881,7 +884,7 @@ class PdfService:
                 if any(marker in lowered_head for marker in DANGEROUS_PDF_MARKERS):
                     return self._result(
                         "invalid_pdf",
-                        "PDF 包含 /JavaScript、/Launch、/EmbeddedFile 或 /OpenAction 等潜在危险标记，已拒绝。",
+                        "PDF 包含 /JavaScript、/Launch 或 /EmbeddedFile 等潜在危险动作标记，已拒绝。",
                         final_url=final_url,
                         http_status=http_status,
                         content_type=content_type,

@@ -110,6 +110,43 @@ class PdfIdentityResult:
         }
 
 
+_DANGEROUS_ACTION_PATTERN = re.compile(r"/(?:JavaScript|JS|Launch|EmbeddedFile|RichMedia)\b", re.IGNORECASE)
+
+
+def detect_dangerous_pdf_actions(data: bytes) -> str | None:
+    """Inspect uncompressed PDF object dictionaries for active-content actions.
+
+    Raw byte substring scans over compressed PDF streams produce false positives
+    (for example a compressed stream may randomly contain the letters ``/js``).
+    PyMuPDF is used only to read object dictionaries; JavaScript is never executed.
+    """
+
+    if not data or not data.startswith(b"%PDF-"):
+        return None
+    doc = None
+    try:
+        doc = pymupdf.open(stream=data, filetype="pdf")
+        if getattr(doc, "needs_pass", False):
+            return None
+        for xref in range(1, int(doc.xref_length() or 1)):
+            try:
+                obj = doc.xref_object(xref, compressed=False) or ""
+            except Exception:
+                continue
+            match = _DANGEROUS_ACTION_PATTERN.search(str(obj))
+            if match:
+                return f"PDF 对象包含危险动作标记 {match.group(0)}"
+    except Exception:
+        return None
+    finally:
+        if doc is not None:
+            try:
+                doc.close()
+            except Exception:
+                pass
+    return None
+
+
 def extract_pdf_first_pages(data: bytes, *, max_pages: int = 2, max_chars: int = 30000) -> PdfTextExtraction:
     """Extract text from the first pages of an in-memory PDF using PyMuPDF.
 
