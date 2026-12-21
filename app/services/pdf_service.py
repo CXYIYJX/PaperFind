@@ -361,7 +361,7 @@ class PdfService:
             else ""
         )
         digest = hashlib.sha256((canonicalize_url(url) + scope).encode("utf-8")).hexdigest()
-        return f"pdf:check:v4:{digest}"
+        return f"pdf:check:v5:{digest}"
 
     def _auth_url(self, url: str) -> str:
         """Attach provider credentials server-side; never expose them in tokens."""
