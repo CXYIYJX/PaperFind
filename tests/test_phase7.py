@@ -271,12 +271,14 @@ def test_phase7_repository_registry_and_diagnostics() -> None:
     assert registry["SSRN"]["source_type"] == "manual"
     assert registry["DSpace@MIT（OAI-PMH 示例）"]["source_type"] == "oai"
 
-    metrics = {"openaire": {"attempts": 4, "errors": 0, "verified_hits": 3, "average_duration_ms": 321.5}, "core": {"skipped": 4}, "figshare": {"attempts": 2, "errors": 2}}
+    metrics = {"openaire": {"attempts": 4, "errors": 0, "verified_hits": 3, "candidates": 12, "candidate_searches": 3, "average_duration_ms": 321.5}, "core": {"attempts": 4, "skipped": 4, "candidates": 0}, "figshare": {"attempts": 2, "errors": 2, "candidates": 0}}
     diags = {d["source_key"]: d for d in build_fulltext_source_diagnostics(settings, metrics, [])}
     assert diags["core"]["request_status"] == "not_configured" and diags["core"]["api_key_configured"] is False
     assert diags["core"]["verified_pdf_count"] is None  # skipped is never zero hits
     assert diags["core"]["attempts"] is None and diags["core"]["skipped_attempts"] == 4
+    assert diags["core"]["candidates"] is None and diags["core"]["matched_papers"] is None
     assert diags["openaire"]["request_status"] == "normal" and diags["openaire"]["verified_pdf_count"] == 3
+    assert diags["openaire"]["candidates"] == 12 and diags["openaire"]["matched_papers"] == 3
     assert diags["semantic_scholar"]["request_status"] == "configured_untested"
     assert diags["base"]["request_status"] == "manual_only"
     assert diags["figshare"]["request_status"] == "request_failed"

@@ -106,7 +106,7 @@ async def search_advanced(
 @router.get("/sources/status")
 async def sources_status(request: Request) -> dict:
     deps = get_deps(request)
-    cache_key = "sources:status:v3"
+    cache_key = "sources:status:v4"
     if deps.cache is not None:
         cached = await deps.cache.get_json(cache_key)
         if isinstance(cached, dict):

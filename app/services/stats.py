@@ -99,6 +99,7 @@ class StatsStore:
                             "errors": 0,
                             "timeouts": 0,
                             "candidates": 0,
+                            "candidate_searches": 0,
                             "verified_hits": 0,
                             "total_duration_ms": 0,
                         },
@@ -116,7 +117,10 @@ class StatsStore:
                         metric["errors"] += 1
                     elif state == "error":
                         metric["errors"] += 1
-                    metric["candidates"] += int(status.get("candidates") or 0)
+                    source_candidates = int(status.get("candidates") or 0)
+                    metric["candidates"] += source_candidates
+                    if source_candidates > 0:
+                        metric["candidate_searches"] += 1
                     metric["verified_hits"] += int(status.get("verified") or 0)
                     metric["total_duration_ms"] += int(status.get("duration_ms") or 0)
 

@@ -295,6 +295,8 @@ def build_fulltext_source_diagnostics(
         if not display_measured:
             verified_hits = None
             avg_ms = None
+        candidates_total = int(metric.get("candidates") or 0) if display_measured else None
+        matched_papers_total = int(metric.get("candidate_searches") or 0) if display_measured else None
         # A configured source that has never been called stays "configured_untested" (not "normal").
         diagnostics.append(
             {
@@ -307,8 +309,8 @@ def build_fulltext_source_diagnostics(
                 "request_status": status,
                 "status_label": FULLTEXT_DIAGNOSTIC_STATUS_LABELS.get(status, status),
                 "response_time_ms": round(float(avg_ms), 1) if isinstance(avg_ms, (int, float)) else None,
-                "candidates": None,
-                "matched_papers": None,
+                "candidates": candidates_total,
+                "matched_papers": matched_papers_total,
                 "verified_pdf_count": verified_hits,
                 "attempts": display_measured if display_measured else None,
                 "errors": errors if display_measured else None,
