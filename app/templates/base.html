@@ -69,13 +69,29 @@
         <a href="/fulltext"{% if request.url.path.startswith('/fulltext') %} class="is-active" aria-current="page"{% endif %}>全文检索</a>
         <a href="/ai"{% if request.url.path.startswith('/ai') or request.url.path.startswith('/paper/') %} class="is-active" aria-current="page"{% endif %}>AI 研究</a>
         <span class="site-nav__disabled" aria-disabled="true" title="后续阶段开放">期刊检索</span>
-        <a href="/library"{% if request.url.path.startswith('/library') %} class="is-active" aria-current="page"{% endif %}>我的文献</a>
+        <a href="/library"{% if request.url.path.startswith('/library') and not request.url.path.startswith('/library/') %} class="is-active" aria-current="page"{% endif %}>我的文献</a>
+        <a href="/shared-library"{% if request.url.path.startswith('/shared-library') %} class="is-active" aria-current="page"{% endif %}>共享文献库</a>
+        <a href="/profile"{% if request.url.path.startswith('/profile') %} class="is-active" aria-current="page"{% endif %}>个人中心</a>
+        {% if current_user and current_user.role in ('admin', 'super_admin') %}
+        <a href="/admin"{% if request.url.path.startswith('/admin') %} class="is-active" aria-current="page"{% endif %}>管理后台</a>
+        {% endif %}
       </nav>
 
       <div class="header-badge" title="只检索公开的开放获取来源，不绕过付费墙">
         <span class="header-badge__dot" aria-hidden="true"></span>
         <span class="header-badge__full">仅检索合法开放获取全文</span>
         <span class="header-badge__short">合法 OA</span>
+      </div>
+
+      <div class="p6-header-account">
+        {% if current_user %}
+          <a href="/profile" title="个人中心">{{ current_user.username or current_user.display_name or current_user.email }}</a>
+          <span class="p6-badge p6-badge--ok">{{ current_user.role_label or '普通用户' }}</span>
+          <button id="header-logout" type="button">退出</button>
+        {% else %}
+          <a href="/login">登录</a>
+          <a href="/register">注册</a>
+        {% endif %}
       </div>
     </div>
   </header>
@@ -114,6 +130,7 @@
 
   <script src="/static/js/main.js?v={{ app_version|default('1.0.0') }}" defer></script>
   <script src="/static/js/library.js?v={{ app_version|default('1.0.0') }}" defer></script>
+  <script src="/static/js/phase6.js?v={{ app_version|default('1.0.0') }}" defer></script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

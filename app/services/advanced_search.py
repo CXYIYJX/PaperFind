@@ -59,7 +59,6 @@ MATCH_MODES = {"contains", "exact", "fuzzy"}
 SORT_OPTIONS = {"relevance", "year", "cited_by"}
 FETCH_LIMIT = 60
 MAX_CONDITIONS = 10
-MAX_PDF_CHECKS = 20
 
 DOC_TYPE_ALIASES = {
     "journal": "journal",

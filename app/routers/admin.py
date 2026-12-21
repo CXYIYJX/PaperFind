@@ -21,6 +21,13 @@ class UserRoleRequest(BaseModel):
     role: str = Field(max_length=32)
 
 
+class AdminUserCreateRequest(BaseModel):
+    email: str = Field(max_length=254)
+    username: str = Field(max_length=40)
+    password: str = Field(max_length=256)
+    display_name: str | None = Field(default=None, max_length=80)
+
+
 class SystemSettingsRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     site_notice: str | None = Field(default=None, max_length=500)
@@ -127,6 +134,28 @@ async def list_users(
         page=page,
         page_size=page_size,
     )
+
+
+@router.post("/users")
+async def create_user(request: Request, payload: AdminUserCreateRequest) -> dict:
+    actor = await require_permission(request, "admin:users:create")
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.library_limiter, request)
+    ip_address, user_agent = request_meta(request)
+    normalized_email = deps.auth._normalize_email(payload.email)
+    clean_password = deps.auth._validate_password(payload.password)
+    password_hash = await run_in_threadpool(deps.auth.hash_password, clean_password)
+    user = await run_in_threadpool(
+        deps.collaboration.create_user_direct_sync,
+        actor=actor,
+        email=normalized_email,
+        username=payload.username,
+        password_hash=password_hash,
+        display_name=payload.display_name,
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    return {"user": user}
 
 
 @router.patch("/users/{user_id}/status")

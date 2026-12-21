@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}共享文献库 · PaperFind{% endblock %}
+
+{% block content %}
+<section class="p6-page">
+  <div class="container">
+    <div class="p6-page-head">
+      <div>
+        <div class="eyebrow p6-eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> SHARED LIBRARY</div>
+        <h1 class="p6-title">共享文献库</h1>
+        <p class="p6-lead">仅展示经过上传者授权、填写明确来源与许可信息并通过管理员审核的共享文献。未经审核、已驳回、已撤回或已暂停的文件不会出现在这里。</p>
+      </div>
+      <div class="p6-actions">
+        <a class="p6-btn" href="/library?tab=pdfs">上传我的 PDF 并申请共享</a>
+        {% if current_user and current_user.role in ('admin', 'super_admin') %}
+        <a class="p6-btn p6-btn--ghost" href="/admin/sharing">进入共享审核</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div id="shared-notice" class="p4-message p4-message--warn" hidden></div>
+    <div class="p4-panel">
+      <form id="shared-search-form" class="p6-search-row" autocomplete="off">
+        <label class="p4-field" style="flex:1;min-width:220px">搜索共享文献
+          <input id="shared-search-q" class="p6-input" type="search" maxlength="120" placeholder="标题、作者、DOI 或来源">
+        </label>
+        <label class="p4-field">年份
+          <input id="shared-search-year" class="p6-input" type="number" min="1000" max="2100" placeholder="例如 2026" style="width:120px">
+        </label>
+        <button id="shared-search-submit" type="submit" class="p6-btn">搜索</button>
+      </form>
+      <div id="shared-message" role="status"></div>
+      <div id="shared-summary" class="p6-muted" style="margin:10px 0"></div>
+      <div id="shared-list" class="p6-grid"></div>
+      <div id="shared-pager" class="p6-actions" style="margin-top:12px"></div>
+    </div>
+
+    <div class="p4-panel" style="margin-top:16px">
+      <h2 class="p4-panel__title">我的共享申请与共享记录</h2>
+      <p class="p4-panel__desc">上传者可以撤回待审核申请或已通过的共享文献；撤回后普通用户立即无法访问，但个人 PDF 仍保留在你的私人文献库中。</p>
+      <div id="my-requests-message" role="status"></div>
+      <div id="my-requests" class="p6-request-list"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/phase6-shared.js?v={{ app_version|default('1.0.0') }}" defer></script>
+{% endblock %}

@@ -28,6 +28,17 @@ async def _page_user(request: Request) -> dict | None:
     return user
 
 
+async def _render(request: Request, name: str, *, title: str | None = None, **extra: object) -> HTMLResponse:
+    current_user = await _page_user(request)
+    context: dict[str, object] = {
+        "app_version": "1.0.0",
+        "current_user": current_user,
+        "page_title": title,
+        **extra,
+    }
+    return templates.TemplateResponse(request=request, name=name, context=context)
+
+
 async def _admin_page(request: Request, section: str, title: str) -> HTMLResponse:
     user = await _page_user(request)
     if user is None:
@@ -36,7 +47,7 @@ async def _admin_page(request: Request, section: str, title: str) -> HTMLRespons
         return templates.TemplateResponse(
             request=request,
             name="forbidden.html",
-            context={"app_version": "1.0.0", "title": "无访问权限"},
+            context={"app_version": "1.0.0", "title": "无访问权限", "current_user": user},
             status_code=403,
         )
     return templates.TemplateResponse(
@@ -54,83 +65,79 @@ async def _admin_page(request: Request, section: str, title: str) -> HTMLRespons
 @router.get("/", response_class=HTMLResponse, include_in_schema=False)
 async def home(request: Request) -> HTMLResponse:
     deps = request.app.state.deps
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context={
-            "sample_doi": "10.1016/j.ins.2021.06.071",
-            "oa_sample_doi": "10.1371/journal.pone.0261234",
-            "unpaywall_configured": bool(deps.settings.unpaywall_email),
-            "app_version": "1.0.0",
-        },
+    return await _render(
+        request,
+        "index.html",
+        sample_doi="10.1016/j.ins.2021.06.071",
+        oa_sample_doi="10.1371/journal.pone.0261234",
+        unpaywall_configured=bool(deps.settings.unpaywall_email),
     )
 
 
 @router.get("/login", response_class=HTMLResponse, include_in_schema=False)
 async def login_page(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request=request,
-        name="login.html",
-        context={"next": request.query_params.get("next", ""), "app_version": "1.0.0"},
+    return await _render(
+        request,
+        "login.html",
+        title="登录",
+        next=request.query_params.get("next", ""),
     )
 
 
 @router.get("/register", response_class=HTMLResponse, include_in_schema=False)
 async def register_page(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request=request,
-        name="register.html",
-        context={"next": request.query_params.get("next", ""), "app_version": "1.0.0"},
+    return await _render(
+        request,
+        "register.html",
+        title="邀请码注册",
+        next=request.query_params.get("next", ""),
     )
+
+
+@router.get("/profile", response_class=HTMLResponse, include_in_schema=False)
+async def profile_page(request: Request) -> HTMLResponse:
+    user = await _page_user(request)
+    if user is None:
+        return RedirectResponse(url=f"/login?next={quote(request.url.path)}", status_code=302)
+    return await _render(request, "profile.html", title="个人中心")
 
 
 @router.get("/advanced", response_class=HTMLResponse, include_in_schema=False)
 async def advanced(request: Request) -> HTMLResponse:
     deps = request.app.state.deps
-    return templates.TemplateResponse(
-        request=request,
-        name="advanced.html",
-        context={
-            "unpaywall_configured": bool(deps.settings.unpaywall_email),
-            "app_version": "1.0.0",
-        },
+    return await _render(
+        request,
+        "advanced.html",
+        unpaywall_configured=bool(deps.settings.unpaywall_email),
     )
 
 
 @router.get("/authors", response_class=HTMLResponse, include_in_schema=False)
 async def authors_page(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request=request,
-        name="authors.html",
-        context={"app_version": "1.0.0"},
-    )
+    return await _render(request, "authors.html")
 
 
 @router.get("/authors/{author_id:path}", response_class=HTMLResponse, include_in_schema=False)
 async def author_detail_page(request: Request, author_id: str) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request=request,
-        name="author_detail.html",
-        context={"author_id": author_id, "app_version": "1.0.0"},
-    )
+    return await _render(request, "author_detail.html", author_id=author_id)
 
 
 @router.get("/citations", response_class=HTMLResponse, include_in_schema=False)
 async def citations_page(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request=request,
-        name="citations.html",
-        context={"app_version": "1.0.0"},
-    )
+    return await _render(request, "citations.html")
 
 
 @router.get("/library", response_class=HTMLResponse, include_in_schema=False)
 async def library_page(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request=request,
-        name="library.html",
-        context={"app_version": "1.0.0"},
-    )
+    return await _render(request, "library.html", title="我的文献")
+
+
+@router.get("/shared-library", response_class=HTMLResponse, include_in_schema=False)
+async def shared_library_page(request: Request) -> HTMLResponse:
+    user = await _page_user(request)
+    if user is None:
+        return RedirectResponse(url=f"/login?next={quote(request.url.path)}", status_code=302)
+    return await _render(request, "shared_library.html", title="共享文献库")
 
 
 @router.get("/admin", response_class=HTMLResponse, include_in_schema=False)
@@ -160,44 +167,24 @@ async def admin_audit_logs_page(request: Request) -> HTMLResponse:
 
 @router.get("/reader/doi/{doi:path}", response_class=HTMLResponse, include_in_schema=False)
 async def reader_doi_page(request: Request, doi: str) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request=request,
-        name="reader.html",
-        context={"paper_id": None, "doi": doi, "app_version": "1.0.0"},
-    )
+    return await _render(request, "reader.html", paper_id=None, doi=doi)
 
 
 @router.get("/reader/{paper_id}", response_class=HTMLResponse, include_in_schema=False)
 async def reader_page(request: Request, paper_id: str) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request=request,
-        name="reader.html",
-        context={"paper_id": paper_id, "doi": None, "app_version": "1.0.0"},
-    )
+    return await _render(request, "reader.html", paper_id=paper_id, doi=None)
 
 
 @router.get("/fulltext", response_class=HTMLResponse, include_in_schema=False)
 async def fulltext_page(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request=request,
-        name="fulltext.html",
-        context={"app_version": "1.0.0"},
-    )
+    return await _render(request, "fulltext.html")
 
 
 @router.get("/paper/{paper_id}/analysis", response_class=HTMLResponse, include_in_schema=False)
 async def paper_analysis_page(request: Request, paper_id: str) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request=request,
-        name="analysis.html",
-        context={"paper_id": paper_id, "app_version": "1.0.0"},
-    )
+    return await _render(request, "analysis.html", paper_id=paper_id)
 
 
 @router.get("/ai", response_class=HTMLResponse, include_in_schema=False)
 async def ai_assistant_page(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request=request,
-        name="ai.html",
-        context={"app_version": "1.0.0"},
-    )
+    return await _render(request, "ai.html")

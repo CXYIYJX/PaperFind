@@ -74,7 +74,7 @@
           </select>
         </label>
       </div>
-      <p class="adv-note adv-note--small">PDF 可用性筛选只对候选集中前 20 条有 PDF 直链的记录执行真实检查，结果会注明覆盖限制。</p>
+      <p class="adv-note adv-note--small">开启“可验证 PDF”筛选时，会对当前条件命中的全部候选执行真实 HTTP / PDF 文件头检查（不再只查前 20 条）；普通检索同步检查当前页并在后台预热下一页，验证结果会被缓存复用。</p>
     </details>
 
     <div class="adv-builder__actions">

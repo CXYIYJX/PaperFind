@@ -265,7 +265,29 @@
       }
     }
 
-    main.append(panel("用户管理", "管理员可禁用普通用户；只有超级管理员可以设置/撤销管理员和删除普通用户，且不能修改超级管理员账号。", el("div", {}, [filters, messageBox, listBox])));
+    const createBox = el("div");
+    if (state.me.role === "super_admin") {
+      const cEmail = el("input", { className: "p6-input", type: "email", placeholder: "新用户邮箱", maxlength: 254 });
+      const cUsername = el("input", { className: "p6-input", type: "text", placeholder: "用户名（3–40 字符）", maxlength: 40 });
+      const cPassword = el("input", { className: "p6-input", type: "password", placeholder: "初始密码（至少 8 位）", maxlength: 128 });
+      const cName = el("input", { className: "p6-input", type: "text", placeholder: "昵称（可选）", maxlength: 80 });
+      const cMsg = el("div");
+      const cForm = el("form", { className: "p6-form", style: "margin-bottom:14px" }, [
+        el("div", { className: "p6-muted", text: "超级管理员可直接创建普通用户（受控、写入审计日志；不会记录密码）。" }),
+        el("div", { className: "p6-form-row" }, [cEmail, cUsername, cPassword, cName]),
+        el("div", { className: "p6-actions" }, [el("button", { type: "submit", className: "p6-btn p6-btn--sm", text: "创建普通用户" })]),
+        cMsg,
+      ]);
+      cForm.addEventListener("submit", async (event) => {
+        event.preventDefault(); clear(cMsg);
+        try {
+          await api("/api/admin/users", { method: "POST", body: { email: cEmail.value.trim(), username: cUsername.value.trim(), password: cPassword.value, display_name: cName.value.trim() || null } });
+          cForm.reset(); cMsg.append(notice("普通用户已创建")); await load();
+        } catch (error) { cMsg.append(notice(error.message, false)); }
+      });
+      createBox.append(cForm);
+    }
+    main.append(panel("用户管理", "管理员可禁用普通用户；只有超级管理员可以设置/撤销管理员和删除普通用户，且不能修改超级管理员账号。", el("div", {}, [createBox, filters, messageBox, listBox])));
     await load();
   }
 
@@ -485,7 +507,7 @@
       requestsBox.append(
         el("div", { className: "p6-muted", style: "margin-bottom:8px", text: `待审核 ${pending.length} 条 / 全部 ${items.length} 条。批准前请通过“审核预览 PDF”核对文件、来源与许可；来源不明、版权不明或禁止传播的文件不得批准。` }),
         rows.length ? el("div", { className: "p6-table-wrap" }, el("table", { className: "p6-table" }, [
-          el("thead", {}, el("tr", {}, ["ID", "状态", "标题", "申请人", "来源", "许可", "版本/大小", "文件预览", "申请时间", "审核操作"].map((h) => el("th", { text: h }))),
+          el("thead", {}, el("tr", {}, ["ID", "状态", "标题", "申请人", "来源", "许可", "版本/大小", "文件预览", "申请时间", "审核操作"].map((h) => el("th", { text: h })))),
           el("tbody", {}, rows),
         ])) : el("div", { className: "p6-empty", text: "暂无共享申请。" }),
       );
@@ -536,7 +558,7 @@
         ]);
       });
       papersBox.append(rows.length ? el("div", { className: "p6-table-wrap" }, el("table", { className: "p6-table" }, [
-        el("thead", {}, el("tr", {}, ["ID", "状态", "标题", "上传者", "许可", "版本", "下载权限", "共享时间", "操作"].map((h) => el("th", { text: h }))),
+        el("thead", {}, el("tr", {}, ["ID", "状态", "标题", "上传者", "许可", "版本", "下载权限", "共享时间", "操作"].map((h) => el("th", { text: h })))),
         el("tbody", {}, rows),
       ])) : el("div", { className: "p6-empty", text: "暂无共享文献记录。" }));
     }
@@ -576,7 +598,7 @@
         ]);
       });
       reportsBox.append(rows.length ? el("div", { className: "p6-table-wrap" }, el("table", { className: "p6-table" }, [
-        el("thead", {}, el("tr", {}, ["ID", "状态", "共享文献", "举报人", "原因", "说明", "时间", "处理"].map((h) => el("th", { text: h }))),
+        el("thead", {}, el("tr", {}, ["ID", "状态", "共享文献", "举报人", "原因", "说明", "时间", "处理"].map((h) => el("th", { text: h })))),
         el("tbody", {}, rows),
       ])) : el("div", { className: "p6-empty", text: "暂无举报记录。" }));
     }

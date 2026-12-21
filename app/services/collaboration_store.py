@@ -673,6 +673,59 @@ class CollaborationStore:
         data["pdfs_count"] = len(session.scalars(select(UserPdf.id).where(UserPdf.user_id == user.id)).all())
         return data
 
+    def create_user_direct_sync(
+        self,
+        *,
+        actor: dict[str, Any],
+        email: str,
+        username: str,
+        password_hash: str,
+        display_name: str | None = None,
+        ip_address: str | None = None,
+        user_agent: str | None = None,
+    ) -> dict[str, Any]:
+        """Super-admin controlled direct creation of an ordinary user (audited, never logs password)."""
+
+        self.require_database()
+        if normalize_role(actor.get("role")) != ROLE_SUPER_ADMIN:
+            raise PermissionDeniedError("只有超级管理员可以直接创建普通用户。")
+        normalized_email = email.strip().lower()
+        normalized_username = normalize_username(username)
+        now = _utcnow()
+        with self.database.session() as session:
+            roles = self._seed_rbac(session)
+            if session.scalars(select(User).where(func.lower(User.email) == normalized_email)).first() is not None:
+                raise EmailAlreadyExistsError("该邮箱已注册。")
+            if session.scalars(select(User).where(func.lower(User.username) == normalized_username.lower())).first() is not None:
+                raise ConflictError("该用户名已被使用，请更换一个用户名。")
+            user = User(
+                email=normalized_email,
+                username=normalized_username,
+                password_hash=password_hash,
+                display_name=(display_name or normalized_username).strip()[:80],
+                is_active=True,
+                created_at=now,
+                updated_at=now,
+            )
+            session.add(user)
+            try:
+                session.flush()
+            except IntegrityError as exc:
+                raise ConflictError("邮箱或用户名已存在。") from exc
+            self._set_role(session, user.id, ROLE_USER, assigned_by=int(actor["id"]))
+            self._audit(
+                session,
+                actor,
+                "user.create",
+                "user",
+                str(user.id),
+                detail={"email": normalized_email, "username": normalized_username, "role": ROLE_USER},
+                ip_address=ip_address,
+                user_agent=user_agent,
+            )
+            session.flush()
+            return self._admin_user_dict(session, user)
+
     def list_users_sync(
         self,
         *,

@@ -23,6 +23,7 @@ PERMISSION_DEFINITIONS: dict[str, str] = {
     "shared:report": "举报共享文献错误或版权问题",
     "admin:access": "访问管理后台基础能力",
     "admin:users:view": "查看用户列表",
+    "admin:users:create": "直接创建普通用户",
     "admin:users:disable": "禁用或启用普通用户",
     "admin:invitations:manage": "创建、禁用、撤销邀请码并查看使用记录",
     "admin:sharing:review": "审核共享申请、撤回与举报",

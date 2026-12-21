@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}个人中心 · PaperFind{% endblock %}
+
+{% block content %}
+<section class="p6-page">
+  <div class="container">
+    <div class="p6-page-head">
+      <div>
+        <div class="eyebrow p6-eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> MEMBER PROFILE</div>
+        <h1 class="p6-title">个人中心</h1>
+        <p class="p6-lead">管理你的 PaperFind 账户资料与密码。普通用户默认角色为“普通用户”；管理员角色只能由超级管理员通过受控后台授予。</p>
+      </div>
+      <div class="p6-actions">
+        <a class="p6-btn p6-btn--ghost" href="/library">我的文献</a>
+        <a class="p6-btn p6-btn--ghost" href="/shared-library">共享文献库</a>
+      </div>
+    </div>
+
+    <div class="p6-grid p6-grid--2">
+      <div class="p4-panel">
+        <h2 class="p4-panel__title">账户资料</h2>
+        <p class="p4-panel__desc">当前角色：<span class="p6-badge p6-badge--ok" id="profile-role">{{ current_user.role_label or '普通用户' }}</span> · 注册时间：{{ current_user.created_at or '—' }}</p>
+        <form id="profile-form" class="p6-form" autocomplete="off">
+          <label class="p4-field">用户名
+            <input id="profile-username" class="p6-input" type="text" minlength="3" maxlength="40" required value="{{ current_user.username or '' }}">
+          </label>
+          <label class="p4-field">昵称（可选）
+            <input id="profile-display-name" class="p6-input" type="text" maxlength="80" value="{{ current_user.display_name or '' }}">
+          </label>
+          <label class="p4-field">邮箱（不可修改）
+            <input class="p6-input" type="email" value="{{ current_user.email }}" disabled>
+          </label>
+          <div id="profile-message" role="status"></div>
+          <div class="p6-actions">
+            <button id="profile-save" type="submit" class="p6-btn">保存资料</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="p4-panel">
+        <h2 class="p4-panel__title">修改密码</h2>
+        <p class="p4-panel__desc">密码使用 Argon2id 哈希存储，不会明文保存。修改后请使用新密码重新登录验证。</p>
+        <form id="password-form" class="p6-form" autocomplete="off">
+          <label class="p4-field">当前密码
+            <input id="password-current" class="p6-input" type="password" maxlength="128" required autocomplete="current-password">
+          </label>
+          <label class="p4-field">新密码（至少 8 个字符）
+            <input id="password-new" class="p6-input" type="password" minlength="8" maxlength="128" required autocomplete="new-password">
+          </label>
+          <label class="p4-field">确认新密码
+            <input id="password-confirm" class="p6-input" type="password" minlength="8" maxlength="128" required autocomplete="new-password">
+          </label>
+          <div id="password-message" role="status"></div>
+          <div class="p6-actions">
+            <button id="password-save" type="submit" class="p6-btn">修改密码</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="p4-panel" style="margin-top:14px">
+      <h2 class="p4-panel__title">我的权限</h2>
+      <p class="p4-panel__desc">权限由后端统一 RBAC 检查；前端隐藏按钮不等于安全控制。</p>
+      <div class="p6-actions" style="gap:6px">
+        {% for permission in current_user.permissions or [] %}
+          <span class="p6-badge">{{ permission }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/phase6-profile.js?v={{ app_version|default('1.0.0') }}" defer></script>
+{% endblock %}

@@ -225,6 +225,10 @@
   const authTitle = document.getElementById("library-auth-title");
   const authHint = document.getElementById("library-auth-hint");
   const authSubmit = document.getElementById("auth-submit");
+  const usernameInput = document.getElementById("auth-username");
+  const usernameWrap = document.getElementById("auth-username-wrap");
+  const invitationInput = document.getElementById("auth-invitation");
+  const invitationWrap = document.getElementById("auth-invite-wrap");
 
   const state = {
     user: null,
@@ -280,11 +284,15 @@
       tab.setAttribute("aria-selected", active ? "true" : "false");
     });
     if (nameWrap) nameWrap.hidden = state.authMode !== "register";
-    if (authTitle) authTitle.textContent = state.authMode === "register" ? "注册 PaperFind 账户" : "登录 PaperFind";
+    if (usernameWrap) usernameWrap.hidden = state.authMode !== "register";
+    if (invitationWrap) invitationWrap.hidden = state.authMode !== "register";
+    if (usernameInput) usernameInput.required = state.authMode === "register";
+    if (invitationInput) invitationInput.required = state.authMode === "register";
+    if (authTitle) authTitle.textContent = state.authMode === "register" ? "邀请码注册 PaperFind 账户" : "登录 PaperFind";
     if (authSubmit) authSubmit.textContent = state.authMode === "register" ? "注册并登录" : "登录";
     if (authHint) authHint.textContent = state.authMode === "register"
-      ? "注册后会使用安全 Cookie 保持登录状态。"
-      : "登录后可在检索结果中直接点击“收藏”。";
+      ? "注册需要管理员提供的邀请码，成功后默认分配普通用户角色。"
+      : "登录后可在检索结果中直接点击“收藏”或上传私人 PDF。";
     if (passwordInput) passwordInput.setAttribute("autocomplete", state.authMode === "register" ? "new-password" : "current-password");
     showInlineError(authError, "");
   }
@@ -294,6 +302,7 @@
     if (dashboard) dashboard.hidden = true;
     if (authPanel) authPanel.hidden = false;
     setAuthMode(state.authMode);
+    document.dispatchEvent(new CustomEvent("paperfind:auth-changed", { detail: { user: state.user } }));
   }
 
   function renderOverview() {
@@ -700,6 +709,7 @@
       renderNotes();
       renderHistory();
       markFavoriteButtons();
+      document.dispatchEvent(new CustomEvent("paperfind:library-loaded", { detail: { overview: state.overview } }));
     } catch (error) {
       if (error?.status === 401) {
         state.user = null;
@@ -753,8 +763,9 @@
     if (dashboard) dashboard.hidden = false;
     const nameNode = document.getElementById("library-user-name");
     const emailNode = document.getElementById("library-user-email");
-    if (nameNode) nameNode.textContent = state.user?.display_name || "PaperFind 用户";
-    if (emailNode) emailNode.textContent = state.user?.email || "";
+    if (nameNode) nameNode.textContent = state.user?.username || state.user?.display_name || "PaperFind 用户";
+    if (emailNode) emailNode.textContent = `${state.user?.email || ""}${state.user?.role_label ? ` · ${state.user.role_label}` : ""}`;
+    document.dispatchEvent(new CustomEvent("paperfind:auth-changed", { detail: { user: state.user } }));
   }
 
   async function handleAuthSubmit(event) {
@@ -764,11 +775,26 @@
     const email = (emailInput?.value || "").trim();
     const password = passwordInput?.value || "";
     const displayName = (nameInput?.value || "").trim();
+    const username = (usernameInput?.value || "").trim();
+    const invitationCode = (invitationInput?.value || "").trim();
     if (!email || !password) {
       showInlineError(authError, "请输入邮箱和密码。");
       return;
     }
-    if (password.length < 8) {
+    if (state.authMode === "register") {
+      if (!email || password.length < 8) {
+        showInlineError(authError, "请输入有效邮箱，密码长度至少为 8 个字符。");
+        return;
+      }
+      if (!username) {
+        showInlineError(authError, "请输入用户名（3–40 个字符）。");
+        return;
+      }
+      if (!invitationCode) {
+        showInlineError(authError, "请输入管理员提供的邀请码。");
+        return;
+      }
+    } else if (password.length < 8) {
       showInlineError(authError, "密码长度至少为 8 个字符。");
       return;
     }
@@ -780,7 +806,7 @@
     try {
       const endpoint = state.authMode === "register" ? "/api/auth/register" : "/api/auth/login";
       const body = state.authMode === "register"
-        ? { email, password, display_name: displayName || null }
+        ? { email, password, username, invitation_code: invitationCode, display_name: displayName || null }
         : { email, password };
       const data = await apiJson(endpoint, { method: "POST", body });
       state.user = data.user;

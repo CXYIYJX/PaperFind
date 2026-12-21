@@ -385,6 +385,23 @@ def test_admin_permissions_audit_and_system_settings(tmp_path: Path) -> None:
         assert "private_note" not in users.text
         assert "content" not in by_username["bob"]
 
+        # Direct creation of ordinary user by super admin (audited; admin cannot).
+        created_direct = client.post(
+            "/api/admin/users",
+            json={"email": "direct@example.com", "username": "direct_user", "password": "DirectPass-12345!", "display_name": "Direct User"},
+        )
+        assert created_direct.status_code == 200, created_direct.text
+        assert created_direct.json()["user"]["role"] == "user"
+        assert "password_hash" not in created_direct.text
+        assert login(client, "direct@example.com", "DirectPass-12345!").status_code == 200
+        assert client.post("/api/admin/users", json={"email": "x@example.com", "username": "xuser", "password": "DirectPass-12345!"}).status_code == 403
+        login_root(client)
+        assert client.post(
+            "/api/admin/users",
+            json={"email": "direct@example.com", "username": "direct2", "password": "DirectPass-12345!"},
+        ).status_code == 409
+        assert any(log["action"] == "user.create" for log in client.get("/api/admin/audit-logs", params={"page_size": 200}).json()["items"])
+
         # Promote alice to admin; super_admin promotion through API is forbidden.
         promoted = client.patch(f"/api/admin/users/{alice_id}/role", json={"role": "admin"})
         assert promoted.status_code == 200
@@ -1032,6 +1049,56 @@ def test_concurrent_review_conflict_and_malformed_pdf_rejections(tmp_path: Path)
             file_type="user_pdf", file_id=up_b["id"], user_id=ids["reader_c"], action="preview"
         )
         assert client.get(f"/api/files/{up_b['id']}/preview?token={forged_user_token}").status_code == 403
+
+
+def test_phase6_frontend_pages_navigation_and_protected_routes(tmp_path: Path) -> None:
+    client, app = make_p6_client(tmp_path)
+    with client:
+        # Anonymous access to protected pages redirects to login.
+        assert client.get("/profile", follow_redirects=False).status_code == 302
+        assert client.get("/shared-library", follow_redirects=False).status_code == 302
+        for path in ("/login", "/register"):
+            page = client.get(path)
+            assert page.status_code == 200
+            assert 'id="standalone-login-form"' in page.text or 'id="standalone-register-form"' in page.text
+
+        # Super admin pages & navigation contain admin/shared/profile links.
+        login_root(client)
+        page = client.get("/profile")
+        assert page.status_code == 200
+        assert "个人中心" in page.text
+        assert "超级管理员" in page.text
+        assert 'href="/admin"' in page.text
+        shared_page = client.get("/shared-library")
+        assert shared_page.status_code == 200
+        assert 'id="shared-list"' in shared_page.text
+        assert "管理后台" in shared_page.text
+        library_page = client.get("/library")
+        assert library_page.status_code == 200
+        assert 'id="auth-username"' in library_page.text
+        assert 'id="auth-invitation"' in library_page.text
+        assert 'data-library-tab="pdfs"' in library_page.text
+        assert 'data-library-tab="shared-favorites"' in library_page.text
+        assert 'id="pdf-upload-form"' in library_page.text
+
+        # Ordinary user pages render without the admin navigation entry.
+        inv = create_invite(client, max_uses=2)
+        assert register_via_api(client, email="normal@example.com", username="normal_member", invitation_code=inv["code"]).status_code == 200
+        profile = client.get("/profile")
+        assert profile.status_code == 200
+        assert "普通用户" in profile.text
+        assert 'href="/admin"' not in profile.text
+        assert client.get("/shared-library").status_code == 200
+        assert client.get("/admin", follow_redirects=False).status_code == 403
+
+        # Previously stale /advanced hint has been corrected and dead constant removed.
+        advanced = client.get("/advanced")
+        assert advanced.status_code == 200
+        assert "只对候选集中前 20 条" not in advanced.text
+        assert "不再只查前 20 条" in advanced.text
+        from app.services import advanced_search as _advanced_search
+
+        assert not hasattr(_advanced_search, "MAX_PDF_CHECKS")
 
 
 def test_phase6_migration_backfills_existing_users_and_is_repeatable(tmp_path: Path, monkeypatch) -> None:

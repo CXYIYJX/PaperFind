@@ -51,9 +51,24 @@
 .p6-header-account { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
 .p6-header-account a { color: #123c34; font-weight: 700; text-decoration: none; }
 .p6-header-account button { border: 0; background: transparent; color: #64716b; cursor: pointer; font-size: 12px; }
-.site-nav { flex-wrap: wrap; }
+.site-header__inner { flex-wrap: wrap; row-gap: 8px; }
+.site-nav { flex-wrap: wrap; row-gap: 4px; }
+.p6-upload-form { display: grid; gap: 10px; }
+.p6-upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.p6-pdf-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 6px 0; font-size: 12px; color: #64716b; }
+.p6-share-box { margin-top: 10px; padding: 10px; border: 1px dashed #d9d2c3; border-radius: 11px; background: #fbf8f1; }
+.p6-share-box h4 { margin: 0 0 6px; font-size: 13px; color: #17231f; }
+.p6-share-box .p6-form-row { margin-bottom: 8px; }
+.p6-file-list { display: grid; gap: 10px; }
+.p6-request-list { display: grid; gap: 10px; }
+.p6-request-card { border: 1px solid #e5ded1; border-radius: 12px; padding: 12px; background: #fffefa; }
+.p6-report-box { margin-top: 8px; padding: 9px; border: 1px dashed #d9d2c3; border-radius: 10px; background: #fbf8f1; }
+.p6-report-box summary { cursor: pointer; font-size: 12px; color: #80511f; font-weight: 600; }
+.p6-modal-inline { margin-top: 8px; }
 @media (max-width: 820px) {
   .p6-grid--2, .p6-grid--3 { grid-template-columns: 1fr; }
   .p6-admin-layout { grid-template-columns: 1fr; }
   .p6-admin-nav { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  .site-header__inner { align-items: flex-start; }
+  .header-badge { display: none; }
 }

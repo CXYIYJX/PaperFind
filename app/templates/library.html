@@ -28,8 +28,11 @@
       <button type="button" class="p4-auth-tab" data-auth-tab="register" role="tab" aria-selected="false">注册</button>
     </div>
     <h2 id="library-auth-title" class="p4-panel__title">登录 PaperFind</h2>
-    <p class="p4-panel__desc">使用邮箱和密码登录；密码使用 Argon2id 哈希存储，不会明文保存。</p>
+    <p class="p4-panel__desc">PaperFind 采用邀请制注册。使用邮箱和密码登录；密码使用 Argon2id 哈希存储，不会明文保存。还没有邀请码？请联系管理员。</p>
     <form id="library-auth-form" class="p4-form" autocomplete="on">
+      <label class="p4-field" id="auth-username-wrap" hidden>用户名
+        <input id="auth-username" type="text" minlength="3" maxlength="40" autocomplete="username" placeholder="3–40 个字符，如 zhang_student">
+      </label>
       <label class="p4-field">邮箱
         <input id="auth-email" type="email" maxlength="254" required autocomplete="email" placeholder="name@example.com">
       </label>
@@ -38,6 +41,9 @@
       </label>
       <label class="p4-field">密码
         <input id="auth-password" type="password" minlength="8" maxlength="128" required autocomplete="current-password" placeholder="至少 8 个字符">
+      </label>
+      <label class="p4-field" id="auth-invite-wrap" hidden>邀请码
+        <input id="auth-invitation" type="text" maxlength="40" autocomplete="off" placeholder="例如 PF-XXXX-XXXX-XXXX">
       </label>
       <p id="library-auth-error" class="p4-error" role="alert" hidden></p>
       <div class="p4-actions">
@@ -68,6 +74,8 @@
       <button type="button" class="p4-tab" data-library-tab="notes" role="tab" aria-selected="false">我的笔记</button>
       <button type="button" class="p4-tab" data-library-tab="history" role="tab" aria-selected="false">检索历史</button>
       <button type="button" class="p4-tab" data-library-tab="import" role="tab" aria-selected="false">导入与导出</button>
+      <button type="button" class="p4-tab" data-library-tab="pdfs" role="tab" aria-selected="false">我的 PDF</button>
+      <button type="button" class="p4-tab" data-library-tab="shared-favorites" role="tab" aria-selected="false">共享收藏</button>
     </div>
 
     <section class="p4-panel p4-tab-panel" id="library-panel-favorites" data-panel="favorites">
@@ -169,6 +177,88 @@
       </div>
       <p id="export-error" class="p4-error" role="alert" hidden></p>
     </section>
+
+    <section class="p4-panel p4-tab-panel" id="library-panel-pdfs" data-panel="pdfs" hidden>
+      <div class="p4-panel__head">
+        <div>
+          <h2 class="p4-panel__title">我的 PDF</h2>
+          <p class="p4-panel__desc">上传你个人有权使用的 PDF，默认仅自己可见。只有主动提交共享申请、填写明确来源与许可信息并通过管理员审核后，文件才会进入共享文献库。</p>
+        </div>
+        <a class="p6-btn p6-btn--ghost p6-btn--sm" href="/shared-library">查看共享文献库</a>
+      </div>
+      <form id="pdf-upload-form" class="p6-upload-form" autocomplete="off">
+        <div class="p6-upload-grid">
+          <label class="p4-field">PDF 文件（最大 20 MB，仅限真实 PDF）
+            <input id="pdf-upload-file" type="file" accept="application/pdf,.pdf" required>
+          </label>
+          <label class="p4-field">论文标题
+            <input id="pdf-upload-title" class="p6-input" type="text" maxlength="500" required placeholder="论文标题">
+          </label>
+          <label class="p4-field">DOI（可选）
+            <input id="pdf-upload-doi" class="p6-input" type="text" maxlength="300" placeholder="10.xxxx/xxxxx">
+          </label>
+          <label class="p4-field">作者（逗号或换行分隔）
+            <input id="pdf-upload-authors" class="p6-input" type="text" maxlength="1000" placeholder="Alice Zhang, Bob Li">
+          </label>
+          <label class="p4-field">发表年份（可选）
+            <input id="pdf-upload-year" class="p6-input" type="number" min="1000" max="2100" placeholder="例如 2026">
+          </label>
+          <label class="p4-field">阅读状态
+            <select id="pdf-upload-reading-status" class="p6-select">
+              <option value="unread">未阅读</option>
+              <option value="reading">阅读中</option>
+              <option value="read">已读</option>
+              <option value="key">重点文献</option>
+            </select>
+          </label>
+          <label class="p4-field">版本类型
+            <select id="pdf-upload-version" class="p6-select">
+              <option value="publishedVersion">出版社正式版</option>
+              <option value="acceptedVersion">作者接受稿</option>
+              <option value="preprint">预印本</option>
+              <option value="other">其他公开版本</option>
+            </select>
+          </label>
+          <label class="p4-field">文件来源（申请共享时必填）
+            <input id="pdf-upload-source" class="p6-input" type="text" maxlength="1000" placeholder="例如 作者个人主页公开存档 / 机构知识库">
+          </label>
+          <label class="p4-field">许可信息（申请共享时必填）
+            <input id="pdf-upload-license" class="p6-input" type="text" maxlength="500" placeholder="例如 CC BY 4.0 / 作者授权 / 机构开放获取">
+          </label>
+        </div>
+        <label class="p4-field">私人笔记（仅自己可见）
+          <textarea id="pdf-upload-note" class="p6-textarea" maxlength="10000" placeholder="添加只属于你的阅读笔记"></textarea>
+        </label>
+        <div class="p6-actions">
+          <label class="p6-inline"><input id="pdf-upload-request-share" type="checkbox"> 上传后立即申请共享（需要管理员审核）</label>
+          <label class="p6-inline"><input id="pdf-upload-copyright-confirm" type="checkbox"> 我确认拥有该 PDF 的共享/传播权限，且来源与许可信息真实（不得提交来源不明、版权不明或禁止传播的文件）</label>
+        </div>
+        <div class="p6-actions">
+          <button id="pdf-upload-submit" type="submit" class="p6-btn">上传 PDF</button>
+          <span class="p6-muted">私人 PDF 不会放在公开静态目录，也不能被其他用户或管理员直接读取。</span>
+        </div>
+        <div id="pdf-upload-message" role="status"></div>
+      </form>
+
+      <div class="p4-divider"></div>
+      <h3 class="p4-section-title">我的私人 PDF 列表</h3>
+      <div id="my-pdf-list" class="p6-file-list"></div>
+    </section>
+
+    <section class="p4-panel p4-tab-panel" id="library-panel-shared-favorites" data-panel="shared-favorites" hidden>
+      <div class="p4-panel__head">
+        <div>
+          <h2 class="p4-panel__title">我收藏的共享文献</h2>
+          <p class="p4-panel__desc">共享收藏独立于公共论文收藏；如果管理员暂停共享或上传者撤回，文献将不再可访问。</p>
+        </div>
+        <a class="p6-btn p6-btn--ghost p6-btn--sm" href="/shared-library">浏览共享文献库</a>
+      </div>
+      <div id="shared-favorites-list" class="p6-file-list"></div>
+    </section>
   </div>
 </section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/phase6-library.js?v={{ app_version|default('1.0.0') }}" defer></script>
 {% endblock %}
