@@ -404,7 +404,7 @@ async def search_multi(
         "subject": subject,
         "sort": sort,
     }
-    cache_key = "search:multi:v4:" + hashlib.sha256(
+    cache_key = "search:multi:v5:" + hashlib.sha256(
         json.dumps(
             {
                 "mode": mode.strip().lower(),
