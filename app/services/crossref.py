@@ -226,6 +226,8 @@ class CrossrefService:
             params["query.container-title"] = query
         elif mode == "affiliation":
             params["query.affiliation"] = query
+        elif mode == "issn":
+            params["filter"] = f"issn:{query}"
         else:
             params["query.bibliographic"] = query
 

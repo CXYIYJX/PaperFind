@@ -15,7 +15,7 @@
       </h1>
 
       <p class="hero__lead">
-        输入 DOI，先核实论文的标题、作者、期刊与开放获取状态，再跨来源寻找可免费阅读的合法 PDF。每一条全文链接都要通过真实性与文件类型检查。
+        输入 DOI、标题、关键词、作者、PMID、arXiv ID、ORCID 或 ISSN，跨全球学术来源检索论文，并尽可能找到可验证的合法免费 PDF。
       </p>
 
       <form id="doi-form" class="search-card" novalidate autocomplete="off" aria-label="文献检索">
@@ -26,6 +26,8 @@
           <button type="button" class="search-mode" data-mode="author" aria-pressed="false">作者</button>
           <button type="button" class="search-mode" data-mode="pmid" aria-pressed="false">PMID</button>
           <button type="button" class="search-mode" data-mode="arxiv" aria-pressed="false">arXiv ID</button>
+          <button type="button" class="search-mode" data-mode="orcid" aria-pressed="false">ORCID</button>
+          <button type="button" class="search-mode" data-mode="issn" aria-pressed="false">ISSN</button>
         </div>
         <label for="doi-input" class="search-card__label">DOI / 论文标识符</label>
         <div class="search-card__row">

@@ -228,7 +228,7 @@ def test_phase5_migration_preserves_phase4_data_and_is_repeatable(tmp_path: Path
         tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         expected = {"paper_fulltexts", "paper_pages", "paper_sections", "paper_chunks", "fulltext_jobs", "reading_progress", "paper_analyses"}
         assert expected.issubset(tables)
-        assert con.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0004_phase7"
+        assert con.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0005_phase8"
         assert con.execute("SELECT email FROM users").fetchone()[0] == "keep@example.com"
         assert con.execute("SELECT title FROM papers").fetchone()[0] == "Keep Paper"
     finally:

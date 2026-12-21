@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 
@@ -75,6 +77,9 @@ class PdfSource(BaseModel):
     version_evidence: str | None = None
     embargo: str | None = None
     access_restriction: str | None = None
+    license_category: str | None = None
+    license_category_label: str | None = None
+    is_redistributable: bool = False
     file_size: int | None = None
     repository_name: str | None = None
     institution_name: str | None = None
@@ -126,6 +131,9 @@ class FulltextVersionFile(BaseModel):
     embargo: str | None = None
     license_note: str | None = None
     access_restriction: str | None = None
+    license_category: str | None = None
+    license_category_label: str | None = None
+    is_redistributable: bool = False
     preview_path: str | None = None
     download_path: str | None = None
     last_checked_at: str | None = None
@@ -265,6 +273,10 @@ class PaperSearchItem(BaseModel):
     pdf_version: str | None = None
     pdf_version_label: str | None = None
     license: str | None = None
+    license_category: str | None = None
+    license_category_label: str | None = None
+    pdf_version_type: str | None = None
+    is_public_fulltext: bool = False
     sources: list[str] = Field(default_factory=list)
     landing_page_url: str | None = None
     pubmed_url: str | None = None
@@ -286,6 +298,13 @@ class MultiSearchResponse(BaseModel):
     candidate_limit_per_source: int | None = None
     coverage_note: str | None = None
     sources_queried: list[str] = Field(default_factory=list)
+    sort: str = "relevance"
+    filters: dict[str, Any] = Field(default_factory=dict)
+    source_totals: dict[str, int | None] = Field(default_factory=dict)
+    source_diagnostics: list[SourceDiagnostic] = Field(default_factory=list)
+    filter_capabilities: list[FilterCapability] = Field(default_factory=list)
+    has_more: bool = False
+    next_page: int | None = None
 
 
 class AdvancedCondition(BaseModel):
@@ -307,6 +326,11 @@ class AdvancedSearchRequest(BaseModel):
     language: str | None = None
     is_oa: bool | None = None
     has_pdf: bool | None = None
+    has_public_fulltext: bool | None = None
+    pdf_version: str | None = None
+    country: str | None = None
+    orcid: str | None = None
+    issn: str | None = None
     secondary_query: str | None = None
     sort: str = "relevance"
     page: int = 1
@@ -357,6 +381,14 @@ class FilterCapability(BaseModel):
     label: str
     applied_mode: str
     note: str
+
+
+class IdentityDiscoveryRequest(BaseModel):
+    title: str | None = Field(default=None, max_length=500)
+    authors: list[str] = Field(default_factory=list)
+    year: int | None = None
+    journal: str | None = Field(default=None, max_length=300)
+    doi: str | None = Field(default=None, max_length=300)
 
 
 class AdvancedSearchResponse(BaseModel):

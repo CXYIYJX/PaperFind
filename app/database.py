@@ -1015,8 +1015,35 @@ class RepositorySource(Base):
     last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     last_failure_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    country: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    institution_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    search_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    valid_pdf_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    error_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class SourceMetricEvent(Base):
+    """Persistent per-source request metrics used by Phase 8 diagnostics."""
+
+    __tablename__ = "source_metric_events"
+    __table_args__ = (
+        Index("ix_source_metric_events_source_created", "source_key", "created_at"),
+        Index("ix_source_metric_events_role_created", "role", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    source_key: Mapped[str] = mapped_column(String(64), nullable=False)
+    role: Mapped[str] = mapped_column(String(32), nullable=False, default="fulltext")
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="ok")
+    candidates: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    matched: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    verified: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    duration_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    error_category: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
 
 class RepositorySearchLog(Base):

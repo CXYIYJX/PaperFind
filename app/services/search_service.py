@@ -469,6 +469,7 @@ class SearchService:
                     summary=discovery_summary,
                     repository_logs=repository_logs,
                     author_profiles=author_profiles,
+                    source_statuses=source_statuses,
                 )
             except Exception:
                 logger.warning("Failed to persist Phase 7 discovery snapshot", exc_info=True)

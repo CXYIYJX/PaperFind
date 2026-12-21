@@ -89,6 +89,10 @@ class PdfCheckResult:
     structure_checked: bool = False
     has_eof: bool = False
     access_restriction: str | None = None
+    header_checked: bool = False
+    eof_checked: bool = False
+    dangerous_action_found: bool = False
+    blocked_reason: str | None = None
 
     @property
     def verified(self) -> bool:
@@ -117,6 +121,10 @@ class PdfCheckResult:
             "structure_checked": self.structure_checked,
             "has_eof": self.has_eof,
             "access_restriction": self.access_restriction,
+            "header_checked": self.header_checked,
+            "eof_checked": self.eof_checked,
+            "dangerous_action_found": self.dangerous_action_found,
+            "blocked_reason": self.blocked_reason,
         }
 
 
@@ -375,6 +383,10 @@ class PdfService:
         structure_checked: bool = False,
         has_eof: bool = False,
         access_restriction: str | None = None,
+        header_checked: bool = False,
+        eof_checked: bool = False,
+        dangerous_action_found: bool = False,
+        blocked_reason: str | None = None,
     ) -> PdfCheckResult:
         return PdfCheckResult(
             status=status,
@@ -392,6 +404,10 @@ class PdfService:
             structure_checked=structure_checked,
             has_eof=has_eof,
             access_restriction=access_restriction,
+            header_checked=header_checked,
+            eof_checked=eof_checked,
+            dangerous_action_found=dangerous_action_found,
+            blocked_reason=blocked_reason,
         )
 
     @staticmethod
@@ -531,6 +547,10 @@ class PdfService:
                         structure_checked=bool(cached_data.get("structure_checked")),
                         has_eof=bool(cached_data.get("has_eof")),
                         access_restriction=cached_data.get("access_restriction"),
+                        header_checked=bool(cached_data.get("header_checked")),
+                        eof_checked=bool(cached_data.get("eof_checked")),
+                        dangerous_action_found=bool(cached_data.get("dangerous_action_found")),
+                        blocked_reason=cached_data.get("blocked_reason"),
                     )
                     self._check_cache.set(mem_key, restored)
                     return restored
@@ -617,6 +637,7 @@ class PdfService:
                         content_type=content_type,
                         verification_status="blocked",
                         file_size=total_size,
+                        blocked_reason=f"HTTP {http_status} 访问受限",
                     )
                 if http_status in (404, 410):
                     return self._result(
@@ -635,6 +656,7 @@ class PdfService:
                         http_status=http_status,
                         content_type=content_type,
                         verification_status="blocked",
+                        blocked_reason="HTTP 429 请求频率受限",
                     )
                 if http_status not in (200, 206):
                     return self._result(
@@ -683,11 +705,16 @@ class PdfService:
                         file_size=total_size or 0,
                     )
                 if PDF_MAGIC not in head[:1024]:
-                    return self._classify_non_pdf(
+                    classified = self._classify_non_pdf(
                         head,
                         content_type=content_type,
                         final_url=final_url,
                         http_status=http_status,
+                    )
+                    return replace(
+                        classified,
+                        header_checked=True,
+                        blocked_reason=classified.message if classified.status == "blocked" else None,
                     )
                 lowered_head = head.lower()
                 if any(marker in lowered_head for marker in DANGEROUS_PDF_MARKERS):
@@ -699,14 +726,19 @@ class PdfService:
                         content_type=content_type,
                         verification_status="invalid",
                         file_size=total_size,
+                        header_checked=True,
+                        dangerous_action_found=True,
+                        blocked_reason="PDF 包含潜在危险动作标记",
                     )
                 has_eof = b"%%EOF" in head
+                eof_checked = bool(has_eof)
                 if total_size is None and http_status == 200:
                     total_size = len(head)
                 if not has_eof and total_size and total_size > len(head):
                     checked, tail_eof = await self._fetch_tail_has_eof(cleaned, final_url, total_size)
                     if checked:
                         has_eof = tail_eof
+                        eof_checked = True
                 structural_markers = (b" obj", b"endobj", b"xref", b"/type", b"/catalog", b"trailer")
                 structured = has_eof or any(marker in lowered_head for marker in structural_markers)
                 if not structured:
@@ -718,6 +750,8 @@ class PdfService:
                         content_type=content_type,
                         verification_status="invalid",
                         file_size=total_size,
+                        header_checked=True,
+                        eof_checked=eof_checked,
                     )
                 identity_status, identity_reason = self._detect_identity(head, expected_doi, expected_title)
                 if identity_status == "mismatch":
@@ -733,6 +767,8 @@ class PdfService:
                         file_size=total_size,
                         structure_checked=True,
                         has_eof=has_eof,
+                        header_checked=True,
+                        eof_checked=eof_checked,
                     )
                 license_text = (license_info or "").strip()
                 if license_text and any(hint in license_text.lower() for hint in RESTRICTED_LICENSE_HINTS):
@@ -749,6 +785,9 @@ class PdfService:
                         structure_checked=True,
                         has_eof=has_eof,
                         access_restriction=license_text[:300],
+                        header_checked=True,
+                        eof_checked=eof_checked,
+                        blocked_reason=f"许可限制：{license_text[:180]}",
                     )
                 return self._result(
                     "verified_pdf",
@@ -763,6 +802,8 @@ class PdfService:
                     file_size=total_size,
                     structure_checked=True,
                     has_eof=has_eof,
+                    header_checked=True,
+                    eof_checked=eof_checked,
                 )
         except UnsafeURLError as exc:
             return self._result("blocked", f"出于安全考虑，已拒绝访问该地址：{exc}。", verification_status="blocked")

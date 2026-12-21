@@ -14,6 +14,7 @@ from app.services.clock import utc_now_iso
 from app.services.fulltext.base import FullTextSource, RawLocation
 from app.services.labels import (
     host_type_label,
+    normalize_license_category,
     oa_status_label,
     verification_status_from_check,
     verification_status_label,
@@ -38,6 +39,7 @@ class AggregationResult:
     source_verified_hits: dict[str, int] = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)
     source_statuses: list[SourceStatus] = field(default_factory=list)
+    pending_verification_count: int = 0
 
 
 @dataclass(slots=True)
@@ -200,6 +202,9 @@ def build_versions(candidates: list[PdfSource]) -> list[dict[str, Any]]:
                 "embargo": candidate.embargo,
                 "license_note": candidate.access_restriction,
                 "access_restriction": candidate.access_restriction,
+                "license_category": candidate.license_category,
+                "license_category_label": candidate.license_category_label,
+                "is_redistributable": candidate.is_redistributable,
                 "preview_path": candidate.preview_path,
                 "download_path": candidate.download_path,
                 "last_checked_at": candidate.last_checked_at,
@@ -252,13 +257,19 @@ class FullTextAggregator:
         self,
         pdf_service: PdfService,
         *,
-        max_candidates: int = 14,
+        max_candidates: int = 24,
         check_concurrency: int = 6,
         source_cache_ttl_seconds: int = 300,
         candidate_timeout_seconds: float = 6.0,
+        sync_verify_limit: int | None = None,
     ) -> None:
         self.pdf_service = pdf_service
         self.max_candidates = max(1, int(max_candidates))
+        self.sync_verify_limit = (
+            self.max_candidates
+            if sync_verify_limit is None
+            else max(1, min(int(sync_verify_limit), self.max_candidates))
+        )
         self._check_semaphore = asyncio.Semaphore(max(1, int(check_concurrency)))
         self._source_cache = TTLCache(ttl_seconds=source_cache_ttl_seconds, max_items=256)
         self.candidate_timeout_seconds = max(1.0, float(candidate_timeout_seconds))
@@ -488,7 +499,22 @@ class FullTextAggregator:
                 )
             )
 
-        await asyncio.gather(*(self._prepare(state, expected_doi=doi, expected_title=title) for state in states))
+        pending_verification_count = max(0, len(states) - self.sync_verify_limit)
+        await asyncio.gather(
+            *(
+                self._prepare(state, expected_doi=doi, expected_title=title)
+                for state in states[: self.sync_verify_limit]
+            )
+        )
+        for state in states[self.sync_verify_limit :]:
+            state.check_status = "unchecked"
+            state.check_message = (
+                f"候选数量超过本次同步验证上限（{self.sync_verify_limit} 条），"
+                "保留为尚未验证候选；可通过单个 PDF 验证接口按需检查。"
+            )
+            state.last_checked_at = utc_now_iso()
+            state.direct_access = False
+            state.verification_status = "unverified"
 
         def sort_key(state: _CandidateState) -> tuple[int, int, int, int, int, str]:
             if state.check_status == "verified_pdf" and state.direct_access:
@@ -537,6 +563,9 @@ class FullTextAggregator:
             if verification_status == "mismatch":
                 verified = False
             downloadable = bool(verified and verification_status == "verified" and identity_status != "mismatch")
+            license_category, license_category_text, is_redistributable = normalize_license_category(
+                raw.license, access_restriction=state.access_restriction
+            )
             candidates.append(
                 PdfSource(
                     provider=raw.provider,
@@ -577,6 +606,9 @@ class FullTextAggregator:
                     version_evidence=state.version_evidence,
                     embargo=raw.embargo,
                     access_restriction=state.access_restriction,
+                    license_category=license_category,
+                    license_category_label=license_category_text,
+                    is_redistributable=is_redistributable,
                     file_size=state.file_size,
                     repository_name=raw.repository_name or raw.host_name,
                     institution_name=raw.institution_name,
@@ -602,4 +634,5 @@ class FullTextAggregator:
             source_verified_hits=source_verified_hits,
             errors=errors,
             source_statuses=source_statuses,
+            pending_verification_count=pending_verification_count,
         )

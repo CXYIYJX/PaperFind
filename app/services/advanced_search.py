@@ -56,7 +56,7 @@ ADVANCED_FIELDS = {
 }
 OPERATORS = {"AND", "OR", "NOT"}
 MATCH_MODES = {"contains", "exact", "fuzzy"}
-SORT_OPTIONS = {"relevance", "year", "cited_by"}
+SORT_OPTIONS = {"relevance", "year", "cited_by", "free_pdf_first", "version_of_record_first"}
 FETCH_LIMIT = 60
 MAX_CONDITIONS = 10
 
@@ -182,7 +182,11 @@ class AdvancedSearchService:
 
         sort = (request.sort or "relevance").strip().lower()
         if sort not in SORT_OPTIONS:
-            raise InvalidSearchQueryError("排序方式仅支持 relevance、year、cited_by。")
+            raise InvalidSearchQueryError(
+                "排序方式仅支持 relevance、year、cited_by、free_pdf_first 或 version_of_record_first。"
+            )
+        if self._clean_text(request.issn):
+            raise InvalidSearchQueryError("高级检索暂未支持 ISSN 精确筛选，请使用综合检索的 ISSN 模式。")
 
         doc_type = self._clean_text(request.doc_type)
         if doc_type:
@@ -214,6 +218,10 @@ class AdvancedSearchService:
                 language,
                 request.is_oa is not None,
                 request.has_pdf is not None,
+                request.has_public_fulltext is not None,
+                self._clean_text(request.pdf_version),
+                self._clean_text(request.country),
+                self._clean_text(request.orcid),
                 secondary,
             ]
         )
@@ -232,6 +240,11 @@ class AdvancedSearchService:
             language=language or None,
             is_oa=request.is_oa,
             has_pdf=request.has_pdf,
+            has_public_fulltext=request.has_public_fulltext,
+            pdf_version=self._clean_text(request.pdf_version) or None,
+            country=self._clean_text(request.country) or None,
+            orcid=self._clean_text(request.orcid) or None,
+            issn=None,
             secondary_query=secondary or None,
             sort=sort,
             page=max(1, int(request.page or 1)),
@@ -769,6 +782,42 @@ class AdvancedSearchService:
         elif request.is_oa is False:
             if paper.is_oa is not False:
                 return False
+        if request.has_public_fulltext is not None:
+            public_fulltext = bool(
+                paper.pdf_verified is True
+                or paper.oa_pdf_url
+                or paper.oa_pdf_urls
+                or paper.oa_url
+                or paper.arxiv_id
+                or paper.is_oa is True
+            )
+            if public_fulltext is not bool(request.has_public_fulltext):
+                return False
+        if request.pdf_version:
+            version_type = MultiSearchService._version_type(paper)
+            target = request.pdf_version.strip().lower()
+            if target in {"version_of_record", "published", "published_pdf"}:
+                if version_type not in {"version_of_record", "published_pdf"}:
+                    return False
+            elif target in {"accepted_manuscript", "accepted"}:
+                if version_type != "accepted_manuscript":
+                    return False
+            elif target in {"preprint", "submitted"}:
+                if version_type != "preprint":
+                    return False
+            elif version_type != target:
+                return False
+        if request.country:
+            target_country = request.country.strip().upper()
+            if not any(value.upper() == target_country for value in getattr(paper, "countries", [])):
+                return False
+        if request.orcid:
+            target_orcid = request.orcid.lower().replace("https://orcid.org/", "").replace("http://orcid.org/", "")
+            if not any(
+                (a.orcid or "").lower().replace("https://orcid.org/", "").replace("http://orcid.org/", "") == target_orcid
+                for a in paper.authors
+            ):
+                return False
         if request.secondary_query:
             haystack = normalize_text(
                 " ".join(
@@ -1013,6 +1062,30 @@ class AdvancedSearchService:
                 applied_mode="本地实时 PDF 检查（按当前筛选/分页触发，结果缓存）",
                 note="开启该筛选时对当前条件命中的全部候选执行真实 HTTP/PDF 文件头检查（不再只查前 20 条）；普通检索只检查当前页并后台预热下一页，PDF 验证结果会缓存以复用。",
             ),
+            FilterCapability(
+                filter_key="has_public_fulltext",
+                label="是否有公开全文版本",
+                applied_mode="Unpaywall 补全 + 本地候选筛选",
+                note="有开放获取页面、PDF 链接、预印本或 OA 标记；不代表 PDF 已经验证或允许再分发。",
+            ),
+            FilterCapability(
+                filter_key="pdf_version",
+                label="PDF 版本",
+                applied_mode="本地候选筛选",
+                note="支持 version_of_record/published_pdf、accepted_manuscript、preprint；版本来自来源元数据，未知版本不匹配具体版本筛选。",
+            ),
+            FilterCapability(
+                filter_key="country",
+                label="国家/地区代码",
+                applied_mode="本地候选筛选",
+                note="目前主要来自 OpenAlex 作者机构 country_code；其他来源缺少国别字段时不会命中。",
+            ),
+            FilterCapability(
+                filter_key="orcid",
+                label="作者 ORCID",
+                applied_mode="本地候选筛选",
+                note="仅对返回了作者 ORCID 的候选生效（主要来自 OpenAlex）。",
+            ),
         ]
 
     async def search(self, raw_request: AdvancedSearchRequest) -> AdvancedSearchResponse:
@@ -1023,6 +1096,9 @@ class AdvancedSearchService:
         from app.services.multi_search import merge_records
 
         papers = merge_records(records)
+
+        if request.has_public_fulltext is not None:
+            await self._enrich_unpaywall(papers, warnings)
 
         filtered: list[Any] = []
         for paper in papers:
@@ -1057,6 +1133,39 @@ class AdvancedSearchService:
                     -(p.cited_by_count or 0),
                     -float(p.relevance_score or 0),
                     normalize_text(p.title),
+                )
+            )
+        elif request.sort == "free_pdf_first":
+            def _pdf_tier(paper: Any) -> int:
+                if paper.pdf_verified is True:
+                    return 0
+                if paper.oa_pdf_url or paper.oa_pdf_urls:
+                    return 1
+                if paper.oa_url or paper.arxiv_id:
+                    return 2
+                return 3
+
+            filtered.sort(
+                key=lambda p: (
+                    _pdf_tier(p),
+                    -float(p.relevance_score or 0),
+                    -(p.year or 0),
+                    normalize_text(p.title),
+                )
+            )
+        elif request.sort == "version_of_record_first":
+            _version_rank = {
+                "published_pdf": 0,
+                "version_of_record": 0,
+                "accepted_manuscript": 1,
+                "preprint": 2,
+                "unknown": 3,
+            }
+            filtered.sort(
+                key=lambda p: (
+                    _version_rank.get(MultiSearchService._version_type(p), 3),
+                    -float(p.relevance_score or 0),
+                    -(p.year or 0),
                 )
             )
         else:

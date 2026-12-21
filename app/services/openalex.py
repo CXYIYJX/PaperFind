@@ -195,6 +195,24 @@ def _extract_affiliations(work: dict[str, Any]) -> list[str]:
     return values[:10]
 
 
+def _extract_countries(work: dict[str, Any]) -> list[str]:
+    values: list[str] = []
+    for authorship in work.get("authorships") or []:
+        if not isinstance(authorship, dict):
+            continue
+        for institution in authorship.get("institutions") or []:
+            if not isinstance(institution, dict):
+                continue
+            code = _clean(institution.get("country_code"))
+            if code and code.upper() not in values:
+                values.append(code.upper())
+        for raw in authorship.get("countries") or []:
+            code = _clean(raw)
+            if code and code.upper() not in values:
+                values.append(code.upper())
+    return values[:10]
+
+
 def _extract_subjects(work: dict[str, Any]) -> list[str]:
     values: list[str] = []
 
@@ -234,14 +252,23 @@ def _extract_language(work: dict[str, Any]) -> str | None:
 class OpenAlexService:
     name = "openalex"
 
-    def __init__(self, http: HttpClient, mailto: str | None = None) -> None:
+    def __init__(self, http: HttpClient, mailto: str | None = None, api_key: str | None = None) -> None:
         self.http = http
         self.mailto = mailto
+        self.api_key = api_key
+
+    def _common_params(self) -> dict[str, Any]:
+        params: dict[str, Any] = {}
+        if self.mailto:
+            params["mailto"] = self.mailto
+        if self.api_key:
+            params["api_key"] = self.api_key
+        return params
 
     async def fetch_work(self, doi: str) -> dict[str, Any] | None:
         encoded = quote(f"https://doi.org/{doi}", safe=":/")
         url = f"{API_BASE}/{encoded}"
-        params = {"mailto": self.mailto} if self.mailto else None
+        params = self._common_params() or None
         response = await self.http.get(
             url,
             params=params,
@@ -278,12 +305,20 @@ class OpenAlexService:
         params: dict[str, Any] = {
             "per-page": max(1, min(int(per_page), 200)),
             "page": max(1, int(page)),
+            **self._common_params(),
         }
-        if self.mailto:
-            params["mailto"] = self.mailto
 
         if mode == "author":
             params["filter"] = f"raw_author_name.search:{query}"
+        elif mode == "orcid":
+            normalized = query.strip().replace("https://orcid.org/", "").replace("http://orcid.org/", "")
+            params["filter"] = f"authorships.author.orcid:https://orcid.org/{normalized}"
+        elif mode == "issn":
+            params["filter"] = f"primary_location.source.issn:{query.strip()}"
+        elif mode == "journal":
+            params["filter"] = f"primary_location.source.display_name.search:{query}"
+        elif mode == "affiliation":
+            params["filter"] = f"raw_affiliation_strings.search:{query}"
         elif mode == "title":
             # Use OpenAlex relevance search without the strict title filter:
             # the filter excludes valid partial/translated titles and titles
@@ -393,6 +428,7 @@ class OpenAlexService:
             language=_extract_language(work),
             subjects=_extract_subjects(work),
             affiliations=_extract_affiliations(work),
+            countries=_extract_countries(work),
             first_author=first_author,
             corresponding_authors=_extract_corresponding_authors(work),
         )

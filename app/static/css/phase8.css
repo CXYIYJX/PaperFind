@@ -1,0 +1,134 @@
+/* Phase 8: global search filters, verified fulltext badges and identity discovery panel */
+
+.search-modes {
+  flex-wrap: wrap;
+}
+
+.multi-filter-panel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem 0.9rem;
+  padding: 1rem 1.1rem;
+  margin: 0 0 1rem;
+  border: 1px solid var(--color-border, #dbe3ee);
+  border-radius: 14px;
+  background: var(--color-surface, #fff);
+}
+
+.multi-filter-panel__head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.multi-filter-panel__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.multi-filter-panel__note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--color-muted, #64748b);
+}
+
+.multi-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.multi-filter-field label {
+  font-size: 0.78rem;
+  color: var(--color-muted, #64748b);
+}
+
+.multi-filter-field input,
+.multi-filter-field select {
+  width: 100%;
+  min-height: 36px;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--color-border, #dbe3ee);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.multi-filter-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.multi-source-totals {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin: 0.1rem 0 0.8rem;
+}
+
+.multi-source-total-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: #26437a;
+  font-size: 0.76rem;
+}
+
+.multi-card__fulltext-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  margin: 0.4rem 0;
+}
+
+.multi-card__discover-panel {
+  margin: 0.65rem 0 0;
+  padding: 0.75rem 0.85rem;
+  border: 1px dashed #bfd0ee;
+  border-radius: 10px;
+  background: #f8fbff;
+  font-size: 0.84rem;
+}
+
+.multi-card__discover-panel h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+}
+
+.multi-card__discover-panel ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.multi-card__discover-panel li {
+  margin: 0.3rem 0;
+}
+
+@media (max-width: 900px) {
+  .multi-filter-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .multi-filter-panel {
+    grid-template-columns: 1fr;
+    padding: 0.8rem;
+  }
+  .search-modes {
+    gap: 0.35rem;
+  }
+}

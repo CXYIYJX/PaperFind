@@ -36,5 +36,6 @@ class MetadataRecord:
     language: str | None = None
     subjects: list[str] = field(default_factory=list)
     affiliations: list[str] = field(default_factory=list)
+    countries: list[str] = field(default_factory=list)
     first_author: str | None = None
     corresponding_authors: list[str] = field(default_factory=list)

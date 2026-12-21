@@ -15,7 +15,7 @@ def build_repository_registry(settings: Any) -> list[dict[str, Any]]:
     def enabled(value: bool) -> bool:
         return bool(value)
 
-    return [
+    entries = [
         {
             "name": "OpenAIRE",
             "source_type": "api",
@@ -177,6 +177,29 @@ def build_repository_registry(settings: Any) -> list[dict[str, Any]]:
             "coverage_note": "OAI-PMH 2.0 公开协议入口示例；OAI-PMH 不支持按 DOI 任意检索，PaperFind 通过 OpenAIRE/OpenAlex/CORE 聚合其公开记录，不进行越权或批量镜像抓取。",
         },
     ]
+    repository_meta = {
+        "OpenAIRE": ("EU / Global", "OpenAIRE"),
+        "CORE": ("Global", "CORE (Open University)"),
+        "OpenAlex": ("US / Global", "OurResearch"),
+        "Unpaywall": ("US / Global", "OurResearch"),
+        "DOAJ": ("Sweden / Global", "DOAJ"),
+        "Europe PMC": ("Europe", "EMBL-EBI"),
+        "PubMed Central": ("US", "NCBI / NIH"),
+        "Semantic Scholar": ("US", "Allen Institute for AI"),
+        "HAL": ("France", "CNRS"),
+        "Zenodo": ("EU", "CERN"),
+        "Figshare": ("UK / Global", "Digital Science"),
+        "arXiv": ("US", "Cornell University"),
+        "bioRxiv / medRxiv": ("US", "Cold Spring Harbor Laboratory"),
+        "BASE": ("Germany", "Bielefeld University"),
+        "SSRN": ("US", "Elsevier"),
+        "DSpace@MIT（OAI-PMH 示例）": ("US", "MIT"),
+    }
+    for entry in entries:
+        country, institution = repository_meta.get(entry["name"], ("Global", "Open repository"))
+        entry["country"] = country
+        entry["institution_name"] = institution
+    return entries
 
 
 FULLTEXT_DIAGNOSTIC_STATUS_LABELS = {
@@ -284,10 +307,10 @@ def build_fulltext_source_diagnostics(
             failure_reason = None
         elif errors >= measured_attempts:
             status = "request_failed"
-            failure_reason = "最近历史请求均失败（可能受网络、限流或访问策略影响）。"
+            failure_reason = metric.get("last_error") or "最近历史请求均失败（可能受网络、限流或访问策略影响）。"
         elif errors > 0:
             status = "degraded"
-            failure_reason = "部分历史请求失败。"
+            failure_reason = metric.get("last_error") or "部分历史请求失败。"
         else:
             status = "normal"
             failure_reason = None
@@ -297,28 +320,44 @@ def build_fulltext_source_diagnostics(
             avg_ms = None
         candidates_total = int(metric.get("candidates") or 0) if display_measured else None
         matched_papers_total = int(metric.get("candidate_searches") or 0) if display_measured else None
+        persistent_checked = metric.get("last_checked_at") or repo_row.get("last_checked_at")
+        persistent_success = metric.get("last_success_at") or repo_row.get("last_success_at")
+        persistent_failure = metric.get("last_failure_at") or repo_row.get("last_failure_at")
         # A configured source that has never been called stays "configured_untested" (not "normal").
         diagnostics.append(
             {
                 "source_name": registry.get("name") or label,
                 "source_key": source_key,
                 "provider_label": label,
+                "country": registry.get("country") or repo_row.get("country"),
+                "institution_name": registry.get("institution_name") or repo_row.get("institution_name"),
                 "enabled": enabled,
                 "api_key_configured": api_key_configured,
                 "requires_key": requires_key,
                 "request_status": status,
+                "status": status,
                 "status_label": FULLTEXT_DIAGNOSTIC_STATUS_LABELS.get(status, status),
                 "response_time_ms": round(float(avg_ms), 1) if isinstance(avg_ms, (int, float)) else None,
+                "average_latency": round(float(avg_ms), 1) if isinstance(avg_ms, (int, float)) else None,
                 "candidates": candidates_total,
                 "matched_papers": matched_papers_total,
                 "verified_pdf_count": verified_hits,
+                "verified_pdfs": verified_hits,
                 "attempts": display_measured if display_measured else None,
                 "errors": errors if display_measured else None,
+                "error_count": int(metric.get("error_count") or 0) if display_measured else 0,
+                "timeout_count": int(metric.get("timeout_count") or metric.get("timeouts") or 0) if display_measured else 0,
+                "rate_limit_count": int(metric.get("rate_limit_count") or 0) if display_measured else 0,
+                "forbidden_count": int(metric.get("forbidden_count") or 0) if display_measured else 0,
                 "skipped_attempts": skipped if skipped else None,
                 "failure_reason": failure_reason,
-                "last_success_at": repo_row.get("last_success_at"),
-                "last_failure_at": repo_row.get("last_failure_at"),
-                "last_checked_at": repo_row.get("last_checked_at"),
+                "last_error": metric.get("last_error") or repo_row.get("error_reason"),
+                "skip_reason": metric.get("skip_reason") or failure_reason,
+                "last_success_at": persistent_success,
+                "last_failure_at": persistent_failure,
+                "last_checked_at": persistent_checked,
+                "search_count": repo_row.get("search_count"),
+                "valid_pdf_count": repo_row.get("valid_pdf_count"),
                 "official_url": registry.get("official_url"),
                 "coverage_note": registry.get("coverage_note"),
                 "manual_only": manual_only,

@@ -1126,7 +1126,7 @@ def test_phase6_migration_backfills_existing_users_and_is_repeatable(tmp_path: P
     con = sqlite3.connect(db_file)
     try:
         version = con.execute("SELECT version_num FROM alembic_version").fetchone()[0]
-        assert version == "0004_phase7"
+        assert version == "0005_phase8"
         tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         for name in (
             "roles", "permissions", "role_permissions", "user_roles", "invitations", "invitation_usages",

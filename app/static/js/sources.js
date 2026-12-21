@@ -57,7 +57,10 @@
         tr.appendChild(td(item.attempts ? `${item.attempts} / 错 ${item.errors || 0}` : "未测试/未调用"));
         tr.appendChild(td(formatTime(item.last_success_at)));
         tr.appendChild(td(formatTime(item.last_failure_at)));
-        tr.appendChild(td(item.failure_reason || item.coverage_note || "—"));
+        const diagNote = item.attempts
+          ? `${item.failure_reason || item.coverage_note || "—"}（超时 ${item.timeout_count || 0} / 429 ${item.rate_limit_count || 0} / 403 ${item.forbidden_count || 0}）`
+          : item.failure_reason || item.coverage_note || "—";
+        tr.appendChild(td(diagNote));
         table.appendChild(tr);
       });
       const registry = Array.isArray(data.repository_sources) ? data.repository_sources : [];

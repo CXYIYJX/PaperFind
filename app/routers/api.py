@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import re
 from collections.abc import AsyncIterator
@@ -21,10 +22,11 @@ from app.schemas import (
     CitationGraphResponse,
     FulltextCheckRequest,
     FulltextCheckResponse,
+    IdentityDiscoveryRequest,
     MultiSearchResponse,
     SearchResponse,
 )
-from app.services.labels import provider_label
+from app.services.labels import normalize_license_category, provider_label
 from app.services.rate_limit import SlidingWindowRateLimiter
 
 logger = logging.getLogger(__name__)
@@ -93,6 +95,15 @@ async def search_advanced(
     await enforce_rate_limit(deps.search_limiter, request)
     user_id = optional_user_id(request)
     response = await deps.advanced_search.search(payload)
+    if response.source_diagnostics:
+        try:
+            await run_in_threadpool(
+                deps.discovery_store.record_metadata_diagnostics_sync,
+                response.source_diagnostics,
+                "metadata",
+            )
+        except Exception:
+            logger.warning("Failed to persist advanced metadata diagnostics", exc_info=True)
     query_bits = [condition.value for condition in payload.conditions if condition.value]
     if payload.secondary_query:
         query_bits.append(payload.secondary_query)
@@ -106,35 +117,102 @@ async def search_advanced(
 @router.get("/sources/status")
 async def sources_status(request: Request) -> dict:
     deps = get_deps(request)
-    cache_key = "sources:status:v4"
+    cache_key = "sources:status:v5"
     if deps.cache is not None:
         cached = await deps.cache.get_json(cache_key)
         if isinstance(cached, dict):
             return cached
     data = await deps.advanced_search.source_status()
-    try:
-        from app.services.repository_discovery import build_fulltext_source_diagnostics, build_repository_registry
+    from app.services.repository_discovery import build_fulltext_source_diagnostics, build_repository_registry
 
-        registry = build_repository_registry(deps.settings)
-        try:
-            await run_in_threadpool(deps.discovery_store.seed_repository_sources_sync, registry)
-            rows = await run_in_threadpool(deps.discovery_store.list_repository_sources_sync)
-        except Exception:
-            rows = []
-        summary = await deps.stats.summary()
-        data["fulltext_diagnostics"] = build_fulltext_source_diagnostics(
-            deps.settings,
-            summary.get("source_metrics") or {},
-            rows,
-        )
-        data["repository_sources"] = registry
-        try:
-            data["discovery_store"] = await run_in_threadpool(deps.discovery_store.stats_sync)
-        except Exception:
-            data["discovery_store"] = {}
+    registry = build_repository_registry(deps.settings)
+    try:
+        await run_in_threadpool(deps.discovery_store.seed_repository_sources_sync, registry)
+        rows = await run_in_threadpool(deps.discovery_store.list_repository_sources_sync)
     except Exception:
-        data.setdefault("fulltext_diagnostics", [])
-        data.setdefault("repository_sources", [])
+        rows = []
+    summary = await deps.stats.summary()
+    file_metrics = summary.get("source_metrics") or {}
+    persistent_fulltext: dict = {}
+    persistent_metadata: dict = {}
+    try:
+        persistent_fulltext = await run_in_threadpool(
+            deps.discovery_store.aggregate_source_metrics_sync, days=30, role="fulltext"
+        )
+        persistent_metadata = await run_in_threadpool(
+            deps.discovery_store.aggregate_source_metrics_sync, days=30, role="metadata"
+        )
+    except Exception:
+        logger.warning("Failed to load persistent source metrics", exc_info=True)
+    merged_metrics = {
+        source_key: (persistent_fulltext.get(source_key) or file_metrics.get(source_key) or {})
+        for source_key in set(persistent_fulltext) | set(file_metrics)
+    }
+    fulltext_diagnostics = build_fulltext_source_diagnostics(
+        deps.settings,
+        merged_metrics,
+        rows,
+    )
+    data["fulltext_diagnostics"] = fulltext_diagnostics
+    data["metadata_source_diagnostics"] = [
+        {
+            "source_key": key,
+            "role": "metadata_search",
+            "status": "normal" if (metric.get("attempts") or 0) > (metric.get("errors") or 0) else "request_failed" if (metric.get("attempts") or 0) else "configured_untested",
+            "attempts": metric.get("attempts"),
+            "errors": metric.get("errors"),
+            "timeout_count": metric.get("timeout_count"),
+            "rate_limit_count": metric.get("rate_limit_count"),
+            "forbidden_count": metric.get("forbidden_count"),
+            "candidates": metric.get("candidates"),
+            "matched_papers": metric.get("candidate_searches"),
+            "average_latency": metric.get("average_duration_ms"),
+            "last_checked_at": metric.get("last_checked_at"),
+            "last_error": metric.get("last_error"),
+            "skip_reason": metric.get("skip_reason"),
+        }
+        for key, metric in sorted(persistent_metadata.items())
+    ]
+    data["metrics_persistence"] = {
+        "source": "postgresql:source_metric_events" if persistent_fulltext or persistent_metadata else "jsonl_fallback",
+        "persistent_fulltext_sources": len(persistent_fulltext),
+        "persistent_metadata_sources": len(persistent_metadata),
+        "window_days": 30,
+    }
+    leaderboard = sorted(
+        [
+            {
+                "source_key": d.get("source_key"),
+                "provider_label": d.get("provider_label"),
+                "status": d.get("request_status"),
+                "attempts": d.get("attempts"),
+                "verified_pdf_count": d.get("verified_pdf_count"),
+                "candidates": d.get("candidates"),
+                "errors": d.get("errors"),
+                "rate_limit_count": d.get("rate_limit_count"),
+                "forbidden_count": d.get("forbidden_count"),
+                "timeout_count": d.get("timeout_count"),
+                "average_latency": d.get("average_latency"),
+            }
+            for d in fulltext_diagnostics
+            if not d.get("manual_only")
+        ],
+        key=lambda item: (
+            -(item.get("verified_pdf_count") or 0),
+            -(item.get("candidates") or 0),
+            -(item.get("attempts") or 0),
+            str(item.get("source_key") or ""),
+        ),
+    )
+    data["source_leaderboard"] = leaderboard
+    data["repository_sources"] = [
+        {**entry, **next(({k: row.get(k) for k in ("search_count", "valid_pdf_count", "error_reason", "last_status", "last_checked_at", "last_success_at", "last_failure_at")} for row in rows if row.get("name") == entry.get("name")), {})}
+        for entry in registry
+    ]
+    try:
+        data["discovery_store"] = await run_in_threadpool(deps.discovery_store.stats_sync)
+    except Exception:
+        data["discovery_store"] = {}
     if deps.cache is not None:
         await deps.cache.set_json(cache_key, data, deps.settings.cache_ttl_source_status_seconds)
     return data
@@ -214,15 +292,49 @@ async def citation_paper(
 @router.get("/search/multi", response_model=MultiSearchResponse)
 async def search_multi(
     request: Request,
-    q: str = Query(..., description="标题、关键词、作者姓名或 PMID"),
-    mode: str = Query("title", description="title | keywords | author | pmid"),
+    q: str = Query(..., description="标题、关键词、作者姓名、PMID、arXiv ID、ORCID 或 ISSN"),
+    mode: str = Query("title", description="title | keywords | author | pmid | arxiv | orcid | issn"),
     page: int = Query(1, ge=1),
-    page_size: int = Query(10, ge=1, le=20),
+    page_size: int = Query(10, ge=1, le=50),
+    year_from: int | None = Query(default=None, ge=1400, le=2200),
+    year_to: int | None = Query(default=None, ge=1400, le=2200),
+    doc_type: str | None = Query(default=None, max_length=60),
+    language: str | None = Query(default=None, max_length=20),
+    is_oa: bool | None = Query(default=None),
+    has_verified_pdf: bool | None = Query(default=None),
+    has_public_fulltext: bool | None = Query(default=None),
+    pdf_version: str | None = Query(default=None, max_length=40),
+    country: str | None = Query(default=None, max_length=40),
+    subject: str | None = Query(default=None, max_length=120),
+    sort: str = Query("relevance", max_length=40),
 ) -> MultiSearchResponse:
     deps = get_deps(request)
     await enforce_rate_limit(deps.search_limiter, request)
-    cache_key = "search:multi:v2:" + hashlib.sha256(
-        f"{mode.strip().lower()}|{' '.join(q.split()).lower()}|{page}|{page_size}".encode("utf-8")
+    filter_values = {
+        "year_from": year_from,
+        "year_to": year_to,
+        "doc_type": doc_type,
+        "language": language,
+        "is_oa": is_oa,
+        "has_verified_pdf": has_verified_pdf,
+        "has_public_fulltext": has_public_fulltext,
+        "pdf_version": pdf_version,
+        "country": country,
+        "subject": subject,
+        "sort": sort,
+    }
+    cache_key = "search:multi:v3:" + hashlib.sha256(
+        json.dumps(
+            {
+                "mode": mode.strip().lower(),
+                "q": " ".join(q.split()).lower(),
+                "page": page,
+                "page_size": page_size,
+                **filter_values,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+        ).encode("utf-8")
     ).hexdigest()
     cached_data = await deps.cache.get_json(cache_key) if deps.cache is not None else None
     from_cache = False
@@ -233,12 +345,37 @@ async def search_multi(
         except Exception:
             from_cache = False
     if not from_cache:
-        response = await deps.multi_search.search(mode=mode, query=q, page=page, page_size=page_size)
+        response = await deps.multi_search.search(
+            mode=mode,
+            query=q,
+            page=page,
+            page_size=page_size,
+            year_from=year_from,
+            year_to=year_to,
+            doc_type=doc_type,
+            language=language,
+            is_oa=is_oa,
+            has_verified_pdf=has_verified_pdf,
+            has_public_fulltext=has_public_fulltext,
+            pdf_version=pdf_version,
+            country=country,
+            subject=subject,
+            sort=sort,
+        )
         if deps.cache is not None and response.result_state != "source_error":
             ttl = deps.settings.cache_ttl_title_search_seconds
             await deps.cache.set_json(cache_key, response.model_dump(mode="json"), ttl)
     if isinstance(cached_data, dict) and from_cache:
         pass
+    if response.source_diagnostics:
+        try:
+            await run_in_threadpool(
+                deps.discovery_store.record_metadata_diagnostics_sync,
+                response.source_diagnostics,
+                "metadata",
+            )
+        except Exception:
+            logger.warning("Failed to persist metadata source diagnostics", exc_info=True)
     user_id = optional_user_id(request)
     warning = await deps.persistence.save_paper_items(
         response.results, mode.strip().lower() or "title", q, user_id
@@ -350,8 +487,14 @@ async def verify_pdf_deep(request: Request, payload: PdfVerifyRequest) -> dict:
         await run_in_threadpool(deps.discovery_store.record_verification_sync, url=payload.url, result=result)
     except Exception:
         logger.warning("Failed to persist verification record", exc_info=True)
+    license_category, license_category_text, is_redistributable = normalize_license_category(
+        payload.license_info, access_restriction=result.access_restriction
+    )
     return {
         "url": payload.url,
+        "license_category": license_category,
+        "license_category_label": license_category_text,
+        "is_redistributable": is_redistributable,
         "status": result.status,
         "verification_status": result.verification_status,
         "verified": result.verified,
@@ -364,12 +507,36 @@ async def verify_pdf_deep(request: Request, payload: PdfVerifyRequest) -> dict:
         "file_size": result.file_size,
         "structure_checked": result.structure_checked,
         "has_eof": result.has_eof,
+        "header_checked": result.header_checked,
+        "eof_checked": result.eof_checked,
+        "dangerous_action_found": result.dangerous_action_found,
+        "blocked_reason": result.blocked_reason,
         "access_restriction": result.access_restriction,
         "message": result.message,
         "final_url": result.final_url,
         "checked_at": result.checked_at,
         "cached": result.cached,
     }
+
+
+@router.post("/fulltext/discover")
+async def discover_fulltext_by_identity(request: Request, payload: IdentityDiscoveryRequest) -> dict:
+    deps = get_deps(request)
+    await enforce_rate_limit(deps.search_limiter, request)
+    result = await deps.identity_discovery.discover(payload)
+    user_id = optional_user_id(request)
+    if user_id is not None:
+        query_text = payload.doi or payload.title or "identity_fulltext"
+        try:
+            await deps.persistence.record_history(
+                user_id,
+                "fulltext_discover",
+                query_text[:200],
+                int(result.get("verified_pdf_count") or 0),
+            )
+        except Exception:
+            logger.info("Failed to record identity fulltext history", exc_info=True)
+    return result
 
 
 @router.get("/fulltext/stored/{doi:path}")

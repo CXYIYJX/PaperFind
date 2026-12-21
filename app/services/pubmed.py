@@ -79,6 +79,12 @@ class PubMedService:
             return f"{cleaned}[Affiliation]"
         if mode == "doi":
             return f"{cleaned}[doi]"
+        if mode == "orcid":
+            return f"{cleaned}[Author - Identifier]"
+        if mode == "issn":
+            return f"{cleaned}[ISSN]"
+        if mode == "pmid":
+            return f"{cleaned}[PMID]"
         return cleaned
 
     async def _get_json(self, endpoint: str, params: dict[str, Any]) -> dict[str, Any]:
@@ -146,6 +152,7 @@ class PubMedService:
         *,
         mode: str,
         limit: int = 40,
+        offset: int = 0,
     ) -> tuple[list[MetadataRecord], int | None]:
         term = self._build_term(mode, query)
         params: dict[str, Any] = {
@@ -154,6 +161,7 @@ class PubMedService:
             "term": term,
             "retmode": "json",
             "retmax": str(max(1, min(int(limit), 100))),
+            "retstart": str(max(0, int(offset))),
             "sort": "relevance",
         }
         payload = await self._get_json("esearch.fcgi", params)

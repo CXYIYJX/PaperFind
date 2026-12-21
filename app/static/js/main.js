@@ -37,6 +37,7 @@
     lastQuery: "",
     lastSearchMode: "title",
     lastPage: 1,
+    multiFilters: {},
   };
 
   const MODE_CONFIG = {
@@ -81,6 +82,20 @@
       placeholder: "例如：1706.03762",
       hint: "支持 1706.03762、arXiv:1706.03762 或 arxiv.org 链接",
       button: "检索 arXiv",
+    },
+    orcid: {
+      label: "作者 ORCID",
+      shortLabel: "ORCID",
+      placeholder: "例如：0000-0002-1825-0097",
+      hint: "输入作者 ORCID，支持带或不带 https://orcid.org/ 前缀",
+      button: "检索 ORCID",
+    },
+    issn: {
+      label: "期刊 ISSN",
+      shortLabel: "ISSN",
+      placeholder: "例如：0020-0255",
+      hint: "输入期刊 ISSN，例如 0020-0255",
+      button: "检索 ISSN",
     },
   };
 
@@ -1658,12 +1673,21 @@
       ? make("p", { className: "multi-card__abstract", text: abstractText, attrs: { title: abstractText } })
       : make("p", { className: "multi-card__abstract multi-card__abstract--empty", text: "摘要暂缺" });
 
+    const extraBadges = [];
+    if (item.pdf_verified === true) extraBadges.push(tag("已验证 PDF 可访问", "ok"));
+    if (item.is_public_fulltext === true) extraBadges.push(tag("有公开全文版本", "info"));
+    if (item.license_category_label) extraBadges.push(tag(item.license_category_label, "neutral"));
+    if (extraBadges.length) badges.append(...extraBadges);
+
     let pdfMetaNode = null;
-    if (item.free_pdf_status === "likely" || item.free_pdf_status === "landing_only") {
+    if (item.free_pdf_status === "likely" || item.free_pdf_status === "landing_only" || item.pdf_verified === true) {
       const parts = [];
       if (item.pdf_source) parts.push(`PDF 来源：${item.pdf_source}`);
       if (item.pdf_version_label) parts.push(`版本：${item.pdf_version_label}`);
-      if (item.license) parts.push(`许可：${shortLicense(item.license)}`);
+      if (item.license_category_label) parts.push(`许可：${item.license_category_label}`);
+      else if (item.license) parts.push(`许可：${shortLicense(item.license)}`);
+      if (item.pdf_verified === true) parts.push("真实 PDF 检查：通过");
+      else if (item.pdf_check_status) parts.push(`真实 PDF 检查：${item.pdf_check_status}`);
       if (parts.length) {
         pdfMetaNode = make("p", { className: "multi-card__pdf-meta", text: parts.join(" · ") });
       }
@@ -1694,7 +1718,15 @@
         })
       );
     } else {
-      actions.append(make("span", { className: "multi-card__hint", text: "该记录暂无 DOI，无法自动核验免费 PDF。" }));
+      const discoverButton = make("button", { className: "btn btn--primary btn--sm", attrs: { type: "button" } }, [
+        icon("search"),
+        "查找免费全文",
+      ]);
+      discoverButton.addEventListener("click", () => runIdentityDiscovery(item, card, discoverButton));
+      actions.append(
+        discoverButton,
+        make("span", { className: "multi-card__hint", text: "暂无 DOI：将按标题、作者与年份匹配公开来源并核验 PDF。" })
+      );
     }
     if (item.pubmed_url) {
       actions.append(externalLink(item.pubmed_url, "PubMed 记录", { className: "btn btn--ghost btn--sm" }));
@@ -1744,6 +1776,8 @@
       author: "请尝试使用作者姓名全拼，例如 Hongyan Wan。",
       pmid: "请确认 PMID 为 1 到 9 位数字，例如 17520017。",
       arxiv: "请确认 arXiv ID 类似 1706.03762，也可以直接粘贴 arXiv 链接。",
+      orcid: "请确认 ORCID 类似 0000-0002-1825-0097。",
+      issn: "请确认期刊 ISSN 类似 0020-0255。",
     }[mode] || "请调整检索内容后重试。";
     if (/[\u3400-\u4dbf\u4e00-\u9fff]/.test(query)) {
       advice = "当前主要索引 Crossref、OpenAlex、PubMed 等国际来源，中文文献建议改用 DOI 或英文标题检索；如果仍找不到，可使用论文 DOI 进入详情页后通过科研通求助。";
@@ -1770,6 +1804,257 @@
     ]);
   }
 
+  async function runIdentityDiscovery(item, card, triggerButton) {
+    if (!card) return;
+    const existing = card.querySelector(".multi-card__discover-panel");
+    if (existing) existing.remove();
+    if (triggerButton) {
+      triggerButton.disabled = true;
+      triggerButton.dataset.originalText = triggerButton.textContent || "查找免费全文";
+      triggerButton.textContent = "正在匹配并核验…";
+    }
+    const panel = make("div", { className: "multi-card__discover-panel" });
+    panel.append(make("p", { text: "正在按标题、作者与年份匹配公开来源，并真实验证可能的 PDF 链接…" }));
+    card.append(panel);
+
+    const authors = Array.isArray(item.authors)
+      ? item.authors.map((author) => (typeof author === "string" ? author : author && author.name)).filter(Boolean)
+      : [];
+    try {
+      const response = await fetch("/api/fulltext/discover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          title: item.title || null,
+          authors,
+          year: item.year || null,
+          journal: item.journal || null,
+          doi: item.doi || null,
+        }),
+      });
+      let payload = null;
+      try {
+        payload = await response.json();
+      } catch (error) {
+        payload = null;
+      }
+      if (!response.ok) {
+        const message =
+          payload && payload.error && payload.error.message
+            ? payload.error.message
+            : `全文发现请求失败（HTTP ${response.status}）。`;
+        throw new Error(message);
+      }
+      clear(panel);
+      const mode = payload.mode || "no_match";
+      const heading =
+        mode === "doi_full_discovery"
+          ? "已匹配 DOI，并完成多来源全文发现"
+          : mode === "identity_sources_only"
+          ? "已匹配论文，检查来源公开版本"
+          : "未找到可确认的匹配论文";
+      panel.append(make("h4", { text: heading }));
+      const verifiedCount = Number(payload.verified_pdf_count) || 0;
+      const candidateCount = Number(payload.candidate_count) || 0;
+      panel.append(
+        make("p", {
+          text: `已验证 PDF：${verifiedCount} 个 · 全文候选：${candidateCount} 个${payload.matched_doi ? ` · 匹配 DOI：${payload.matched_doi}` : ""}`,
+        })
+      );
+      if (payload.matched_doi) {
+        const openButton = make("button", { className: "btn btn--primary btn--sm", attrs: { type: "button" } }, [
+          icon("file"),
+          "打开完整结果页",
+        ]);
+        openButton.addEventListener("click", () => {
+          input.value = payload.matched_doi;
+          setMode("doi", { focus: false });
+          runSearch(payload.matched_doi, { pushHistory: true });
+        });
+        panel.append(openButton);
+      }
+      const candidates = Array.isArray(payload.pdf_sources)
+        ? payload.pdf_sources
+        : Array.isArray(payload.candidates)
+        ? payload.candidates
+        : [];
+      if (candidates.length) {
+        const list = make("ul");
+        candidates.slice(0, 6).forEach((candidate) => {
+          const source = candidate.source_name || candidate.provider_label || candidate.provider || "公开来源";
+          const version = candidate.version_type_label || candidate.version_label || candidate.version || "版本未知";
+          const check = candidate.verification_status_label || candidate.check_message || candidate.verification_status || "尚未验证";
+          const license = candidate.license_category_label || candidate.license || "许可信息不明确";
+          const li = make("li");
+          li.append(make("div", { text: `${source} · ${version} · ${check} · ${license}` }));
+          const links = make("div", { className: "multi-card__fulltext-meta" });
+          const preview = safeInternalPath(candidate.preview_path);
+          if (preview) links.append(externalLink(preview, "在线预览", { className: "btn btn--primary btn--sm" }));
+          const download = safeInternalPath(candidate.download_path);
+          if (download) links.append(externalLink(download, "下载 PDF", { className: "btn btn--ghost btn--sm" }));
+          const pdfUrl = safeHttpUrl(candidate.pdf_url || candidate.final_url);
+          if (pdfUrl) links.append(externalLink(pdfUrl, "打开 PDF 来源", { className: "btn btn--ghost btn--sm" }));
+          const landing = safeHttpUrl(candidate.landing_page_url || candidate.source_url);
+          if (landing && landing !== pdfUrl) links.append(externalLink(landing, "来源页面", { className: "btn btn--ghost btn--sm" }));
+          if (links.childNodes.length) li.append(links);
+          list.append(li);
+        });
+        panel.append(list);
+      }
+      if (payload.note) panel.append(make("p", { className: "multi-filter-panel__note", text: payload.note }));
+      const warnings = Array.isArray(payload.warnings) ? payload.warnings : [];
+      if (warnings.length) panel.append(renderNotes(warnings.slice(0, 4), false));
+    } catch (error) {
+      clear(panel);
+      panel.append(make("p", { text: `全文发现失败：${error && error.message ? error.message : "请稍后重试。"}` }));
+    } finally {
+      if (triggerButton) {
+        triggerButton.disabled = false;
+        triggerButton.textContent = triggerButton.dataset.originalText || "查找免费全文";
+      }
+    }
+  }
+
+  function renderMultiFilterPanel(data, filters = {}) {
+    const panel = make("form", { className: "multi-filter-panel", attrs: { "aria-label": "筛选与排序" } });
+    const head = make("div", { className: "multi-filter-panel__head" }, [
+      make("h3", { className: "multi-filter-panel__title", text: "筛选与排序" }),
+      make("p", {
+        className: "multi-filter-panel__note",
+        text: "筛选作用于本次抓取的跨来源候选集；已验证 PDF 筛选会触发真实链接检查。",
+      }),
+    ]);
+    panel.append(head);
+
+    const addField = (key, label, control) => {
+      control.setAttribute("data-filter-key", key);
+      const field = make("div", { className: "multi-filter-field" }, [
+        make("label", { text: label, attrs: { for: control.id } }),
+        control,
+      ]);
+      panel.append(field);
+    };
+    const textInput = (id, placeholder, value) =>
+      make("input", { attrs: { id, type: "text", placeholder, value: value || "", autocomplete: "off" } });
+    const numberInput = (id, placeholder, value) =>
+      make("input", { attrs: { id, type: "number", min: "1400", max: "2200", placeholder, value: value || "" } });
+    const selectInput = (id, options, value) => {
+      const select = make("select", { attrs: { id } });
+      options.forEach(([optionValue, optionLabel]) => {
+        const option = make("option", { text: optionLabel, attrs: { value: optionValue } });
+        if (String(value ?? "") === String(optionValue)) option.selected = true;
+        select.append(option);
+      });
+      return select;
+    };
+    const applied = filters || {};
+    addField("year_from", "起始年份", numberInput("multi-filter-year-from", "如 2018", applied.year_from));
+    addField("year_to", "结束年份", numberInput("multi-filter-year-to", "如 2025", applied.year_to));
+    addField(
+      "doc_type",
+      "文献类型",
+      selectInput(
+        "multi-filter-doc-type",
+        [
+          ["", "全部类型"],
+          ["journal", "学术期刊"],
+          ["conference", "会议论文"],
+          ["preprint", "预印本"],
+          ["thesis", "学位论文"],
+          ["book", "图书"],
+          ["report", "研究报告"],
+          ["other", "其他"],
+        ],
+        applied.doc_type || ""
+      )
+    );
+    addField(
+      "language",
+      "语言",
+      selectInput("multi-filter-language", [["", "全部语言"], ["en", "英文"], ["zh", "中文"]], applied.language || "")
+    );
+    addField(
+      "is_oa",
+      "开放获取",
+      selectInput(
+        "multi-filter-is-oa",
+        [["", "全部"], ["true", "仅开放获取"], ["false", "仅非开放获取"]],
+        applied.is_oa ?? ""
+      )
+    );
+    addField(
+      "has_public_fulltext",
+      "公开全文版本",
+      selectInput(
+        "multi-filter-public-fulltext",
+        [["", "全部"], ["true", "仅有公开全文版本"], ["false", "无公开全文版本线索"]],
+        applied.has_public_fulltext ?? ""
+      )
+    );
+    addField(
+      "has_verified_pdf",
+      "已验证 PDF",
+      selectInput(
+        "multi-filter-verified-pdf",
+        [["", "全部"], ["true", "仅已验证可访问 PDF"], ["false", "不含已验证 PDF"]],
+        applied.has_verified_pdf ?? ""
+      )
+    );
+    addField(
+      "pdf_version",
+      "PDF 版本",
+      selectInput(
+        "multi-filter-pdf-version",
+        [
+          ["", "全部版本"],
+          ["version_of_record", "正式出版版"],
+          ["published_pdf", "出版社正式 PDF"],
+          ["accepted_manuscript", "作者接收稿"],
+          ["preprint", "预印本"],
+        ],
+        applied.pdf_version || ""
+      )
+    );
+    addField("country", "国家代码", textInput("multi-filter-country", "如 US / CN / DE", applied.country || ""));
+    addField("subject", "学科/主题", textInput("multi-filter-subject", "如 machine learning", applied.subject || ""));
+    addField(
+      "sort",
+      "排序方式",
+      selectInput(
+        "multi-filter-sort",
+        [
+          ["relevance", "综合相关性"],
+          ["year", "最新发表"],
+          ["cited_by", "被引次数"],
+          ["free_pdf_first", "免费全文优先"],
+          ["version_of_record_first", "正式出版版优先"],
+        ],
+        applied.sort || "relevance"
+      )
+    );
+    const applyButton = make("button", { className: "btn btn--primary btn--sm", attrs: { type: "submit" } }, ["应用筛选"]);
+    const resetButton = make("button", { className: "btn btn--ghost btn--sm", attrs: { type: "button" } }, ["重置筛选"]);
+    resetButton.addEventListener("click", () => {
+      state.multiFilters = {};
+      runMultiSearch(data.query, { mode: data.mode, page: 1, pushHistory: true, filters: {} });
+    });
+    panel.append(make("div", { className: "multi-filter-actions" }, [applyButton, resetButton]));
+    panel.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const next = {};
+      panel.querySelectorAll("[data-filter-key]").forEach((node) => {
+        const key = node.getAttribute("data-filter-key");
+        const value = typeof node.value === "string" ? node.value.trim() : "";
+        if (!value) return;
+        if (key === "sort" && value === "relevance") return;
+        next[key] = value;
+      });
+      state.multiFilters = next;
+      runMultiSearch(data.query, { mode: data.mode, page: 1, pushHistory: true, filters: next });
+    });
+    return panel;
+  }
+
   function renderMultiPagination(data) {
     const totalPages = Number(data.total_pages) || 1;
     const page = Number(data.page) || 1;
@@ -1778,13 +2063,13 @@
     const prev = make("button", { className: "btn btn--ghost btn--sm", attrs: { type: "button" } }, ["上一页"]);
     prev.disabled = page <= 1;
     prev.addEventListener("click", () => {
-      if (page > 1) runMultiSearch(data.query, { mode: data.mode, page: page - 1, pushHistory: true });
+      if (page > 1) runMultiSearch(data.query, { mode: data.mode, page: page - 1, pushHistory: true, filters: state.multiFilters });
     });
-    const info = make("span", { className: "multi-pagination__info", text: `第 ${page} / ${totalPages} 页 · 共 ${data.total} 条` });
+    const info = make("span", { className: "multi-pagination__info", text: `第 ${page} / ${totalPages} 页 · 当前候选 ${data.total} 条` });
     const next = make("button", { className: "btn btn--primary btn--sm", attrs: { type: "button" } }, ["下一页"]);
     next.disabled = page >= totalPages;
     next.addEventListener("click", () => {
-      if (page < totalPages) runMultiSearch(data.query, { mode: data.mode, page: page + 1, pushHistory: true });
+      if (page < totalPages) runMultiSearch(data.query, { mode: data.mode, page: page + 1, pushHistory: true, filters: state.multiFilters });
     });
     nav.append(prev, info, next);
     return nav;
@@ -1796,19 +2081,31 @@
     state.activeData = null;
     const results = Array.isArray(data.results) ? data.results : [];
     resultsContent.append(renderMultiResultBar(data));
+    const appliedFilters = { ...(state.multiFilters || {}), ...(data.filters || {}) };
+    resultsContent.append(renderMultiFilterPanel(data, appliedFilters));
 
     if (!results.length) {
       resultsContent.append(renderMultiEmpty(data.query, data.mode, data));
     } else {
       const summaryText =
         data.coverage_note ||
-        `共找到 ${data.total} 条候选论文，当前显示第 ${data.page} 页。点击“查看免费全文”后，会继续调用原有的 DOI 元数据补全、Unpaywall 查询与 PDF 可靠性检查。`;
+        `当前候选共 ${data.total} 条，当前显示第 ${data.page} 页。点击“查看免费全文”后，会继续调用 DOI 元数据补全、Unpaywall 查询与 PDF 可靠性检查。`;
       resultsContent.append(
         make("p", {
           className: "multi-summary",
-          text: `候选结果共 ${data.total} 条，当前显示第 ${data.page} 页。${summaryText} 精确标题匹配优先展示，并区分高相似度与关键词相关结果。`,
+          text: `当前候选结果 ${data.total} 条，当前显示第 ${data.page} 页。${summaryText} 精确标题匹配优先展示，并区分高相似度与关键词相关结果。`,
         })
       );
+      const totals = data.source_totals && typeof data.source_totals === "object" ? data.source_totals : {};
+      const totalEntries = Object.entries(totals);
+      if (totalEntries.length) {
+        const chips = make("div", { className: "multi-source-totals", attrs: { "aria-label": "各来源上游总数" } });
+        totalEntries.forEach(([source, total]) => {
+          const label = total === null || total === undefined ? `${source}：未返回总数` : `${source}：上游约 ${Number(total).toLocaleString()} 条`;
+          chips.append(make("span", { className: "multi-source-total-chip", text: label }));
+        });
+        resultsContent.append(chips);
+      }
       const list = make("div", { className: "multi-list" });
       results.forEach((item) => list.append(renderMultiCard(item, data)));
       resultsContent.append(list);
@@ -2020,6 +2317,12 @@
     const mode = MODE_CONFIG[options.mode] && options.mode !== "doi" ? options.mode : state.mode !== "doi" ? state.mode : "title";
     const query = typeof rawQuery === "string" ? rawQuery.trim() : "";
     const page = Math.max(1, Number(options.page) || 1);
+    const filters =
+      options.filters !== undefined
+        ? { ...options.filters }
+        : options.preserveFilters || page > 1
+        ? { ...(state.multiFilters || {}) }
+        : {};
     clearInlineError();
     closePreview({ restoreFocus: false });
 
@@ -2045,6 +2348,7 @@
     state.lastQuery = query;
     state.lastSearchMode = mode;
     state.lastPage = page;
+    state.multiFilters = filters;
     setLoadingState(true);
     renderMultiLoading(query, mode);
     resultsSection.hidden = false;
@@ -2056,6 +2360,12 @@
         q: query,
         page: String(page),
         page_size: "10",
+      });
+      Object.entries(filters || {}).forEach(([key, value]) => {
+        if (value === null || value === undefined) return;
+        const text = String(value).trim();
+        if (!text) return;
+        params.set(key, text);
       });
       const response = await fetch(`/api/search/multi?${params.toString()}`, {
         method: "GET",

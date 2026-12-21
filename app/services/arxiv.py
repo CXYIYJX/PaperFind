@@ -172,6 +172,7 @@ class ArxivService:
         *,
         mode: str,
         limit: int = 20,
+        offset: int = 0,
     ) -> tuple[list[MetadataRecord], int | None]:
         cleaned = " ".join(query.split())
         if not cleaned:
@@ -185,8 +186,8 @@ class ArxivService:
         entries, total = await self._get_entries(
             {
                 "search_query": term,
-                "start": "0",
-                "max_results": str(max(1, min(int(limit), 50))),
+                "start": str(max(0, int(offset))),
+                "max_results": str(max(1, min(int(limit), 100))),
             }
         )
         records: list[MetadataRecord] = []

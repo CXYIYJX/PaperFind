@@ -78,6 +78,58 @@ CHECK_STATUS_LABELS = {
     "unchecked": "尚未检查",
 }
 
+LICENSE_CATEGORY_LABELS = {
+    "cc_by": "CC BY（允许再利用与再分发）",
+    "cc_by_sa": "CC BY-SA（相同方式共享）",
+    "cc_by_nc": "CC BY-NC（非商业使用）",
+    "cc_by_nd": "CC BY-ND（禁止演绎）",
+    "cc_by_nc_sa": "CC BY-NC-SA（非商业、相同方式共享）",
+    "cc_by_nc_nd": "CC BY-NC-ND（非商业、禁止演绎）",
+    "cc0": "CC0 / 公共领域",
+    "open_license_other": "其他开放许可",
+    "all_rights_reserved": "保留所有权利",
+    "unknown": "许可信息不明确",
+}
+
+
+def normalize_license_category(license_text: str | None, *, access_restriction: str | None = None) -> tuple[str, str, bool]:
+    """Normalize raw license text into a conservative category and redistribution flag.
+
+    ``is_redistributable`` only reflects whether the license text itself appears to
+    allow redistribution; PaperFind never treats "accessible" as redistribution permission.
+    """
+
+    raw = (license_text or "").strip().lower()
+    restriction = (access_restriction or "").strip().lower()
+    if not raw and not restriction:
+        return "unknown", LICENSE_CATEGORY_LABELS["unknown"], False
+    combined = f"{raw} {restriction}"
+    if any(token in combined for token in ("all rights reserved", "保留所有权利", "subscription", "paywall")):
+        return "all_rights_reserved", LICENSE_CATEGORY_LABELS["all_rights_reserved"], False
+    by_nc = any(token in raw for token in ("by-nc", "by nc", "noncommercial", "non-commercial", "nc-nd", "nc-sa")) or "by-nc" in raw
+    if "cc0" in raw or "public domain" in raw or "公共领域" in raw:
+        return "cc0", LICENSE_CATEGORY_LABELS["cc0"], True
+    if "by-nc-nd" in raw or ("by-nc" in raw and "nd" in raw):
+        return "cc_by_nc_nd", LICENSE_CATEGORY_LABELS["cc_by_nc_nd"], False
+    if "by-nc-sa" in raw or ("by-nc" in raw and "sa" in raw):
+        return "cc_by_nc_sa", LICENSE_CATEGORY_LABELS["cc_by_nc_sa"], False
+    if "by-nc" in raw or "noncommercial" in raw or "non-commercial" in raw or by_nc:
+        return "cc_by_nc", LICENSE_CATEGORY_LABELS["cc_by_nc"], False
+    if "by-nd" in raw or ("cc by" in raw and " nd" in f" {raw}"):
+        return "cc_by_nd", LICENSE_CATEGORY_LABELS["cc_by_nd"], False
+    if "by-sa" in raw or ("cc by" in raw and " sa" in f" {raw}"):
+        return "cc_by_sa", LICENSE_CATEGORY_LABELS["cc_by_sa"], True
+    if "by" in raw and ("creativecommons" in raw.replace(" ", "") or "cc by" in raw or "cc-by" in raw):
+        return "cc_by", LICENSE_CATEGORY_LABELS["cc_by"], True
+    if any(token in raw for token in ("open", "oa", "cc", "license")):
+        return "open_license_other", LICENSE_CATEGORY_LABELS["open_license_other"], False
+    return "unknown", LICENSE_CATEGORY_LABELS["unknown"], False
+
+
+def license_category_label(category: str | None) -> str:
+    return LICENSE_CATEGORY_LABELS.get(category or "unknown", LICENSE_CATEGORY_LABELS["unknown"])
+
+
 RESULT_STATE_LABELS = {
     "free_pdf": "A · 已找到免费 PDF",
     "landing_only": "B · 找到免费全文页面，暂未验证 PDF",

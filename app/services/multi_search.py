@@ -5,6 +5,7 @@ import html
 import logging
 import math
 import re
+import time
 import unicodedata
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
@@ -16,16 +17,33 @@ from app.errors import (
     UpstreamError,
     UpstreamTimeoutError,
 )
-from app.schemas import Author, MultiSearchResponse, OpenAccessInfo, PaperSearchItem
+from app.schemas import (
+    Author,
+    FilterCapability,
+    MultiSearchResponse,
+    OpenAccessInfo,
+    PaperSearchItem,
+    SourceDiagnostic,
+)
 from app.services.arxiv import ArxivService, normalize_arxiv_id
 from app.services.crossref import CrossrefService
 from app.services.labels import (
     document_type_label,
+    license_category_label,
     match_type_label,
     normalize_document_type,
+    normalize_license_category,
     oa_status_label,
     result_state_label,
     version_label,
+    version_type_label,
+)
+from app.services.metadata_sources import (
+    CoreSearchService,
+    DoajSearchService,
+    EuropePmcSearchService,
+    OpenAireSearchService,
+    SemanticScholarSearchService,
 )
 from app.services.openalex import OpenAlexService
 from app.services.pubmed import PubMedService
@@ -35,9 +53,23 @@ from app.services.urls import clean_http_url
 
 logger = logging.getLogger(__name__)
 
-SEARCH_MODES = {"title", "keywords", "author", "pmid", "arxiv"}
-FETCH_LIMIT = 40
+SEARCH_MODES = {"title", "keywords", "author", "pmid", "arxiv", "orcid", "issn"}
+LEGACY_FETCH_LIMIT = 40
+FETCH_LIMIT = LEGACY_FETCH_LIMIT
 MAX_QUERY_LENGTH = 300
+MAX_PAGE_SIZE = 50
+MIN_METADATA_FETCH = 30
+_ORCID_RE = re.compile(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$", re.IGNORECASE)
+_ISSN_RE = re.compile(r"^\d{4}-\d{3}[\dX]$", re.IGNORECASE)
+MODE_LABELS = {
+    "title": "标题",
+    "keywords": "关键词",
+    "author": "作者",
+    "pmid": "PMID",
+    "arxiv": "arXiv ID",
+    "orcid": "ORCID",
+    "issn": "ISSN",
+}
 _DOI_PREFIX_RE = re.compile(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", re.IGNORECASE)
 _SPLIT_KEYWORDS_RE = re.compile(r"[,，;；\s]+")
 _CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+")
@@ -134,6 +166,7 @@ class _MergedPaper:
     keywords: list[str] = field(default_factory=list)
     subjects: list[str] = field(default_factory=list)
     affiliations: list[str] = field(default_factory=list)
+    countries: list[str] = field(default_factory=list)
     first_author: str | None = None
     corresponding_authors: list[str] = field(default_factory=list)
     document_type: str | None = None
@@ -223,6 +256,9 @@ def _merge_record(paper: _MergedPaper, record: MetadataRecord) -> None:
     for affiliation in record.affiliations:
         if affiliation and affiliation not in paper.affiliations:
             paper.affiliations.append(affiliation)
+    for country in record.countries:
+        if country and country.upper() not in paper.countries:
+            paper.countries.append(country.upper())
     for author in record.authors:
         if author.affiliation and author.affiliation not in paper.affiliations:
             paper.affiliations.append(author.affiliation)
@@ -405,7 +441,7 @@ MATCH_RANK = {"exact": 0, "high": 1, "keyword": 2}
 
 
 def compute_relevance(mode: str, query: str, tokens: list[str], paper: _MergedPaper) -> float:
-    if mode in {"pmid", "arxiv"}:
+    if mode in {"pmid", "arxiv", "orcid", "issn"}:
         return 100.0
 
     q_norm = normalize_text(query)
@@ -496,12 +532,26 @@ class MultiSearchService:
         pubmed: PubMedService,
         unpaywall: UnpaywallService,
         arxiv: ArxivService | None = None,
+        semantic_scholar: SemanticScholarSearchService | None = None,
+        openaire_search: OpenAireSearchService | None = None,
+        europepmc: EuropePmcSearchService | None = None,
+        doaj: DoajSearchService | None = None,
+        core: CoreSearchService | None = None,
+        pdf_service: Any | None = None,
+        candidate_cap: int = 100,
     ) -> None:
         self.crossref = crossref
         self.openalex = openalex
         self.pubmed = pubmed
         self.unpaywall = unpaywall
         self.arxiv = arxiv
+        self.semantic_scholar = semantic_scholar
+        self.openaire_search = openaire_search
+        self.europepmc = europepmc
+        self.doaj = doaj
+        self.core = core
+        self.pdf_service = pdf_service
+        self.candidate_cap = max(40, min(int(candidate_cap or 100), 200))
 
     @staticmethod
     def _prepare_query(mode: str, query: str) -> tuple[str, str, list[str]]:
@@ -541,7 +591,21 @@ class MultiSearchService:
         if mode == "arxiv":
             return raw, normalize_arxiv_id(raw), []
 
-        raise InvalidSearchQueryError("不支持的检索类型，请选择标题、关键词、作者、PMID 或 arXiv ID。")
+        if mode == "orcid":
+            cleaned = re.sub(r"^https?://(?:www\.)?orcid\.org/", "", raw, flags=re.IGNORECASE).strip()
+            if not _ORCID_RE.fullmatch(cleaned):
+                raise InvalidSearchQueryError("ORCID 格式不正确，请输入类似 0000-0002-1825-0097 的编号。")
+            return raw, cleaned.upper(), []
+
+        if mode == "issn":
+            cleaned = raw.replace(" ", "")
+            if not _ISSN_RE.fullmatch(cleaned):
+                raise InvalidSearchQueryError("ISSN 格式不正确，请输入类似 0020-0255 的编号。")
+            return raw, cleaned.upper(), []
+
+        raise InvalidSearchQueryError(
+            "不支持的检索类型，请选择标题、关键词、作者、PMID、arXiv ID、ORCID 或 ISSN。"
+        )
 
     @staticmethod
     def _openalex_records(works: list[dict[str, Any]], openalex: OpenAlexService) -> list[MetadataRecord]:
@@ -564,44 +628,229 @@ class MultiSearchService:
             return f"{label} 暂时不可用：{error.message}"
         return f"{label} 暂时不可用，部分检索结果可能缺失。"
 
-    async def _search_general(self, mode: str, query: str) -> tuple[list[MetadataRecord], list[str]]:
-        tasks = [
-            ("Crossref", self.crossref.search_works(query, mode=mode, rows=FETCH_LIMIT, offset=0)),
-            ("OpenAlex", self.openalex.search_works(query, mode=mode, per_page=FETCH_LIMIT, page=1)),
-            ("NCBI PubMed", self.pubmed.search(query, mode=mode, limit=FETCH_LIMIT)),
-        ]
-        if self.arxiv is not None and mode in {"title", "keywords", "author"}:
-            tasks.append(("arXiv", self.arxiv.search(query, mode=mode, limit=20)))
-        outcomes = await asyncio.gather(*(task for _, task in tasks), return_exceptions=True)
+    @staticmethod
+    def _timed(coro: Any) -> Any:
+        async def runner() -> tuple[Any, float, Exception | None]:
+            started = time.perf_counter()
+            try:
+                value = await coro
+                return value, (time.perf_counter() - started) * 1000.0, None
+            except Exception as exc:  # noqa: BLE001 - gather handles each source independently
+                return None, (time.perf_counter() - started) * 1000.0, exc
 
+        return runner()
+
+    @staticmethod
+    def _diagnostic(
+        *,
+        provider: str,
+        label: str,
+        status: str,
+        duration_ms: float | None = None,
+        fetched: int = 0,
+        hits: int | None = None,
+        message: str | None = None,
+        skip_reason: str | None = None,
+        api_key_configured: bool | None = None,
+        configured: bool = True,
+    ) -> SourceDiagnostic:
+        status_labels = {
+            "ok": "正常返回",
+            "empty": "正常返回 0 条",
+            "error": "请求失败",
+            "timeout": "请求超时",
+            "rate_limited": "上游限流（429）",
+            "forbidden": "上游拒绝访问（403）",
+            "skipped": "已跳过",
+            "not_configured": "未配置",
+        }
+        attempts = 0 if status in {"skipped", "not_configured"} else 1
+        is_error = status in {"error", "timeout", "rate_limited", "forbidden"}
+        return SourceDiagnostic(
+            provider=provider,
+            provider_label=label,
+            role="metadata_search",
+            used_in_search=attempts > 0,
+            enabled=True,
+            configured=configured,
+            status=status,
+            message=message,
+            fetched=fetched if attempts else 0,
+            matched=fetched if attempts else 0,
+            hits=hits,
+            duration_ms=round(duration_ms) if duration_ms is not None else None,
+            attempts=attempts,
+            errors=1 if is_error else 0,
+            skipped_attempts=1 if attempts == 0 else 0,
+            average_duration_ms=round(duration_ms, 1) if duration_ms is not None else None,
+            skip_reason=skip_reason,
+            api_key_configured=api_key_configured,
+            candidates=fetched if attempts else 0,
+            matched_papers=fetched if attempts else 0,
+            status_label=status_labels.get(status, status),
+            failure_reason=message if is_error else None,
+        )
+
+    async def _search_general(
+        self,
+        mode: str,
+        query: str,
+        *,
+        fetch_limit: int = FETCH_LIMIT,
+    ) -> tuple[list[MetadataRecord], list[str], dict[str, int | None], list[SourceDiagnostic], list[str]]:
+        fetch_limit = max(1, min(int(fetch_limit), self.candidate_cap))
+        tasks: list[tuple[str, str, Any]] = []
+
+        if mode != "orcid":
+            tasks.append(
+                (
+                    "Crossref",
+                    "crossref",
+                    self.crossref.search_works(query, mode=mode, rows=min(fetch_limit, 100), offset=0),
+                )
+            )
+        tasks.append(
+            (
+                "OpenAlex",
+                "openalex",
+                self.openalex.search_works(query, mode=mode, per_page=min(fetch_limit, 200), page=1),
+            )
+        )
+        tasks.append(
+            (
+                "NCBI PubMed",
+                "pubmed",
+                self.pubmed.search(query, mode=mode, limit=min(fetch_limit, 100), offset=0),
+            )
+        )
+        if self.arxiv is not None and mode in {"title", "keywords", "author"}:
+            tasks.append(
+                (
+                    "arXiv",
+                    "arxiv",
+                    self.arxiv.search(query, mode=mode, limit=min(fetch_limit, 100), offset=0),
+                )
+            )
+        if self.semantic_scholar is not None and mode in {"title", "keywords", "author"}:
+            tasks.append(
+                (
+                    "Semantic Scholar",
+                    "semantic_scholar",
+                    self.semantic_scholar.search_works(
+                        query, mode=mode, limit=min(fetch_limit, 100), offset=0
+                    ),
+                )
+            )
+        if self.openaire_search is not None and mode in {"title", "keywords", "author"}:
+            tasks.append(
+                (
+                    "OpenAIRE",
+                    "openaire",
+                    self.openaire_search.search_works(query, mode=mode, limit=min(fetch_limit, 100), page=1),
+                )
+            )
+        if self.europepmc is not None and mode in {"title", "keywords", "author", "pmid"}:
+            tasks.append(
+                (
+                    "Europe PMC",
+                    "europepmc",
+                    self.europepmc.search_works(query, mode=mode, limit=min(fetch_limit, 100), page=1),
+                )
+            )
+        if self.doaj is not None and mode in {"title", "keywords", "author"}:
+            tasks.append(
+                (
+                    "DOAJ",
+                    "doaj",
+                    self.doaj.search_works(query, mode=mode, limit=min(fetch_limit, 100), page=1),
+                )
+            )
+
+        skipped: list[SourceDiagnostic] = []
+        if self.core is not None and mode in {"title", "keywords", "author"}:
+            if self.core.configured:
+                tasks.append(
+                    (
+                        "CORE",
+                        "core",
+                        self.core.search_works(query, mode=mode, limit=min(fetch_limit, 100), offset=0),
+                    )
+                )
+            else:
+                skipped.append(
+                    self._diagnostic(
+                        provider="core",
+                        label="CORE",
+                        status="not_configured",
+                        message="CORE_API_KEY 未配置，CORE 元数据检索已跳过。",
+                        skip_reason="CORE_API_KEY 未配置",
+                        api_key_configured=False,
+                        configured=False,
+                    )
+                )
+        outcomes = await asyncio.gather(*(self._timed(task[2]) for task in tasks))
         records: list[MetadataRecord] = []
         warnings: list[str] = []
+        diagnostics: list[SourceDiagnostic] = list(skipped)
+        source_totals: dict[str, int | None] = {}
+        sources_queried: list[str] = []
         successes = 0
-        for (label, _), outcome in zip(tasks, outcomes):
-            if isinstance(outcome, Exception):
-                warnings.append(self._source_warning(label, outcome))
-                logger.warning("Multi-search source %s failed: %s", label, outcome)
+        for (label, provider, _coro), (outcome, elapsed_ms, error) in zip(tasks, outcomes):
+            sources_queried.append(label)
+            if error is not None:
+                warnings.append(self._source_warning(label, error))
+                logger.warning("Multi-search source %s failed: %s", label, error)
+                status = "timeout" if isinstance(error, UpstreamTimeoutError) else "error"
+                message = self._source_warning(label, error)
+                if "429" in str(error):
+                    status = "rate_limited"
+                elif "403" in str(error):
+                    status = "forbidden"
+                diagnostics.append(
+                    self._diagnostic(
+                        provider=provider,
+                        label=label,
+                        status=status,
+                        duration_ms=elapsed_ms,
+                        message=message,
+                        api_key_configured=(
+                            self.core.configured if provider == "core" else None
+                        ),
+                        configured=provider != "core" or (self.core.configured if self.core else False),
+                    )
+                )
+                source_totals[label] = None
                 continue
             successes += 1
             if label == "OpenAlex":
-                works, _total = outcome  # type: ignore[misc]
-                records.extend(self._openalex_records(works, self.openalex))
-            elif label == "NCBI PubMed":
-                pub_records, _total = outcome  # type: ignore[misc]
-                records.extend(pub_records)
-            elif label == "arXiv":
-                arxiv_records, _total = outcome  # type: ignore[misc]
-                records.extend(arxiv_records)
+                works, total = outcome  # type: ignore[misc]
+                parsed = self._openalex_records(works or [], self.openalex)
             else:
-                cr_records, _total = outcome  # type: ignore[misc]
-                records.extend(cr_records)
+                parsed, total = outcome  # type: ignore[misc]
+                parsed = list(parsed or [])
+            records.extend(parsed)
+            source_totals[label] = int(total) if isinstance(total, int) and total >= 0 else None
+            diagnostics.append(
+                self._diagnostic(
+                    provider=provider,
+                    label=label,
+                    status="ok" if parsed else "empty",
+                    duration_ms=elapsed_ms,
+                    fetched=len(parsed),
+                    hits=source_totals[label],
+                    api_key_configured=(
+                        self.core.configured if provider == "core" else None
+                    ),
+                    configured=provider != "core" or (self.core.configured if self.core else False),
+                )
+            )
 
         if successes == 0:
-            errors = [outcome for outcome in outcomes if isinstance(outcome, Exception)]
-            if errors and all(isinstance(err, UpstreamTimeoutError) for err in errors):
+            errors = [outcome for outcome in outcomes if outcome[2] is not None]
+            if errors and all(isinstance(item[2], UpstreamTimeoutError) for item in errors):
                 raise UpstreamTimeoutError("文献检索服务响应超时，请稍后重试。")
             raise UpstreamError("文献检索服务暂时不可用，请稍后重试。")
-        return records, warnings
+        return records, warnings, source_totals, diagnostics, sources_queried
 
     async def _search_pmid(self, query: str) -> tuple[list[MetadataRecord], list[str]]:
         try:
@@ -727,6 +976,204 @@ class MultiSearchService:
             warnings.append("部分论文的 Unpaywall 开放获取信息暂时不可用。")
 
     @staticmethod
+    def _version_type(paper: _MergedPaper) -> str:
+        version = paper.oa_version
+        if version in {"publishedVersion", "published_pdf"}:
+            return "version_of_record" if version == "publishedVersion" else "published_pdf"
+        if version == "acceptedVersion":
+            return "accepted_manuscript"
+        if version == "submittedVersion" or paper.arxiv_id:
+            return "preprint"
+        return "unknown"
+
+    @staticmethod
+    def _public_fulltext(paper: _MergedPaper) -> bool:
+        return bool(
+            paper.pdf_verified is True
+            or paper.oa_pdf_url
+            or paper.oa_pdf_urls
+            or paper.oa_url
+            or paper.arxiv_id
+            or paper.is_oa is True
+        )
+
+    @staticmethod
+    def _passes_filters(
+        paper: _MergedPaper,
+        *,
+        year_from: int | None,
+        year_to: int | None,
+        doc_type: str | None,
+        language: str | None,
+        is_oa: bool | None,
+        has_public_fulltext: bool | None,
+        pdf_version: str | None,
+        country: str | None,
+        subject: str | None,
+    ) -> bool:
+        if year_from is not None and (paper.year is None or paper.year < year_from):
+            return False
+        if year_to is not None and (paper.year is None or paper.year > year_to):
+            return False
+        if doc_type:
+            target = normalize_document_type(doc_type)
+            actual = normalize_document_type(paper.document_type) if paper.document_type else "unknown"
+            if target != "unknown" and actual != target:
+                return False
+        if language:
+            target_lang = language.strip().lower()
+            actual_lang = (paper.language or "").strip().lower()
+            if not actual_lang:
+                return False
+            aliases = {"en": {"en", "eng", "english"}, "zh": {"zh", "zho", "chi", "chinese"}}
+            allowed = aliases.get(target_lang, {target_lang})
+            if not any(actual_lang == item or actual_lang.startswith(item) for item in allowed):
+                return False
+        if is_oa is not None and paper.is_oa is not is_oa:
+            return False
+        if has_public_fulltext is not None and MultiSearchService._public_fulltext(paper) is not has_public_fulltext:
+            return False
+        if pdf_version:
+            target_version = pdf_version.strip().lower()
+            actual_version = MultiSearchService._version_type(paper)
+            if target_version in {"version_of_record", "published"}:
+                allowed = {"version_of_record", "published_pdf"}
+            elif target_version in {"published_pdf", "publisher_pdf"}:
+                allowed = {"published_pdf", "version_of_record"}
+            elif target_version in {"accepted_manuscript", "accepted"}:
+                allowed = {"accepted_manuscript"}
+            elif target_version in {"preprint", "submitted"}:
+                allowed = {"preprint"}
+            else:
+                allowed = {target_version}
+            if actual_version not in allowed:
+                return False
+        if country:
+            target_country = country.strip().upper()
+            if not any(value.upper() == target_country for value in paper.countries):
+                return False
+        if subject:
+            needle = normalize_text(subject)
+            haystack = normalize_text(" ".join([*paper.subjects, *paper.keywords]))
+            if not needle or needle not in haystack:
+                return False
+        return True
+
+    async def _check_pdf_availability(self, papers: list[_MergedPaper], warnings: list[str]) -> None:
+        if self.pdf_service is None:
+            warnings.append("当前服务未启用 PDF 实时检查，无法应用 PDF 可用性筛选。")
+            return
+
+        semaphore = asyncio.Semaphore(8)
+
+        async def check(paper: _MergedPaper) -> None:
+            urls = []
+            if paper.oa_pdf_url:
+                urls.append(paper.oa_pdf_url)
+            for url in paper.oa_pdf_urls:
+                if url not in urls:
+                    urls.append(url)
+            if not urls:
+                paper.pdf_verified = None
+                paper.pdf_check_status = "unchecked"
+                return
+            async with semaphore:
+                try:
+                    result = await self.pdf_service.check_pdf(
+                        urls[0],
+                        expected_doi=paper.doi,
+                        expected_title=paper.title,
+                        license_info=paper.oa_license,
+                    )
+                    paper.pdf_verified = bool(result.verified)
+                    paper.pdf_check_status = result.status
+                except Exception as exc:  # noqa: BLE001
+                    logger.info("PDF availability filter check failed for %s: %s", paper.title, exc)
+                    paper.pdf_verified = False
+                    paper.pdf_check_status = "unreachable"
+
+        await asyncio.gather(*(check(paper) for paper in papers))
+        if any(paper.pdf_check_status == "unreachable" for paper in papers):
+            warnings.append("部分候选的 PDF 实时检查未完成或暂时不可达。")
+
+    def _sort_papers(self, papers: list[_MergedPaper], sort: str, mode: str) -> None:
+        sort_key = (sort or "relevance").strip().lower()
+        if sort_key == "year":
+            papers.sort(key=lambda p: (-(p.year or 0), -p.relevance, normalize_text(p.title)))
+            return
+        if sort_key == "cited_by":
+            papers.sort(
+                key=lambda p: (
+                    -(p.cited_by_count if p.cited_by_count is not None else -1),
+                    -p.relevance,
+                    -(p.year or 0),
+                )
+            )
+            return
+        if sort_key == "free_pdf_first":
+            def pdf_tier(paper: _MergedPaper) -> int:
+                if paper.pdf_verified is True:
+                    return 0
+                if paper.oa_pdf_url or paper.oa_pdf_urls:
+                    return 1
+                if paper.oa_url or paper.arxiv_id:
+                    return 2
+                return 3
+
+            papers.sort(
+                key=lambda p: (
+                    pdf_tier(p),
+                    -p.relevance,
+                    -(p.year or 0),
+                    normalize_text(p.title),
+                )
+            )
+            return
+        if sort_key == "version_of_record_first":
+            rank = {"published_pdf": 0, "version_of_record": 0, "accepted_manuscript": 1, "preprint": 2, "unknown": 3}
+            papers.sort(
+                key=lambda p: (
+                    rank.get(self._version_type(p), 3),
+                    -p.relevance,
+                    -(p.year or 0),
+                )
+            )
+            return
+        if mode == "title":
+            papers.sort(
+                key=lambda paper: (
+                    MATCH_RANK.get(paper.match_type, 2),
+                    -paper.relevance,
+                    -(paper.year or 0),
+                    normalize_text(paper.title),
+                )
+            )
+        else:
+            papers.sort(
+                key=lambda paper: (
+                    -paper.relevance,
+                    -(paper.year or 0),
+                    normalize_text(paper.title),
+                )
+            )
+
+    @staticmethod
+    def _filter_capabilities() -> list[FilterCapability]:
+        return [
+            FilterCapability(filter_key="year", label="发表年份", applied_mode="local_filter", note="基于已抓取候选的发表年份筛选。"),
+            FilterCapability(filter_key="doc_type", label="文献类型", applied_mode="local_filter", note="依据各来源的文献类型字段归一化后筛选，缺失类型不匹配具体类型。"),
+            FilterCapability(filter_key="language", label="语言", applied_mode="local_filter", note="依据来源提供的语言代码筛选，缺失语言不匹配。"),
+            FilterCapability(filter_key="is_oa", label="开放获取状态", applied_mode="local_filter", note="基于 OpenAlex/Unpaywall/DOAJ/Europe PMC 等来源的 OA 字段。"),
+            FilterCapability(filter_key="has_public_fulltext", label="有公开全文版本", applied_mode="local_filter", note="有开放获取页面、PDF 链接、预印本或 OA 标记；不等于已验证 PDF。"),
+            FilterCapability(filter_key="has_verified_pdf", label="已验证 PDF 可用", applied_mode="live_check_then_filter", note="对候选 PDF 直链执行真实 HTTP/文件头/身份检查后再筛选。"),
+            FilterCapability(filter_key="pdf_version", label="PDF 版本", applied_mode="local_filter", note="按来源提供的版本字段区分正式版、作者接收稿、预印本。"),
+            FilterCapability(filter_key="country", label="国别/国家代码", applied_mode="local_filter", note="目前主要来自 OpenAlex 机构 country_code，其他来源缺少国别时不匹配。"),
+            FilterCapability(filter_key="subject", label="学科/主题", applied_mode="local_filter", note="基于来源主题词与关键词做包含匹配。"),
+            FilterCapability(filter_key="sort", label="排序", applied_mode="local_sort", note="支持 relevance、year、cited_by、free_pdf_first、version_of_record_first；仅对当前抓取候选排序。"),
+            FilterCapability(filter_key="pagination", label="分页", applied_mode="upstream_limited", note="随页码增大向各来源请求更大的候选页（上限受来源与系统候选上限限制），不是全库深度分页。"),
+        ]
+
+    @staticmethod
     def _to_item(paper: _MergedPaper) -> PaperSearchItem:
         status, status_label = _free_pdf_status(paper)
         landing = paper.oa_url or paper.landing_page_url
@@ -745,8 +1192,10 @@ class MultiSearchService:
         version = paper.oa_version if paper.oa_version in {"publishedVersion", "acceptedVersion", "submittedVersion"} else None
         if version is None and paper.arxiv_id:
             version = "submittedVersion"
+        license_category, license_cat_label, _redistributable = normalize_license_category(paper.oa_license)
         match_type = paper.match_type or "keyword"
         relevance = paper.relevance_score if paper.relevance_score is not None else paper.relevance
+        version_type = MultiSearchService._version_type(paper)
         return PaperSearchItem(
             key=paper.key,
             title=paper.title or "标题暂缺",
@@ -784,7 +1233,11 @@ class MultiSearchService:
             pdf_source=paper.oa_pdf_source or (paper.oa_source if paper.oa_url else None),
             pdf_version=version or "unknown",
             pdf_version_label=version_label(version),
+            pdf_version_type=version_type,
             license=paper.oa_license,
+            license_category=license_category,
+            license_category_label=license_cat_label,
+            is_public_fulltext=MultiSearchService._public_fulltext(paper),
             sources=list(paper.sources),
             landing_page_url=landing,
             pubmed_url=f"https://pubmed.ncbi.nlm.nih.gov/{paper.pmid}/" if paper.pmid else None,
@@ -799,26 +1252,75 @@ class MultiSearchService:
         query: str,
         page: int = 1,
         page_size: int = 10,
+        year_from: int | None = None,
+        year_to: int | None = None,
+        doc_type: str | None = None,
+        language: str | None = None,
+        is_oa: bool | None = None,
+        has_verified_pdf: bool | None = None,
+        has_public_fulltext: bool | None = None,
+        pdf_version: str | None = None,
+        country: str | None = None,
+        subject: str | None = None,
+        sort: str = "relevance",
     ) -> MultiSearchResponse:
         normalized_mode = (mode or "").strip().lower()
         if normalized_mode not in SEARCH_MODES:
-            raise InvalidSearchQueryError("不支持的检索类型，请选择标题、关键词、作者、PMID 或 arXiv ID。")
+            raise InvalidSearchQueryError(
+                "不支持的检索类型，请选择标题、关键词、作者、PMID、arXiv ID、ORCID 或 ISSN。"
+            )
 
         page = max(1, int(page))
-        page_size = max(1, min(int(page_size), 20))
+        page_size = max(1, min(int(page_size), MAX_PAGE_SIZE))
         raw_query, api_query, tokens = self._prepare_query(normalized_mode, query)
+        effective_fetch_limit = max(MIN_METADATA_FETCH, page * page_size * 3)
+        source_totals: dict[str, int | None] = {}
+        diagnostics: list[SourceDiagnostic] = []
+        sources_queried: list[str] = []
 
         if normalized_mode == "pmid":
             records, warnings = await self._search_pmid(api_query)
+            effective_fetch_limit = min(self.candidate_cap, effective_fetch_limit)
+            sources_queried = ["PubMed", "Crossref", "OpenAlex"]
+            diagnostics = [
+                self._diagnostic(
+                    provider="pubmed",
+                    label="NCBI PubMed",
+                    status="ok" if records else "empty",
+                    fetched=len(records),
+                    hits=len(records),
+                )
+            ]
+            source_totals = {"NCBI PubMed": len(records)}
         elif normalized_mode == "arxiv":
             records, warnings = await self._search_arxiv(api_query)
+            effective_fetch_limit = min(self.candidate_cap, effective_fetch_limit)
+            sources_queried = ["arXiv", "Crossref", "OpenAlex"]
+            diagnostics = [
+                self._diagnostic(
+                    provider="arxiv",
+                    label="arXiv",
+                    status="ok" if records else "empty",
+                    fetched=len(records),
+                    hits=len(records),
+                )
+            ]
+            source_totals = {"arXiv": len(records)}
         else:
-            records, warnings = await self._search_general(normalized_mode, api_query)
+            effective_fetch_limit = min(
+                self.candidate_cap,
+                max(MIN_METADATA_FETCH, page * page_size * 3),
+            )
+            records, warnings, source_totals, diagnostics, sources_queried = await self._search_general(
+                normalized_mode,
+                api_query,
+                fetch_limit=effective_fetch_limit,
+            )
 
         papers = merge_records(records)
         for paper in papers:
             paper.relevance = compute_relevance(normalized_mode, raw_query, tokens, paper)
-            if normalized_mode in {"doi", "pmid", "arxiv"}:
+            if normalized_mode in {"doi", "pmid", "arxiv", "orcid", "issn"}:
                 paper.match_type = "exact"
             elif normalized_mode == "title":
                 paper.match_type = classify_title_match(raw_query, paper.title)
@@ -830,30 +1332,70 @@ class MultiSearchService:
             papers = [paper for paper in papers if paper.relevance > 0]
         elif normalized_mode == "author" and tokens:
             papers = [paper for paper in papers if paper.relevance >= 90.0]
+        elif normalized_mode == "orcid":
+            target = api_query.lower()
+            papers = [
+                paper
+                for paper in papers
+                if any(
+                    author.orcid
+                    and author.orcid.lower().replace("https://orcid.org/", "").replace("http://orcid.org/", "")
+                    == target
+                    for author in paper.authors
+                )
+            ]
 
-        if normalized_mode == "title":
-            papers.sort(
-                key=lambda paper: (
-                    MATCH_RANK.get(paper.match_type, 2),
-                    -paper.relevance,
-                    -(paper.year or 0),
-                    normalize_text(paper.title),
-                )
+        filters_applied: dict[str, Any] = {
+            key: value
+            for key, value in {
+                "year_from": year_from,
+                "year_to": year_to,
+                "doc_type": doc_type,
+                "language": language,
+                "is_oa": is_oa,
+                "has_public_fulltext": has_public_fulltext,
+                "has_verified_pdf": has_verified_pdf,
+                "pdf_version": pdf_version,
+                "country": country,
+                "subject": subject,
+            }.items()
+            if value is not None
+        }
+
+        pre_enriched = False
+        if has_public_fulltext is not None or has_verified_pdf is not None:
+            await self._enrich_with_unpaywall(papers, warnings)
+            pre_enriched = True
+
+        papers = [
+            paper
+            for paper in papers
+            if self._passes_filters(
+                paper,
+                year_from=year_from,
+                year_to=year_to,
+                doc_type=doc_type,
+                language=language,
+                is_oa=is_oa,
+                has_public_fulltext=has_public_fulltext,
+                pdf_version=pdf_version,
+                country=country,
+                subject=subject,
             )
-        else:
-            papers.sort(
-                key=lambda paper: (
-                    -paper.relevance,
-                    -(paper.year or 0),
-                    normalize_text(paper.title),
-                )
-            )
+        ]
+
+        if has_verified_pdf is not None:
+            await self._check_pdf_availability(papers, warnings)
+            papers = [paper for paper in papers if bool(paper.pdf_verified) is bool(has_verified_pdf)]
+
+        self._sort_papers(papers, sort, normalized_mode)
 
         total = len(papers)
         total_pages = max(1, math.ceil(total / page_size)) if total else 1
         start = (page - 1) * page_size
         page_papers = papers[start : start + page_size]
-        await self._enrich_with_unpaywall(page_papers, warnings)
+        if not pre_enriched:
+            await self._enrich_with_unpaywall(page_papers, warnings)
 
         response_state: str | None = None
         response_state_label: str | None = None
@@ -861,6 +1403,7 @@ class MultiSearchService:
             response_state = "source_error" if warnings else "not_found"
             response_state_label = result_state_label(response_state)
 
+        has_more = page < total_pages
         return MultiSearchResponse(
             mode=normalized_mode,
             query=raw_query,
@@ -872,17 +1415,19 @@ class MultiSearchService:
             warnings=warnings,
             result_state=response_state,
             result_state_label=response_state_label,
-            candidate_limit_per_source=FETCH_LIMIT,
+            candidate_limit_per_source=effective_fetch_limit,
             coverage_note=(
-                f"当前结果是 Crossref、OpenAlex、NCBI PubMed、arXiv 等来源的有限候选集"
-                f"（每来源最多抓取约 {FETCH_LIMIT} 条）合并去重后的候选结果，"
-                "不是全球学术数据库的全部命中数量。"
+                f"当前结果是多个学术来源的有限候选集（本次每来源最多抓取约 {effective_fetch_limit} 条，"
+                f"系统单来源候选上限 {self.candidate_cap} 条）合并去重后的候选结果；"
+                "total 仅表示当前候选集中筛选后的数量，各来源上游总数见 source_totals，"
+                "不代表全球学术数据库的全部命中数量。"
             ),
-            sources_queried=(
-                ["PubMed"]
-                if normalized_mode == "pmid"
-                else ["arXiv", "Crossref", "OpenAlex"]
-                if normalized_mode == "arxiv"
-                else ["Crossref", "OpenAlex", "NCBI PubMed", "arXiv"]
-            ),
+            sources_queried=sources_queried,
+            sort=(sort or "relevance").strip().lower(),
+            filters=filters_applied,
+            source_totals=source_totals,
+            source_diagnostics=diagnostics,
+            filter_capabilities=self._filter_capabilities(),
+            has_more=has_more,
+            next_page=page + 1 if has_more else None,
         )

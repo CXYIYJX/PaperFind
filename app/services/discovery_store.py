@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from sqlalchemy import select
@@ -15,6 +15,7 @@ from app.database import (
     PaperVersionFile,
     RepositorySearchLog,
     RepositorySource,
+    SourceMetricEvent,
     utcnow,
 )
 from app.services.fulltext.matching import normalize_doi
@@ -40,6 +41,21 @@ def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _error_category(status: str | None, message: str | None) -> str | None:
+    text = f"{status or ''} {message or ''}".lower()
+    if (status or "").lower() in {"skipped", "not_configured", "not_queried"}:
+        return "skipped"
+    if "429" in text or "rate limit" in text or "too many requests" in text or "限流" in text or "频率受限" in text:
+        return "rate_limit"
+    if "403" in text or "forbidden" in text or "拒绝访问" in text:
+        return "forbidden"
+    if (status or "").lower() == "timeout" or "超时" in text or "timed out" in text or "timeout" in text:
+        return "timeout"
+    if (status or "").lower() in {"error", "failed", "blocked", "unavailable"} or "异常状态" in text or "暂时不可用" in text:
+        return "error"
+    return None
+
+
 class DiscoveryStore:
     """Persistence for Phase 7 discovery results (best-effort; never blocks search results)."""
 
@@ -57,6 +73,7 @@ class DiscoveryStore:
         summary: dict[str, Any],
         repository_logs: list[dict[str, Any]] | None = None,
         author_profiles: list[dict[str, Any]] | None = None,
+        source_statuses: list[Any] | None = None,
     ) -> dict[str, Any]:
         if not self.database.configured:
             return {"persisted": False, "reason": "database_not_configured"}
@@ -214,6 +231,79 @@ class DiscoveryStore:
                 else:
                     for key, value in p_payload.items():
                         setattr(prow, key, value)
+
+            metric_rows: list[SourceMetricEvent] = []
+            if source_statuses:
+                for raw_status in source_statuses:
+                    if isinstance(raw_status, dict):
+                        source_key = str(raw_status.get("provider") or raw_status.get("source_key") or "unknown")
+                        status_value = str(raw_status.get("status") or "unknown")
+                        candidates = int(raw_status.get("candidates") or 0)
+                        verified = int(raw_status.get("verified") or 0)
+                        duration_ms = int(raw_status.get("duration_ms") or 0)
+                        message = raw_status.get("message")
+                    else:
+                        source_key = str(getattr(raw_status, "provider", "unknown"))
+                        status_value = str(getattr(raw_status, "status", "unknown"))
+                        candidates = int(getattr(raw_status, "candidates", 0) or 0)
+                        verified = int(getattr(raw_status, "verified", 0) or 0)
+                        duration_ms = int(getattr(raw_status, "duration_ms", 0) or 0)
+                        message = getattr(raw_status, "message", None)
+                    category = _error_category(status_value, message)
+                    metric_rows.append(
+                        SourceMetricEvent(
+                            source_key=source_key[:64],
+                            role="fulltext",
+                            status=status_value[:32],
+                            candidates=candidates,
+                            matched=1 if candidates > 0 else 0,
+                            verified=verified,
+                            duration_ms=max(0, duration_ms),
+                            error_category=category,
+                            error_message=(str(message)[:2000] if message and category else None),
+                        )
+                    )
+            else:
+                for log in repository_logs or []:
+                    source_key = str(log.get("query") or log.get("repository_name") or "unknown")
+                    status_value = str(log.get("status") or "ok")
+                    message = log.get("error")
+                    category = _error_category(status_value, message)
+                    candidates = int(log.get("candidates") or 0)
+                    metric_rows.append(
+                        SourceMetricEvent(
+                            source_key=source_key[:64],
+                            role="repository",
+                            status=status_value[:32],
+                            candidates=candidates,
+                            matched=int(log.get("matched") or 0),
+                            verified=int(log.get("verified") or 0),
+                            duration_ms=max(0, int(log.get("duration_ms") or 0)),
+                            error_category=category,
+                            error_message=(str(message)[:2000] if message and category else None),
+                        )
+                    )
+            session.add_all(metric_rows)
+            repo_by_name = {
+                row.name.lower().replace(" ", "").replace("/", "").replace("@", ""): row
+                for row in session.scalars(select(RepositorySource)).all()
+            }
+            for metric in metric_rows:
+                normalized_key = metric.source_key.lower().replace("_", "").replace(" ", "").replace("/", "")
+                repo_row = repo_by_name.get(normalized_key)
+                if repo_row is None:
+                    continue
+                if metric.status not in {"skipped", "not_configured"}:
+                    repo_row.search_count = int(repo_row.search_count or 0) + 1
+                    repo_row.valid_pdf_count = int(repo_row.valid_pdf_count or 0) + metric.verified
+                if metric.error_category:
+                    repo_row.error_reason = metric.error_message or metric.error_category
+                repo_row.last_status = metric.status
+                repo_row.last_checked_at = now
+                if metric.error_category:
+                    repo_row.last_failure_at = now
+                else:
+                    repo_row.last_success_at = now
         return {
             "persisted": True,
             "paper_id": paper_id,
@@ -223,6 +313,7 @@ class DiscoveryStore:
             "verification_records": verification_count,
             "repository_logs": len(repository_logs or []),
             "author_profiles": len(author_profiles or []),
+            "metric_events": len(metric_rows),
         }
 
     def record_verification_sync(self, *, url: str, result: Any) -> None:
@@ -370,6 +461,8 @@ class DiscoveryStore:
                     "requires_key": bool(entry.get("requires_key", False)),
                     "api_key_configured": bool(entry.get("api_key_configured", False)),
                     "coverage_note": entry.get("coverage_note"),
+                    "country": entry.get("country"),
+                    "institution_name": entry.get("institution_name"),
                 }
                 if row is None:
                     session.add(RepositorySource(name=name, **payload))
@@ -409,6 +502,11 @@ class DiscoveryStore:
                     "requires_key": r.requires_key,
                     "api_key_configured": r.api_key_configured,
                     "coverage_note": r.coverage_note,
+                    "country": r.country,
+                    "institution_name": r.institution_name,
+                    "search_count": r.search_count,
+                    "valid_pdf_count": r.valid_pdf_count,
+                    "error_reason": r.error_reason,
                     "last_status": r.last_status,
                     "last_checked_at": r.last_checked_at.isoformat() if r.last_checked_at else None,
                     "last_success_at": r.last_success_at.isoformat() if r.last_success_at else None,
@@ -416,6 +514,132 @@ class DiscoveryStore:
                 }
                 for r in rows
             ]
+
+    def aggregate_source_metrics_sync(self, *, days: int = 30, role: str | None = None) -> dict[str, dict[str, Any]]:
+        """Aggregate persisted source_metric_events into diagnostics metrics."""
+
+        if not self.database.configured:
+            return {}
+        cutoff = utcnow() - timedelta(days=max(1, int(days)))
+        metrics: dict[str, dict[str, Any]] = {}
+        with self.database.session() as session:
+            query = select(SourceMetricEvent).where(SourceMetricEvent.created_at >= cutoff)
+            if role:
+                query = query.where(SourceMetricEvent.role == role)
+            events = session.scalars(query.order_by(SourceMetricEvent.created_at, SourceMetricEvent.id)).all()
+        for event in events:
+            source_key = event.source_key
+            metric = metrics.setdefault(
+                source_key,
+                {
+                    "attempts": 0,
+                    "successes": 0,
+                    "empties": 0,
+                    "skipped": 0,
+                    "errors": 0,
+                    "timeouts": 0,
+                    "timeout_count": 0,
+                    "rate_limit_count": 0,
+                    "forbidden_count": 0,
+                    "error_count": 0,
+                    "candidates": 0,
+                    "candidate_searches": 0,
+                    "verified_hits": 0,
+                    "total_duration_ms": 0,
+                    "average_duration_ms": 0.0,
+                    "last_checked_at": None,
+                    "last_success_at": None,
+                    "last_failure_at": None,
+                    "last_error": None,
+                    "skip_reason": None,
+                },
+            )
+            created = event.created_at.isoformat() if event.created_at else None
+            if created and (metric["last_checked_at"] is None or created > metric["last_checked_at"]):
+                metric["last_checked_at"] = created
+            if event.status in {"skipped", "not_configured", "not_queried"}:
+                metric["skipped"] += 1
+                metric["skip_reason"] = event.error_message or event.status
+                continue
+            metric["attempts"] += 1
+            metric["candidates"] += int(event.candidates or 0)
+            if event.candidates and event.candidates > 0:
+                metric["candidate_searches"] += 1
+            metric["verified_hits"] += int(event.verified or 0)
+            metric["total_duration_ms"] += max(0, int(event.duration_ms or 0))
+            category = event.error_category
+            if category in {"timeout", "rate_limit", "forbidden", "error"}:
+                metric["errors"] += 1
+                if category == "timeout":
+                    metric["timeouts"] += 1
+                    metric["timeout_count"] += 1
+                elif category == "rate_limit":
+                    metric["rate_limit_count"] += 1
+                elif category == "forbidden":
+                    metric["forbidden_count"] += 1
+                else:
+                    metric["error_count"] += 1
+                if created and (metric["last_failure_at"] is None or created > metric["last_failure_at"]):
+                    metric["last_failure_at"] = created
+                metric["last_error"] = event.error_message or category
+            else:
+                metric["successes"] += 1
+                if int(event.candidates or 0) == 0:
+                    metric["empties"] += 1
+                if created and (metric["last_success_at"] is None or created > metric["last_success_at"]):
+                    metric["last_success_at"] = created
+        for metric in metrics.values():
+            attempts = metric["attempts"]
+            metric["average_duration_ms"] = (
+                round(metric["total_duration_ms"] / attempts, 1) if attempts else None
+            )
+            metric["success_rate"] = (
+                round(metric["successes"] / attempts, 3) if attempts else None
+            )
+        return metrics
+
+    def record_metadata_diagnostics_sync(self, diagnostics: list[Any], role: str = "metadata") -> int:
+        """Persist metadata search source diagnostics for diagnostics/leaderboard endpoints."""
+
+        if not self.database.configured:
+            return 0
+        rows: list[SourceMetricEvent] = []
+        for diag in diagnostics or []:
+            if isinstance(diag, dict):
+                source_key = str(diag.get("provider") or diag.get("source_key") or "unknown")
+                status_value = str(diag.get("status") or "unknown")
+                fetched = int(diag.get("fetched") or 0)
+                hits = diag.get("hits")
+                duration_ms = int(diag.get("duration_ms") or 0)
+                message = diag.get("message") or diag.get("failure_reason")
+                skipped = status_value in {"skipped", "not_configured", "not_queried"}
+            else:
+                source_key = str(getattr(diag, "provider", "unknown"))
+                status_value = str(getattr(diag, "status", "unknown"))
+                fetched = int(getattr(diag, "fetched", 0) or 0)
+                hits = getattr(diag, "hits", None)
+                duration_ms = int(getattr(diag, "duration_ms", 0) or 0)
+                message = getattr(diag, "message", None) or getattr(diag, "failure_reason", None)
+                skipped = status_value in {"skipped", "not_configured", "not_queried"}
+            category = _error_category(status_value, message)
+            rows.append(
+                SourceMetricEvent(
+                    source_key=source_key[:64],
+                    role=role,
+                    status=status_value[:32],
+                    candidates=fetched,
+                    matched=1 if (fetched > 0 or (isinstance(hits, int) and hits > 0)) else 0,
+                    verified=0,
+                    duration_ms=max(0, duration_ms),
+                    error_category=category if not skipped else "skipped",
+                    error_message=(str(message)[:2000] if message and (category or skipped) else None),
+                )
+            )
+        if not rows:
+            return 0
+        with self.database.session() as session:
+            session.add_all(rows)
+        return len(rows)
 
     def stats_sync(self) -> dict[str, Any]:
         if not self.database.configured:
@@ -431,4 +655,5 @@ class DiscoveryStore:
                 "repository_sources": int(session.scalar(select(func.count(RepositorySource.id))) or 0),
                 "repository_search_logs": int(session.scalar(select(func.count(RepositorySearchLog.id))) or 0),
                 "author_public_profiles": int(session.scalar(select(func.count(AuthorPublicProfile.id))) or 0),
+                "source_metric_events": int(session.scalar(select(func.count(SourceMetricEvent.id))) or 0),
             }

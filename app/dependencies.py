@@ -17,11 +17,19 @@ from app.services.collaboration_store import CollaborationStore
 from app.services.discovery_store import DiscoveryStore
 from app.services.crossref import CrossrefService
 from app.services.fulltext.aggregator import FullTextAggregator
+from app.services.fulltext.identity_discovery import IdentityFulltextService
 from app.services.fulltext_check import FulltextCheckService
 from app.services.fulltext_queue import FulltextQueue
 from app.services.fulltext_search import FulltextSearchService
 from app.services.http_client import HttpClient
 from app.services.library_service import LibraryService
+from app.services.metadata_sources import (
+    CoreSearchService,
+    DoajSearchService,
+    EuropePmcSearchService,
+    OpenAireSearchService,
+    SemanticScholarSearchService,
+)
 from app.services.multi_search import MultiSearchService
 from app.services.openalex import OpenAlexService
 from app.services.pdf_service import PdfService
@@ -80,6 +88,8 @@ class AppDependencies:
     # Phase 7
     discovery_store: DiscoveryStore
     author_profile_discovery: AuthorProfileDiscovery
+    # Phase 8
+    identity_discovery: IdentityFulltextService
 
 
 def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: object | None = None) -> AppDependencies:
@@ -100,7 +110,7 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         redis_invalid_cache_ttl_seconds=settings.cache_ttl_pdf_invalid_seconds,
     )
     crossref = CrossrefService(http, mailto=settings.crossref_mailto)
-    openalex = OpenAlexService(http, mailto=settings.openalex_mailto)
+    openalex = OpenAlexService(http, mailto=settings.openalex_mailto, api_key=settings.openalex_api_key)
     unpaywall = UnpaywallService(http, email=settings.unpaywall_email)
     pubmed = PubMedService(http, email=settings.contact_email)
     arxiv = ArxivService(http)
@@ -108,7 +118,26 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
     aggregator = FullTextAggregator(
         pdf_service,
         source_cache_ttl_seconds=settings.source_cache_ttl_seconds,
+        max_candidates=settings.fulltext_max_candidates,
+        sync_verify_limit=settings.fulltext_sync_verify_limit,
     )
+    semantic_scholar_search = (
+        SemanticScholarSearchService(http, api_key=settings.semantic_scholar_api_key)
+        if settings.semantic_scholar_enabled
+        else None
+    )
+    openaire_search = (
+        OpenAireSearchService(http, mailto=settings.contact_email)
+        if settings.openaire_search_enabled
+        else None
+    )
+    europepmc_search = (
+        EuropePmcSearchService(http, email=settings.contact_email)
+        if settings.europepmc_search_enabled
+        else None
+    )
+    doaj_search = DoajSearchService(http) if settings.doaj_enabled else None
+    core_search = CoreSearchService(http, api_key=settings.core_api_key)
     discovery_store = DiscoveryStore(database, settings)
     author_profile_discovery = AuthorProfileDiscovery(http, mailto=settings.contact_email) if settings.author_profile_discovery_enabled else None
     search = SearchService(
@@ -142,6 +171,26 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         pubmed=pubmed,
         unpaywall=unpaywall,
         arxiv=arxiv,
+        semantic_scholar=semantic_scholar_search,
+        openaire_search=openaire_search,
+        europepmc=europepmc_search,
+        doaj=doaj_search,
+        core=core_search,
+        pdf_service=pdf_service,
+        candidate_cap=settings.metadata_search_candidate_cap,
+    )
+    identity_discovery = IdentityFulltextService(
+        crossref=crossref,
+        openalex=openalex,
+        semantic_scholar=semantic_scholar_search,
+        openaire_search=openaire_search,
+        europepmc=europepmc_search,
+        doaj=doaj_search,
+        arxiv=arxiv,
+        core=core_search,
+        search_service=search,
+        pdf_service=pdf_service,
+        aggregator=aggregator,
     )
     advanced_search = AdvancedSearchService(
         crossref=crossref,
@@ -205,4 +254,5 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         shared_library=shared_library,
         discovery_store=discovery_store,
         author_profile_discovery=author_profile_discovery,
+        identity_discovery=identity_discovery,
     )
