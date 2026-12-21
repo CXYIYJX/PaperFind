@@ -29,11 +29,19 @@ from app.services.labels import (
 )
 from app.services.multi_search import (
     MATCH_RANK,
+    SOURCE_PROVIDER_TO_RECORD_SOURCE,
     MultiSearchService,
     _title_similarity,
     classify_title_match,
     normalize_text,
     tokenize,
+)
+from app.services.metadata_sources import (
+    CoreSearchService,
+    DoajSearchService,
+    EuropePmcSearchService,
+    OpenAireSearchService,
+    SemanticScholarSearchService,
 )
 from app.services.openalex import OpenAlexService
 from app.services.pdf_service import PdfService
@@ -124,6 +132,11 @@ class AdvancedSearchService:
         openalex: OpenAlexService,
         pubmed: PubMedService,
         arxiv: ArxivService,
+        semantic_scholar: SemanticScholarSearchService | None = None,
+        openaire_search: OpenAireSearchService | None = None,
+        europepmc: EuropePmcSearchService | None = None,
+        doaj: DoajSearchService | None = None,
+        core: CoreSearchService | None = None,
         pdf_service: PdfService,
         settings: Settings,
         stats: StatsStore,
@@ -132,6 +145,11 @@ class AdvancedSearchService:
         self.openalex = openalex
         self.pubmed = pubmed
         self.arxiv = arxiv
+        self.semantic_scholar = semantic_scholar
+        self.openaire_search = openaire_search
+        self.europepmc = europepmc
+        self.doaj = doaj
+        self.core = core
         self.pdf_service = pdf_service
         self.settings = settings
         self.stats = stats
@@ -306,35 +324,35 @@ class AdvancedSearchService:
                 "Unpaywall",
                 bool(s.unpaywall_email),
                 "未配置 UNPAYWALL_EMAIL，已跳过 Unpaywall 全文查询。" if not s.unpaywall_email else None,
-                "用于 DOI 单篇全文查找；高级检索阶段不直接查询 Unpaywall。",
+                "仅用于 DOI 单篇全文/开放获取补全；不提供元数据候选检索。",
             ),
             (
                 "europepmc",
                 "Europe PMC",
                 True,
                 None,
-                "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。",
+                "全文发现配置状态；元数据检索适配器另行参与综合/高级检索，详见 metadata_source_diagnostics。",
             ),
             (
                 "pmc",
                 "PubMed Central",
                 True,
                 None,
-                "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。",
+                "仅用于 DOI 单篇全文查找，不提供元数据候选检索。",
             ),
             (
                 "doaj",
                 "DOAJ",
                 True,
                 None,
-                "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。",
+                "全文发现配置状态；元数据检索适配器另行参与综合/高级检索，详见 metadata_source_diagnostics。",
             ),
             (
                 "core",
                 "CORE",
                 bool(s.core_api_key),
                 "未配置 CORE_API_KEY，已跳过 CORE 来源。" if not s.core_api_key else None,
-                "全文来源；配置 CORE_API_KEY 后在 DOI 单篇全文流程中启用。",
+                "全文发现配置状态；配置 CORE_API_KEY 后同时用于元数据检索与 DOI 全文流程。",
             ),
             (
                 "openalex_content",
@@ -350,7 +368,7 @@ class AdvancedSearchService:
                 "bioRxiv / medRxiv",
                 True,
                 None,
-                "仅用于 DOI 单篇全文查找，不参与高级检索元数据候选查询。",
+                "仅用于 DOI 单篇全文查找，不提供元数据候选检索。",
             ),
         ]
         for provider, label, configured, skip_reason, note in specs:
@@ -462,9 +480,10 @@ class AdvancedSearchService:
             "generated_at": __import__("app.services.clock", fromlist=["utc_now_iso"]).utc_now_iso(),
             "sources": [item.model_dump() for item in diagnostics],
             "notes": [
-                "高级检索的元数据候选来源为 Crossref、OpenAlex、NCBI PubMed、arXiv。",
-                "Unpaywall、Europe PMC、PubMed Central、DOAJ、CORE、OpenAlex 全文存档、bioRxiv/medRxiv 用于 DOI 单篇全文查找；本阶段高级检索仅展示其配置和已记录的历史统计。",
-                "被跳过的来源 hits 为 null，不统计为零命中。",
+                "综合检索元数据来源：Crossref、OpenAlex、NCBI PubMed、arXiv、Semantic Scholar、OpenAIRE、Europe PMC、DOAJ、CORE（配置 CORE_API_KEY 后启用）。",
+                "高级检索在标题/作者/关键词种子下同样查询上述 8 个可用元数据来源；DOI 精确种子只查询 Crossref/OpenAlex。",
+                "Unpaywall、PubMed Central、OpenAlex 全文存档、bioRxiv/medRxiv、HAL、Zenodo、Figshare 用于 DOI 单篇全文查找或全文/机构库发现，不参与元数据候选检索。",
+                "被跳过或未配置的来源 hits/candidates 为 null，不统计为零命中；历史统计窗口为最近 30 天，与单次检索响应中的 source_diagnostics 分开。",
                 "OPENALEX_API_KEY 未配置时只跳过 OpenAlex 全文存档下载，不影响 OpenAlex 元数据检索。",
             ],
         }
@@ -493,7 +512,7 @@ class AdvancedSearchService:
                     status=status,
                     message="返回候选记录。" if records else "未返回候选记录。",
                     fetched=len(records),
-                    matched=0,
+                    matched=None,
                     hits=0,
                     duration_ms=elapsed_ms,
                 ),
@@ -502,6 +521,16 @@ class AdvancedSearchService:
             elapsed_ms = int((time.perf_counter() - started) * 1000)
             logger.warning("Advanced source %s failed: %s", label, exc)
             timeout = isinstance(exc, UpstreamTimeoutError)
+            err_text = str(exc)
+            error_status = (
+                "timeout"
+                if timeout
+                else "rate_limited"
+                if ("429" in err_text or "频率受限" in err_text or "冷却" in err_text)
+                else "forbidden"
+                if "403" in err_text
+                else "error"
+            )
             warning = self._source_warning(label, exc)
             return _FetchOutcome(
                 label=label,
@@ -514,7 +543,7 @@ class AdvancedSearchService:
                     used_in_search=True,
                     enabled=True,
                     configured=True,
-                    status="timeout" if timeout else "error",
+                    status=error_status,
                     message=warning,
                     fetched=0,
                     matched=None,
@@ -627,8 +656,96 @@ class AdvancedSearchService:
                     ),
                 )
             )
+            tuple_parser = lambda result: result[0] if isinstance(result, tuple) else []
+            if self.semantic_scholar is not None:
+                tasks.append(
+                    (
+                        "semantic_scholar",
+                        "Semantic Scholar",
+                        self._timed(
+                            "semantic_scholar",
+                            "Semantic Scholar",
+                            self.semantic_scholar.search_works(seed_query, mode=seed_mode, limit=FETCH_LIMIT, offset=0),
+                            tuple_parser,
+                        ),
+                    )
+                )
+            if self.openaire_search is not None:
+                tasks.append(
+                    (
+                        "openaire",
+                        "OpenAIRE",
+                        self._timed(
+                            "openaire",
+                            "OpenAIRE",
+                            self.openaire_search.search_works(seed_query, mode=seed_mode, limit=FETCH_LIMIT, page=1),
+                            tuple_parser,
+                        ),
+                    )
+                )
+            if self.europepmc is not None:
+                tasks.append(
+                    (
+                        "europepmc",
+                        "Europe PMC",
+                        self._timed(
+                            "europepmc",
+                            "Europe PMC",
+                            self.europepmc.search_works(seed_query, mode=seed_mode, limit=FETCH_LIMIT, page=1),
+                            tuple_parser,
+                        ),
+                    )
+                )
+            if self.doaj is not None:
+                tasks.append(
+                    (
+                        "doaj",
+                        "DOAJ",
+                        self._timed(
+                            "doaj",
+                            "DOAJ",
+                            self.doaj.search_works(seed_query, mode=seed_mode, limit=FETCH_LIMIT, page=1),
+                            tuple_parser,
+                        ),
+                    )
+                )
+        if seed_mode in {"title", "author", "keywords"} and self.core is not None:
+            skipped_core = None
+            if self.core.configured:
+                tasks.append(
+                    (
+                        "core",
+                        "CORE",
+                        self._timed(
+                            "core",
+                            "CORE",
+                            self.core.search_works(seed_query, mode=seed_mode, limit=FETCH_LIMIT, offset=0),
+                            lambda result: result[0] if isinstance(result, tuple) else [],
+                        ),
+                    )
+                )
+            else:
+                skipped_core = SourceDiagnostic(
+                    provider="core",
+                    provider_label="CORE",
+                    role="metadata_search",
+                    used_in_search=False,
+                    enabled=False,
+                    configured=False,
+                    api_key_configured=False,
+                    status="skipped",
+                    message="CORE_API_KEY 未配置，CORE 元数据检索已跳过。",
+                    skip_reason="CORE_API_KEY 未配置",
+                    fetched=None,
+                    matched=None,
+                    hits=None,
+                )
+        else:
+            skipped_core = None
         outcomes = list(await asyncio.gather(*(coro for _, _, coro in tasks)))
         diagnostics = [o.diagnostic for o in outcomes]
+        if skipped_core is not None:
+            diagnostics.append(skipped_core)
         if seed_mode not in {"title", "author", "keywords"}:
             diagnostics.append(
                 SourceDiagnostic(
@@ -1179,19 +1296,32 @@ class AdvancedSearchService:
             )
 
         # Source diagnostics matched counts after all conditions/filters.
-        source_to_label = {
-            "crossref": "Crossref",
-            "openalex": "OpenAlex",
-            "pubmed": "PubMed",
-            "arxiv": "arXiv",
-        }
+        source_to_label = dict(SOURCE_PROVIDER_TO_RECORD_SOURCE)
         for diagnostic in diagnostics:
-            if diagnostic.status in {"error", "timeout", "skipped", "not_queried"}:
+            if diagnostic.role != "metadata_search":
+                continue
+            if diagnostic.status in {
+                "error",
+                "timeout",
+                "rate_limited",
+                "forbidden",
+                "skipped",
+                "not_queried",
+                "not_configured",
+            } or not diagnostic.used_in_search:
+                diagnostic.matched = None
+                diagnostic.matched_papers = None
+                diagnostic.unique_papers = None
                 diagnostic.hits = None
                 continue
             source_label = source_to_label.get(diagnostic.provider, diagnostic.provider_label)
             matched = sum(1 for paper in filtered if source_label in paper.sources)
+            unique = sum(
+                1 for paper in filtered if len(paper.sources) == 1 and paper.sources[0] == source_label
+            )
             diagnostic.matched = matched
+            diagnostic.matched_papers = matched
+            diagnostic.unique_papers = unique
             diagnostic.hits = matched
 
         # Append fulltext/skipped config sources with historical metrics (hits=null if skipped/not attempted).
@@ -1235,6 +1365,12 @@ class AdvancedSearchService:
             for item in diagnostics
             if item.used_in_search
         }
+        queried_labels = [
+            item.provider_label
+            for item in diagnostics
+            if item.role == "metadata_search" and item.used_in_search and item.fetched is not None
+        ]
+        queried_note = "、".join(queried_labels) if queried_labels else "已配置的元数据来源"
         coverage = CandidateCoverage(
             candidate_limit_per_source=FETCH_LIMIT,
             fetched_by_source=fetched_by_source,
@@ -1242,7 +1378,7 @@ class AdvancedSearchService:
             filtered_candidates=total,
             total_is_limited_candidates=True,
             note=(
-                f"结果总数 {total} 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv 获取的有限候选集"
+                f"结果总数 {total} 是本次从 {queried_note} 获取的有限候选集"
                 f"（每来源最多约 {FETCH_LIMIT} 条，共合并 {len(papers)} 条）经真实条件与筛选后的候选结果数，"
                 "不是全球学术数据库的全部命中数量。"
             ),

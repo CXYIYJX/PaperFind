@@ -319,7 +319,11 @@ def build_fulltext_source_diagnostics(
             verified_hits = None
             avg_ms = None
         candidates_total = int(metric.get("candidates") or 0) if display_measured else None
-        matched_papers_total = int(metric.get("candidate_searches") or 0) if display_measured else None
+        matched_value = metric.get("matched_total")
+        if matched_value is None:
+            matched_value = metric.get("candidate_searches") or 0
+        matched_papers_total = int(matched_value) if display_measured else None
+        last_skipped_at = metric.get("last_skipped_at")
         persistent_checked = metric.get("last_checked_at") or repo_row.get("last_checked_at")
         persistent_success = metric.get("last_success_at") or repo_row.get("last_success_at")
         persistent_failure = metric.get("last_failure_at") or repo_row.get("last_failure_at")
@@ -356,6 +360,8 @@ def build_fulltext_source_diagnostics(
                 "last_success_at": persistent_success,
                 "last_failure_at": persistent_failure,
                 "last_checked_at": persistent_checked,
+                "last_skipped_at": last_skipped_at,
+                "matched_papers_semantics": "最近 30 天持久化命中请求/事件累计（非去重独立论文数）；单次检索请查看响应 source_diagnostics.matched/unique_papers。",
                 "search_count": repo_row.get("search_count"),
                 "valid_pdf_count": repo_row.get("valid_pdf_count"),
                 "official_url": registry.get("official_url"),

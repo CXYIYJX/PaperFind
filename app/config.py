@@ -123,6 +123,11 @@ class Settings:
     europepmc_search_enabled: bool = True
     doaj_enabled: bool = True
     openaire_search_enabled: bool = True
+    semantic_scholar_min_interval_seconds: float = 0.0
+    semantic_scholar_max_retries: int = 1
+    semantic_scholar_backoff_seconds: float = 2.0
+    semantic_scholar_timeout_seconds: float = 8.0
+    semantic_scholar_cache_ttl_seconds: int = 6 * 3600
 
     @property
     def ai_configured(self) -> bool:
@@ -238,4 +243,17 @@ class Settings:
             europepmc_search_enabled=_bool_env("EUROPEPMC_SEARCH_ENABLED", True),
             doaj_enabled=_bool_env("DOAJ_ENABLED", True),
             openaire_search_enabled=_bool_env("OPENAIRE_SEARCH_ENABLED", True),
+            semantic_scholar_min_interval_seconds=max(
+                0.0, _float_env("SEMANTIC_SCHOLAR_MIN_INTERVAL_SECONDS", 0.0)
+            ),
+            semantic_scholar_max_retries=max(0, _int_env("SEMANTIC_SCHOLAR_MAX_RETRIES", 1)),
+            semantic_scholar_backoff_seconds=max(
+                0.0, _float_env("SEMANTIC_SCHOLAR_BACKOFF_SECONDS", 2.0)
+            ),
+            semantic_scholar_timeout_seconds=max(
+                2.0, _float_env("SEMANTIC_SCHOLAR_TIMEOUT_SECONDS", 8.0)
+            ),
+            semantic_scholar_cache_ttl_seconds=max(
+                60, _int_env("SEMANTIC_SCHOLAR_CACHE_TTL_SECONDS", 6 * 3600)
+            ),
         )

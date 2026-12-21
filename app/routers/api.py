@@ -27,11 +27,54 @@ from app.schemas import (
     SearchResponse,
 )
 from app.services.labels import normalize_license_category, provider_label
+from app.services.metadata_diagnostics import (
+    METADATA_SOURCE_KEYS,
+    build_metadata_source_diagnostics,
+)
 from app.services.rate_limit import SlidingWindowRateLimiter
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api")
+SOURCE_STATUS_CACHE_KEY = "sources:status:v6"
+
+
+def _metadata_diagnostics_for_persistence(diagnostics: list) -> list:
+    """Keep only real metadata search diagnostics before writing source_metric_events.
+
+    Advanced search responses append full-text/skipped configuration diagnostics
+    (role=fulltext_or_doi_enrichment) for UI display; those must never be recorded
+    as metadata source attempts. ``not_queried`` entries also did not make a call.
+    """
+
+    filtered = []
+    for diag in diagnostics or []:
+        if isinstance(diag, dict):
+            role = diag.get("role")
+            used = diag.get("used_in_search", True)
+            status = diag.get("status")
+        else:
+            role = getattr(diag, "role", None)
+            used = getattr(diag, "used_in_search", True)
+            status = getattr(diag, "status", None)
+        if role and role != "metadata_search":
+            continue
+        if status in {"skipped", "not_configured"}:
+            filtered.append(diag)
+            continue
+        if not used or status == "not_queried":
+            continue
+        filtered.append(diag)
+    return filtered
+
+
+async def _invalidate_source_status_cache(deps: AppDependencies) -> None:
+    if deps.cache is None:
+        return
+    try:
+        await deps.cache.delete(SOURCE_STATUS_CACHE_KEY)
+    except Exception:
+        logger.debug("Source status cache invalidation failed", exc_info=True)
 
 
 def get_deps(request: Request) -> AppDependencies:
@@ -95,13 +138,15 @@ async def search_advanced(
     await enforce_rate_limit(deps.search_limiter, request)
     user_id = optional_user_id(request)
     response = await deps.advanced_search.search(payload)
-    if response.source_diagnostics:
+    metadata_diagnostics = _metadata_diagnostics_for_persistence(response.source_diagnostics)
+    if metadata_diagnostics:
         try:
             await run_in_threadpool(
                 deps.discovery_store.record_metadata_diagnostics_sync,
-                response.source_diagnostics,
+                metadata_diagnostics,
                 "metadata",
             )
+            await _invalidate_source_status_cache(deps)
         except Exception:
             logger.warning("Failed to persist advanced metadata diagnostics", exc_info=True)
     query_bits = [condition.value for condition in payload.conditions if condition.value]
@@ -117,7 +162,7 @@ async def search_advanced(
 @router.get("/sources/status")
 async def sources_status(request: Request) -> dict:
     deps = get_deps(request)
-    cache_key = "sources:status:v5"
+    cache_key = SOURCE_STATUS_CACHE_KEY
     if deps.cache is not None:
         cached = await deps.cache.get_json(cache_key)
         if isinstance(cached, dict):
@@ -154,30 +199,35 @@ async def sources_status(request: Request) -> dict:
         rows,
     )
     data["fulltext_diagnostics"] = fulltext_diagnostics
-    data["metadata_source_diagnostics"] = [
-        {
-            "source_key": key,
-            "role": "metadata_search",
-            "status": "normal" if (metric.get("attempts") or 0) > (metric.get("errors") or 0) else "request_failed" if (metric.get("attempts") or 0) else "configured_untested",
-            "attempts": metric.get("attempts"),
-            "errors": metric.get("errors"),
-            "timeout_count": metric.get("timeout_count"),
-            "rate_limit_count": metric.get("rate_limit_count"),
-            "forbidden_count": metric.get("forbidden_count"),
-            "candidates": metric.get("candidates"),
-            "matched_papers": metric.get("candidate_searches"),
-            "average_latency": metric.get("average_duration_ms"),
-            "last_checked_at": metric.get("last_checked_at"),
-            "last_error": metric.get("last_error"),
-            "skip_reason": metric.get("skip_reason"),
-        }
-        for key, metric in sorted(persistent_metadata.items())
-    ]
+    metadata_metrics = {
+        key: metric
+        for key, metric in persistent_metadata.items()
+        if key in METADATA_SOURCE_KEYS
+    }
+    data["metadata_source_diagnostics"] = build_metadata_source_diagnostics(
+        deps.settings,
+        metadata_metrics,
+        window_days=30,
+    )
     data["metrics_persistence"] = {
-        "source": "postgresql:source_metric_events" if persistent_fulltext or persistent_metadata else "jsonl_fallback",
+        "source": "postgresql:source_metric_events" if persistent_fulltext or metadata_metrics else "jsonl_fallback",
         "persistent_fulltext_sources": len(persistent_fulltext),
-        "persistent_metadata_sources": len(persistent_metadata),
+        "persistent_metadata_sources": len(metadata_metrics),
         "window_days": 30,
+        "fulltext_metrics_source": "postgresql:source_metric_events",
+        "metadata_metrics_source": "postgresql:source_metric_events",
+        "semantics": {
+            "historical_status": "最近 30 天持久化事件聚合（PostgreSQL source_metric_events）",
+            "single_request": "每次 /api/search/multi、/api/search/advanced、/api/fulltext/discover 响应中的 source_diagnostics 为本次请求真实调用与去重命中",
+            "skipped_or_unconfigured": "skipped/not_configured 来源不计入 attempts/candidates/hits，对应字段为 null",
+        },
+    }
+    data["diagnostics_semantics"] = {
+        "historical_window_days": 30,
+        "candidates": "30 天窗口内真实调用返回的原始候选记录累计数；未实际调用为 null",
+        "matched_papers": "30 天窗口内每次请求去重命中该来源的论文数之和（跨查询可能重复计数）；未实际调用为 null",
+        "per_request_unique_match": "单次检索响应 source_diagnostics.matched 为去重后归因该来源的论文数，unique_papers 为仅由该来源提供的独立论文数",
+        "current_request_events": "非缓存请求真实调用后会写入 source_metric_events 并立即使来源诊断缓存失效",
     }
     leaderboard = sorted(
         [
@@ -367,15 +417,18 @@ async def search_multi(
             await deps.cache.set_json(cache_key, response.model_dump(mode="json"), ttl)
     if isinstance(cached_data, dict) and from_cache:
         pass
-    if response.source_diagnostics:
-        try:
-            await run_in_threadpool(
-                deps.discovery_store.record_metadata_diagnostics_sync,
-                response.source_diagnostics,
-                "metadata",
-            )
-        except Exception:
-            logger.warning("Failed to persist metadata source diagnostics", exc_info=True)
+    if not from_cache and response.source_diagnostics:
+        metadata_diagnostics = _metadata_diagnostics_for_persistence(response.source_diagnostics)
+        if metadata_diagnostics:
+            try:
+                await run_in_threadpool(
+                    deps.discovery_store.record_metadata_diagnostics_sync,
+                    metadata_diagnostics,
+                    "metadata",
+                )
+                await _invalidate_source_status_cache(deps)
+            except Exception:
+                logger.warning("Failed to persist metadata source diagnostics", exc_info=True)
     user_id = optional_user_id(request)
     warning = await deps.persistence.save_paper_items(
         response.results, mode.strip().lower() or "title", q, user_id
@@ -524,6 +577,19 @@ async def discover_fulltext_by_identity(request: Request, payload: IdentityDisco
     deps = get_deps(request)
     await enforce_rate_limit(deps.search_limiter, request)
     result = await deps.identity_discovery.discover(payload)
+    identity_metadata_diagnostics = _metadata_diagnostics_for_persistence(
+        result.get("source_diagnostics") or []
+    )
+    if identity_metadata_diagnostics:
+        try:
+            await run_in_threadpool(
+                deps.discovery_store.record_metadata_diagnostics_sync,
+                identity_metadata_diagnostics,
+                "metadata",
+            )
+            await _invalidate_source_status_cache(deps)
+        except Exception:
+            logger.warning("Failed to persist identity metadata diagnostics", exc_info=True)
     user_id = optional_user_id(request)
     if user_id is not None:
         query_text = payload.doi or payload.title or "identity_fulltext"

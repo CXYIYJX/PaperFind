@@ -73,6 +73,17 @@ MODE_LABELS = {
 _DOI_PREFIX_RE = re.compile(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", re.IGNORECASE)
 _SPLIT_KEYWORDS_RE = re.compile(r"[,，;；\s]+")
 _CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+")
+SOURCE_PROVIDER_TO_RECORD_SOURCE = {
+    "crossref": "Crossref",
+    "openalex": "OpenAlex",
+    "pubmed": "PubMed",
+    "arxiv": "arXiv",
+    "semantic_scholar": "Semantic Scholar",
+    "openaire": "OpenAIRE",
+    "europepmc": "Europe PMC",
+    "doaj": "DOAJ",
+    "core": "CORE",
+}
 
 
 def normalize_text(value: str | None) -> str:
@@ -641,6 +652,56 @@ class MultiSearchService:
         return runner()
 
     @staticmethod
+    def _status_from_error(error: Exception) -> str:
+        if isinstance(error, UpstreamTimeoutError):
+            return "timeout"
+        text = str(error)
+        if "429" in text or "频率受限" in text or "冷却" in text:
+            return "rate_limited"
+        if "403" in text:
+            return "forbidden"
+        return "error"
+
+    def _apply_source_match_stats(self, diagnostics: list[SourceDiagnostic], papers: list[_MergedPaper]) -> None:
+        """Fill per-query deduplicated match stats from merged papers.
+
+        ``fetched`` = raw candidates returned by the upstream source;
+        ``matched`` / ``matched_papers`` = unique merged papers in this query attributed to
+        the source (before pagination); ``unique_papers`` = merged papers attributed to
+        this source only. These are per-query values, not 30-day persisted totals.
+        """
+
+        for diagnostic in diagnostics:
+            if not diagnostic.used_in_search or diagnostic.status in {
+                "error",
+                "timeout",
+                "rate_limited",
+                "forbidden",
+                "skipped",
+                "not_configured",
+                "not_queried",
+            }:
+                diagnostic.matched = None
+                diagnostic.matched_papers = None
+                diagnostic.unique_papers = None
+                continue
+            record_source = SOURCE_PROVIDER_TO_RECORD_SOURCE.get(diagnostic.provider)
+            if not record_source:
+                diagnostic.matched = 0
+                diagnostic.matched_papers = 0
+                diagnostic.unique_papers = 0
+                continue
+            matched = sum(1 for paper in papers if record_source in paper.sources)
+            unique = sum(
+                1
+                for paper in papers
+                if len(paper.sources) == 1 and paper.sources[0] == record_source
+            )
+            diagnostic.matched = matched
+            diagnostic.matched_papers = matched
+            diagnostic.unique_papers = unique
+
+    @staticmethod
     def _diagnostic(
         *,
         provider: str,
@@ -676,7 +737,7 @@ class MultiSearchService:
             status=status,
             message=message,
             fetched=fetched if attempts else 0,
-            matched=fetched if attempts else 0,
+            matched=None,
             hits=hits,
             duration_ms=round(duration_ms) if duration_ms is not None else None,
             attempts=attempts,
@@ -686,7 +747,8 @@ class MultiSearchService:
             skip_reason=skip_reason,
             api_key_configured=api_key_configured,
             candidates=fetched if attempts else 0,
-            matched_papers=fetched if attempts else 0,
+            matched_papers=None,
+            unique_papers=None,
             status_label=status_labels.get(status, status),
             failure_reason=message if is_error else None,
         )
@@ -800,12 +862,8 @@ class MultiSearchService:
             if error is not None:
                 warnings.append(self._source_warning(label, error))
                 logger.warning("Multi-search source %s failed: %s", label, error)
-                status = "timeout" if isinstance(error, UpstreamTimeoutError) else "error"
+                status = self._status_from_error(error)
                 message = self._source_warning(label, error)
-                if "429" in str(error):
-                    status = "rate_limited"
-                elif "403" in str(error):
-                    status = "forbidden"
                 diagnostics.append(
                     self._diagnostic(
                         provider=provider,
@@ -852,44 +910,98 @@ class MultiSearchService:
             raise UpstreamError("文献检索服务暂时不可用，请稍后重试。")
         return records, warnings, source_totals, diagnostics, sources_queried
 
-    async def _search_pmid(self, query: str) -> tuple[list[MetadataRecord], list[str]]:
-        try:
-            pub_records, _total = await self.pubmed.search(query, mode="pmid", limit=5)
-        except PaperFindError:
-            raise
-        except Exception as exc:
-            logger.exception("PubMed PMID search failed")
-            raise UpstreamError("NCBI PubMed 暂时不可用，请稍后重试。", service="pubmed") from exc
-
+    async def _search_pmid(
+        self, query: str
+    ) -> tuple[list[MetadataRecord], list[str], list[SourceDiagnostic], dict[str, int | None]]:
+        started = time.perf_counter()
+        pub_records, pub_total = await self.pubmed.search(query, mode="pmid", limit=5)
+        pub_elapsed = (time.perf_counter() - started) * 1000.0
         records: list[MetadataRecord] = list(pub_records)
         warnings: list[str] = []
+        diagnostics: list[SourceDiagnostic] = [
+            self._diagnostic(
+                provider="pubmed",
+                label="NCBI PubMed",
+                status="ok" if pub_records else "empty",
+                duration_ms=pub_elapsed,
+                fetched=len(pub_records),
+                hits=pub_total,
+            )
+        ]
+        source_totals: dict[str, int | None] = {"NCBI PubMed": pub_total}
+        crossref_calls = openalex_calls = 0
+        crossref_fetched = openalex_fetched = 0
+        crossref_error: Exception | None = None
+        openalex_error: Exception | None = None
+        crossref_ms = openalex_ms = 0.0
         for pub_record in pub_records:
             doi = clean_doi(pub_record.doi)
             if not doi:
                 continue
+            crossref_calls += 1
+            openalex_calls += 1
+            t0 = time.perf_counter()
             outcomes = await asyncio.gather(
                 self.crossref.fetch(doi),
                 self.openalex.fetch_work(doi),
                 return_exceptions=True,
             )
+            elapsed = (time.perf_counter() - t0) * 1000.0
             cr_record, oa_work = outcomes
             if isinstance(cr_record, Exception):
+                crossref_error = cr_record
                 warnings.append(self._source_warning("Crossref", cr_record))
             elif isinstance(cr_record, MetadataRecord):
+                crossref_fetched += 1
                 records.append(cr_record)
-
             if isinstance(oa_work, Exception):
+                openalex_error = oa_work
                 warnings.append(self._source_warning("OpenAlex", oa_work))
             elif isinstance(oa_work, dict):
+                openalex_fetched += 1
                 record = self.openalex.parse_metadata(doi, oa_work)
                 record.doi = doi
                 records.append(record)
+            crossref_ms += elapsed / 2.0
+            openalex_ms += elapsed / 2.0
+        if crossref_calls:
+            diagnostics.append(
+                self._diagnostic(
+                    provider="crossref",
+                    label="Crossref",
+                    status=(
+                        self._status_from_error(crossref_error)
+                        if crossref_error is not None and crossref_fetched == 0
+                        else ("ok" if crossref_fetched else "empty")
+                    ),
+                    duration_ms=crossref_ms,
+                    fetched=crossref_fetched,
+                    message=self._source_warning("Crossref", crossref_error) if crossref_error else None,
+                )
+            )
+        if openalex_calls:
+            diagnostics.append(
+                self._diagnostic(
+                    provider="openalex",
+                    label="OpenAlex",
+                    status=(
+                        self._status_from_error(openalex_error)
+                        if openalex_error is not None and openalex_fetched == 0
+                        else ("ok" if openalex_fetched else "empty")
+                    ),
+                    duration_ms=openalex_ms,
+                    fetched=openalex_fetched,
+                    message=self._source_warning("OpenAlex", openalex_error) if openalex_error else None,
+                )
+            )
+        return records, warnings, diagnostics, source_totals
 
-        return records, warnings
-
-    async def _search_arxiv(self, arxiv_id: str) -> tuple[list[MetadataRecord], list[str]]:
+    async def _search_arxiv(
+        self, arxiv_id: str
+    ) -> tuple[list[MetadataRecord], list[str], list[SourceDiagnostic], dict[str, int | None]]:
         if self.arxiv is None:
             raise UpstreamError("arXiv 检索服务暂时不可用，请稍后重试。", service="arxiv")
+        started = time.perf_counter()
         try:
             record = await self.arxiv.fetch(arxiv_id)
         except PaperFindError:
@@ -897,28 +1009,63 @@ class MultiSearchService:
         except Exception as exc:
             logger.exception("arXiv ID lookup failed")
             raise UpstreamError("arXiv 服务暂时不可用，请稍后重试。", service="arxiv") from exc
+        arxiv_elapsed = (time.perf_counter() - started) * 1000.0
         if record is None:
-            return [], []
+            return [], [], [
+                self._diagnostic(provider="arxiv", label="arXiv", status="empty", duration_ms=arxiv_elapsed, fetched=0, hits=0)
+            ], {"arXiv": 0}
 
         records: list[MetadataRecord] = [record]
         warnings: list[str] = []
+        diagnostics: list[SourceDiagnostic] = [
+            self._diagnostic(
+                provider="arxiv",
+                label="arXiv",
+                status="ok",
+                duration_ms=arxiv_elapsed,
+                fetched=1,
+                hits=1,
+            )
+        ]
+        source_totals: dict[str, int | None] = {"arXiv": 1}
         doi = clean_doi(record.doi)
         if doi:
-            tasks: list[tuple[str, Any]] = []
+            tasks: list[tuple[str, str, Any]] = []
             if not doi.lower().startswith("10.48550/arxiv."):
-                tasks.append(("Crossref", self.crossref.fetch(doi)))
-            tasks.append(("OpenAlex", self.openalex.fetch_work(doi)))
-            outcomes = await asyncio.gather(*(task for _, task in tasks), return_exceptions=True)
-            for (label, _), outcome in zip(tasks, outcomes):
+                tasks.append(("Crossref", "crossref", self.crossref.fetch(doi)))
+            tasks.append(("OpenAlex", "openalex", self.openalex.fetch_work(doi)))
+            t0 = time.perf_counter()
+            outcomes = await asyncio.gather(*(task for _, _, task in tasks), return_exceptions=True)
+            elapsed = (time.perf_counter() - t0) * 1000.0 / max(1, len(tasks))
+            for (label, provider, _), outcome in zip(tasks, outcomes):
                 if isinstance(outcome, Exception):
                     warnings.append(self._source_warning(label, outcome))
+                    diagnostics.append(
+                        self._diagnostic(
+                            provider=provider,
+                            label=label,
+                            status=self._status_from_error(outcome),
+                            duration_ms=elapsed,
+                            message=self._source_warning(label, outcome),
+                        )
+                    )
                 elif label == "Crossref" and isinstance(outcome, MetadataRecord):
                     records.append(outcome)
+                    diagnostics.append(
+                        self._diagnostic(provider=provider, label=label, status="ok", duration_ms=elapsed, fetched=1, hits=1)
+                    )
                 elif label == "OpenAlex" and isinstance(outcome, dict):
                     oa_record = self.openalex.parse_metadata(doi, outcome)
                     oa_record.doi = doi
                     records.append(oa_record)
-        return records, warnings
+                    diagnostics.append(
+                        self._diagnostic(provider=provider, label=label, status="ok", duration_ms=elapsed, fetched=1, hits=1)
+                    )
+                else:
+                    diagnostics.append(
+                        self._diagnostic(provider=provider, label=label, status="empty", duration_ms=elapsed, fetched=0, hits=0)
+                    )
+        return records, warnings, diagnostics, source_totals
 
     async def _enrich_with_unpaywall(self, papers: list[_MergedPaper], warnings: list[str]) -> None:
         if not papers or not self.unpaywall.configured:
@@ -1279,33 +1426,21 @@ class MultiSearchService:
         sources_queried: list[str] = []
 
         if normalized_mode == "pmid":
-            records, warnings = await self._search_pmid(api_query)
+            records, warnings, diagnostics, source_totals = await self._search_pmid(api_query)
             effective_fetch_limit = min(self.candidate_cap, effective_fetch_limit)
-            sources_queried = ["PubMed", "Crossref", "OpenAlex"]
-            diagnostics = [
-                self._diagnostic(
-                    provider="pubmed",
-                    label="NCBI PubMed",
-                    status="ok" if records else "empty",
-                    fetched=len(records),
-                    hits=len(records),
-                )
+            sources_queried = [
+                d.provider_label
+                for d in diagnostics
+                if d.used_in_search and d.status not in {"skipped", "not_configured", "not_queried"}
             ]
-            source_totals = {"NCBI PubMed": len(records)}
         elif normalized_mode == "arxiv":
-            records, warnings = await self._search_arxiv(api_query)
+            records, warnings, diagnostics, source_totals = await self._search_arxiv(api_query)
             effective_fetch_limit = min(self.candidate_cap, effective_fetch_limit)
-            sources_queried = ["arXiv", "Crossref", "OpenAlex"]
-            diagnostics = [
-                self._diagnostic(
-                    provider="arxiv",
-                    label="arXiv",
-                    status="ok" if records else "empty",
-                    fetched=len(records),
-                    hits=len(records),
-                )
+            sources_queried = [
+                d.provider_label
+                for d in diagnostics
+                if d.used_in_search and d.status not in {"skipped", "not_configured", "not_queried"}
             ]
-            source_totals = {"arXiv": len(records)}
         else:
             effective_fetch_limit = min(
                 self.candidate_cap,
@@ -1388,6 +1523,7 @@ class MultiSearchService:
             await self._check_pdf_availability(papers, warnings)
             papers = [paper for paper in papers if bool(paper.pdf_verified) is bool(has_verified_pdf)]
 
+        self._apply_source_match_stats(diagnostics, papers)
         self._sort_papers(papers, sort, normalized_mode)
 
         total = len(papers)

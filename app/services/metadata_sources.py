@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import html
 import re
 import time
@@ -103,23 +104,99 @@ class SemanticScholarSearchService:
         "openAccessPdf,publicationTypes,journal,publicationVenue,publicationDate"
     )
 
-    def __init__(self, http: HttpClient, api_key: str | None = None) -> None:
+    def __init__(
+        self,
+        http: HttpClient,
+        api_key: str | None = None,
+        *,
+        cache: Any | None = None,
+        min_interval_seconds: float = 0.0,
+        max_retries: int = 1,
+        backoff_seconds: float = 2.0,
+        timeout_seconds: float = 8.0,
+        cache_ttl_seconds: int = 6 * 3600,
+    ) -> None:
         self.http = http
         self.api_key = api_key
+        self.cache = cache
+        # Official guidance: API-key requests get a dedicated rate limit; anonymous
+        # requests share a crowded pool. Use a slower default spacing without a key
+        # and a conservative 1 request/second spacing with a key.
+        self.min_interval_seconds = (
+            max(0.05, float(min_interval_seconds))
+            if min_interval_seconds and min_interval_seconds > 0
+            else (1.05 if self.api_key else 3.0)
+        )
+        self.max_retries = max(0, int(max_retries))
+        self.backoff_seconds = max(0.0, float(backoff_seconds))
+        self.timeout_seconds = max(2.0, float(timeout_seconds))
+        self.cache_ttl_seconds = max(60, int(cache_ttl_seconds))
         self._lock = asyncio.Lock()
         self._last_request = 0.0
+        self._cooldown_until = 0.0
+        self.cooldown_count = 0
+        self.rate_limit_count = 0
+        self.cache_hits = 0
 
     @property
     def configured(self) -> bool:
         return bool(self.api_key)
 
+    @property
+    def api_key_configured(self) -> bool:
+        return bool(self.api_key)
+
+    def _cache_key(self, query: str, mode: str, limit: int, offset: int) -> str:
+        digest = hashlib.sha256(f"{mode}|{query}|{limit}|{offset}".encode("utf-8")).hexdigest()
+        return f"semantic_scholar:search:{digest}"
+
+    @staticmethod
+    def _retry_after_seconds(response: Any) -> float | None:
+        raw = None
+        try:
+            raw = response.headers.get("Retry-After")
+        except Exception:
+            raw = None
+        if not raw:
+            return None
+        try:
+            return max(0.0, float(str(raw).strip()))
+        except (TypeError, ValueError):
+            return None
+
     async def _throttle(self) -> None:
-        interval = 0.25 if self.api_key else 1.15
+        now = time.monotonic()
+        if now < self._cooldown_until:
+            remaining = max(1, int(self._cooldown_until - now + 0.999))
+            raise UpstreamError(
+                f"Semantic Scholar 请求频率受限（HTTP 429），处于退避冷却期，请约 {remaining} 秒后重试。",
+                service="semantic_scholar",
+            )
         async with self._lock:
-            wait = interval - (time.monotonic() - self._last_request)
+            now = time.monotonic()
+            if now < self._cooldown_until:
+                remaining = max(1, int(self._cooldown_until - now + 0.999))
+                raise UpstreamError(
+                    f"Semantic Scholar 请求频率受限（HTTP 429），处于退避冷却期，请约 {remaining} 秒后重试。",
+                    service="semantic_scholar",
+                )
+            wait = self.min_interval_seconds - (now - self._last_request)
             if wait > 0:
-                await asyncio.sleep(min(wait, 2.5))
+                await asyncio.sleep(min(wait, 4.0))
             self._last_request = time.monotonic()
+
+    def _parse_payload(self, payload: dict[str, Any]) -> tuple[list[MetadataRecord], int | None]:
+        raw_data = payload.get("data")
+        records: list[MetadataRecord] = []
+        if isinstance(raw_data, list):
+            for item in raw_data:
+                if isinstance(item, dict):
+                    record = self._record(item)
+                    if record is not None:
+                        records.append(record)
+        total_raw = payload.get("total")
+        total = int(total_raw) if isinstance(total_raw, int) and total_raw >= 0 else None
+        return records, total
 
     def _record(self, item: dict[str, Any]) -> MetadataRecord | None:
         title = _clean_text(item.get("title"))
@@ -190,38 +267,76 @@ class SemanticScholarSearchService:
         limit: int = 30,
         offset: int = 0,
     ) -> tuple[list[MetadataRecord], int | None]:
-        await self._throttle()
+        limit = max(1, min(int(limit), 100))
+        offset = max(0, int(offset))
+        cache_key = self._cache_key(query, mode, limit, offset)
+        cached_payload: Any | None = None
+        if self.cache is not None:
+            try:
+                cached_payload = await self.cache.get_json(cache_key)
+            except Exception:
+                cached_payload = None
+        if isinstance(cached_payload, dict):
+            self.cache_hits += 1
+            return self._parse_payload(cached_payload)
+
         headers = {"Accept": "application/json"}
         if self.api_key:
             headers["x-api-key"] = self.api_key
         params = {
             "query": query,
-            "limit": max(1, min(int(limit), 100)),
-            "offset": max(0, int(offset)),
+            "limit": limit,
+            "offset": offset,
             "fields": self.FIELDS,
         }
-        response = await self.http.get(self.API_BASE, params=params, headers=headers)
-        if response.status_code == 404:
-            return [], 0
-        if response.status_code != 200:
-            raise _http_error("Semantic Scholar", response.status_code)
-        try:
-            payload = response.json()
-        except ValueError as exc:
-            raise UpstreamError("Semantic Scholar 返回了无法解析的数据。", service="semantic_scholar") from exc
-        if not isinstance(payload, dict):
-            raise UpstreamError("Semantic Scholar 返回的数据结构不完整。", service="semantic_scholar")
-        raw_data = payload.get("data")
-        records: list[MetadataRecord] = []
-        if isinstance(raw_data, list):
-            for item in raw_data:
-                if isinstance(item, dict):
-                    record = self._record(item)
-                    if record is not None:
-                        records.append(record)
-        total_raw = payload.get("total")
-        total = int(total_raw) if isinstance(total_raw, int) and total_raw >= 0 else None
-        return records, total
+        attempts = self.max_retries + 1
+        last_rate_limit_message = "Semantic Scholar 请求频率受限（HTTP 429）。"
+        for attempt in range(attempts):
+            await self._throttle()
+            response = await self.http.get(
+                self.API_BASE,
+                params=params,
+                headers=headers,
+                retries=0,
+                timeout=self.timeout_seconds,
+            )
+            if response.status_code == 404:
+                return [], 0
+            if response.status_code == 429:
+                self.rate_limit_count += 1
+                retry_after = self._retry_after_seconds(response)
+                delay = retry_after if retry_after is not None else self.backoff_seconds * (2**attempt)
+                cooldown = min(max(float(delay), 1.0), 60.0)
+                self._cooldown_until = max(self._cooldown_until, time.monotonic() + cooldown)
+                self.cooldown_count += 1
+                last_rate_limit_message = (
+                    f"Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 {int(round(cooldown))} 秒。"
+                )
+                # Only retry once when the server asks for a short wait; a long
+                # Retry-After should fail fast and leave the circuit breaker open.
+                can_retry = attempt + 1 < attempts and cooldown <= 4.0
+                if can_retry:
+                    await asyncio.sleep(cooldown)
+                    self._cooldown_until = 0.0
+                    continue
+                raise UpstreamError(last_rate_limit_message, service="semantic_scholar")
+            if response.status_code != 200:
+                raise _http_error("Semantic Scholar", response.status_code)
+            try:
+                payload = response.json()
+            except ValueError as exc:
+                raise UpstreamError("Semantic Scholar 返回了无法解析的数据。", service="semantic_scholar") from exc
+            if not isinstance(payload, dict):
+                raise UpstreamError("Semantic Scholar 返回的数据结构不完整。", service="semantic_scholar")
+            self._cooldown_until = 0.0
+            records, total = self._parse_payload(payload)
+            if self.cache is not None:
+                try:
+                    await self.cache.set_json(cache_key, payload, self.cache_ttl_seconds)
+                except Exception:
+                    pass
+            return records, total
+        raise UpstreamError(last_rate_limit_message, service="semantic_scholar")
 
 
 class OpenAireSearchService:

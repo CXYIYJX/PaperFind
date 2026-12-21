@@ -122,7 +122,16 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         sync_verify_limit=settings.fulltext_sync_verify_limit,
     )
     semantic_scholar_search = (
-        SemanticScholarSearchService(http, api_key=settings.semantic_scholar_api_key)
+        SemanticScholarSearchService(
+            http,
+            api_key=settings.semantic_scholar_api_key,
+            cache=cache,
+            min_interval_seconds=settings.semantic_scholar_min_interval_seconds,
+            max_retries=settings.semantic_scholar_max_retries,
+            backoff_seconds=settings.semantic_scholar_backoff_seconds,
+            timeout_seconds=settings.semantic_scholar_timeout_seconds,
+            cache_ttl_seconds=settings.semantic_scholar_cache_ttl_seconds,
+        )
         if settings.semantic_scholar_enabled
         else None
     )
@@ -197,6 +206,11 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         openalex=openalex,
         pubmed=pubmed,
         arxiv=arxiv,
+        semantic_scholar=semantic_scholar_search,
+        openaire_search=openaire_search,
+        europepmc=europepmc_search,
+        doaj=doaj_search,
+        core=core_search,
         pdf_service=pdf_service,
         settings=settings,
         stats=stats,

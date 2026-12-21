@@ -359,6 +359,7 @@ class SourceDiagnostic(BaseModel):
     api_key_configured: bool | None = None
     candidates: int | None = None
     matched_papers: int | None = None
+    unique_papers: int | None = None
     verified_pdf_count: int | None = None
     last_success_at: str | None = None
     last_failure_at: str | None = None

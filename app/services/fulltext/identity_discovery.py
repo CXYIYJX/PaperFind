@@ -5,7 +5,7 @@ import logging
 import time
 from typing import Any
 
-from app.schemas import IdentityDiscoveryRequest
+from app.schemas import IdentityDiscoveryRequest, SourceDiagnostic
 from app.services.arxiv import ArxivService
 from app.services.crossref import CrossrefService
 from app.services.fulltext.aggregator import FullTextAggregator
@@ -142,41 +142,95 @@ class IdentityFulltextService:
 
     async def _collect_title_candidates(
         self, title: str
-    ) -> tuple[list[MetadataRecord], list[str]]:
-        tasks: list[tuple[str, Any]] = [
-            ("Crossref", self.crossref.search_works(title, mode="title", rows=6, offset=0)),
-            ("OpenAlex", self.openalex.search_works(title, mode="title", per_page=6, page=1)),
+    ) -> tuple[list[MetadataRecord], list[str], list[SourceDiagnostic]]:
+        tasks: list[tuple[str, str, Any]] = [
+            ("Crossref", "crossref", self.crossref.search_works(title, mode="title", rows=6, offset=0)),
+            ("OpenAlex", "openalex", self.openalex.search_works(title, mode="title", per_page=6, page=1)),
         ]
         if self.semantic_scholar is not None:
             tasks.append(
-                ("Semantic Scholar", self.semantic_scholar.search_works(title, mode="title", limit=6, offset=0))
+                ("Semantic Scholar", "semantic_scholar", self.semantic_scholar.search_works(title, mode="title", limit=6, offset=0))
             )
         if self.openaire_search is not None:
-            tasks.append(("OpenAIRE", self.openaire_search.search_works(title, mode="title", limit=6, page=1)))
+            tasks.append(("OpenAIRE", "openaire", self.openaire_search.search_works(title, mode="title", limit=6, page=1)))
         if self.europepmc is not None:
-            tasks.append(("Europe PMC", self.europepmc.search_works(title, mode="title", limit=6, page=1)))
+            tasks.append(("Europe PMC", "europepmc", self.europepmc.search_works(title, mode="title", limit=6, page=1)))
         if self.doaj is not None:
-            tasks.append(("DOAJ", self.doaj.search_works(title, mode="title", limit=6, page=1)))
+            tasks.append(("DOAJ", "doaj", self.doaj.search_works(title, mode="title", limit=6, page=1)))
         if self.arxiv is not None:
-            tasks.append(("arXiv", self.arxiv.search(title, mode="title", limit=6, offset=0)))
+            tasks.append(("arXiv", "arxiv", self.arxiv.search(title, mode="title", limit=6, offset=0)))
+        core_skipped: SourceDiagnostic | None = None
         if self.core is not None and self.core.configured:
-            tasks.append(("CORE", self.core.search_works(title, mode="title", limit=6, offset=0)))
+            tasks.append(("CORE", "core", self.core.search_works(title, mode="title", limit=6, offset=0)))
+        elif self.core is not None:
+            core_skipped = SourceDiagnostic(
+                provider="core",
+                provider_label="CORE",
+                role="metadata_search",
+                used_in_search=False,
+                enabled=False,
+                configured=False,
+                api_key_configured=False,
+                status="skipped",
+                message="CORE_API_KEY 未配置，CORE 元数据检索已跳过。",
+                skip_reason="CORE_API_KEY 未配置",
+            )
 
-        outcomes = await asyncio.gather(*(task for _, task in tasks), return_exceptions=True)
+        started = time.perf_counter()
+        outcomes = await asyncio.gather(*(task for _, _, task in tasks), return_exceptions=True)
         records: list[MetadataRecord] = []
         warnings: list[str] = []
-        for (label, _), outcome in zip(tasks, outcomes):
+        diagnostics: list[SourceDiagnostic] = []
+        for (label, provider, _), outcome in zip(tasks, outcomes):
             if isinstance(outcome, Exception):
                 message = getattr(outcome, "message", None) or str(outcome)
                 warnings.append(f"{label} 标题检索暂时不可用：{message}")
+                err_text = str(outcome)
+                status = (
+                    "timeout"
+                    if "超时" in err_text or "timeout" in err_text.lower()
+                    else "rate_limited"
+                    if "429" in err_text or "频率受限" in err_text or "冷却" in err_text
+                    else "forbidden"
+                    if "403" in err_text
+                    else "error"
+                )
+                diagnostics.append(
+                    SourceDiagnostic(
+                        provider=provider,
+                        provider_label=label,
+                        role="metadata_search",
+                        status=status,
+                        message=message,
+                        fetched=0,
+                        candidates=0,
+                        errors=1,
+                        failure_reason=message,
+                    )
+                )
                 continue
             if label == "OpenAlex":
-                works, _total = outcome  # type: ignore[misc]
-                records.extend(MultiSearchService._openalex_records(works or [], self.openalex))
+                works, total = outcome  # type: ignore[misc]
+                parsed = MultiSearchService._openalex_records(works or [], self.openalex)
             else:
-                parsed, _total = outcome  # type: ignore[misc]
-                records.extend(parsed or [])
-        return records, warnings
+                parsed, total = outcome  # type: ignore[misc]
+                parsed = list(parsed or [])
+            records.extend(parsed)
+            diagnostics.append(
+                SourceDiagnostic(
+                    provider=provider,
+                    provider_label=label,
+                    role="metadata_search",
+                    status="ok" if parsed else "empty",
+                    fetched=len(parsed),
+                    candidates=len(parsed),
+                    hits=int(total) if isinstance(total, int) and total >= 0 else None,
+                    duration_ms=int((time.perf_counter() - started) * 1000),
+                )
+            )
+        if core_skipped is not None:
+            diagnostics.append(core_skipped)
+        return records, warnings, diagnostics
 
     async def _doi_result(self, doi: str, *, matched_by: str | None, match_basis: str | None, warnings: list[str]) -> dict[str, Any]:
         response = await self.search_service.search(doi, use_cache=True)
@@ -204,6 +258,7 @@ class IdentityFulltextService:
             "source_statuses": [_dump(status) for status in response.source_statuses],
             "access_options": _dump(response.access_options),
             "warnings": [*warnings, *response.warnings],
+            "source_diagnostics": [],
             "note": "已通过匹配到的 DOI 复用现有 14 来源全文发现与真实 PDF 验证流程。",
         }
 
@@ -222,6 +277,7 @@ class IdentityFulltextService:
                 "candidates": [],
                 "matched_metadata": [],
                 "warnings": ["请提供论文标题或 DOI。"],
+                "source_diagnostics": [],
                 "elapsed_ms": 0,
                 "note": "未提供标题或 DOI，未执行检索。",
             }
@@ -236,7 +292,7 @@ class IdentityFulltextService:
             result["elapsed_ms"] = round((time.perf_counter() - started) * 1000, 1)
             return result
 
-        records, warnings = await self._collect_title_candidates(title)
+        records, warnings, diagnostics = await self._collect_title_candidates(title)
         matched_records: list[tuple[MetadataRecord, dict[str, Any]]] = []
         for record in records:
             match = match_paper_identity(
@@ -252,6 +308,32 @@ class IdentityFulltextService:
             if self._accepted(match, title, record.title):
                 matched_records.append((record, match))
 
+        for diagnostic in diagnostics:
+            if not diagnostic.used_in_search or diagnostic.status in {
+                "error",
+                "timeout",
+                "rate_limited",
+                "forbidden",
+                "skipped",
+                "not_configured",
+                "not_queried",
+            }:
+                continue
+            record_source = {
+                "crossref": "Crossref",
+                "openalex": "OpenAlex",
+                "semantic_scholar": "Semantic Scholar",
+                "openaire": "OpenAIRE",
+                "europepmc": "Europe PMC",
+                "doaj": "DOAJ",
+                "arxiv": "arXiv",
+                "core": "CORE",
+            }.get(diagnostic.provider, diagnostic.provider_label)
+            matched = sum(1 for record, _ in matched_records if record.source == record_source)
+            diagnostic.matched = matched
+            diagnostic.matched_papers = matched
+        diagnostic_dump = [d.model_dump() for d in diagnostics]
+
         if not matched_records:
             return {
                 "mode": "no_match",
@@ -262,6 +344,7 @@ class IdentityFulltextService:
                 "candidate_count": 0,
                 "candidates": [],
                 "warnings": warnings,
+                "source_diagnostics": diagnostic_dump,
                 "elapsed_ms": round((time.perf_counter() - started) * 1000, 1),
                 "note": "未找到通过标题/作者/年份匹配规则确认的论文；不会仅凭相似标题合并或伪造全文链接。",
             }
@@ -286,6 +369,7 @@ class IdentityFulltextService:
             result["query"] = {"title": title, "authors": authors, "year": year}
             result["matched_metadata"]["matched_title"] = best_record.title
             result["all_matched_sources"] = sorted({record.source for record, _ in matched_records})
+            result["source_diagnostics"] = diagnostic_dump
             result["elapsed_ms"] = round((time.perf_counter() - started) * 1000, 1)
             return result
 
@@ -436,6 +520,7 @@ class IdentityFulltextService:
             "candidate_count": len(candidates),
             "candidates": candidates,
             "warnings": warnings,
+            "source_diagnostics": diagnostic_dump,
             "elapsed_ms": round((time.perf_counter() - started) * 1000, 1),
             "note": (
                 "未从匹配记录中找到可用 DOI，已仅对通过标题/作者/年份核验的来源公开链接执行真实 PDF 检查；"

@@ -544,27 +544,32 @@ class DiscoveryStore:
                     "error_count": 0,
                     "candidates": 0,
                     "candidate_searches": 0,
+                    "matched_total": 0,
                     "verified_hits": 0,
                     "total_duration_ms": 0,
                     "average_duration_ms": 0.0,
                     "last_checked_at": None,
                     "last_success_at": None,
                     "last_failure_at": None,
+                    "last_skipped_at": None,
                     "last_error": None,
                     "skip_reason": None,
                 },
             )
             created = event.created_at.isoformat() if event.created_at else None
-            if created and (metric["last_checked_at"] is None or created > metric["last_checked_at"]):
-                metric["last_checked_at"] = created
             if event.status in {"skipped", "not_configured", "not_queried"}:
                 metric["skipped"] += 1
                 metric["skip_reason"] = event.error_message or event.status
+                if created and (metric["last_skipped_at"] is None or created > metric["last_skipped_at"]):
+                    metric["last_skipped_at"] = created
                 continue
+            if created and (metric["last_checked_at"] is None or created > metric["last_checked_at"]):
+                metric["last_checked_at"] = created
             metric["attempts"] += 1
             metric["candidates"] += int(event.candidates or 0)
             if event.candidates and event.candidates > 0:
                 metric["candidate_searches"] += 1
+            metric["matched_total"] += int(event.matched or 0)
             metric["verified_hits"] += int(event.verified or 0)
             metric["total_duration_ms"] += max(0, int(event.duration_ms or 0))
             category = event.error_category
@@ -606,29 +611,44 @@ class DiscoveryStore:
         rows: list[SourceMetricEvent] = []
         for diag in diagnostics or []:
             if isinstance(diag, dict):
+                diag_role = diag.get("role")
+                used_in_search = diag.get("used_in_search", True)
+                in_search = bool(diag.get("used_in_search", diag.get("enabled", True)))
                 source_key = str(diag.get("provider") or diag.get("source_key") or "unknown")
                 status_value = str(diag.get("status") or "unknown")
                 fetched = int(diag.get("fetched") or 0)
-                hits = diag.get("hits")
+                matched_count = diag.get("matched")
+                matched_count = int(matched_count) if isinstance(matched_count, (int, float)) else 0
                 duration_ms = int(diag.get("duration_ms") or 0)
                 message = diag.get("message") or diag.get("failure_reason")
-                skipped = status_value in {"skipped", "not_configured", "not_queried"}
             else:
+                diag_role = getattr(diag, "role", None)
+                used_in_search = getattr(diag, "used_in_search", True)
+                in_search = bool(getattr(diag, "used_in_search", True))
                 source_key = str(getattr(diag, "provider", "unknown"))
                 status_value = str(getattr(diag, "status", "unknown"))
                 fetched = int(getattr(diag, "fetched", 0) or 0)
-                hits = getattr(diag, "hits", None)
+                matched_raw = getattr(diag, "matched", None)
+                matched_count = int(matched_raw) if isinstance(matched_raw, (int, float)) else 0
                 duration_ms = int(getattr(diag, "duration_ms", 0) or 0)
                 message = getattr(diag, "message", None) or getattr(diag, "failure_reason", None)
-                skipped = status_value in {"skipped", "not_configured", "not_queried"}
+            if role == "metadata" and diag_role and diag_role != "metadata_search":
+                # Never mix full-text configuration diagnostics into metadata search stats.
+                continue
+            skipped = status_value in {"skipped", "not_configured", "not_queried"}
+            if skipped and status_value == "not_queried":
+                # A source deliberately not queried for this seed must not look like a skip/attempt.
+                continue
+            if not in_search and not skipped:
+                continue
             category = _error_category(status_value, message)
             rows.append(
                 SourceMetricEvent(
                     source_key=source_key[:64],
                     role=role,
                     status=status_value[:32],
-                    candidates=fetched,
-                    matched=1 if (fetched > 0 or (isinstance(hits, int) and hits > 0)) else 0,
+                    candidates=0 if skipped else fetched,
+                    matched=0 if skipped else max(0, matched_count),
                     verified=0,
                     duration_ms=max(0, duration_ms),
                     error_category=category if not skipped else "skipped",

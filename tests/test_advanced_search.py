@@ -443,7 +443,7 @@ def test_source_failure_produces_warning_and_valid_diagnostics(tmp_path: Path) -
     data = response.json()
     assert data["warnings"]
     diag = {d["provider"]: d for d in data["source_diagnostics"]}
-    assert diag["openalex"]["status"] == "error"
+    assert diag["openalex"]["status"] == "rate_limited"
     assert diag["openalex"]["hits"] is None
     assert diag["crossref"]["status"] == "ok"
 
