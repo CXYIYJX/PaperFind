@@ -252,8 +252,9 @@ def build_fulltext_source_diagnostics(
         attempts = int(metric.get("attempts") or 0)
         errors = int(metric.get("errors") or 0)
         skipped = int(metric.get("skipped") or 0)
-        verified_hits = int(metric.get("verified_hits") or 0) if attempts else None
-        avg_ms = metric.get("average_duration_ms") if attempts else None
+        measured_attempts = max(0, attempts - skipped)
+        verified_hits = int(metric.get("verified_hits") or 0) if measured_attempts else None
+        avg_ms = metric.get("average_duration_ms") if measured_attempts else None
         repo_row = row_by_name.get(registry_name) or {}
         registry = registry_by_name.get(registry_name) or {}
         api_key_configured = (
@@ -278,10 +279,10 @@ def build_fulltext_source_diagnostics(
         elif not api_key_configured and requires_key:
             status = "not_configured"
             failure_reason = "缺少必要 API Key。"
-        elif attempts == 0:
+        elif measured_attempts == 0:
             status = "configured_untested"
             failure_reason = None
-        elif errors >= attempts:
+        elif errors >= measured_attempts:
             status = "request_failed"
             failure_reason = "最近历史请求均失败（可能受网络、限流或访问策略影响）。"
         elif errors > 0:
@@ -290,6 +291,10 @@ def build_fulltext_source_diagnostics(
         else:
             status = "normal"
             failure_reason = None
+        display_measured = measured_attempts if status not in ("not_configured", "manual_only") else 0
+        if not display_measured:
+            verified_hits = None
+            avg_ms = None
         # A configured source that has never been called stays "configured_untested" (not "normal").
         diagnostics.append(
             {
@@ -305,8 +310,8 @@ def build_fulltext_source_diagnostics(
                 "candidates": None,
                 "matched_papers": None,
                 "verified_pdf_count": verified_hits,
-                "attempts": attempts if attempts else None,
-                "errors": errors if attempts else None,
+                "attempts": display_measured if display_measured else None,
+                "errors": errors if display_measured else None,
                 "skipped_attempts": skipped if skipped else None,
                 "failure_reason": failure_reason,
                 "last_success_at": repo_row.get("last_success_at"),

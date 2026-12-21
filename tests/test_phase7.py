@@ -275,6 +275,7 @@ def test_phase7_repository_registry_and_diagnostics() -> None:
     diags = {d["source_key"]: d for d in build_fulltext_source_diagnostics(settings, metrics, [])}
     assert diags["core"]["request_status"] == "not_configured" and diags["core"]["api_key_configured"] is False
     assert diags["core"]["verified_pdf_count"] is None  # skipped is never zero hits
+    assert diags["core"]["attempts"] is None and diags["core"]["skipped_attempts"] == 4
     assert diags["openaire"]["request_status"] == "normal" and diags["openaire"]["verified_pdf_count"] == 3
     assert diags["semantic_scholar"]["request_status"] == "configured_untested"
     assert diags["base"]["request_status"] == "manual_only"
