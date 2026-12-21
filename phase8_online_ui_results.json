@@ -1,0 +1,85 @@
+{
+  "base_url": "https://paperfind-production.up.railway.app",
+  "prefix": "online",
+  "passed": 11,
+  "failed": 0,
+  "steps": [
+    {
+      "name": "search_modes_include_orcid_issn",
+      "passed": true,
+      "detail": {
+        "modes": 8
+      }
+    },
+    {
+      "name": "multi_result_cards_rendered",
+      "passed": true,
+      "detail": {
+        "cards": 10
+      }
+    },
+    {
+      "name": "multi_filter_panel_controls",
+      "passed": true,
+      "detail": "筛选与排序\n\n筛选作用于本次抓取的跨来源候选集；已验证 PDF 筛选会触发真实链接检查。\n\n起始年份\n结束年份\n文献类型\n全部类型\n学术期刊\n会议论文\n预印本\n学位论文\n图书\n研究报告\n其他\n语言\n全部语言\n英文\n中文\n开放获取\n全部\n仅开放获取\n仅非开放获取\n公开全文版本\n全部\n仅有公开全文版本\n无公开全文版本线索\n"
+    },
+    {
+      "name": "source_upstream_totals_visible",
+      "passed": true,
+      "detail": {
+        "chips": 8
+      }
+    },
+    {
+      "name": "filter_request_sent_to_backend",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "url": "https://paperfind-production.up.railway.app/api/search/multi?mode=title&q=webpage+layout+aesthetic+evaluation&page=1&page_size=10&year_from=2020&sort=year"
+      }
+    },
+    {
+      "name": "filter_panel_after_apply",
+      "passed": true,
+      "detail": "2020"
+    },
+    {
+      "name": "mobile_no_horizontal_overflow",
+      "passed": true,
+      "detail": {
+        "sw": 390,
+        "iw": 390
+      }
+    },
+    {
+      "name": "doi_legacy_result_still_rendered",
+      "passed": true,
+      "detail": {
+        "access": 1
+      }
+    },
+    {
+      "name": "sources_diagnostics_rows",
+      "passed": true,
+      "detail": {
+        "rows": 16
+      }
+    },
+    {
+      "name": "sources_unconfigured_not_false_normal",
+      "passed": true,
+      "detail": "来源\t状态\tAPI Key\t平均耗时\t验证命中\t历史尝试/错误\t最近成功\t最近失败\t说明\nOpenAlex\t已配置未测试\t无需 Key / 可选已配置\t—\t—\t未测试/未调用\t—\t—\tOpenAlex 元数据与 OA locations；全文存档需 OPENALEX_API_KEY（按次计费）。\nUnpaywall\t已配置未测试\t已配置\t—\t—\t未测试/未调"
+    },
+    {
+      "name": "no_console_or_page_errors",
+      "passed": true,
+      "detail": {
+        "console": [],
+        "page": []
+      }
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "run_at": "2026-12-21T10:52:38.116377+00:00"
+}

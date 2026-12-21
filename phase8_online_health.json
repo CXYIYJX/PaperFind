@@ -1,0 +1,8 @@
+{
+  "http_status": 200,
+  "body": {
+    "status": "ok",
+    "service": "paperfind",
+    "version": "1.0.0"
+  }
+}

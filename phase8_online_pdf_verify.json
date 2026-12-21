@@ -1,0 +1,35 @@
+{
+  "run_at": "2026-12-21T10:51:28Z",
+  "http_status": 200,
+  "request": {
+    "url": "https://arxiv.org/pdf/1412.6980",
+    "expected_doi": "10.48550/arxiv.1412.6980"
+  },
+  "response": {
+    "url": "https://arxiv.org/pdf/1412.6980",
+    "license_category": "unknown",
+    "license_category_label": "许可信息不明确",
+    "is_redistributable": false,
+    "status": "verified_pdf",
+    "verification_status": "verified",
+    "verified": true,
+    "is_pdf": true,
+    "direct_access": true,
+    "identity_status": "unverified",
+    "identity_reason": "PDF 文件头未出现可用于身份核验的 DOI/标题证据（不代表不匹配）",
+    "http_status": 206,
+    "content_type": "application/pdf",
+    "file_size": 584641,
+    "structure_checked": true,
+    "has_eof": true,
+    "header_checked": true,
+    "eof_checked": true,
+    "dangerous_action_found": false,
+    "blocked_reason": null,
+    "access_restriction": null,
+    "message": "已通过 PDF 可靠性检查。",
+    "final_url": "https://arxiv.org/pdf/1412.6980",
+    "checked_at": "2026-12-21T10:51:28Z",
+    "cached": false
+  }
+}

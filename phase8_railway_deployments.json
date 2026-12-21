@@ -1,0 +1,37 @@
+[
+  {
+    "id": "a2338e22-ca9a-439e-acd4-8741b3fb0cb3",
+    "status": "SUCCESS",
+    "createdAt": "2026-12-21T10:49:02.438Z",
+    "commitHash": "2fab7ff0829e69a9cbb9a778a1117d95d2ab2812",
+    "commitMessage": "chore: remove temporary phase8 backup export endpoint after pre-migration backup"
+  },
+  {
+    "id": "ceada2f6-17f5-4371-ba96-e99002e68a9a",
+    "status": "REMOVED",
+    "createdAt": "2026-12-21T10:45:10.526Z",
+    "commitHash": "37d55159dc63a8506f1b25bcb1dc63cd31a17561",
+    "commitMessage": "chore: add temporary controlled phase8 backup export endpoint"
+  },
+  {
+    "id": "e2621055-d7ed-40bc-8727-6d2b51685d80",
+    "status": "REMOVED",
+    "createdAt": "2026-12-21T08:28:09.325Z",
+    "commitHash": "951a4637058fd8bfd5bf2109284602347a490bc7",
+    "commitMessage": "Fix source diagnostics candidates and matched-papers counters"
+  },
+  {
+    "id": "269798c1-0560-4645-9c42-0d7baced9544",
+    "status": "REMOVED",
+    "createdAt": "2026-12-21T06:17:00.246Z",
+    "commitHash": "eedfb99694cbbc5bf5efa86858eb8bcc6ea1701b",
+    "commitMessage": "Docs: record final Phase 7 deployment in test report"
+  },
+  {
+    "id": "36e574d8-b9de-480e-9baf-b7cb773e2db9",
+    "status": "REMOVED",
+    "createdAt": "2026-12-21T06:15:42.678Z",
+    "commitHash": "12e93f6a476dc8e1e3f8c2fc39b3cfcb43357802",
+    "commitMessage": "Phase 7: add 100-paper real-API benchmark results, online sample, UI evidence and test report"
+  }
+]

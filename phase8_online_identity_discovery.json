@@ -1,0 +1,75 @@
+{
+  "run_at": "2026-12-21T10:51:28Z",
+  "request": {
+    "method": "POST",
+    "url": "https://paperfind-production.up.railway.app/api/fulltext/discover",
+    "json": {
+      "title": "A novel webpage layout aesthetic evaluation model for quantifying webpage layout design",
+      "authors": [
+        "Hongyan Wan"
+      ],
+      "year": 2021
+    }
+  },
+  "http_status": 200,
+  "elapsed_ms": 10308,
+  "mode": "doi_full_discovery",
+  "matched_doi": "10.1016/j.ins.2021.06.071",
+  "matched_metadata": {
+    "title": "A novel webpage layout aesthetic evaluation model for quantifying webpage layout design",
+    "doi": "10.1016/j.ins.2021.06.071",
+    "year": 2021,
+    "journal": "Information Sciences",
+    "authors": [
+      "Hongyan Wan",
+      "Wanting Ji",
+      "Guoqing Wu",
+      "Xiaoyun Jia",
+      "Xue Zhan",
+      "Mengting Yuan",
+      "Ruili Wang"
+    ],
+    "matched_by": "Crossref",
+    "identity_basis": "title_exact+author_year",
+    "matched_title": "A novel webpage layout aesthetic evaluation model for quantifying webpage layout design"
+  },
+  "verified_pdf_count": 0,
+  "candidate_count": 1,
+  "warnings": [
+    "Zenodo 响应超时。"
+  ],
+  "note": "已通过匹配到的 DOI 复用现有 14 来源全文发现与真实 PDF 验证流程。",
+  "pdf_sources": [
+    {
+      "provider": "semantic_scholar",
+      "provider_label": "Semantic Scholar",
+      "source_name": "Semantic Scholar",
+      "host_name": "Semantic Scholar",
+      "host_type": "repository",
+      "version": "unknown",
+      "version_type": "unknown",
+      "version_type_label": "未知版本（Unknown Version）",
+      "verification_status": "unverified",
+      "verification_status_label": "尚未完成验证",
+      "check_status": "landing_page_only",
+      "check_message": "该记录只提供来源页面，未自动发现可直接访问的 PDF 直链。",
+      "identity_status": "source_match",
+      "identity_match_basis": "semantic_scholar_doi_exact",
+      "license": null,
+      "license_category": "unknown",
+      "license_category_label": "许可信息不明确",
+      "is_redistributable": false,
+      "is_verified_pdf": false,
+      "is_downloadable": false,
+      "direct_access": false,
+      "http_status": null,
+      "content_type": null,
+      "file_size": null,
+      "access_restriction": null,
+      "pdf_url": null,
+      "source_url": "https://www.semanticscholar.org/paper/70108a2918d4f5d582263d30f9d924ba9638bc1a",
+      "landing_page_url": "https://www.semanticscholar.org/paper/70108a2918d4f5d582263d30f9d924ba9638bc1a",
+      "last_checked_at": "2026-12-21T10:51:26Z"
+    }
+  ]
+}
