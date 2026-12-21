@@ -1,0 +1,4238 @@
+{
+  "generated_at": "2026-12-21T12:34:25Z",
+  "base_url": "https://paperfind-production.up.railway.app",
+  "metadata_sources": [
+    {
+      "source_key": "crossref",
+      "role": "metadata_search",
+      "executed_in": [
+        "title",
+        "keywords",
+        "author",
+        "issn",
+        "advanced",
+        "non_doi_discovery"
+      ],
+      "cases": {
+        "homepage": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "title": {
+          "executed": true,
+          "provider_label": "Crossref",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 30,
+          "unique_papers": 28,
+          "upstream_hits": 8121329,
+          "duration_ms": 3366,
+          "skip_reason": null,
+          "message": null
+        },
+        "keywords": {
+          "executed": true,
+          "provider_label": "Crossref",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 1451384,
+          "duration_ms": 4800,
+          "skip_reason": null,
+          "message": null
+        },
+        "author": {
+          "executed": true,
+          "provider_label": "Crossref",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 6,
+          "unique_papers": 0,
+          "upstream_hits": 383563,
+          "duration_ms": 2883,
+          "skip_reason": null,
+          "message": null
+        },
+        "orcid": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "issn": {
+          "executed": true,
+          "provider_label": "Crossref",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 30,
+          "unique_papers": 30,
+          "upstream_hits": 20138,
+          "duration_ms": 3312,
+          "skip_reason": null,
+          "message": null
+        },
+        "advanced": {
+          "executed": true,
+          "provider_label": "Crossref",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 60,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 0,
+          "duration_ms": 3708,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        "non_doi_discovery": {
+          "executed": true,
+          "provider_label": "Crossref",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 6,
+          "matched_papers": 1,
+          "unique_papers": null,
+          "upstream_hits": 8121329,
+          "duration_ms": 21105,
+          "skip_reason": null,
+          "message": null
+        }
+      }
+    },
+    {
+      "source_key": "openalex",
+      "role": "metadata_search",
+      "executed_in": [
+        "title",
+        "keywords",
+        "author",
+        "orcid",
+        "issn",
+        "advanced",
+        "non_doi_discovery"
+      ],
+      "cases": {
+        "homepage": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "title": {
+          "executed": true,
+          "provider_label": "OpenAlex",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 30,
+          "unique_papers": 28,
+          "upstream_hits": 783,
+          "duration_ms": 922,
+          "skip_reason": null,
+          "message": null
+        },
+        "keywords": {
+          "executed": true,
+          "provider_label": "OpenAlex",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 11,
+          "unique_papers": 10,
+          "upstream_hits": 4737240,
+          "duration_ms": 925,
+          "skip_reason": null,
+          "message": null
+        },
+        "author": {
+          "executed": true,
+          "provider_label": "OpenAlex",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 30,
+          "unique_papers": 19,
+          "upstream_hits": 573,
+          "duration_ms": 398,
+          "skip_reason": null,
+          "message": null
+        },
+        "orcid": {
+          "executed": true,
+          "provider_label": "OpenAlex",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 30,
+          "unique_papers": 30,
+          "upstream_hits": 36,
+          "duration_ms": 623,
+          "skip_reason": null,
+          "message": null
+        },
+        "issn": {
+          "executed": true,
+          "provider_label": "OpenAlex",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 30,
+          "unique_papers": 30,
+          "upstream_hits": 20073,
+          "duration_ms": 465,
+          "skip_reason": null,
+          "message": null
+        },
+        "advanced": {
+          "executed": true,
+          "provider_label": "OpenAlex",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 60,
+          "matched_papers": 18,
+          "unique_papers": 17,
+          "upstream_hits": 18,
+          "duration_ms": 927,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        "non_doi_discovery": {
+          "executed": true,
+          "provider_label": "OpenAlex",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 6,
+          "matched_papers": 1,
+          "unique_papers": null,
+          "upstream_hits": 783,
+          "duration_ms": 21108,
+          "skip_reason": null,
+          "message": null
+        }
+      }
+    },
+    {
+      "source_key": "pubmed",
+      "role": "metadata_search",
+      "executed_in": [
+        "title",
+        "keywords",
+        "author",
+        "orcid",
+        "issn",
+        "advanced"
+      ],
+      "cases": {
+        "homepage": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "title": {
+          "executed": true,
+          "provider_label": "NCBI PubMed",
+          "status": "empty",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 0,
+          "duration_ms": 232,
+          "skip_reason": null,
+          "message": null
+        },
+        "keywords": {
+          "executed": true,
+          "provider_label": "NCBI PubMed",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 434244,
+          "duration_ms": 743,
+          "skip_reason": null,
+          "message": null
+        },
+        "author": {
+          "executed": true,
+          "provider_label": "NCBI PubMed",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 13,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 13,
+          "duration_ms": 528,
+          "skip_reason": null,
+          "message": null
+        },
+        "orcid": {
+          "executed": true,
+          "provider_label": "NCBI PubMed",
+          "status": "empty",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 0,
+          "duration_ms": 87,
+          "skip_reason": null,
+          "message": null
+        },
+        "issn": {
+          "executed": true,
+          "provider_label": "NCBI PubMed",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 30,
+          "unique_papers": 30,
+          "upstream_hits": 51,
+          "duration_ms": 331,
+          "skip_reason": null,
+          "message": null
+        },
+        "advanced": {
+          "executed": true,
+          "provider_label": "NCBI PubMed",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 60,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 0,
+          "duration_ms": 721,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        "non_doi_discovery": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "标题身份识别阶段未返回此来源诊断；若匹配到 DOI 则全文阶段另见 fulltext_source_statuses。"
+        }
+      }
+    },
+    {
+      "source_key": "arxiv",
+      "role": "metadata_search",
+      "executed_in": [
+        "title",
+        "keywords",
+        "author",
+        "advanced",
+        "non_doi_discovery"
+      ],
+      "cases": {
+        "homepage": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "title": {
+          "executed": true,
+          "provider_label": "arXiv",
+          "status": "empty",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 0,
+          "duration_ms": 225,
+          "skip_reason": null,
+          "message": null
+        },
+        "keywords": {
+          "executed": true,
+          "provider_label": "arXiv",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 19,
+          "unique_papers": 19,
+          "upstream_hits": 284432,
+          "duration_ms": 548,
+          "skip_reason": null,
+          "message": null
+        },
+        "author": {
+          "executed": true,
+          "provider_label": "arXiv",
+          "status": "empty",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 0,
+          "duration_ms": 169,
+          "skip_reason": null,
+          "message": null
+        },
+        "orcid": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "issn": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "advanced": {
+          "executed": true,
+          "provider_label": "arXiv",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 40,
+          "matched_papers": 18,
+          "unique_papers": 18,
+          "upstream_hits": 18,
+          "duration_ms": 77,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        "non_doi_discovery": {
+          "executed": true,
+          "provider_label": "arXiv",
+          "status": "empty",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": 0,
+          "unique_papers": null,
+          "upstream_hits": 0,
+          "duration_ms": 21108,
+          "skip_reason": null,
+          "message": null
+        }
+      }
+    },
+    {
+      "source_key": "semantic_scholar",
+      "role": "metadata_search",
+      "executed_in": [
+        "title",
+        "keywords",
+        "author",
+        "advanced",
+        "non_doi_discovery"
+      ],
+      "cases": {
+        "homepage": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "title": {
+          "executed": true,
+          "provider_label": "Semantic Scholar",
+          "status": "rate_limited",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 3236,
+          "skip_reason": null,
+          "message": "Semantic Scholar 暂时不可用：Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 4 秒。"
+        },
+        "keywords": {
+          "executed": true,
+          "provider_label": "Semantic Scholar",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 14,
+          "unique_papers": 13,
+          "upstream_hits": 2443692,
+          "duration_ms": 1247,
+          "skip_reason": null,
+          "message": null
+        },
+        "author": {
+          "executed": true,
+          "provider_label": "Semantic Scholar",
+          "status": "rate_limited",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 3103,
+          "skip_reason": null,
+          "message": "Semantic Scholar 暂时不可用：Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 4 秒。"
+        },
+        "orcid": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "issn": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "advanced": {
+          "executed": true,
+          "provider_label": "Semantic Scholar",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 60,
+          "matched_papers": 31,
+          "unique_papers": 30,
+          "upstream_hits": 31,
+          "duration_ms": 4148,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        "non_doi_discovery": {
+          "executed": true,
+          "provider_label": "Semantic Scholar",
+          "status": "rate_limited",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": null,
+          "message": "Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 4 秒。"
+        }
+      }
+    },
+    {
+      "source_key": "openaire",
+      "role": "metadata_search",
+      "executed_in": [
+        "title",
+        "keywords",
+        "author",
+        "advanced",
+        "non_doi_discovery"
+      ],
+      "cases": {
+        "homepage": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "title": {
+          "executed": true,
+          "provider_label": "OpenAIRE",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 21138,
+          "skip_reason": null,
+          "message": "OpenAIRE 响应超时，部分检索结果可能缺失。"
+        },
+        "keywords": {
+          "executed": true,
+          "provider_label": "OpenAIRE",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 20980,
+          "skip_reason": null,
+          "message": "OpenAIRE 响应超时，部分检索结果可能缺失。"
+        },
+        "author": {
+          "executed": true,
+          "provider_label": "OpenAIRE",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 5,
+          "unique_papers": 3,
+          "upstream_hits": 575,
+          "duration_ms": 20299,
+          "skip_reason": null,
+          "message": null
+        },
+        "orcid": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "issn": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "advanced": {
+          "executed": true,
+          "provider_label": "OpenAIRE",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 20954,
+          "skip_reason": null,
+          "message": "OpenAIRE 响应超时，本次候选结果可能不完整。"
+        },
+        "non_doi_discovery": {
+          "executed": true,
+          "provider_label": "OpenAIRE",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": null,
+          "message": "外部文献服务响应超时，请稍后重试。"
+        }
+      }
+    },
+    {
+      "source_key": "europepmc",
+      "role": "metadata_search",
+      "executed_in": [
+        "title",
+        "keywords",
+        "author",
+        "advanced",
+        "non_doi_discovery"
+      ],
+      "cases": {
+        "homepage": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "title": {
+          "executed": true,
+          "provider_label": "Europe PMC",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 21059,
+          "skip_reason": null,
+          "message": "Europe PMC 响应超时，部分检索结果可能缺失。"
+        },
+        "keywords": {
+          "executed": true,
+          "provider_label": "Europe PMC",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 21005,
+          "skip_reason": null,
+          "message": "Europe PMC 响应超时，部分检索结果可能缺失。"
+        },
+        "author": {
+          "executed": true,
+          "provider_label": "Europe PMC",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 12,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 12,
+          "duration_ms": 18782,
+          "skip_reason": null,
+          "message": null
+        },
+        "orcid": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "issn": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "advanced": {
+          "executed": true,
+          "provider_label": "Europe PMC",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 21071,
+          "skip_reason": null,
+          "message": "Europe PMC 响应超时，本次候选结果可能不完整。"
+        },
+        "non_doi_discovery": {
+          "executed": true,
+          "provider_label": "Europe PMC",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": null,
+          "message": "外部文献服务响应超时，请稍后重试。"
+        }
+      }
+    },
+    {
+      "source_key": "doaj",
+      "role": "metadata_search",
+      "executed_in": [
+        "title",
+        "keywords",
+        "author",
+        "advanced",
+        "non_doi_discovery"
+      ],
+      "cases": {
+        "homepage": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "title": {
+          "executed": true,
+          "provider_label": "DOAJ",
+          "status": "empty",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 0,
+          "duration_ms": 394,
+          "skip_reason": null,
+          "message": null
+        },
+        "keywords": {
+          "executed": true,
+          "provider_label": "DOAJ",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 28,
+          "unique_papers": 28,
+          "upstream_hits": 176172,
+          "duration_ms": 402,
+          "skip_reason": null,
+          "message": null
+        },
+        "author": {
+          "executed": true,
+          "provider_label": "DOAJ",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 9,
+          "matched_papers": 5,
+          "unique_papers": 0,
+          "upstream_hits": 9,
+          "duration_ms": 1973,
+          "skip_reason": null,
+          "message": null
+        },
+        "orcid": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "issn": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "advanced": {
+          "executed": true,
+          "provider_label": "DOAJ",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 50,
+          "matched_papers": 38,
+          "unique_papers": 38,
+          "upstream_hits": 38,
+          "duration_ms": 429,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        "non_doi_discovery": {
+          "executed": true,
+          "provider_label": "DOAJ",
+          "status": "empty",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": 0,
+          "unique_papers": null,
+          "upstream_hits": 0,
+          "duration_ms": 21108,
+          "skip_reason": null,
+          "message": null
+        }
+      }
+    },
+    {
+      "source_key": "core",
+      "role": "metadata_search",
+      "executed_in": [],
+      "cases": {
+        "homepage": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "title": {
+          "executed": false,
+          "provider_label": "CORE",
+          "status": "not_configured",
+          "used_in_search": false,
+          "candidates": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        },
+        "keywords": {
+          "executed": false,
+          "provider_label": "CORE",
+          "status": "not_configured",
+          "used_in_search": false,
+          "candidates": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        },
+        "author": {
+          "executed": false,
+          "provider_label": "CORE",
+          "status": "not_configured",
+          "used_in_search": false,
+          "candidates": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        },
+        "orcid": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "issn": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "advanced": {
+          "executed": false,
+          "provider_label": "CORE",
+          "status": "skipped",
+          "used_in_search": false,
+          "candidates": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        },
+        "non_doi_discovery": {
+          "executed": false,
+          "provider_label": "CORE",
+          "status": "skipped",
+          "used_in_search": false,
+          "candidates": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        }
+      }
+    }
+  ],
+  "fulltext_only_sources": [
+    {
+      "source_key": "unpaywall",
+      "role": "fulltext_discovery_only",
+      "note": "DOI 开放获取补全与全文位置；不作为综合/高级检索元数据候选接口"
+    },
+    {
+      "source_key": "pmc",
+      "role": "fulltext_discovery_only",
+      "note": "PubMed Central 全文；不提供元数据搜索适配器"
+    },
+    {
+      "source_key": "hal",
+      "role": "fulltext_discovery_only",
+      "note": "HAL 全文/机构库；不提供元数据搜索适配器"
+    },
+    {
+      "source_key": "zenodo",
+      "role": "fulltext_discovery_only",
+      "note": "Zenodo 全文/机构库；不提供元数据搜索适配器"
+    },
+    {
+      "source_key": "figshare",
+      "role": "fulltext_discovery_only",
+      "note": "Figshare 全文/机构库；不提供元数据搜索适配器"
+    },
+    {
+      "source_key": "openalex_content",
+      "role": "fulltext_discovery_only",
+      "note": "OpenAlex 全文存档 PDF/TEI；需要 OPENALEX_API_KEY，不参与元数据检索"
+    },
+    {
+      "source_key": "biorxiv",
+      "role": "fulltext_discovery_only",
+      "note": "bioRxiv/medRxiv 全文；不提供元数据搜索适配器"
+    },
+    {
+      "source_key": "base",
+      "role": "fulltext_discovery_only",
+      "note": "BASE 仅官方入口（manual_only），不自动抓取"
+    },
+    {
+      "source_key": "ssrn",
+      "role": "fulltext_discovery_only",
+      "note": "SSRN 仅官方入口（manual_only），不自动抓取"
+    }
+  ],
+  "status_endpoint_snapshot": {
+    "http_status": 200,
+    "metrics_persistence": {
+      "source": "postgresql:source_metric_events",
+      "persistent_fulltext_sources": 14,
+      "persistent_metadata_sources": 9,
+      "window_days": 30,
+      "fulltext_metrics_source": "postgresql:source_metric_events",
+      "metadata_metrics_source": "postgresql:source_metric_events",
+      "semantics": {
+        "historical_status": "最近 30 天持久化事件聚合（PostgreSQL source_metric_events）",
+        "single_request": "每次 /api/search/multi、/api/search/advanced、/api/fulltext/discover 响应中的 source_diagnostics 为本次请求真实调用与去重命中",
+        "skipped_or_unconfigured": "skipped/not_configured 来源不计入 attempts/candidates/hits，对应字段为 null"
+      }
+    },
+    "diagnostics_semantics": {
+      "historical_window_days": 30,
+      "candidates": "30 天窗口内真实调用返回的原始候选记录累计数；未实际调用为 null",
+      "matched_papers": "30 天窗口内每次请求去重命中该来源的论文数之和（跨查询可能重复计数）；未实际调用为 null",
+      "per_request_unique_match": "单次检索响应 source_diagnostics.matched 为去重后归因该来源的论文数，unique_papers 为仅由该来源提供的独立论文数",
+      "current_request_events": "非缓存请求真实调用后会写入 source_metric_events 并立即使来源诊断缓存失效"
+    },
+    "metadata_source_diagnostics": [
+      {
+        "source_key": "crossref",
+        "provider_label": "Crossref",
+        "enabled": true,
+        "configured": true,
+        "requires_key": false,
+        "api_key_configured": null,
+        "status": "degraded",
+        "attempts": 167,
+        "errors": 1,
+        "timeout_count": 0,
+        "rate_limit_count": 1,
+        "forbidden_count": 0,
+        "skipped_attempts": null,
+        "candidates": 3821,
+        "matched_papers": 3115,
+        "average_latency": 12033.1,
+        "last_checked_at": "2026-12-21T12:34:17.104301+00:00",
+        "last_error": "Crossref 暂时不可用：Crossref 返回异常状态（HTTP 429）。",
+        "skip_reason": null
+      },
+      {
+        "source_key": "openalex",
+        "provider_label": "OpenAlex",
+        "enabled": true,
+        "configured": true,
+        "requires_key": false,
+        "api_key_configured": false,
+        "status": "degraded",
+        "attempts": 169,
+        "errors": 52,
+        "timeout_count": 0,
+        "rate_limit_count": 52,
+        "forbidden_count": 0,
+        "skipped_attempts": null,
+        "candidates": 2778,
+        "matched_papers": 2223,
+        "average_latency": 8457.3,
+        "last_checked_at": "2026-12-21T12:34:17.104311+00:00",
+        "last_error": "OpenAlex 返回异常状态（HTTP 429）。",
+        "skip_reason": null
+      },
+      {
+        "source_key": "pubmed",
+        "provider_label": "NCBI PubMed",
+        "enabled": true,
+        "configured": true,
+        "requires_key": false,
+        "api_key_configured": null,
+        "status": "normal",
+        "attempts": 117,
+        "errors": 0,
+        "timeout_count": 0,
+        "rate_limit_count": 0,
+        "forbidden_count": 0,
+        "skipped_attempts": null,
+        "candidates": 1693,
+        "matched_papers": 1372,
+        "average_latency": 6332.1,
+        "last_checked_at": "2026-12-21T12:33:51.381608+00:00",
+        "last_error": null,
+        "skip_reason": null
+      },
+      {
+        "source_key": "arxiv",
+        "provider_label": "arXiv",
+        "enabled": true,
+        "configured": true,
+        "requires_key": false,
+        "api_key_configured": null,
+        "status": "normal",
+        "attempts": 165,
+        "errors": 0,
+        "timeout_count": 0,
+        "rate_limit_count": 0,
+        "forbidden_count": 0,
+        "skipped_attempts": null,
+        "candidates": 1718,
+        "matched_papers": 1566,
+        "average_latency": 10842.3,
+        "last_checked_at": "2026-12-21T12:34:17.104316+00:00",
+        "last_error": null,
+        "skip_reason": null
+      },
+      {
+        "source_key": "semantic_scholar",
+        "provider_label": "Semantic Scholar",
+        "enabled": true,
+        "configured": true,
+        "requires_key": false,
+        "api_key_configured": false,
+        "status": "degraded",
+        "attempts": 164,
+        "errors": 155,
+        "timeout_count": 0,
+        "rate_limit_count": 155,
+        "forbidden_count": 0,
+        "skipped_attempts": null,
+        "candidates": 194,
+        "matched_papers": 138,
+        "average_latency": 5202.9,
+        "last_checked_at": "2026-12-21T12:34:17.104312+00:00",
+        "last_error": "Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 4 秒。",
+        "skip_reason": null
+      },
+      {
+        "source_key": "openaire",
+        "provider_label": "OpenAIRE",
+        "enabled": true,
+        "configured": true,
+        "requires_key": false,
+        "api_key_configured": null,
+        "status": "degraded",
+        "attempts": 164,
+        "errors": 124,
+        "timeout_count": 124,
+        "rate_limit_count": 0,
+        "forbidden_count": 0,
+        "skipped_attempts": null,
+        "candidates": 440,
+        "matched_papers": 310,
+        "average_latency": 18647.3,
+        "last_checked_at": "2026-12-21T12:34:17.104313+00:00",
+        "last_error": "外部文献服务响应超时，请稍后重试。",
+        "skip_reason": null
+      },
+      {
+        "source_key": "europepmc",
+        "provider_label": "Europe PMC",
+        "enabled": true,
+        "configured": true,
+        "requires_key": false,
+        "api_key_configured": null,
+        "status": "degraded",
+        "attempts": 165,
+        "errors": 74,
+        "timeout_count": 69,
+        "rate_limit_count": 0,
+        "forbidden_count": 0,
+        "skipped_attempts": null,
+        "candidates": 605,
+        "matched_papers": 551,
+        "average_latency": 18835.8,
+        "last_checked_at": "2026-12-21T12:34:17.104314+00:00",
+        "last_error": "外部文献服务响应超时，请稍后重试。",
+        "skip_reason": null
+      },
+      {
+        "source_key": "doaj",
+        "provider_label": "DOAJ",
+        "enabled": true,
+        "configured": true,
+        "requires_key": false,
+        "api_key_configured": null,
+        "status": "degraded",
+        "attempts": 165,
+        "errors": 11,
+        "timeout_count": 1,
+        "rate_limit_count": 0,
+        "forbidden_count": 2,
+        "skipped_attempts": null,
+        "candidates": 1288,
+        "matched_papers": 1217,
+        "average_latency": 11270.4,
+        "last_checked_at": "2026-12-21T12:34:17.104315+00:00",
+        "last_error": "DOAJ 返回异常状态（HTTP 400）。",
+        "skip_reason": null
+      },
+      {
+        "source_key": "core",
+        "provider_label": "CORE",
+        "enabled": false,
+        "configured": false,
+        "requires_key": true,
+        "api_key_configured": false,
+        "status": "not_configured",
+        "attempts": null,
+        "errors": null,
+        "timeout_count": 0,
+        "rate_limit_count": 0,
+        "forbidden_count": 0,
+        "skipped_attempts": 165,
+        "candidates": null,
+        "matched_papers": null,
+        "average_latency": null,
+        "last_checked_at": null,
+        "last_error": null,
+        "skip_reason": "CORE_API_KEY 未配置，CORE 检索已跳过。"
+      }
+    ],
+    "fulltext_diagnostics_summary": [
+      {
+        "source_key": "openalex",
+        "source_name": "OpenAlex",
+        "provider_label": "OpenAlex",
+        "request_status": "normal",
+        "attempts": 58,
+        "candidates": 161,
+        "matched_papers": 49,
+        "verified_pdf_count": 12,
+        "rate_limit_count": 0,
+        "timeout_count": 0,
+        "forbidden_count": 0,
+        "skip_reason": null,
+        "failure_reason": null
+      },
+      {
+        "source_key": "unpaywall",
+        "source_name": "Unpaywall",
+        "provider_label": "Unpaywall",
+        "request_status": "normal",
+        "attempts": 58,
+        "candidates": 161,
+        "matched_papers": 49,
+        "verified_pdf_count": 0,
+        "rate_limit_count": 0,
+        "timeout_count": 0,
+        "forbidden_count": 0,
+        "skip_reason": null,
+        "failure_reason": null
+      },
+      {
+        "source_key": "europepmc",
+        "source_name": "Europe PMC",
+        "provider_label": "Europe PMC",
+        "request_status": "degraded",
+        "attempts": 58,
+        "candidates": 8,
+        "matched_papers": 6,
+        "verified_pdf_count": 0,
+        "rate_limit_count": 0,
+        "timeout_count": 16,
+        "forbidden_count": 0,
+        "skip_reason": "Europe PMC 响应超时。",
+        "failure_reason": "Europe PMC 响应超时。"
+      },
+      {
+        "source_key": "pmc",
+        "source_name": "PubMed Central",
+        "provider_label": "PubMed Central",
+        "request_status": "degraded",
+        "attempts": 58,
+        "candidates": 11,
+        "matched_papers": 11,
+        "verified_pdf_count": 0,
+        "rate_limit_count": 1,
+        "timeout_count": 0,
+        "forbidden_count": 0,
+        "skip_reason": "PubMed Central 暂时不可用：PubMed Central ID 转换服务返回异常状态（HTTP 429）。",
+        "failure_reason": "PubMed Central 暂时不可用：PubMed Central ID 转换服务返回异常状态（HTTP 429）。"
+      },
+      {
+        "source_key": "doaj",
+        "source_name": "DOAJ",
+        "provider_label": "DOAJ",
+        "request_status": "normal",
+        "attempts": 58,
+        "candidates": 8,
+        "matched_papers": 8,
+        "verified_pdf_count": 0,
+        "rate_limit_count": 0,
+        "timeout_count": 0,
+        "forbidden_count": 0,
+        "skip_reason": null,
+        "failure_reason": null
+      },
+      {
+        "source_key": "core",
+        "source_name": "CORE",
+        "provider_label": "CORE",
+        "request_status": "not_configured",
+        "attempts": null,
+        "candidates": null,
+        "matched_papers": null,
+        "verified_pdf_count": null,
+        "rate_limit_count": 0,
+        "timeout_count": 0,
+        "forbidden_count": 0,
+        "skip_reason": "未配置 CORE_API_KEY，已跳过 CORE 来源。",
+        "failure_reason": "未配置 CORE_API_KEY，已跳过 CORE 来源，不计为零命中。"
+      },
+      {
+        "source_key": "openalex_content",
+        "source_name": "OpenAlex",
+        "provider_label": "OpenAlex 全文存档",
+        "request_status": "not_configured",
+        "attempts": null,
+        "candidates": null,
+        "matched_papers": null,
+        "verified_pdf_count": null,
+        "rate_limit_count": 0,
+        "timeout_count": 0,
+        "forbidden_count": 0,
+        "skip_reason": "未配置 OPENALEX_API_KEY，已跳过 OpenAlex 全文存档（PDF / TEI XML）下载。",
+        "failure_reason": "未配置 OPENALEX_API_KEY，已跳过 OpenAlex 全文存档。"
+      },
+      {
+        "source_key": "openaire",
+        "source_name": "OpenAIRE",
+        "provider_label": "OpenAIRE",
+        "request_status": "degraded",
+        "attempts": 58,
+        "candidates": 26,
+        "matched_papers": 7,
+        "verified_pdf_count": 1,
+        "rate_limit_count": 0,
+        "timeout_count": 47,
+        "forbidden_count": 0,
+        "skip_reason": "OpenAIRE 响应超时。",
+        "failure_reason": "OpenAIRE 响应超时。"
+      },
+      {
+        "source_key": "semantic_scholar",
+        "source_name": "Semantic Scholar",
+        "provider_label": "Semantic Scholar",
+        "request_status": "normal",
+        "attempts": 58,
+        "candidates": 49,
+        "matched_papers": 49,
+        "verified_pdf_count": 0,
+        "rate_limit_count": 0,
+        "timeout_count": 0,
+        "forbidden_count": 0,
+        "skip_reason": null,
+        "failure_reason": null
+      },
+      {
+        "source_key": "hal",
+        "source_name": "HAL",
+        "provider_label": "HAL",
+        "request_status": "normal",
+        "attempts": 58,
+        "candidates": 5,
+        "matched_papers": 5,
+        "verified_pdf_count": 0,
+        "rate_limit_count": 0,
+        "timeout_count": 0,
+        "forbidden_count": 0,
+        "skip_reason": null,
+        "failure_reason": null
+      },
+      {
+        "source_key": "zenodo",
+        "source_name": "Zenodo",
+        "provider_label": "Zenodo",
+        "request_status": "degraded",
+        "attempts": 58,
+        "candidates": 0,
+        "matched_papers": 0,
+        "verified_pdf_count": 0,
+        "rate_limit_count": 0,
+        "timeout_count": 3,
+        "forbidden_count": 0,
+        "skip_reason": "Zenodo 响应超时。",
+        "failure_reason": "Zenodo 响应超时。"
+      },
+      {
+        "source_key": "figshare",
+        "source_name": "Figshare",
+        "provider_label": "Figshare",
+        "request_status": "normal",
+        "attempts": 58,
+        "candidates": 3,
+        "matched_papers": 3,
+        "verified_pdf_count": 0,
+        "rate_limit_count": 0,
+        "timeout_count": 0,
+        "forbidden_count": 0,
+        "skip_reason": null,
+        "failure_reason": null
+      },
+      {
+        "source_key": "arxiv",
+        "source_name": "arXiv",
+        "provider_label": "arXiv",
+        "request_status": "normal",
+        "attempts": 58,
+        "candidates": 4,
+        "matched_papers": 4,
+        "verified_pdf_count": 2,
+        "rate_limit_count": 0,
+        "timeout_count": 0,
+        "forbidden_count": 0,
+        "skip_reason": null,
+        "failure_reason": null
+      },
+      {
+        "source_key": "biorxiv",
+        "source_name": "bioRxiv / medRxiv",
+        "provider_label": "bioRxiv / medRxiv",
+        "request_status": "normal",
+        "attempts": 58,
+        "candidates": 0,
+        "matched_papers": 0,
+        "verified_pdf_count": 0,
+        "rate_limit_count": 0,
+        "timeout_count": 0,
+        "forbidden_count": 0,
+        "skip_reason": null,
+        "failure_reason": null
+      },
+      {
+        "source_key": "base",
+        "source_name": "BASE",
+        "provider_label": "BASE",
+        "request_status": "manual_only",
+        "attempts": null,
+        "candidates": null,
+        "matched_papers": null,
+        "verified_pdf_count": null,
+        "rate_limit_count": 0,
+        "timeout_count": 0,
+        "forbidden_count": 0,
+        "skip_reason": "该来源无开放公开检索 API 或限制自动访问，仅提供官方检索入口。",
+        "failure_reason": "该来源无开放公开检索 API 或限制自动访问，仅提供官方检索入口。"
+      },
+      {
+        "source_key": "ssrn",
+        "source_name": "SSRN",
+        "provider_label": "SSRN",
+        "request_status": "manual_only",
+        "attempts": null,
+        "candidates": null,
+        "matched_papers": null,
+        "verified_pdf_count": null,
+        "rate_limit_count": 0,
+        "timeout_count": 0,
+        "forbidden_count": 0,
+        "skip_reason": "该来源无开放公开检索 API 或限制自动访问，仅提供官方检索入口。",
+        "failure_reason": "该来源无开放公开检索 API 或限制自动访问，仅提供官方检索入口。"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "label": "homepage",
+      "description": "首页 HTML 可访问与模式入口检查（不调用数据源）",
+      "request": {
+        "method": "GET",
+        "url": "https://paperfind-production.up.railway.app/"
+      },
+      "http_status": 200,
+      "elapsed_ms": null,
+      "mode_checks": {
+        "doi": true,
+        "title": true,
+        "keywords": true,
+        "author": true,
+        "orcid": true,
+        "issn": true
+      },
+      "source_participation": {
+        "crossref": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "openalex": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "pubmed": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "arxiv": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "semantic_scholar": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "openaire": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "europepmc": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "doaj": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        },
+        "core": {
+          "executed": false,
+          "reason": "首页 HTML 静态入口检查，不发起数据源请求"
+        }
+      }
+    },
+    {
+      "label": "title",
+      "description": "综合检索 title 真实线上请求",
+      "request": {
+        "method": "GET",
+        "url": "https://paperfind-production.up.railway.app/api/search/multi",
+        "params": {
+          "mode": "title",
+          "q": "A novel webpage layout aesthetic evaluation model for quantifying webpage layout design",
+          "page": 1,
+          "page_size": 5
+        }
+      },
+      "http_status": 200,
+      "elapsed_ms": 22413.5,
+      "mode": "title",
+      "total_candidate_results": 58,
+      "sources_queried": [
+        "Crossref",
+        "OpenAlex",
+        "NCBI PubMed",
+        "arXiv",
+        "Semantic Scholar",
+        "OpenAIRE",
+        "Europe PMC",
+        "DOAJ"
+      ],
+      "source_totals": {
+        "Crossref": 8121329,
+        "OpenAlex": 783,
+        "NCBI PubMed": 0,
+        "arXiv": 0,
+        "Semantic Scholar": null,
+        "OpenAIRE": null,
+        "Europe PMC": null,
+        "DOAJ": 0
+      },
+      "source_diagnostics_raw": [
+        {
+          "provider": "core",
+          "provider_label": "CORE",
+          "role": "metadata_search",
+          "used_in_search": false,
+          "status": "not_configured",
+          "fetched": 0,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": 0,
+          "attempts": 0,
+          "errors": 0,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        },
+        {
+          "provider": "crossref",
+          "provider_label": "Crossref",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 30,
+          "matched_papers": 30,
+          "unique_papers": 28,
+          "hits": 8121329,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 3366,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "openalex",
+          "provider_label": "OpenAlex",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 30,
+          "matched_papers": 30,
+          "unique_papers": 28,
+          "hits": 783,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 922,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "pubmed",
+          "provider_label": "NCBI PubMed",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "empty",
+          "fetched": 0,
+          "matched": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "hits": 0,
+          "candidates": 0,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 232,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "arxiv",
+          "provider_label": "arXiv",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "empty",
+          "fetched": 0,
+          "matched": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "hits": 0,
+          "candidates": 0,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 225,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "semantic_scholar",
+          "provider_label": "Semantic Scholar",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "rate_limited",
+          "fetched": 0,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": 0,
+          "attempts": 1,
+          "errors": 1,
+          "duration_ms": 3236,
+          "skip_reason": null,
+          "message": "Semantic Scholar 暂时不可用：Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 4 秒。"
+        },
+        {
+          "provider": "openaire",
+          "provider_label": "OpenAIRE",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "timeout",
+          "fetched": 0,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": 0,
+          "attempts": 1,
+          "errors": 1,
+          "duration_ms": 21138,
+          "skip_reason": null,
+          "message": "OpenAIRE 响应超时，部分检索结果可能缺失。"
+        },
+        {
+          "provider": "europepmc",
+          "provider_label": "Europe PMC",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "timeout",
+          "fetched": 0,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": 0,
+          "attempts": 1,
+          "errors": 1,
+          "duration_ms": 21059,
+          "skip_reason": null,
+          "message": "Europe PMC 响应超时，部分检索结果可能缺失。"
+        },
+        {
+          "provider": "doaj",
+          "provider_label": "DOAJ",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "empty",
+          "fetched": 0,
+          "matched": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "hits": 0,
+          "candidates": 0,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 394,
+          "skip_reason": null,
+          "message": null
+        }
+      ],
+      "source_participation": {
+        "crossref": {
+          "executed": true,
+          "provider_label": "Crossref",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 30,
+          "unique_papers": 28,
+          "upstream_hits": 8121329,
+          "duration_ms": 3366,
+          "skip_reason": null,
+          "message": null
+        },
+        "openalex": {
+          "executed": true,
+          "provider_label": "OpenAlex",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 30,
+          "unique_papers": 28,
+          "upstream_hits": 783,
+          "duration_ms": 922,
+          "skip_reason": null,
+          "message": null
+        },
+        "pubmed": {
+          "executed": true,
+          "provider_label": "NCBI PubMed",
+          "status": "empty",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 0,
+          "duration_ms": 232,
+          "skip_reason": null,
+          "message": null
+        },
+        "arxiv": {
+          "executed": true,
+          "provider_label": "arXiv",
+          "status": "empty",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 0,
+          "duration_ms": 225,
+          "skip_reason": null,
+          "message": null
+        },
+        "semantic_scholar": {
+          "executed": true,
+          "provider_label": "Semantic Scholar",
+          "status": "rate_limited",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 3236,
+          "skip_reason": null,
+          "message": "Semantic Scholar 暂时不可用：Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 4 秒。"
+        },
+        "openaire": {
+          "executed": true,
+          "provider_label": "OpenAIRE",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 21138,
+          "skip_reason": null,
+          "message": "OpenAIRE 响应超时，部分检索结果可能缺失。"
+        },
+        "europepmc": {
+          "executed": true,
+          "provider_label": "Europe PMC",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 21059,
+          "skip_reason": null,
+          "message": "Europe PMC 响应超时，部分检索结果可能缺失。"
+        },
+        "doaj": {
+          "executed": true,
+          "provider_label": "DOAJ",
+          "status": "empty",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 0,
+          "duration_ms": 394,
+          "skip_reason": null,
+          "message": null
+        },
+        "core": {
+          "executed": false,
+          "provider_label": "CORE",
+          "status": "not_configured",
+          "used_in_search": false,
+          "candidates": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        }
+      },
+      "warnings": [
+        "Semantic Scholar 暂时不可用：Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 4 秒。",
+        "OpenAIRE 响应超时，部分检索结果可能缺失。",
+        "Europe PMC 响应超时，部分检索结果可能缺失。"
+      ],
+      "first_result": {
+        "key": "doi:10.1016/j.ins.2021.06.071",
+        "title": "A novel webpage layout aesthetic evaluation model for quantifying webpage layout design",
+        "authors": [
+          {
+            "name": "Hongyan Wan",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Wanting Ji",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Guoqing Wu",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Xiaoyun Jia",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Xue Zhan",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Mengting Yuan",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Ruili Wang",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          }
+        ],
+        "journal": "Information Sciences",
+        "year": 2021,
+        "doi": "10.1016/j.ins.2021.06.071",
+        "pmid": null,
+        "arxiv_id": null,
+        "arxiv_url": null,
+        "abstract": null,
+        "first_author": "Hongyan Wan",
+        "corresponding_authors": [
+          "Guoqing Wu"
+        ],
+        "affiliations": [
+          "Wuhan University",
+          "School of Computer Science, Wuhan University, Wuhan 430072, China",
+          "Liaoning University",
+          "School of Information, Liaoning University, Shenyang 110036, China",
+          "Massey University",
+          "School of Natural and Computational Sciences, Massey University, Auckland, New Zealand"
+        ],
+        "subjects": [
+          "Usability and User Interface Design",
+          "Human-Computer Interaction",
+          "Computer Science",
+          "Physical Sciences",
+          "Web Data Mining and Analysis",
+          "Aesthetic Perception and Analysis",
+          "Web page",
+          "Computer science",
+          "Page layout",
+          "Information retrieval",
+          "World Wide Web",
+          "Feature (linguistics)"
+        ],
+        "document_type": "journal",
+        "document_type_label": "学术期刊",
+        "language": "en",
+        "cited_by_count": 37,
+        "cited_by_source": "OpenAlex",
+        "match_type": "exact",
+        "match_label": "精确匹配",
+        "relevance_score": 100.0,
+        "pdf_verified": null,
+        "pdf_check_status": null,
+        "open_access": {
+          "is_oa": false,
+          "status": "closed",
+          "status_label": "非开放获取",
+          "source": "Unpaywall"
+        },
+        "free_pdf_status": "none",
+        "free_pdf_label": "暂未发现免费 PDF",
+        "pdf_url": null,
+        "pdf_source": null,
+        "pdf_version": "publishedVersion",
+        "pdf_version_label": "出版社正式版",
+        "license": null,
+        "license_category": "unknown",
+        "license_category_label": "许可信息不明确",
+        "pdf_version_type": "version_of_record",
+        "is_public_fulltext": false,
+        "sources": [
+          "Crossref",
+          "OpenAlex"
+        ],
+        "landing_page_url": "https://doi.org/10.1016/j.ins.2021.06.071",
+        "pubmed_url": null,
+        "result_state": "no_free_fulltext",
+        "result_state_label": "C · 有论文信息，暂未找到免费全文"
+      }
+    },
+    {
+      "label": "keywords",
+      "description": "综合检索 keywords 真实线上请求",
+      "request": {
+        "method": "GET",
+        "url": "https://paperfind-production.up.railway.app/api/search/multi",
+        "params": {
+          "mode": "keywords",
+          "q": "artificial intelligence",
+          "page": 1,
+          "page_size": 5,
+          "year_from": 2020,
+          "is_oa": "true",
+          "sort": "cited_by"
+        }
+      },
+      "http_status": 200,
+      "elapsed_ms": 24417.5,
+      "mode": "keywords",
+      "total_candidate_results": 71,
+      "sources_queried": [
+        "Crossref",
+        "OpenAlex",
+        "NCBI PubMed",
+        "arXiv",
+        "Semantic Scholar",
+        "OpenAIRE",
+        "Europe PMC",
+        "DOAJ"
+      ],
+      "source_totals": {
+        "Crossref": 1451384,
+        "OpenAlex": 4737240,
+        "NCBI PubMed": 434244,
+        "arXiv": 284432,
+        "Semantic Scholar": 2443692,
+        "OpenAIRE": null,
+        "Europe PMC": null,
+        "DOAJ": 176172
+      },
+      "source_diagnostics_raw": [
+        {
+          "provider": "core",
+          "provider_label": "CORE",
+          "role": "metadata_search",
+          "used_in_search": false,
+          "status": "not_configured",
+          "fetched": 0,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": 0,
+          "attempts": 0,
+          "errors": 0,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        },
+        {
+          "provider": "crossref",
+          "provider_label": "Crossref",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "hits": 1451384,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 4800,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "openalex",
+          "provider_label": "OpenAlex",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 11,
+          "matched_papers": 11,
+          "unique_papers": 10,
+          "hits": 4737240,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 925,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "pubmed",
+          "provider_label": "NCBI PubMed",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "hits": 434244,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 743,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "arxiv",
+          "provider_label": "arXiv",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 19,
+          "matched_papers": 19,
+          "unique_papers": 19,
+          "hits": 284432,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 548,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "semantic_scholar",
+          "provider_label": "Semantic Scholar",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 14,
+          "matched_papers": 14,
+          "unique_papers": 13,
+          "hits": 2443692,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 1247,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "openaire",
+          "provider_label": "OpenAIRE",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "timeout",
+          "fetched": 0,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": 0,
+          "attempts": 1,
+          "errors": 1,
+          "duration_ms": 20980,
+          "skip_reason": null,
+          "message": "OpenAIRE 响应超时，部分检索结果可能缺失。"
+        },
+        {
+          "provider": "europepmc",
+          "provider_label": "Europe PMC",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "timeout",
+          "fetched": 0,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": 0,
+          "attempts": 1,
+          "errors": 1,
+          "duration_ms": 21005,
+          "skip_reason": null,
+          "message": "Europe PMC 响应超时，部分检索结果可能缺失。"
+        },
+        {
+          "provider": "doaj",
+          "provider_label": "DOAJ",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 28,
+          "matched_papers": 28,
+          "unique_papers": 28,
+          "hits": 176172,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 402,
+          "skip_reason": null,
+          "message": null
+        }
+      ],
+      "source_participation": {
+        "crossref": {
+          "executed": true,
+          "provider_label": "Crossref",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 1451384,
+          "duration_ms": 4800,
+          "skip_reason": null,
+          "message": null
+        },
+        "openalex": {
+          "executed": true,
+          "provider_label": "OpenAlex",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 11,
+          "unique_papers": 10,
+          "upstream_hits": 4737240,
+          "duration_ms": 925,
+          "skip_reason": null,
+          "message": null
+        },
+        "pubmed": {
+          "executed": true,
+          "provider_label": "NCBI PubMed",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 434244,
+          "duration_ms": 743,
+          "skip_reason": null,
+          "message": null
+        },
+        "arxiv": {
+          "executed": true,
+          "provider_label": "arXiv",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 19,
+          "unique_papers": 19,
+          "upstream_hits": 284432,
+          "duration_ms": 548,
+          "skip_reason": null,
+          "message": null
+        },
+        "semantic_scholar": {
+          "executed": true,
+          "provider_label": "Semantic Scholar",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 14,
+          "unique_papers": 13,
+          "upstream_hits": 2443692,
+          "duration_ms": 1247,
+          "skip_reason": null,
+          "message": null
+        },
+        "openaire": {
+          "executed": true,
+          "provider_label": "OpenAIRE",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 20980,
+          "skip_reason": null,
+          "message": "OpenAIRE 响应超时，部分检索结果可能缺失。"
+        },
+        "europepmc": {
+          "executed": true,
+          "provider_label": "Europe PMC",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 21005,
+          "skip_reason": null,
+          "message": "Europe PMC 响应超时，部分检索结果可能缺失。"
+        },
+        "doaj": {
+          "executed": true,
+          "provider_label": "DOAJ",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 28,
+          "unique_papers": 28,
+          "upstream_hits": 176172,
+          "duration_ms": 402,
+          "skip_reason": null,
+          "message": null
+        },
+        "core": {
+          "executed": false,
+          "provider_label": "CORE",
+          "status": "not_configured",
+          "used_in_search": false,
+          "candidates": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        }
+      },
+      "warnings": [
+        "OpenAIRE 响应超时，部分检索结果可能缺失。",
+        "Europe PMC 响应超时，部分检索结果可能缺失。"
+      ],
+      "first_result": {
+        "key": "doi:10.1109/access.2020.2988510",
+        "title": "Artificial Intelligence in Education: A Review",
+        "authors": [
+          {
+            "name": "Lijia Chen",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Ping-Ping Chen",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Zhijian Lin",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          }
+        ],
+        "journal": "IEEE Access",
+        "year": 2020,
+        "doi": "10.1109/ACCESS.2020.2988510",
+        "pmid": null,
+        "arxiv_id": null,
+        "arxiv_url": null,
+        "abstract": "The purpose of this study was to assess the impact of Artificial Intelligence (AI) on education. Premised on a narrative and framework for assessing AI identified from a preliminary analysis, the scope of the study was limited to the application and effects of AI in administration, instruction, and learning. A qualitative research approach, leveraging the use of literature review as a research design and approach was used and effectively facilitated the realization of the study purpose. Artificial intelligence is a field of study and the resulting innovations and developments that have culminated in computers, machines, and other artifacts having human-like intelligence characterized by cognitive abilities, learning, adaptability, and decision-making capabilities. The study ascertained that AI has extensively been adopted and used in education, particularly by education institutions, in different forms. AI initially took the form of computer and computer related technologies, transitioning to web-based and online intelligent education systems, and ultimately with the use of embedded computer systems, together with other technologies, the use of humanoid robots and web-based chatbots to perform instructors’ duties and functions independently or with instructors. Using these platforms, instructors have been able to perform different administrative functions, such as reviewing and grading students’ assignments more effectively and efficiently, and achieve higher quality in their teaching activities. On the other hand, because the systems leverage machine learning and adaptability, curriculum and content has been customized and personalized in line with students’ needs, which has fostered uptake and retention, thereby improving learners experience and overall quality of learning.",
+        "first_author": "Lijia Chen",
+        "corresponding_authors": [],
+        "affiliations": [],
+        "subjects": [],
+        "document_type": "journal",
+        "document_type_label": "学术期刊",
+        "language": null,
+        "cited_by_count": 3672,
+        "cited_by_source": "Semantic Scholar",
+        "match_type": "keyword",
+        "match_label": "关键词相关匹配",
+        "relevance_score": 110.0,
+        "pdf_verified": null,
+        "pdf_check_status": null,
+        "open_access": {
+          "is_oa": true,
+          "status": "gold",
+          "status_label": "金色开放获取",
+          "source": "Unpaywall"
+        },
+        "free_pdf_status": "landing_only",
+        "free_pdf_label": "有开放获取页面，需点击查看并验证",
+        "pdf_url": null,
+        "pdf_source": "Unpaywall",
+        "pdf_version": "publishedVersion",
+        "pdf_version_label": "出版社正式版",
+        "license": "cc-by",
+        "license_category": "cc_by",
+        "license_category_label": "CC BY（允许再利用与再分发）",
+        "pdf_version_type": "version_of_record",
+        "is_public_fulltext": true,
+        "sources": [
+          "Semantic Scholar"
+        ],
+        "landing_page_url": "https://doi.org/10.1109/access.2020.2988510",
+        "pubmed_url": null,
+        "result_state": "landing_only",
+        "result_state_label": "B · 找到免费全文页面，暂未验证 PDF"
+      }
+    },
+    {
+      "label": "author",
+      "description": "综合检索 author 真实线上请求",
+      "request": {
+        "method": "GET",
+        "url": "https://paperfind-production.up.railway.app/api/search/multi",
+        "params": {
+          "mode": "author",
+          "q": "Hongyan Wan",
+          "page": 1,
+          "page_size": 5
+        }
+      },
+      "http_status": 200,
+      "elapsed_ms": 23386.6,
+      "mode": "author",
+      "total_candidate_results": 33,
+      "sources_queried": [
+        "Crossref",
+        "OpenAlex",
+        "NCBI PubMed",
+        "arXiv",
+        "Semantic Scholar",
+        "OpenAIRE",
+        "Europe PMC",
+        "DOAJ"
+      ],
+      "source_totals": {
+        "Crossref": 383563,
+        "OpenAlex": 573,
+        "NCBI PubMed": 13,
+        "arXiv": 0,
+        "Semantic Scholar": null,
+        "OpenAIRE": 575,
+        "Europe PMC": 12,
+        "DOAJ": 9
+      },
+      "source_diagnostics_raw": [
+        {
+          "provider": "core",
+          "provider_label": "CORE",
+          "role": "metadata_search",
+          "used_in_search": false,
+          "status": "not_configured",
+          "fetched": 0,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": 0,
+          "attempts": 0,
+          "errors": 0,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        },
+        {
+          "provider": "crossref",
+          "provider_label": "Crossref",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 6,
+          "matched_papers": 6,
+          "unique_papers": 0,
+          "hits": 383563,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 2883,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "openalex",
+          "provider_label": "OpenAlex",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 30,
+          "matched_papers": 30,
+          "unique_papers": 19,
+          "hits": 573,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 398,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "pubmed",
+          "provider_label": "NCBI PubMed",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 13,
+          "matched": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "hits": 13,
+          "candidates": 13,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 528,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "arxiv",
+          "provider_label": "arXiv",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "empty",
+          "fetched": 0,
+          "matched": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "hits": 0,
+          "candidates": 0,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 169,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "semantic_scholar",
+          "provider_label": "Semantic Scholar",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "rate_limited",
+          "fetched": 0,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": 0,
+          "attempts": 1,
+          "errors": 1,
+          "duration_ms": 3103,
+          "skip_reason": null,
+          "message": "Semantic Scholar 暂时不可用：Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 4 秒。"
+        },
+        {
+          "provider": "openaire",
+          "provider_label": "OpenAIRE",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 5,
+          "matched_papers": 5,
+          "unique_papers": 3,
+          "hits": 575,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 20299,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "europepmc",
+          "provider_label": "Europe PMC",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 12,
+          "matched": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "hits": 12,
+          "candidates": 12,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 18782,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "doaj",
+          "provider_label": "DOAJ",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 9,
+          "matched": 5,
+          "matched_papers": 5,
+          "unique_papers": 0,
+          "hits": 9,
+          "candidates": 9,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 1973,
+          "skip_reason": null,
+          "message": null
+        }
+      ],
+      "source_participation": {
+        "crossref": {
+          "executed": true,
+          "provider_label": "Crossref",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 6,
+          "unique_papers": 0,
+          "upstream_hits": 383563,
+          "duration_ms": 2883,
+          "skip_reason": null,
+          "message": null
+        },
+        "openalex": {
+          "executed": true,
+          "provider_label": "OpenAlex",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 30,
+          "unique_papers": 19,
+          "upstream_hits": 573,
+          "duration_ms": 398,
+          "skip_reason": null,
+          "message": null
+        },
+        "pubmed": {
+          "executed": true,
+          "provider_label": "NCBI PubMed",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 13,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 13,
+          "duration_ms": 528,
+          "skip_reason": null,
+          "message": null
+        },
+        "arxiv": {
+          "executed": true,
+          "provider_label": "arXiv",
+          "status": "empty",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 0,
+          "duration_ms": 169,
+          "skip_reason": null,
+          "message": null
+        },
+        "semantic_scholar": {
+          "executed": true,
+          "provider_label": "Semantic Scholar",
+          "status": "rate_limited",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 3103,
+          "skip_reason": null,
+          "message": "Semantic Scholar 暂时不可用：Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 4 秒。"
+        },
+        "openaire": {
+          "executed": true,
+          "provider_label": "OpenAIRE",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 5,
+          "unique_papers": 3,
+          "upstream_hits": 575,
+          "duration_ms": 20299,
+          "skip_reason": null,
+          "message": null
+        },
+        "europepmc": {
+          "executed": true,
+          "provider_label": "Europe PMC",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 12,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 12,
+          "duration_ms": 18782,
+          "skip_reason": null,
+          "message": null
+        },
+        "doaj": {
+          "executed": true,
+          "provider_label": "DOAJ",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 9,
+          "matched_papers": 5,
+          "unique_papers": 0,
+          "upstream_hits": 9,
+          "duration_ms": 1973,
+          "skip_reason": null,
+          "message": null
+        },
+        "core": {
+          "executed": false,
+          "provider_label": "CORE",
+          "status": "not_configured",
+          "used_in_search": false,
+          "candidates": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        }
+      },
+      "warnings": [
+        "Semantic Scholar 暂时不可用：Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 4 秒。"
+      ],
+      "first_result": {
+        "key": "doi:10.1002/adfm.77168",
+        "title": "Mechanical Reprogramming of Ion Selectivity at Nanoconfined Piezoelectric Interfaces",
+        "authors": [
+          {
+            "name": "Yu Gong",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Hongyan Wan",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Zenghui Liu",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Yunjian Cao",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Wenbin Liang",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Ximeng Chen",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Zhan Li",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          }
+        ],
+        "journal": "Advanced Functional Materials",
+        "year": 2026,
+        "doi": "10.1002/adfm.77168",
+        "pmid": null,
+        "arxiv_id": null,
+        "arxiv_url": null,
+        "abstract": "ABSTRACT Adsorption‐based ion separation is commonly controlled by pore architectures and binding‐site chemistry. However, for chemically similar oxo‐metal species such as uranium (U) and vanadium (V), static pores and predesigned coordination sites have limited ability to amplify subtle differences in interfacial reactivity. Here, we report a nanoconfined BaTiO 3 ‐ graphene oxide (GO) piezoelectric interface for mechanically programmed U/V selectivity. Electric‐field‐guided crystallization enables the room‐temperature growth of ultrathin BaTiO 3 nanosheets within GO galleries, converting passive lamellar channels into chemically coupled nanoconfined BaTiO 3 ‐GO interfaces. These interfaces integrate ion‐accessible coordination sites, interfacial charge‐transport pathways, and mechanically activatable polarization within nanoconfined environments. Under quasi‐static conditions, adsorption is affinity‐governed and favors uranyl capture. Upon ultrasonic activation, the BaTiO 3 ‐GO interfaces generate dynamic polarization charges and promote interfacial charge redistribution, thereby inducing localized hydroxyl radical‐related interfacial chemistry and reshaping the local redox/coordination microenvironment. This coupled process promotes oxygen‐mediated V‐O coordination/immobilization while weakening competitive uranyl adsorption. Consequently, selectivity reverses from U favored to V‐preferential. In spiked simulated seawater, the interfaces achieve a V uptake of 71.43 mg·g −1 , a V/U separation factor of 102.08, and recyclable adsorption performance. This work demonstrates a nanoconfined piezoelectric‐interface design strategy for mechanically programmed ion selectivity beyond static pore‐size and binding‐affinity control.",
+        "first_author": "Yu Gong",
+        "corresponding_authors": [],
+        "affiliations": [],
+        "subjects": [
+          "01 natural sciences",
+          "0104 chemical sciences"
+        ],
+        "document_type": null,
+        "document_type_label": null,
+        "language": null,
+        "cited_by_count": null,
+        "cited_by_source": null,
+        "match_type": "keyword",
+        "match_label": "关键词相关匹配",
+        "relevance_score": 100.0,
+        "pdf_verified": null,
+        "pdf_check_status": null,
+        "open_access": {
+          "is_oa": false,
+          "status": "closed",
+          "status_label": "非开放获取",
+          "source": "Unpaywall"
+        },
+        "free_pdf_status": "none",
+        "free_pdf_label": "暂未发现免费 PDF",
+        "pdf_url": null,
+        "pdf_source": null,
+        "pdf_version": "unknown",
+        "pdf_version_label": "其他公开版本",
+        "license": null,
+        "license_category": "unknown",
+        "license_category_label": "许可信息不明确",
+        "pdf_version_type": "unknown",
+        "is_public_fulltext": false,
+        "sources": [
+          "OpenAIRE"
+        ],
+        "landing_page_url": "https://doi.org/10.1002/adfm.77168",
+        "pubmed_url": null,
+        "result_state": "no_free_fulltext",
+        "result_state_label": "C · 有论文信息，暂未找到免费全文"
+      }
+    },
+    {
+      "label": "orcid",
+      "description": "综合检索 orcid 真实线上请求",
+      "request": {
+        "method": "GET",
+        "url": "https://paperfind-production.up.railway.app/api/search/multi",
+        "params": {
+          "mode": "orcid",
+          "q": "0000-0002-4108-789X",
+          "page": 1,
+          "page_size": 5
+        }
+      },
+      "http_status": 200,
+      "elapsed_ms": 1791.3,
+      "mode": "orcid",
+      "total_candidate_results": 30,
+      "sources_queried": [
+        "OpenAlex",
+        "NCBI PubMed"
+      ],
+      "source_totals": {
+        "OpenAlex": 36,
+        "NCBI PubMed": 0
+      },
+      "source_diagnostics_raw": [
+        {
+          "provider": "openalex",
+          "provider_label": "OpenAlex",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 30,
+          "matched_papers": 30,
+          "unique_papers": 30,
+          "hits": 36,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 623,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "pubmed",
+          "provider_label": "NCBI PubMed",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "empty",
+          "fetched": 0,
+          "matched": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "hits": 0,
+          "candidates": 0,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 87,
+          "skip_reason": null,
+          "message": null
+        }
+      ],
+      "source_participation": {
+        "crossref": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "openalex": {
+          "executed": true,
+          "provider_label": "OpenAlex",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 30,
+          "unique_papers": 30,
+          "upstream_hits": 36,
+          "duration_ms": 623,
+          "skip_reason": null,
+          "message": null
+        },
+        "pubmed": {
+          "executed": true,
+          "provider_label": "NCBI PubMed",
+          "status": "empty",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 0,
+          "duration_ms": 87,
+          "skip_reason": null,
+          "message": null
+        },
+        "arxiv": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "semantic_scholar": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "openaire": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "europepmc": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "doaj": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "core": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        }
+      },
+      "warnings": [],
+      "first_result": {
+        "key": "doi:10.1016/j.ipm.2025.104287",
+        "title": "A systematic mapping study of information retrieval-based requirements traceability methods",
+        "authors": [
+          {
+            "name": "Hongyan Wan",
+            "affiliation": "Wuhan Textile University",
+            "openalex_id": "A5018911181",
+            "orcid": "0000-0002-4108-789X"
+          },
+          {
+            "name": "Xinyu He",
+            "affiliation": "Wuhan Textile University",
+            "openalex_id": "A5101587882",
+            "orcid": "0000-0002-7116-5879"
+          },
+          {
+            "name": "Yang Deng",
+            "affiliation": "Wuhan Textile University",
+            "openalex_id": "A5049366790",
+            "orcid": "0000-0002-2795-6796"
+          },
+          {
+            "name": "Bangchao Wang",
+            "affiliation": "Wuhan Textile University",
+            "openalex_id": "A5024168142",
+            "orcid": "0000-0001-6920-1810"
+          }
+        ],
+        "journal": "Information Processing & Management",
+        "year": 2025,
+        "doi": "10.1016/j.ipm.2025.104287",
+        "pmid": null,
+        "arxiv_id": null,
+        "arxiv_url": null,
+        "abstract": null,
+        "first_author": "Hongyan Wan",
+        "corresponding_authors": [
+          "Bangchao Wang"
+        ],
+        "affiliations": [
+          "Wuhan Textile University",
+          "Engineering Research Center of Hubei Province for Clothing Information, Wuhan Textile University, Wuhan, China",
+          "School of Computer Science and Artificial Intelligence, Wuhan Textile University, Wuhan, China"
+        ],
+        "subjects": [
+          "Software Engineering Research",
+          "Information Systems",
+          "Computer Science",
+          "Physical Sciences",
+          "Software Engineering Techniques and Practices",
+          "Information Retrieval and Search Behavior",
+          "Traceability",
+          "Requirements traceability",
+          "Computer science",
+          "Information retrieval",
+          "Data mining",
+          "Requirements analysis"
+        ],
+        "document_type": "journal",
+        "document_type_label": "学术期刊",
+        "language": "en",
+        "cited_by_count": 16,
+        "cited_by_source": "OpenAlex",
+        "match_type": "exact",
+        "match_label": "精确匹配",
+        "relevance_score": 100.0,
+        "pdf_verified": null,
+        "pdf_check_status": null,
+        "open_access": {
+          "is_oa": false,
+          "status": "closed",
+          "status_label": "非开放获取",
+          "source": "Unpaywall"
+        },
+        "free_pdf_status": "none",
+        "free_pdf_label": "暂未发现免费 PDF",
+        "pdf_url": null,
+        "pdf_source": null,
+        "pdf_version": "publishedVersion",
+        "pdf_version_label": "出版社正式版",
+        "license": null,
+        "license_category": "unknown",
+        "license_category_label": "许可信息不明确",
+        "pdf_version_type": "version_of_record",
+        "is_public_fulltext": false,
+        "sources": [
+          "OpenAlex"
+        ],
+        "landing_page_url": "https://doi.org/10.1016/j.ipm.2025.104287",
+        "pubmed_url": null,
+        "result_state": "no_free_fulltext",
+        "result_state_label": "C · 有论文信息，暂未找到免费全文"
+      }
+    },
+    {
+      "label": "issn",
+      "description": "综合检索 issn 真实线上请求",
+      "request": {
+        "method": "GET",
+        "url": "https://paperfind-production.up.railway.app/api/search/multi",
+        "params": {
+          "mode": "issn",
+          "q": "0020-0255",
+          "page": 1,
+          "page_size": 5
+        }
+      },
+      "http_status": 200,
+      "elapsed_ms": 5656.7,
+      "mode": "issn",
+      "total_candidate_results": 90,
+      "sources_queried": [
+        "Crossref",
+        "OpenAlex",
+        "NCBI PubMed"
+      ],
+      "source_totals": {
+        "Crossref": 20138,
+        "OpenAlex": 20073,
+        "NCBI PubMed": 51
+      },
+      "source_diagnostics_raw": [
+        {
+          "provider": "crossref",
+          "provider_label": "Crossref",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 30,
+          "matched_papers": 30,
+          "unique_papers": 30,
+          "hits": 20138,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 3312,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "openalex",
+          "provider_label": "OpenAlex",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 30,
+          "matched_papers": 30,
+          "unique_papers": 30,
+          "hits": 20073,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 465,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "pubmed",
+          "provider_label": "NCBI PubMed",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 30,
+          "matched": 30,
+          "matched_papers": 30,
+          "unique_papers": 30,
+          "hits": 51,
+          "candidates": 30,
+          "attempts": 1,
+          "errors": 0,
+          "duration_ms": 331,
+          "skip_reason": null,
+          "message": null
+        }
+      ],
+      "source_participation": {
+        "crossref": {
+          "executed": true,
+          "provider_label": "Crossref",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 30,
+          "unique_papers": 30,
+          "upstream_hits": 20138,
+          "duration_ms": 3312,
+          "skip_reason": null,
+          "message": null
+        },
+        "openalex": {
+          "executed": true,
+          "provider_label": "OpenAlex",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 30,
+          "unique_papers": 30,
+          "upstream_hits": 20073,
+          "duration_ms": 465,
+          "skip_reason": null,
+          "message": null
+        },
+        "pubmed": {
+          "executed": true,
+          "provider_label": "NCBI PubMed",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 30,
+          "matched_papers": 30,
+          "unique_papers": 30,
+          "upstream_hits": 51,
+          "duration_ms": 331,
+          "skip_reason": null,
+          "message": null
+        },
+        "arxiv": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "semantic_scholar": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "openaire": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "europepmc": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "doaj": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        },
+        "core": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "本次查询模式/来源过滤未调用该来源（或该来源未在此模式注册），不按零命中计。"
+        }
+      },
+      "warnings": [],
+      "first_result": {
+        "key": "doi:10.1016/j.ins.2026.123184",
+        "title": "Machine Learning on Dynamic Functional Connectivity: Promise, Pitfalls, and Interpretations.",
+        "authors": [
+          {
+            "name": "Ding J",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Dan T",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Wei Z",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Laurienti PJ",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          },
+          {
+            "name": "Wu G",
+            "affiliation": null,
+            "openalex_id": null,
+            "orcid": null
+          }
+        ],
+        "journal": "Information sciences",
+        "year": 2026,
+        "doi": "10.1016/j.ins.2026.123184",
+        "pmid": "41737630",
+        "arxiv_id": null,
+        "arxiv_url": null,
+        "abstract": null,
+        "first_author": "Ding J",
+        "corresponding_authors": [],
+        "affiliations": [],
+        "subjects": [],
+        "document_type": "journal",
+        "document_type_label": "学术期刊",
+        "language": null,
+        "cited_by_count": null,
+        "cited_by_source": null,
+        "match_type": "exact",
+        "match_label": "精确匹配",
+        "relevance_score": 100.0,
+        "pdf_verified": null,
+        "pdf_check_status": null,
+        "open_access": {
+          "is_oa": true,
+          "status": "green",
+          "status_label": "绿色开放获取",
+          "source": "Unpaywall"
+        },
+        "free_pdf_status": "likely",
+        "free_pdf_label": "可能有免费 PDF，点击查看并验证",
+        "pdf_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12927655/pdf/nihms-2147459.pdf",
+        "pdf_source": "Unpaywall",
+        "pdf_version": "acceptedVersion",
+        "pdf_version_label": "作者接受稿",
+        "license": null,
+        "license_category": "unknown",
+        "license_category_label": "许可信息不明确",
+        "pdf_version_type": "accepted_manuscript",
+        "is_public_fulltext": true,
+        "sources": [
+          "PubMed"
+        ],
+        "landing_page_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12927655/",
+        "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/41737630/",
+        "result_state": "free_pdf",
+        "result_state_label": "A · 已找到免费 PDF"
+      }
+    },
+    {
+      "label": "advanced",
+      "description": "高级检索真实线上请求（topic contains artificial intelligence AND；year_from=2020；is_oa=true；free_pdf_first）",
+      "request": {
+        "method": "POST",
+        "url": "https://paperfind-production.up.railway.app/api/search/advanced",
+        "json": {
+          "conditions": [
+            {
+              "field": "topic",
+              "value": "artificial intelligence",
+              "operator": "AND",
+              "match": "contains"
+            }
+          ],
+          "year_from": 2020,
+          "is_oa": true,
+          "sort": "free_pdf_first",
+          "page": 1,
+          "page_size": 5
+        }
+      },
+      "http_status": 200,
+      "elapsed_ms": 34507.3,
+      "total_candidate_results": 104,
+      "source_diagnostics_raw": [
+        {
+          "provider": "crossref",
+          "provider_label": "Crossref",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 60,
+          "matched": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "hits": 0,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": 3708,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        {
+          "provider": "openalex",
+          "provider_label": "OpenAlex",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 60,
+          "matched": 18,
+          "matched_papers": 18,
+          "unique_papers": 17,
+          "hits": 18,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": 927,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        {
+          "provider": "pubmed",
+          "provider_label": "NCBI PubMed",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 60,
+          "matched": 0,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "hits": 0,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": 721,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        {
+          "provider": "arxiv",
+          "provider_label": "arXiv",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 40,
+          "matched": 18,
+          "matched_papers": 18,
+          "unique_papers": 18,
+          "hits": 18,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": 77,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        {
+          "provider": "semantic_scholar",
+          "provider_label": "Semantic Scholar",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 60,
+          "matched": 31,
+          "matched_papers": 31,
+          "unique_papers": 30,
+          "hits": 31,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": 4148,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        {
+          "provider": "openaire",
+          "provider_label": "OpenAIRE",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "timeout",
+          "fetched": 0,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": 20954,
+          "skip_reason": null,
+          "message": "OpenAIRE 响应超时，本次候选结果可能不完整。"
+        },
+        {
+          "provider": "europepmc",
+          "provider_label": "Europe PMC",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "timeout",
+          "fetched": 0,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": 21071,
+          "skip_reason": null,
+          "message": "Europe PMC 响应超时，本次候选结果可能不完整。"
+        },
+        {
+          "provider": "doaj",
+          "provider_label": "DOAJ",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 50,
+          "matched": 38,
+          "matched_papers": 38,
+          "unique_papers": 38,
+          "hits": 38,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": 429,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        {
+          "provider": "core",
+          "provider_label": "CORE",
+          "role": "metadata_search",
+          "used_in_search": false,
+          "status": "skipped",
+          "fetched": null,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        },
+        {
+          "provider": "unpaywall",
+          "provider_label": "Unpaywall",
+          "role": "fulltext_or_doi_enrichment",
+          "used_in_search": false,
+          "status": "ready",
+          "fetched": null,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": null,
+          "skip_reason": null,
+          "message": "仅用于 DOI 单篇全文/开放获取补全；不提供元数据候选检索。"
+        },
+        {
+          "provider": "europepmc",
+          "provider_label": "Europe PMC",
+          "role": "fulltext_or_doi_enrichment",
+          "used_in_search": false,
+          "status": "ready",
+          "fetched": null,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": null,
+          "skip_reason": null,
+          "message": "全文发现配置状态；元数据检索适配器另行参与综合/高级检索，详见 metadata_source_diagnostics。"
+        },
+        {
+          "provider": "pmc",
+          "provider_label": "PubMed Central",
+          "role": "fulltext_or_doi_enrichment",
+          "used_in_search": false,
+          "status": "ready",
+          "fetched": null,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": null,
+          "skip_reason": null,
+          "message": "仅用于 DOI 单篇全文查找，不提供元数据候选检索。"
+        },
+        {
+          "provider": "doaj",
+          "provider_label": "DOAJ",
+          "role": "fulltext_or_doi_enrichment",
+          "used_in_search": false,
+          "status": "ready",
+          "fetched": null,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": null,
+          "skip_reason": null,
+          "message": "全文发现配置状态；元数据检索适配器另行参与综合/高级检索，详见 metadata_source_diagnostics。"
+        },
+        {
+          "provider": "core",
+          "provider_label": "CORE",
+          "role": "fulltext_or_doi_enrichment",
+          "used_in_search": false,
+          "status": "skipped",
+          "fetched": null,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": null,
+          "skip_reason": "未配置 CORE_API_KEY，已跳过 CORE 来源。",
+          "message": "全文发现配置状态；配置 CORE_API_KEY 后同时用于元数据检索与 DOI 全文流程。"
+        },
+        {
+          "provider": "openalex_content",
+          "provider_label": "OpenAlex 全文存档",
+          "role": "fulltext_or_doi_enrichment",
+          "used_in_search": false,
+          "status": "skipped",
+          "fetched": null,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": null,
+          "skip_reason": "未配置 OPENALEX_API_KEY，已跳过 OpenAlex 全文存档（PDF / TEI XML）下载。",
+          "message": "全文存档下载；按次计费，仅在 DOI 单篇全文流程中按需启用。"
+        },
+        {
+          "provider": "biorxiv",
+          "provider_label": "bioRxiv / medRxiv",
+          "role": "fulltext_or_doi_enrichment",
+          "used_in_search": false,
+          "status": "ready",
+          "fetched": null,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": null,
+          "skip_reason": null,
+          "message": "仅用于 DOI 单篇全文查找，不提供元数据候选检索。"
+        }
+      ],
+      "source_participation": {
+        "crossref": {
+          "executed": true,
+          "provider_label": "Crossref",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 60,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 0,
+          "duration_ms": 3708,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        "openalex": {
+          "executed": true,
+          "provider_label": "OpenAlex",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 60,
+          "matched_papers": 18,
+          "unique_papers": 17,
+          "upstream_hits": 18,
+          "duration_ms": 927,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        "pubmed": {
+          "executed": true,
+          "provider_label": "NCBI PubMed",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 60,
+          "matched_papers": 0,
+          "unique_papers": 0,
+          "upstream_hits": 0,
+          "duration_ms": 721,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        "arxiv": {
+          "executed": true,
+          "provider_label": "arXiv",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 40,
+          "matched_papers": 18,
+          "unique_papers": 18,
+          "upstream_hits": 18,
+          "duration_ms": 77,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        "semantic_scholar": {
+          "executed": true,
+          "provider_label": "Semantic Scholar",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 60,
+          "matched_papers": 31,
+          "unique_papers": 30,
+          "upstream_hits": 31,
+          "duration_ms": 4148,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        "openaire": {
+          "executed": true,
+          "provider_label": "OpenAIRE",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 20954,
+          "skip_reason": null,
+          "message": "OpenAIRE 响应超时，本次候选结果可能不完整。"
+        },
+        "europepmc": {
+          "executed": true,
+          "provider_label": "Europe PMC",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": 21071,
+          "skip_reason": null,
+          "message": "Europe PMC 响应超时，本次候选结果可能不完整。"
+        },
+        "doaj": {
+          "executed": true,
+          "provider_label": "DOAJ",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 50,
+          "matched_papers": 38,
+          "unique_papers": 38,
+          "upstream_hits": 38,
+          "duration_ms": 429,
+          "skip_reason": null,
+          "message": "返回候选记录。"
+        },
+        "core": {
+          "executed": false,
+          "provider_label": "CORE",
+          "status": "skipped",
+          "used_in_search": false,
+          "candidates": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        }
+      },
+      "fulltext_config_diagnostics_in_response": [
+        {
+          "provider": "unpaywall",
+          "role": "fulltext_or_doi_enrichment",
+          "status": "ready",
+          "used_in_search": false
+        },
+        {
+          "provider": "europepmc",
+          "role": "fulltext_or_doi_enrichment",
+          "status": "ready",
+          "used_in_search": false
+        },
+        {
+          "provider": "pmc",
+          "role": "fulltext_or_doi_enrichment",
+          "status": "ready",
+          "used_in_search": false
+        },
+        {
+          "provider": "doaj",
+          "role": "fulltext_or_doi_enrichment",
+          "status": "ready",
+          "used_in_search": false
+        },
+        {
+          "provider": "core",
+          "role": "fulltext_or_doi_enrichment",
+          "status": "skipped",
+          "used_in_search": false
+        },
+        {
+          "provider": "openalex_content",
+          "role": "fulltext_or_doi_enrichment",
+          "status": "skipped",
+          "used_in_search": false
+        },
+        {
+          "provider": "biorxiv",
+          "role": "fulltext_or_doi_enrichment",
+          "status": "ready",
+          "used_in_search": false
+        }
+      ],
+      "coverage_note": "结果总数 104 是本次从 Crossref、OpenAlex、NCBI PubMed、arXiv、Semantic Scholar、OpenAIRE、Europe PMC、DOAJ 获取的有限候选集（每来源最多约 60 条，共合并 327 条）经真实条件与筛选后的候选结果数，不是全球学术数据库的全部命中数量。",
+      "warnings": [
+        "OpenAIRE 响应超时，本次候选结果可能不完整。",
+        "Europe PMC 响应超时，本次候选结果可能不完整。"
+      ]
+    },
+    {
+      "label": "non_doi_discovery",
+      "description": "非 DOI 标题全文发现真实线上请求：先做标题身份识别，匹配 DOI 后复用 14 来源全文发现",
+      "request": {
+        "method": "POST",
+        "url": "https://paperfind-production.up.railway.app/api/fulltext/discover",
+        "json": {
+          "title": "A novel webpage layout aesthetic evaluation model for quantifying webpage layout design",
+          "authors": [
+            "Hongyan Wan"
+          ],
+          "year": 2021
+        }
+      },
+      "http_status": 200,
+      "elapsed_ms": 21464.4,
+      "mode": "doi_full_discovery",
+      "matched_doi": "10.1016/j.ins.2021.06.071",
+      "matched_metadata": {
+        "title": "A novel webpage layout aesthetic evaluation model for quantifying webpage layout design",
+        "doi": "10.1016/j.ins.2021.06.071",
+        "year": 2021,
+        "journal": "Information Sciences",
+        "authors": [
+          "Hongyan Wan",
+          "Wanting Ji",
+          "Guoqing Wu",
+          "Xiaoyun Jia",
+          "Xue Zhan",
+          "Mengting Yuan",
+          "Ruili Wang"
+        ],
+        "matched_by": "Crossref",
+        "identity_basis": "title_exact+author_year",
+        "matched_title": "A novel webpage layout aesthetic evaluation model for quantifying webpage layout design"
+      },
+      "candidate_count": 1,
+      "verified_pdf_count": 0,
+      "source_diagnostics_raw": [
+        {
+          "provider": "crossref",
+          "provider_label": "Crossref",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 6,
+          "matched": 1,
+          "matched_papers": 1,
+          "unique_papers": null,
+          "hits": 8121329,
+          "candidates": 6,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": 21105,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "openalex",
+          "provider_label": "OpenAlex",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "ok",
+          "fetched": 6,
+          "matched": 1,
+          "matched_papers": 1,
+          "unique_papers": null,
+          "hits": 783,
+          "candidates": 6,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": 21108,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "semantic_scholar",
+          "provider_label": "Semantic Scholar",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "rate_limited",
+          "fetched": 0,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": 0,
+          "attempts": null,
+          "errors": 1,
+          "duration_ms": null,
+          "skip_reason": null,
+          "message": "Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 4 秒。"
+        },
+        {
+          "provider": "openaire",
+          "provider_label": "OpenAIRE",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "timeout",
+          "fetched": 0,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": 0,
+          "attempts": null,
+          "errors": 1,
+          "duration_ms": null,
+          "skip_reason": null,
+          "message": "外部文献服务响应超时，请稍后重试。"
+        },
+        {
+          "provider": "europepmc",
+          "provider_label": "Europe PMC",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "timeout",
+          "fetched": 0,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": 0,
+          "attempts": null,
+          "errors": 1,
+          "duration_ms": null,
+          "skip_reason": null,
+          "message": "外部文献服务响应超时，请稍后重试。"
+        },
+        {
+          "provider": "doaj",
+          "provider_label": "DOAJ",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "empty",
+          "fetched": 0,
+          "matched": 0,
+          "matched_papers": 0,
+          "unique_papers": null,
+          "hits": 0,
+          "candidates": 0,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": 21108,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "arxiv",
+          "provider_label": "arXiv",
+          "role": "metadata_search",
+          "used_in_search": true,
+          "status": "empty",
+          "fetched": 0,
+          "matched": 0,
+          "matched_papers": 0,
+          "unique_papers": null,
+          "hits": 0,
+          "candidates": 0,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": 21108,
+          "skip_reason": null,
+          "message": null
+        },
+        {
+          "provider": "core",
+          "provider_label": "CORE",
+          "role": "metadata_search",
+          "used_in_search": false,
+          "status": "skipped",
+          "fetched": null,
+          "matched": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "hits": null,
+          "candidates": null,
+          "attempts": null,
+          "errors": null,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        }
+      ],
+      "source_participation": {
+        "crossref": {
+          "executed": true,
+          "provider_label": "Crossref",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 6,
+          "matched_papers": 1,
+          "unique_papers": null,
+          "upstream_hits": 8121329,
+          "duration_ms": 21105,
+          "skip_reason": null,
+          "message": null
+        },
+        "openalex": {
+          "executed": true,
+          "provider_label": "OpenAlex",
+          "status": "ok",
+          "used_in_search": true,
+          "candidates": 6,
+          "matched_papers": 1,
+          "unique_papers": null,
+          "upstream_hits": 783,
+          "duration_ms": 21108,
+          "skip_reason": null,
+          "message": null
+        },
+        "pubmed": {
+          "executed": false,
+          "status": "not_called_in_this_mode",
+          "reason": "标题身份识别阶段未返回此来源诊断；若匹配到 DOI 则全文阶段另见 fulltext_source_statuses。"
+        },
+        "arxiv": {
+          "executed": true,
+          "provider_label": "arXiv",
+          "status": "empty",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": 0,
+          "unique_papers": null,
+          "upstream_hits": 0,
+          "duration_ms": 21108,
+          "skip_reason": null,
+          "message": null
+        },
+        "semantic_scholar": {
+          "executed": true,
+          "provider_label": "Semantic Scholar",
+          "status": "rate_limited",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": null,
+          "message": "Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 4 秒。"
+        },
+        "openaire": {
+          "executed": true,
+          "provider_label": "OpenAIRE",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": null,
+          "message": "外部文献服务响应超时，请稍后重试。"
+        },
+        "europepmc": {
+          "executed": true,
+          "provider_label": "Europe PMC",
+          "status": "timeout",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": null,
+          "message": "外部文献服务响应超时，请稍后重试。"
+        },
+        "doaj": {
+          "executed": true,
+          "provider_label": "DOAJ",
+          "status": "empty",
+          "used_in_search": true,
+          "candidates": 0,
+          "matched_papers": 0,
+          "unique_papers": null,
+          "upstream_hits": 0,
+          "duration_ms": 21108,
+          "skip_reason": null,
+          "message": null
+        },
+        "core": {
+          "executed": false,
+          "provider_label": "CORE",
+          "status": "skipped",
+          "used_in_search": false,
+          "candidates": null,
+          "matched_papers": null,
+          "unique_papers": null,
+          "upstream_hits": null,
+          "duration_ms": null,
+          "skip_reason": "CORE_API_KEY 未配置",
+          "message": "CORE_API_KEY 未配置，CORE 元数据检索已跳过。"
+        }
+      },
+      "fulltext_source_statuses": [
+        {
+          "provider": "openalex",
+          "provider_label": "OpenAlex",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "openalex_content",
+          "provider_label": "OpenAlex 全文存档",
+          "status": "skipped",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0,
+          "cached": false,
+          "message": "未配置 OPENALEX_API_KEY，已跳过 OpenAlex 全文存档（PDF / TEI XML）下载。"
+        },
+        {
+          "provider": "unpaywall",
+          "provider_label": "Unpaywall",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "europepmc",
+          "provider_label": "Europe PMC",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 3534,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "pmc",
+          "provider_label": "PubMed Central",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 48,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "doaj",
+          "provider_label": "DOAJ",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 125,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "core",
+          "provider_label": "CORE",
+          "status": "skipped",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0,
+          "cached": false,
+          "message": "未配置 CORE_API_KEY，已跳过 CORE 来源。"
+        },
+        {
+          "provider": "arxiv",
+          "provider_label": "arXiv",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 21,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "biorxiv",
+          "provider_label": "bioRxiv / medRxiv",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "openaire",
+          "provider_label": "OpenAIRE",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 183,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "semantic_scholar",
+          "provider_label": "Semantic Scholar",
+          "status": "ok",
+          "candidates": 1,
+          "verified": 0,
+          "duration_ms": 122,
+          "cached": false,
+          "message": "返回公开全文候选位置。"
+        },
+        {
+          "provider": "hal",
+          "provider_label": "HAL",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 1241,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "zenodo",
+          "provider_label": "Zenodo",
+          "status": "timeout",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 5298,
+          "cached": false,
+          "message": "Zenodo 响应超时。"
+        },
+        {
+          "provider": "figshare",
+          "provider_label": "Figshare",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 552,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        }
+      ],
+      "warnings": [
+        "Semantic Scholar 标题检索暂时不可用：Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 4 秒。",
+        "OpenAIRE 标题检索暂时不可用：外部文献服务响应超时，请稍后重试。",
+        "Europe PMC 标题检索暂时不可用：外部文献服务响应超时，请稍后重试。",
+        "Zenodo 响应超时。"
+      ]
+    },
+    {
+      "label": "doi_fulltext_discovery",
+      "description": "首页 DOI 单篇检索与 14 来源全文发现真实线上请求（Crossref/OpenAlex/Unpaywall 元数据 + 14 来源全文；非所有来源都是元数据检索）",
+      "request": {
+        "method": "GET",
+        "url": "https://paperfind-production.up.railway.app/api/search",
+        "params": {
+          "doi": "10.1016/j.ins.2021.06.071"
+        }
+      },
+      "http_status": 200,
+      "elapsed_ms": 480.9,
+      "result_state": "landing_only",
+      "metadata": {
+        "title": "A novel webpage layout aesthetic evaluation model for quantifying webpage layout design",
+        "doi": "10.1016/j.ins.2021.06.071",
+        "year": 2021,
+        "journal": "Information Sciences"
+      },
+      "candidate_count": 1,
+      "verified_pdf_count": 0,
+      "fulltext_source_statuses": [
+        {
+          "provider": "openalex",
+          "provider_label": "OpenAlex",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "openalex_content",
+          "provider_label": "OpenAlex 全文存档",
+          "status": "skipped",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0,
+          "cached": false,
+          "message": "未配置 OPENALEX_API_KEY，已跳过 OpenAlex 全文存档（PDF / TEI XML）下载。"
+        },
+        {
+          "provider": "unpaywall",
+          "provider_label": "Unpaywall",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "europepmc",
+          "provider_label": "Europe PMC",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 3534,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "pmc",
+          "provider_label": "PubMed Central",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 48,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "doaj",
+          "provider_label": "DOAJ",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 125,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "core",
+          "provider_label": "CORE",
+          "status": "skipped",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0,
+          "cached": false,
+          "message": "未配置 CORE_API_KEY，已跳过 CORE 来源。"
+        },
+        {
+          "provider": "arxiv",
+          "provider_label": "arXiv",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 21,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "biorxiv",
+          "provider_label": "bioRxiv / medRxiv",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "openaire",
+          "provider_label": "OpenAIRE",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 183,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "semantic_scholar",
+          "provider_label": "Semantic Scholar",
+          "status": "ok",
+          "candidates": 1,
+          "verified": 0,
+          "duration_ms": 122,
+          "cached": false,
+          "message": "返回公开全文候选位置。"
+        },
+        {
+          "provider": "hal",
+          "provider_label": "HAL",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 1241,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        },
+        {
+          "provider": "zenodo",
+          "provider_label": "Zenodo",
+          "status": "timeout",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 5298,
+          "cached": false,
+          "message": "Zenodo 响应超时。"
+        },
+        {
+          "provider": "figshare",
+          "provider_label": "Figshare",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 552,
+          "cached": false,
+          "message": "未发现公开全文记录。"
+        }
+      ],
+      "warnings": [
+        "Zenodo 响应超时。"
+      ]
+    }
+  ]
+}
