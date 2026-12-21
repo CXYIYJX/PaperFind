@@ -100,7 +100,8 @@
   };
 
   const CHECK_LABELS = {
-    verified_pdf: "已验证 PDF",
+    verified_pdf: "已验证 PDF（身份已确认）",
+    unverified_pdf: "找到 PDF，论文身份待确认",
     landing_page_only: "仅来源页面",
     not_pdf: "不是 PDF 文件",
     blocked: "需要登录或受限",
@@ -111,6 +112,7 @@
 
   const CHECK_VARIANTS = {
     verified_pdf: "ok",
+    unverified_pdf: "warn",
     landing_page_only: "info",
     not_pdf: "fail",
     blocked: "warn",
@@ -121,6 +123,7 @@
 
   const CHECK_ICONS = {
     verified_pdf: "check",
+    unverified_pdf: "shield",
     landing_page_only: "link",
     not_pdf: "alert",
     blocked: "lock",
@@ -748,21 +751,30 @@
     return card;
   }
 
-  function renderFulltextHead(verifiedCount) {
+  function renderFulltextHead(verifiedCount, data) {
     const hasVerified = verifiedCount > 0;
+    const state = (data && data.result_state) || (hasVerified ? "free_pdf" : "no_free_fulltext");
+    const heading = hasVerified
+      ? `找到 ${verifiedCount} 个身份已确认的合法免费全文`
+      : state === "pdf_unverified"
+      ? "找到 PDF 文件，论文身份待确认"
+      : state === "landing_only"
+      ? "已找到论文来源页面，暂未找到可验证 PDF"
+      : "暂未找到合法免费全文";
+    const description = hasVerified
+      ? "以下全文来自公开的开放获取来源。推荐结果已同时通过 PDF 结构检查与论文身份核验（正文标题/DOI/作者等证据），请核对来源与版本信息。"
+      : state === "pdf_unverified"
+      ? "找到了有效的 PDF 文件，但正文中没有足够证据确认它属于目标论文，因此不显示为已验证全文、不提供直接下载。可打开原始链接人工核对，或使用下方正规获取入口。"
+      : state === "landing_only"
+      ? "公开来源返回了论文页面或尚未完成验证的候选，但没有找到身份确认的 PDF 直链。可通过出版社页面、科研通或学校图书馆等正规渠道获取。"
+      : "当前公开来源没有找到可验证且身份确认的合法免费全文；这不代表全球不存在免费版本，可查看下方来源记录与正规获取入口。";
     const left = make("div", {}, [
       make("div", { className: "eyebrow" }, [
         make("span", { className: "eyebrow__line", attrs: { "aria-hidden": "true" } }),
         "FREE FULL TEXT",
       ]),
-      make("h2", {
-        text: hasVerified ? `找到 ${verifiedCount} 个可用的合法免费全文` : "暂未找到可直接访问的免费 PDF",
-      }),
-      make("p", {
-        text: hasVerified
-          ? "以下全文来自公开的开放获取来源。推荐结果已通过 PDF 可靠性检查，其他来源保留完整核验记录。"
-          : "我们检查了公开的开放获取记录，但没有找到同时满足“合法开放获取、可直接访问、确实是 PDF”三个条件的文件。",
-      }),
+      make("h2", { text: heading }),
+      make("p", { text: description }),
     ]);
 
     const status = make(
@@ -770,7 +782,10 @@
       {
         className: `section-mini-head__status${hasVerified ? " section-mini-head__status--ok" : ""}`,
       },
-      [icon(hasVerified ? "check" : "alert"), hasVerified ? "已通过 PDF 可靠性检查" : "未发现可用 PDF 直链"]
+      [
+        icon(hasVerified ? "check" : state === "pdf_unverified" ? "shield" : "alert"),
+        hasVerified ? "结构与论文身份均已核验" : state === "pdf_unverified" ? "身份证据不足，未计为已验证" : "未发现身份已确认的 PDF",
+      ]
     );
 
     return make("div", { className: "section-mini-head" }, [left, status]);
@@ -901,9 +916,17 @@
 
   function messageVariant(status) {
     if (status === "verified_pdf") return "ok";
+    if (status === "unverified_pdf") return "warn";
     if (status === "blocked") return "warn";
     if (status === "landing_page_only" || status === "unchecked") return "info";
     return "fail";
+  }
+
+  function identityConfidenceLabel(value) {
+    if (value === "high") return "高可信";
+    if (value === "medium") return "中等可信";
+    if (value === "low") return "低可信 / 证据不足";
+    return "未评估";
   }
 
   function renderSourceCard(candidate, data) {
@@ -930,16 +953,25 @@
       tag(CHECK_LABELS[checkStatus] || "检查状态未知", variant),
     ]);
 
-    const accessText = verified ? "是，已验证 PDF" : "否";
+    const accessText = verified ? "是，已验证 PDF" : candidate.check_status === "unverified_pdf" ? "PDF 文件有效，但论文身份待确认" : "否";
     const licenseText = candidate.license ? shortLicense(candidate.license) : "未标注";
+    const identityText = candidate.identity_status === "match"
+      ? `${identityConfidenceLabel(candidate.identity_confidence)}${candidate.identity_match_basis ? " · " + candidate.identity_match_basis : ""}`
+      : candidate.check_status === "unverified_pdf"
+      ? `身份待确认${candidate.identity_confidence ? " · " + identityConfidenceLabel(candidate.identity_confidence) : ""}`
+      : candidate.identity_match_basis || "来源记录匹配，PDF 正文未确认";
     const metaItems = [
       sourceMetaItem("来源名称", `${candidate.provider_label || candidate.provider}${candidate.host_name ? " · " + candidate.host_name : ""}`),
       sourceMetaItem("论文版本", candidate.version_label || "其他公开版本"),
       sourceMetaItem("开放获取状态", candidate.oa_status_label || "开放获取状态未知"),
       sourceMetaItem("可直接访问", accessText, { title: candidate.check_message || "" }),
+      sourceMetaItem("论文身份", identityText, { title: (candidate.identity_evidence || []).join("；") || candidate.check_message || "" }),
       sourceMetaItem("最后检查", formatDateTime(candidate.last_checked_at)),
       sourceMetaItem("许可证", licenseText, { title: candidate.license || "来源未标注许可证" }),
     ];
+    if (Array.isArray(candidate.identity_evidence) && candidate.identity_evidence.length) {
+      metaItems.push(sourceMetaItem("身份核验依据", candidate.identity_evidence.slice(0, 3).join("；")));
+    }
     if (candidate.published_date) {
       metaItems.push(sourceMetaItem("发表日期", String(candidate.published_date)));
     }
@@ -969,7 +1001,8 @@
           ])
         );
       } else {
-        const pdfRow = renderUrlRow(verified ? "PDF 地址" : "PDF 地址（未通过检查）", candidate.pdf_url);
+        const pdfLabel = checkStatus === "unverified_pdf" ? "PDF 地址（论文身份待确认）" : "PDF 地址（未通过检查）";
+        const pdfRow = renderUrlRow(verified ? "PDF 地址" : pdfLabel, candidate.pdf_url);
         if (pdfRow) urls.append(pdfRow);
       }
     }
@@ -997,9 +1030,13 @@
       }
     } else if (!verified && candidate.pdf_url) {
       actions.append(
-        externalLink(candidate.pdf_url, "查看原始链接（未通过校验）", {
-          className: "btn btn--ghost btn--sm",
-        })
+        externalLink(
+          candidate.pdf_url,
+          checkStatus === "unverified_pdf" ? "打开原始 PDF 链接（身份待确认）" : "查看原始链接（未通过校验）",
+          {
+            className: "btn btn--ghost btn--sm",
+          }
+        )
       );
       const lastLink = actions.lastElementChild;
       if (lastLink && lastLink.tagName === "A") {
@@ -1013,22 +1050,33 @@
 
   function renderEmptyFulltext(data, pdfs) {
     const oa = data.open_access || {};
+    const state = data.result_state || "";
     const reasons = [];
-    if (oa.is_oa === false) reasons.push("论文未被索引为开放获取");
-    if (oa.is_oa === true && pdfs.length > 0) reasons.push("存在开放获取记录，但没有通过 PDF 校验的直链");
-    if (oa.is_oa === null || oa.is_oa === undefined) reasons.push("开放获取状态未知");
-    if (pdfs.some((item) => item.check_status === "landing_page_only")) {
-      reasons.push("来源只提供落地页，没有自动发现 PDF 直链");
+    if (state === "pdf_unverified" || pdfs.some((item) => item.check_status === "unverified_pdf")) {
+      reasons.push("找到有效 PDF 文件，但正文中没有足够证据确认属于目标论文");
     }
-    if (pdfs.some((item) => ["blocked", "not_pdf", "unreachable", "timeout"].includes(item.check_status))) {
-      reasons.push("部分链接需要登录、不是 PDF 或已经失效");
+    if (state === "landing_only" || pdfs.some((item) => item.check_status === "landing_page_only")) {
+      reasons.push("来源只提供论文页面，没有找到可验证的 PDF 直链");
+    }
+    if (oa.is_oa === false) reasons.push("论文未被索引为开放获取");
+    if (pdfs.some((item) => ["blocked", "restricted"].includes(item.check_status) || item.verification_status === "restricted")) {
+      reasons.push("部分来源需要登录、订阅或存在许可/访问限制");
+    }
+    if (pdfs.some((item) => ["not_pdf", "invalid_pdf", "unreachable", "timeout", "mismatch"].includes(item.check_status))) {
+      reasons.push("部分链接不是 PDF、与目标论文不匹配或已经失效");
     }
     if (!pdfs.length) reasons.push("公开 API 中没有返回开放获取全文记录");
     if (!reasons.length) reasons.push("未发现可用的合法免费 PDF");
 
+    const heading =
+      state === "pdf_unverified"
+        ? "找到 PDF 文件，论文身份待确认"
+        : state === "landing_only"
+        ? "已找到论文来源页面，暂未找到可验证 PDF"
+        : "暂未找到合法免费全文";
     const body = make("div", { className: "empty-fulltext__body" });
     body.append(
-      make("h3", { text: "暂未找到可直接访问的合法免费 PDF" }),
+      make("h3", { text: heading }),
       make("p", {
         text:
           data.fallback_message ||
@@ -1381,7 +1429,12 @@
           file.license_note ? `许可/访问限制：${file.license_note}` : null,
           file.embargo ? `禁发期：${file.embargo}` : null,
           file.published_date ? `公开日期：${file.published_date}` : null,
-          file.identity_match_basis ? `身份匹配：${file.identity_match_basis}` : null,
+          file.identity_confidence && file.identity_confidence !== "none"
+            ? `身份可信度：${identityConfidenceLabel(file.identity_confidence)}${file.identity_basis ? " · " + file.identity_basis : ""}`
+            : null,
+          Array.isArray(file.identity_evidence) && file.identity_evidence.length
+            ? `身份核验依据：${file.identity_evidence.slice(0, 3).join("；")}`
+            : null,
           file.last_checked_at ? `最后检查：${formatDateTime(file.last_checked_at)}` : null,
         ].filter(Boolean);
         fileRow.append(fileHead, make("ul", { className: "p7-version-file__meta" }, details.map((text) => make("li", { text }))));
@@ -1445,7 +1498,7 @@
     resultsContent.append(renderResultBar(data), renderPaperCard(data));
 
     const section = make("section", { className: "fulltext-section", attrs: { "aria-label": "免费全文检索结果" } });
-    section.append(renderFulltextHead(verified.length));
+    section.append(renderFulltextHead(verified.length, data));
     const discoverySummary = renderDiscoverySummary(data);
     if (discoverySummary) section.append(discoverySummary);
     const discoveryActions = renderDiscoveryActions(data);
@@ -1763,7 +1816,7 @@
 
   function resultStateVariant(state) {
     if (state === "free_pdf") return "ok";
-    if (state === "landing_only") return "info";
+    if (state === "pdf_unverified" || state === "landing_only") return "info";
     if (state === "source_error") return "fail";
     return "neutral";
   }

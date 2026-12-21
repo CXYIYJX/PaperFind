@@ -418,6 +418,8 @@ class IdentityFulltextService:
                         result = await self.pdf_service.check_pdf(
                             raw.pdf_url,
                             expected_title=title,
+                            expected_authors=authors,
+                            expected_year=year,
                             license_info=raw.license,
                         )
                     except Exception as exc:  # noqa: BLE001
@@ -443,6 +445,17 @@ class IdentityFulltextService:
                 blocked_reason = result.blocked_reason
                 file_size = result.file_size
                 access_restriction = result.access_restriction
+                identity_confidence = result.identity_confidence
+                identity_score = result.identity_score
+                identity_evidence = list(result.identity_evidence)
+                identity_basis = result.identity_basis
+                extracted_doi = result.extracted_doi
+                extracted_title = result.extracted_title
+                extracted_authors = list(result.extracted_authors)
+                extracted_year = result.extracted_year
+                extracted_journal = result.extracted_journal
+                pdf_text_extracted = result.pdf_text_extracted
+                text_extraction_status = result.text_extraction_status
             else:
                 verification_status = "unverified"
                 check_status = "landing_page_only"
@@ -462,6 +475,17 @@ class IdentityFulltextService:
                 blocked_reason = None
                 file_size = None
                 access_restriction = None
+                identity_confidence = "none"
+                identity_score = 0.0
+                identity_evidence = []
+                identity_basis = raw.match_basis
+                extracted_doi = None
+                extracted_title = None
+                extracted_authors = []
+                extracted_year = None
+                extracted_journal = None
+                pdf_text_extracted = False
+                text_extraction_status = "not_attempted"
             license_category, license_text, is_redistributable = normalize_license_category(
                 raw.license, access_restriction=access_restriction
             )
@@ -488,6 +512,17 @@ class IdentityFulltextService:
                 "direct_access": verified,
                 "identity_status": identity_status,
                 "identity_match_basis": identity_reason,
+                "identity_basis": identity_basis,
+                "identity_confidence": identity_confidence,
+                "identity_score": identity_score,
+                "identity_evidence": identity_evidence,
+                "extracted_doi": extracted_doi,
+                "extracted_title": extracted_title,
+                "extracted_authors": extracted_authors,
+                "extracted_year": extracted_year,
+                "extracted_journal": extracted_journal,
+                "pdf_text_extracted": pdf_text_extracted,
+                "text_extraction_status": text_extraction_status,
                 "http_status": http_status,
                 "content_type": content_type,
                 "file_size": file_size,

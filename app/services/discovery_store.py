@@ -45,6 +45,8 @@ def _error_category(status: str | None, message: str | None) -> str | None:
     text = f"{status or ''} {message or ''}".lower()
     if (status or "").lower() in {"skipped", "not_configured", "not_queried"}:
         return "skipped"
+    if "预算耗尽" in text or "insufficient budget" in text or "budget exhausted" in text or "daily budget" in text:
+        return "budget"
     if "429" in text or "rate limit" in text or "too many requests" in text or "限流" in text or "频率受限" in text:
         return "rate_limit"
     if "403" in text or "forbidden" in text or "拒绝访问" in text:
@@ -540,6 +542,7 @@ class DiscoveryStore:
                     "timeouts": 0,
                     "timeout_count": 0,
                     "rate_limit_count": 0,
+                    "budget_limit_count": 0,
                     "forbidden_count": 0,
                     "error_count": 0,
                     "candidates": 0,
@@ -573,13 +576,15 @@ class DiscoveryStore:
             metric["verified_hits"] += int(event.verified or 0)
             metric["total_duration_ms"] += max(0, int(event.duration_ms or 0))
             category = event.error_category
-            if category in {"timeout", "rate_limit", "forbidden", "error"}:
+            if category in {"timeout", "rate_limit", "budget", "forbidden", "error"}:
                 metric["errors"] += 1
                 if category == "timeout":
                     metric["timeouts"] += 1
                     metric["timeout_count"] += 1
                 elif category == "rate_limit":
                     metric["rate_limit_count"] += 1
+                elif category == "budget":
+                    metric["budget_limit_count"] += 1
                 elif category == "forbidden":
                     metric["forbidden_count"] += 1
                 else:

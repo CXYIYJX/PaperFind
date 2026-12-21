@@ -29,8 +29,8 @@ VERSION_TYPE_LABELS = {
 }
 
 VERIFICATION_STATUS_LABELS = {
-    "verified": "已验证 PDF（真实 PDF 且来源匹配）",
-    "unverified": "尚未完成验证",
+    "verified": "已验证 PDF（文件有效且论文身份确认）",
+    "unverified": "PDF 文件有效，但论文身份待确认（未计为已验证全文）",
     "blocked": "需要登录或访问受限",
     "invalid": "不是有效 PDF",
     "mismatch": "PDF 与目标论文不匹配",
@@ -61,6 +61,7 @@ PROVIDER_LABELS = {
     "hal": "HAL",
     "zenodo": "Zenodo",
     "figshare": "Figshare",
+    "osf_preprints": "OSF Preprints",
     "repository_discovery": "机构知识库检索",
     "author_homepage": "作者公开主页",
 }
@@ -131,9 +132,10 @@ def license_category_label(category: str | None) -> str:
 
 
 RESULT_STATE_LABELS = {
-    "free_pdf": "A · 已找到免费 PDF",
-    "landing_only": "B · 找到免费全文页面，暂未验证 PDF",
-    "no_free_fulltext": "C · 有论文信息，暂未找到免费全文",
+    "free_pdf": "A · 已确认论文身份并找到合法免费 PDF",
+    "pdf_unverified": "B · 找到 PDF 文件，论文身份待确认",
+    "landing_only": "C · 已找到论文来源页面，暂未找到可验证 PDF",
+    "no_free_fulltext": "D · 暂未找到合法免费全文（可能仅有付费或受限版本）",
     "not_found": "D · 未找到匹配论文",
     "source_error": "E · 数据源请求失败，暂时无法判断",
 }
@@ -188,10 +190,13 @@ def verification_status_from_check(
         return "mismatch"
     if restricted:
         return "restricted"
+    if check_status == "unverified_pdf":
+        return "unverified"
     if verified:
         return "verified"
     mapping = {
         "verified_pdf": "verified",
+        "unverified_pdf": "unverified",
         "landing_page_only": "unverified",
         "unchecked": "unverified",
         "blocked": "blocked",

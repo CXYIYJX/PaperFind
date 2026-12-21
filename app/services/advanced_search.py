@@ -370,6 +370,13 @@ class AdvancedSearchService:
                 None,
                 "仅用于 DOI 单篇全文查找，不提供元数据候选检索。",
             ),
+            (
+                "osf_preprints",
+                "OSF Preprints",
+                bool(getattr(s, "osf_preprints_enabled", True)),
+                None if getattr(s, "osf_preprints_enabled", True) else "OSF Preprints 已通过环境变量禁用。",
+                "OSF Preprints 官方 API（PsyArXiv/SocArXiv/EdArXiv 等）；用于 DOI 单篇全文发现，不参与元数据候选检索。",
+            ),
         ]
         for provider, label, configured, skip_reason, note in specs:
             entries.append(
@@ -482,7 +489,7 @@ class AdvancedSearchService:
             "notes": [
                 "综合检索元数据来源：Crossref、OpenAlex、NCBI PubMed、arXiv、Semantic Scholar、OpenAIRE、Europe PMC、DOAJ、CORE（配置 CORE_API_KEY 后启用）。",
                 "高级检索在标题/作者/关键词种子下同样查询上述 8 个可用元数据来源；DOI 精确种子只查询 Crossref/OpenAlex。",
-                "Unpaywall、PubMed Central、OpenAlex 全文存档、bioRxiv/medRxiv、HAL、Zenodo、Figshare 用于 DOI 单篇全文查找或全文/机构库发现，不参与元数据候选检索。",
+                "Unpaywall、PubMed Central、OpenAlex 全文存档、bioRxiv/medRxiv、HAL、Zenodo、Figshare、OSF Preprints 用于 DOI 单篇全文查找或全文/机构库发现，不参与元数据候选检索。",
                 "被跳过或未配置的来源 hits/candidates 为 null，不统计为零命中；历史统计窗口为最近 30 天，与单次检索响应中的 source_diagnostics 分开。",
                 "OPENALEX_API_KEY 未配置时只跳过 OpenAlex 全文存档下载，不影响 OpenAlex 元数据检索。",
             ],

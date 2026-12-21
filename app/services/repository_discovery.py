@@ -127,6 +127,19 @@ def build_repository_registry(settings: Any) -> list[dict[str, Any]]:
             "coverage_note": "Figshare 官方 API v2；受网络/访问策略限制返回 403 时如实记录失败。",
         },
         {
+            "name": "OSF Preprints",
+            "source_type": "api",
+            "base_url": "https://api.osf.io/v2/preprints/",
+            "official_url": "https://osf.io/preprints/",
+            "enabled": enabled(getattr(settings, "osf_preprints_enabled", True)),
+            "requires_key": False,
+            "api_key_configured": True,
+            "coverage_note": (
+                "OSF Preprints 官方公开 API v2（PsyArXiv、SocArXiv、EdArXiv 等预印本社区）；"
+                "按标题筛选并解析主文件下载链接，PDF 身份由正文文本核验，不凭文件名认定。"
+            ),
+        },
+        {
             "name": "arXiv",
             "source_type": "api",
             "base_url": "https://export.arxiv.org/api/query",
@@ -189,6 +202,7 @@ def build_repository_registry(settings: Any) -> list[dict[str, Any]]:
         "HAL": ("France", "CNRS"),
         "Zenodo": ("EU", "CERN"),
         "Figshare": ("UK / Global", "Digital Science"),
+        "OSF Preprints": ("US / Global", "Center for Open Science"),
         "arXiv": ("US", "Cornell University"),
         "bioRxiv / medRxiv": ("US", "Cold Spring Harbor Laboratory"),
         "BASE": ("Germany", "Bielefeld University"),
@@ -228,6 +242,7 @@ _FULLTEXT_DIAGNOSTIC_SPECS = (
     ("hal", "HAL", "HAL", False, False),
     ("zenodo", "Zenodo", "Zenodo", False, False),
     ("figshare", "Figshare", "Figshare", False, False),
+    ("osf_preprints", "OSF Preprints", "OSF Preprints", False, False),
     ("arxiv", "arXiv", "arXiv", False, False),
     ("biorxiv", "bioRxiv / medRxiv", "bioRxiv / medRxiv", False, False),
     ("base", "BASE", "BASE", False, True),
@@ -253,6 +268,8 @@ def _source_key_configured(settings: Any, source_key: str) -> bool:
         return bool(getattr(settings, "zenodo_enabled", True))
     if source_key == "figshare":
         return bool(getattr(settings, "figshare_enabled", True))
+    if source_key == "osf_preprints":
+        return bool(getattr(settings, "osf_preprints_enabled", True))
     return True
 
 
@@ -352,6 +369,7 @@ def build_fulltext_source_diagnostics(
                 "error_count": int(metric.get("error_count") or 0) if display_measured else 0,
                 "timeout_count": int(metric.get("timeout_count") or metric.get("timeouts") or 0) if display_measured else 0,
                 "rate_limit_count": int(metric.get("rate_limit_count") or 0) if display_measured else 0,
+                "budget_limit_count": int(metric.get("budget_limit_count") or 0) if display_measured else 0,
                 "forbidden_count": int(metric.get("forbidden_count") or 0) if display_measured else 0,
                 "skipped_attempts": skipped if skipped else None,
                 "failure_reason": failure_reason,
@@ -410,6 +428,7 @@ def build_repository_logs(source_statuses: list[Any], pdf_sources: list[Any]) ->
         "hal",
         "zenodo",
         "figshare",
+        "osf_preprints",
         "semantic_scholar",
         "doaj",
         "europepmc",

@@ -20,7 +20,44 @@ OA_DOI = "10.1371/journal.pone.0261234"
 OA_TITLE = "Expanding the utility of the ROX index among patients with acute hypoxemic respiratory failure"
 OA_PDF_URL = "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0261234&type=printable"
 OA_LANDING_URL = "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0261234"
-PDF_BYTES = b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n"
+
+
+def _build_test_pdf_bytes() -> bytes:
+    """Build a real text-layer PDF used as the shared test fixture.
+
+    Phase 8 round 2 requires PDF identity verification from actual PDF text
+    (not just the header). The fixture contains both documented test papers so
+    existing mock handlers using ``PDF_BYTES`` can exercise verified paths for
+    either SAMPLE_DOI or OA_DOI without weakening production identity rules.
+    """
+
+    import pymupdf
+
+    doc = pymupdf.open()
+    page = doc.new_page()
+    content = "\n".join(
+        [
+            SAMPLE_TITLE,
+            "Authors: Alice Zhang, Bob Li",
+            "Journal of Test Research, 2021",
+            f"DOI: {SAMPLE_DOI}",
+            "",
+            OA_TITLE,
+            "Authors: Test Author, Second Author",
+            "PLOS ONE, 2026",
+            f"DOI: {OA_DOI}",
+            "",
+            "Abstract",
+            "This synthetic test PDF fixture is used only by automated tests.",
+        ]
+    )
+    page.insert_textbox(pymupdf.Rect(36, 36, 560, 806), content, fontsize=9)
+    data = doc.tobytes()
+    doc.close()
+    return data
+
+
+PDF_BYTES = _build_test_pdf_bytes()
 
 
 def make_settings(tmp_path: Path, **overrides: Any) -> Settings:

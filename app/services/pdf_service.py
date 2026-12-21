@@ -19,6 +19,7 @@ from app.services.clock import utc_now_iso
 from app.services.fulltext.matching import extract_dois, normalize_doi, normalize_title
 from app.services.http_client import HttpClient
 from app.services.labels import verification_status_from_check
+from app.services.pdf_identity import PdfIdentityResult, PdfTextExtraction, extract_pdf_first_pages, identify_pdf_identity
 from app.services.urls import canonicalize_url, clean_http_url, host_of
 
 logger = logging.getLogger(__name__)
@@ -93,6 +94,18 @@ class PdfCheckResult:
     eof_checked: bool = False
     dangerous_action_found: bool = False
     blocked_reason: str | None = None
+    # Phase 8 round 2: PDF-first-page identity evidence
+    identity_confidence: str = "none"
+    identity_score: float = 0.0
+    identity_evidence: list[str] = field(default_factory=list)
+    identity_basis: str | None = None
+    extracted_doi: str | None = None
+    extracted_title: str | None = None
+    extracted_authors: list[str] = field(default_factory=list)
+    extracted_year: int | None = None
+    extracted_journal: str | None = None
+    pdf_text_extracted: bool = False
+    text_extraction_status: str | None = None
 
     @property
     def verified(self) -> bool:
@@ -100,8 +113,8 @@ class PdfCheckResult:
             self.status == "verified_pdf"
             and self.is_pdf
             and self.direct_access
-            and self.identity_status != "mismatch"
-            and self.verification_status not in {"mismatch", "restricted"}
+            and self.verification_status == "verified"
+            and self.identity_status in {"match", "not_applicable"}
         )
 
     def to_cache_dict(self) -> dict[str, Any]:
@@ -117,6 +130,17 @@ class PdfCheckResult:
             "verification_status": self.verification_status,
             "identity_status": self.identity_status,
             "identity_reason": self.identity_reason,
+            "identity_confidence": self.identity_confidence,
+            "identity_score": self.identity_score,
+            "identity_evidence": list(self.identity_evidence),
+            "identity_basis": self.identity_basis,
+            "extracted_doi": self.extracted_doi,
+            "extracted_title": self.extracted_title,
+            "extracted_authors": list(self.extracted_authors),
+            "extracted_year": self.extracted_year,
+            "extracted_journal": self.extracted_journal,
+            "pdf_text_extracted": self.pdf_text_extracted,
+            "text_extraction_status": self.text_extraction_status,
             "file_size": self.file_size,
             "structure_checked": self.structure_checked,
             "has_eof": self.has_eof,
@@ -313,10 +337,25 @@ class PdfService:
         self.redis_invalid_cache_ttl_seconds = max(30, int(redis_invalid_cache_ttl_seconds))
 
     @staticmethod
-    def _cache_key(url: str, expected_doi: str | None = None, expected_title: str | None = None) -> str:
-        scope = f"|{normalize_doi(expected_doi) or ''}|{normalize_title(expected_title)[:120]}" if (expected_doi or expected_title) else ""
+    def _cache_key(
+        url: str,
+        expected_doi: str | None = None,
+        expected_title: str | None = None,
+        expected_authors: Iterable[str] | None = None,
+        expected_year: int | None = None,
+        license_info: str | None = None,
+    ) -> str:
+        has_target = bool(expected_doi or expected_title or expected_authors or expected_year)
+        author_scope = "|".join(normalize_title(a)[:60] for a in (expected_authors or []) if a)[:220]
+        scope = (
+            f"|{normalize_doi(expected_doi) or ''}|{normalize_title(expected_title)[:120]}"
+            f"|{author_scope}|{expected_year if expected_year is not None else ''}"
+            f"|{(license_info or '')[:120]}"
+            if has_target or license_info
+            else ""
+        )
         digest = hashlib.sha256((canonicalize_url(url) + scope).encode("utf-8")).hexdigest()
-        return f"pdf:check:v3:{digest}"
+        return f"pdf:check:v4:{digest}"
 
     def _auth_url(self, url: str) -> str:
         """Attach provider credentials server-side; never expose them in tokens."""
@@ -376,9 +415,22 @@ class PdfService:
         http_status: int | None = None,
         content_type: str | None = None,
         verified: bool = False,
+        is_pdf: bool | None = None,
+        direct_access: bool | None = None,
         verification_status: str | None = None,
         identity_status: str = "unverified",
         identity_reason: str | None = None,
+        identity_confidence: str = "none",
+        identity_score: float = 0.0,
+        identity_evidence: list[str] | None = None,
+        identity_basis: str | None = None,
+        extracted_doi: str | None = None,
+        extracted_title: str | None = None,
+        extracted_authors: list[str] | None = None,
+        extracted_year: int | None = None,
+        extracted_journal: str | None = None,
+        pdf_text_extracted: bool = False,
+        text_extraction_status: str | None = None,
         file_size: int | None = None,
         structure_checked: bool = False,
         has_eof: bool = False,
@@ -388,18 +440,35 @@ class PdfService:
         dangerous_action_found: bool = False,
         blocked_reason: str | None = None,
     ) -> PdfCheckResult:
+        pdf_valid = is_pdf if is_pdf is not None else bool(
+            verified or status in {"verified_pdf", "unverified_pdf", "restricted", "mismatch"}
+        )
+        accessible = direct_access if direct_access is not None else bool(verified)
         return PdfCheckResult(
             status=status,
             message=message,
-            is_pdf=verified,
-            direct_access=verified,
+            is_pdf=bool(pdf_valid),
+            direct_access=bool(accessible),
             final_url=final_url,
             http_status=http_status,
             content_type=content_type,
             verification_status=verification_status
-            or verification_status_from_check(status, verified=verified, identity_status=identity_status),
+            or verification_status_from_check(
+                status, verified=verified, identity_status=identity_status, restricted=status == "restricted"
+            ),
             identity_status=identity_status,
             identity_reason=identity_reason,
+            identity_confidence=identity_confidence,
+            identity_score=identity_score,
+            identity_evidence=list(identity_evidence or []),
+            identity_basis=identity_basis,
+            extracted_doi=extracted_doi,
+            extracted_title=extracted_title,
+            extracted_authors=list(extracted_authors or []),
+            extracted_year=extracted_year,
+            extracted_journal=extracted_journal,
+            pdf_text_extracted=pdf_text_extracted,
+            text_extraction_status=text_extraction_status,
             file_size=file_size,
             structure_checked=structure_checked,
             has_eof=has_eof,
@@ -511,22 +580,41 @@ class PdfService:
         *,
         expected_doi: str | None = None,
         expected_title: str | None = None,
+        expected_authors: Iterable[str] | None = None,
+        expected_year: int | None = None,
+        expected_journal: str | None = None,
         license_info: str | None = None,
     ) -> PdfCheckResult:
         cleaned = clean_http_url(url)
         if not cleaned:
             return self._result("unreachable", "PDF 链接格式无效。", verification_status="unavailable")
 
-        mem_key = cleaned + f"|{normalize_doi(expected_doi) or ''}|{normalize_title(expected_title)[:120]}|{(license_info or '')[:80]}"
+        authors_list = [str(a).strip() for a in (expected_authors or []) if str(a or "").strip()]
+        author_scope = "|".join(normalize_title(a)[:60] for a in authors_list)[:220]
+        mem_key = (
+            cleaned
+            + f"|{normalize_doi(expected_doi) or ''}|{normalize_title(expected_title)[:120]}"
+            + f"|{author_scope}|{expected_year if expected_year is not None else ''}"
+            + f"|{normalize_title(expected_journal)[:80]}|{(license_info or '')[:80]}"
+        )
         cached = self._check_cache.get(mem_key)
         if isinstance(cached, PdfCheckResult):
             return replace(cached, cached=True)
 
-        cache_key = self._cache_key(cleaned, expected_doi, expected_title)
+        cache_key = self._cache_key(
+            cleaned,
+            expected_doi,
+            expected_title,
+            expected_authors=authors_list,
+            expected_year=expected_year,
+            license_info=license_info,
+        )
         if self.cache is not None:
             cached_data = await self.cache.get_json(cache_key)
             if isinstance(cached_data, dict) and cached_data.get("status"):
                 try:
+                    cached_evidence = cached_data.get("identity_evidence")
+                    cached_authors = cached_data.get("extracted_authors")
                     restored = PdfCheckResult(
                         status=str(cached_data.get("status") or "unreachable"),
                         message=str(cached_data.get("message") or ""),
@@ -539,10 +627,25 @@ class PdfService:
                         cached=True,
                         verification_status=str(
                             cached_data.get("verification_status")
-                            or verification_status_from_check(str(cached_data.get("status") or ""), verified=bool(cached_data.get("is_pdf")))
+                            or verification_status_from_check(
+                                str(cached_data.get("status") or ""),
+                                verified=bool(cached_data.get("is_pdf")),
+                                identity_status=str(cached_data.get("identity_status") or ""),
+                            )
                         ),
                         identity_status=str(cached_data.get("identity_status") or "unverified"),
                         identity_reason=cached_data.get("identity_reason"),
+                        identity_confidence=str(cached_data.get("identity_confidence") or "none"),
+                        identity_score=float(cached_data.get("identity_score") or 0.0),
+                        identity_evidence=[str(x) for x in cached_evidence] if isinstance(cached_evidence, list) else [],
+                        identity_basis=cached_data.get("identity_basis"),
+                        extracted_doi=cached_data.get("extracted_doi"),
+                        extracted_title=cached_data.get("extracted_title"),
+                        extracted_authors=[str(x) for x in cached_authors] if isinstance(cached_authors, list) else [],
+                        extracted_year=cached_data.get("extracted_year"),
+                        extracted_journal=cached_data.get("extracted_journal"),
+                        pdf_text_extracted=bool(cached_data.get("pdf_text_extracted")),
+                        text_extraction_status=cached_data.get("text_extraction_status"),
                         file_size=cached_data.get("file_size"),
                         structure_checked=bool(cached_data.get("structure_checked")),
                         has_eof=bool(cached_data.get("has_eof")),
@@ -561,6 +664,9 @@ class PdfService:
             cleaned,
             expected_doi=expected_doi,
             expected_title=expected_title,
+            expected_authors=authors_list,
+            expected_year=expected_year,
+            expected_journal=expected_journal,
             license_info=license_info,
         )
         if result.status not in {"timeout"}:
@@ -600,12 +706,67 @@ class PdfService:
         except Exception:  # noqa: BLE001 - tail check is best-effort, never crash verification
             return False, False
 
+    async def _fetch_pdf_identity_bytes(
+        self,
+        url: str,
+        final_url: str | None,
+        total_size: int | None,
+    ) -> tuple[bytes | None, str]:
+        """Download a bounded PDF in memory to extract first-page identity evidence."""
+
+        max_bytes = 10 * 1024 * 1024
+        if total_size and total_size > max_bytes:
+            return None, f"PDF 文件大小 {total_size} 字节超过身份解析上限（10 MB），未下载正文核验"
+        target = final_url or url
+        headers = {"Accept": "application/pdf,*/*;q=0.8"}
+        try:
+            async with self._stream_following(
+                target,
+                headers,
+                timeout=max(2.0, min(10.0, self.check_timeout + 1.0)),
+            ) as response:
+                if response.status_code not in (200, 206):
+                    return None, f"下载 PDF 正文核验身份失败（HTTP {response.status_code}）"
+                raw_type = (response.headers.get("content-type") or "").split(";", 1)[0].strip().lower()
+                if raw_type in HTML_CONTENT_TYPES:
+                    return None, "下载 PDF 正文时返回了网页而不是文件"
+                chunks: list[bytes] = []
+                total = 0
+                async for part in response.aiter_bytes(64 * 1024):
+                    if not part:
+                        continue
+                    total += len(part)
+                    if total > max_bytes:
+                        return None, "PDF 文件超过身份解析上限（10 MB），未完成正文身份核验"
+                    chunks.append(part)
+        except httpx.TimeoutException:
+            return None, "下载 PDF 正文核验身份超时"
+        except httpx.HTTPError:
+            return None, "下载 PDF 正文核验身份时连接中断"
+        except (UnsafeURLError, URLResolutionError, RedirectError) as exc:
+            return None, f"无法安全访问 PDF 正文：{exc}"
+        except Exception:
+            return None, "下载 PDF 正文核验身份失败"
+        data = b"".join(chunks)
+        if not data.startswith(PDF_MAGIC):
+            return None, "下载内容缺少 %PDF- 文件头，无法提取身份证据"
+        lowered = data[:65536].lower()
+        # /OpenAction with a simple page destination is common in legitimate journal PDFs;
+        # only active-content/action markers reject parsing for identity extraction.
+        identity_danger_markers = (b"/javascript", b"/js", b"/launch", b"/embeddedfile")
+        if any(marker in lowered for marker in identity_danger_markers):
+            return None, "PDF 包含 JavaScript、Launch 或 EmbeddedFile 等潜在危险动作标记，拒绝解析正文"
+        return data, ""
+
     async def _check_pdf_uncached(
         self,
         cleaned: str,
         *,
         expected_doi: str | None = None,
         expected_title: str | None = None,
+        expected_authors: list[str] | None = None,
+        expected_year: int | None = None,
+        expected_journal: str | None = None,
         license_info: str | None = None,
     ) -> PdfCheckResult:
         headers = {
@@ -753,23 +914,7 @@ class PdfService:
                         header_checked=True,
                         eof_checked=eof_checked,
                     )
-                identity_status, identity_reason = self._detect_identity(head, expected_doi, expected_title)
-                if identity_status == "mismatch":
-                    return self._result(
-                        "mismatch",
-                        f"PDF 与目标论文身份不匹配：{identity_reason or '文件内容出现冲突 DOI'}。",
-                        final_url=final_url,
-                        http_status=http_status,
-                        content_type=content_type,
-                        verification_status="mismatch",
-                        identity_status="mismatch",
-                        identity_reason=identity_reason,
-                        file_size=total_size,
-                        structure_checked=True,
-                        has_eof=has_eof,
-                        header_checked=True,
-                        eof_checked=eof_checked,
-                    )
+                header_identity_status, header_identity_reason = self._detect_identity(head, expected_doi, expected_title)
                 license_text = (license_info or "").strip()
                 if license_text and any(hint in license_text.lower() for hint in RESTRICTED_LICENSE_HINTS):
                     return self._result(
@@ -778,9 +923,11 @@ class PdfService:
                         final_url=final_url,
                         http_status=http_status,
                         content_type=content_type,
+                        is_pdf=True,
+                        direct_access=False,
                         verification_status="restricted",
-                        identity_status=identity_status,
-                        identity_reason=identity_reason,
+                        identity_status=header_identity_status if header_identity_status in {"match", "mismatch"} else "unverified",
+                        identity_reason=header_identity_reason,
                         file_size=total_size,
                         structure_checked=True,
                         has_eof=has_eof,
@@ -789,21 +936,152 @@ class PdfService:
                         eof_checked=eof_checked,
                         blocked_reason=f"许可限制：{license_text[:180]}",
                     )
+
+                has_target_identity = bool(normalize_doi(expected_doi) or normalize_title(expected_title))
+                if not has_target_identity:
+                    return self._result(
+                        "verified_pdf",
+                        "已通过 PDF 结构与文件完整性检查（未提供目标论文身份信息）。",
+                        final_url=final_url,
+                        http_status=http_status,
+                        content_type=content_type,
+                        verified=True,
+                        is_pdf=True,
+                        direct_access=True,
+                        verification_status="verified",
+                        identity_status="not_applicable",
+                        identity_reason="未提供目标论文 DOI/标题，仅执行文件有效性验证",
+                        identity_confidence="none",
+                        identity_score=0.0,
+                        identity_evidence=["PDF 文件头、对象结构、%%EOF 与危险动作检查通过"],
+                        identity_basis="no_target_identity",
+                        file_size=total_size,
+                        structure_checked=True,
+                        has_eof=has_eof,
+                        header_checked=True,
+                        eof_checked=eof_checked,
+                    )
+
+                data, fetch_error = await self._fetch_pdf_identity_bytes(cleaned, final_url, total_size)
+                if data is None:
+                    extraction_status = "too_large" if "超过" in (fetch_error or "") else "error"
+                    extraction = PdfTextExtraction(status=extraction_status, error=fetch_error or "未取得 PDF 正文用于身份核验")
+                else:
+                    extraction = extract_pdf_first_pages(data, max_pages=2)
+                identity = identify_pdf_identity(
+                    extraction=extraction,
+                    expected_doi=expected_doi,
+                    expected_title=expected_title,
+                    expected_authors=expected_authors,
+                    expected_year=expected_year,
+                    expected_journal=expected_journal,
+                )
+                if (
+                    identity.status == "unverified"
+                    and header_identity_status == "mismatch"
+                    and not extraction.text_available
+                ):
+                    identity = PdfIdentityResult(
+                        status="mismatch",
+                        confidence="high",
+                        score=0.1,
+                        reason=header_identity_reason or "PDF 文件头出现与目标不同的 DOI",
+                        basis="pdf_header_doi_conflict",
+                        evidence=[header_identity_reason or "PDF 文件头出现不同 DOI"],
+                        extracted_doi=None,
+                        text_extracted=False,
+                        text_extraction_status=extraction.status,
+                    )
+                identity_kwargs = {
+                    "identity_confidence": identity.confidence,
+                    "identity_score": identity.score,
+                    "identity_evidence": identity.evidence,
+                    "identity_basis": identity.basis,
+                    "extracted_doi": identity.extracted_doi,
+                    "extracted_title": identity.extracted_title,
+                    "extracted_authors": identity.extracted_authors,
+                    "extracted_year": identity.extracted_year,
+                    "extracted_journal": identity.extracted_journal,
+                    "pdf_text_extracted": identity.text_extracted,
+                    "text_extraction_status": identity.text_extraction_status,
+                }
+                if identity.status == "mismatch":
+                    return self._result(
+                        "mismatch",
+                        f"PDF 与目标论文身份不匹配：{identity.reason or '正文出现冲突证据'}。",
+                        final_url=final_url,
+                        http_status=http_status,
+                        content_type=content_type,
+                        is_pdf=True,
+                        direct_access=False,
+                        verification_status="mismatch",
+                        identity_status="mismatch",
+                        identity_reason=identity.reason,
+                        file_size=total_size,
+                        structure_checked=True,
+                        has_eof=has_eof,
+                        header_checked=True,
+                        eof_checked=eof_checked,
+                        **identity_kwargs,
+                    )
+                if identity.status == "match":
+                    return self._result(
+                        "verified_pdf",
+                        "已通过 PDF 可靠性检查。",
+                        final_url=final_url,
+                        http_status=http_status,
+                        content_type=content_type,
+                        verified=True,
+                        is_pdf=True,
+                        direct_access=True,
+                        verification_status="verified",
+                        identity_status="match",
+                        identity_reason=identity.reason,
+                        file_size=total_size,
+                        structure_checked=True,
+                        has_eof=has_eof,
+                        header_checked=True,
+                        eof_checked=eof_checked,
+                        **identity_kwargs,
+                    )
+                if identity.status == "not_applicable":
+                    return self._result(
+                        "verified_pdf",
+                        "已通过 PDF 结构检查（未提供目标论文身份信息）。",
+                        final_url=final_url,
+                        http_status=http_status,
+                        content_type=content_type,
+                        verified=True,
+                        is_pdf=True,
+                        direct_access=True,
+                        verification_status="verified",
+                        identity_status="not_applicable",
+                        identity_reason=identity.reason,
+                        file_size=total_size,
+                        structure_checked=True,
+                        has_eof=has_eof,
+                        header_checked=True,
+                        eof_checked=eof_checked,
+                        **identity_kwargs,
+                    )
                 return self._result(
-                    "verified_pdf",
-                    "已通过 PDF 可靠性检查。",
+                    "unverified_pdf",
+                    f"PDF 文件有效，但论文身份证据不足，未计为已验证全文：{identity.reason or '无法确认属于目标论文'}。",
                     final_url=final_url,
                     http_status=http_status,
                     content_type=content_type,
-                    verified=True,
-                    verification_status="verified",
-                    identity_status=identity_status,
-                    identity_reason=identity_reason,
+                    verified=False,
+                    is_pdf=True,
+                    direct_access=False,
+                    verification_status="unverified",
+                    identity_status="unverified",
+                    identity_reason=identity.reason,
                     file_size=total_size,
                     structure_checked=True,
                     has_eof=has_eof,
                     header_checked=True,
                     eof_checked=eof_checked,
+                    **identity_kwargs,
                 )
         except UnsafeURLError as exc:
             return self._result("blocked", f"出于安全考虑，已拒绝访问该地址：{exc}。", verification_status="blocked")

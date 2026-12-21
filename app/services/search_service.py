@@ -21,6 +21,7 @@ from app.services.fulltext.europepmc_source import EuropePmcSource
 from app.services.fulltext.figshare_source import FigshareSource
 from app.services.fulltext.hal_source import HalSource
 from app.services.fulltext.openaire_source import OpenAireSource
+from app.services.fulltext.osf_preprints_source import OsfPreprintsSource
 from app.services.fulltext.semantic_scholar_source import SemanticScholarSource
 from app.services.fulltext.zenodo_source import ZenodoSource
 from app.services.fulltext.openalex_content_source import OpenAlexContentSource
@@ -345,6 +346,19 @@ class SearchService:
                 sources.append(ZenodoSource(self.http))
             if self.source_overrides.get("figshare", True):
                 sources.append(FigshareSource(self.http))
+            if (
+                metadata.title
+                and metadata.title != "标题暂缺"
+                and self.source_overrides.get("osf_preprints", True)
+            ):
+                sources.append(
+                    OsfPreprintsSource(
+                        self.http,
+                        title=metadata.title,
+                        authors=[author.name for author in metadata.authors],
+                        year=metadata.year,
+                    )
+                )
 
         try:
             aggregation = await self.aggregator.search(
@@ -400,11 +414,23 @@ class SearchService:
 
         fallback_message: str | None = None
         if verified_count == 0:
-            if not pdf_sources:
+            if any(
+                getattr(candidate, "check_status", None) == "unverified_pdf"
+                or (
+                    bool(getattr(candidate, "is_pdf", False))
+                    and getattr(candidate, "verification_status", None) == "unverified"
+                )
+                for candidate in pdf_sources
+            ):
+                fallback_message = (
+                    "找到了有效 PDF 文件，但正文中没有足够证据确认其属于目标论文（论文身份待确认），"
+                    "因此未计为已验证全文；请打开原始来源页面核对，或通过出版社、科研通、学校图书馆等正规渠道获取。"
+                )
+            elif not pdf_sources:
                 fallback_message = "暂未发现合法的开放获取全文记录。可通过科研通、出版社页面或学校图书馆等正规渠道获取。"
             else:
                 fallback_message = (
-                    "发现了开放获取记录，但当前没有通过 PDF 可靠性检查、可直接访问的全文。"
+                    "发现了开放获取记录，但当前没有通过 PDF 结构与论文身份核验、可直接访问的全文。"
                     "可以尝试打开来源页面，或通过科研通、出版社及学校图书馆等正规渠道获取。"
                 )
 
@@ -487,6 +513,18 @@ class SearchService:
         if verified_count > 0:
             return "free_pdf"
         if pdf_sources:
+            if any(
+                getattr(candidate, "check_status", None) == "unverified_pdf"
+                or (
+                    bool(getattr(candidate, "is_pdf", False))
+                    and getattr(candidate, "verification_status", None) == "unverified"
+                )
+                for candidate in pdf_sources
+            ):
+                return "pdf_unverified"
+            failed_statuses = {"blocked", "restricted", "unreachable", "timeout", "not_pdf", "invalid_pdf", "mismatch"}
+            if all(getattr(candidate, "check_status", None) in failed_statuses for candidate in pdf_sources):
+                return "no_free_fulltext"
             return "landing_only"
         active = [
             status

@@ -24,6 +24,7 @@ class SemanticScholarSource:
     provider_label = "Semantic Scholar"
     _lock = asyncio.Lock()
     _last_request_at = 0.0
+    _cooldown_until = 0.0
 
     def __init__(self, http: HttpClient, *, api_key: str | None = None) -> None:
         self.http = http
@@ -33,7 +34,17 @@ class SemanticScholarSource:
 
     @property
     def min_interval_seconds(self) -> float:
-        return 0.25 if self.api_key else 1.1
+        # Official API Key tier starts at roughly 1 request/second; stay just above it.
+        return 1.05 if self.api_key else 1.1
+
+    @staticmethod
+    def _retry_after_seconds(response: Any) -> float | None:
+        raw = response.headers.get("retry-after") if response is not None else None
+        try:
+            value = float(str(raw).strip()) if raw is not None else None
+        except (TypeError, ValueError):
+            value = None
+        return value if value is not None and value >= 0 else None
 
     async def collect(self, doi: str) -> list[RawLocation]:
         fields = "title,year,venue,externalIds,isOpenAccess,openAccessPdf,publicationTypes,authors"
@@ -41,6 +52,13 @@ class SemanticScholarSource:
         if self.api_key:
             headers["x-api-key"] = self.api_key
         async with SemanticScholarSource._lock:
+            now = time.monotonic()
+            if SemanticScholarSource._cooldown_until > now:
+                remaining = int(SemanticScholarSource._cooldown_until - now) + 1
+                raise UpstreamError(
+                    f"Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 {remaining} 秒。",
+                    service="semantic_scholar",
+                )
             wait = self.min_interval_seconds - (time.monotonic() - SemanticScholarSource._last_request_at)
             if wait > 0:
                 await asyncio.sleep(wait)
@@ -50,7 +68,7 @@ class SemanticScholarSource:
                     params={"fields": fields},
                     headers=headers,
                     retries=0,
-                    timeout=5.0,
+                    timeout=8.0,
                 )
             finally:
                 SemanticScholarSource._last_request_at = time.monotonic()
@@ -58,7 +76,19 @@ class SemanticScholarSource:
         if response.status_code == 404:
             return []
         if response.status_code == 429:
-            raise UpstreamError("Semantic Scholar 请求频率受限（HTTP 429），请稍后重试或配置 SEMANTIC_SCHOLAR_API_KEY。", service="semantic_scholar")
+            retry_after = self._retry_after_seconds(response)
+            delay = min(max(retry_after if retry_after is not None else 5.0, 2.0), 60.0)
+            SemanticScholarSource._cooldown_until = max(SemanticScholarSource._cooldown_until, time.monotonic() + delay)
+            raise UpstreamError(
+                f"Semantic Scholar 请求频率受限（HTTP 429），已退避冷却约 {int(delay)} 秒；"
+                "请稍后重试或配置 SEMANTIC_SCHOLAR_API_KEY。",
+                service="semantic_scholar",
+            )
+        if response.status_code in (503, 504):
+            raise UpstreamError(
+                f"Semantic Scholar 服务暂时不可用（HTTP {response.status_code}）。",
+                service="semantic_scholar",
+            )
         if response.status_code in (401, 403):
             raise UpstreamError("Semantic Scholar 拒绝访问（HTTP 401/403）。", service="semantic_scholar")
         if response.status_code != 200:

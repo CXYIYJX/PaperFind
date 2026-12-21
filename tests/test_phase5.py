@@ -98,7 +98,18 @@ def pdf_handler(pdf_by_url: dict[str, bytes], requests_log: list[httpx.Request] 
             doi = TEST_DOI
             if TEST_DOI_2 in url:
                 doi = TEST_DOI_2
-            return json_response(crossref_payload(doi=doi, title="A Study of Widget Layout Evaluation", journal="Test Journal", year=2024))
+            return json_response(
+                crossref_payload(
+                    doi=doi,
+                    title="A Study of Widget Layout Evaluation",
+                    journal="Test Journal",
+                    year=2024,
+                    authors=[
+                        {"given": "Alice", "family": "Smith"},
+                        {"given": "Bob", "family": "Lee"},
+                    ],
+                )
+            )
         if host == "api.openalex.org":
             doi = TEST_DOI_2 if TEST_DOI_2 in url else TEST_DOI
             pdf_url = PDF_URL_2 if doi == TEST_DOI_2 else PDF_URL

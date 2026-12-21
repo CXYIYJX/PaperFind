@@ -110,7 +110,13 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         redis_invalid_cache_ttl_seconds=settings.cache_ttl_pdf_invalid_seconds,
     )
     crossref = CrossrefService(http, mailto=settings.crossref_mailto)
-    openalex = OpenAlexService(http, mailto=settings.openalex_mailto, api_key=settings.openalex_api_key)
+    openalex = OpenAlexService(
+        http,
+        mailto=settings.openalex_mailto,
+        api_key=settings.openalex_api_key,
+        cache=cache,
+        cache_ttl_seconds=settings.openalex_cache_ttl_seconds,
+    )
     unpaywall = UnpaywallService(http, email=settings.unpaywall_email)
     pubmed = PubMedService(http, email=settings.contact_email)
     arxiv = ArxivService(http)
@@ -120,6 +126,7 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         source_cache_ttl_seconds=settings.source_cache_ttl_seconds,
         max_candidates=settings.fulltext_max_candidates,
         sync_verify_limit=settings.fulltext_sync_verify_limit,
+        candidate_timeout_seconds=settings.fulltext_candidate_timeout_seconds,
     )
     semantic_scholar_search = (
         SemanticScholarSearchService(
@@ -170,6 +177,7 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
             "hal": settings.hal_enabled,
             "zenodo": settings.zenodo_enabled,
             "figshare": settings.figshare_enabled,
+            "osf_preprints": settings.osf_preprints_enabled,
         },
         author_profile_discovery=author_profile_discovery,
         discovery_store=discovery_store,

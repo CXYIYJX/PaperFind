@@ -74,6 +74,16 @@ class PdfSource(BaseModel):
     verification_status_label: str = "尚未完成验证"
     identity_status: str = "source_unverified"
     identity_match_basis: str | None = None
+    identity_confidence: str = "none"
+    identity_score: float = 0.0
+    identity_evidence: list[str] = Field(default_factory=list)
+    extracted_doi: str | None = None
+    extracted_title: str | None = None
+    extracted_authors: list[str] = Field(default_factory=list)
+    extracted_year: int | None = None
+    extracted_journal: str | None = None
+    pdf_text_extracted: bool = False
+    text_extraction_status: str | None = None
     version_evidence: str | None = None
     embargo: str | None = None
     access_restriction: str | None = None
@@ -127,6 +137,16 @@ class FulltextVersionFile(BaseModel):
     direct_access: bool = False
     identity_status: str = "source_unverified"
     identity_match_basis: str | None = None
+    identity_confidence: str = "none"
+    identity_score: float = 0.0
+    identity_evidence: list[str] = Field(default_factory=list)
+    extracted_doi: str | None = None
+    extracted_title: str | None = None
+    extracted_authors: list[str] = Field(default_factory=list)
+    extracted_year: int | None = None
+    extracted_journal: str | None = None
+    pdf_text_extracted: bool = False
+    text_extraction_status: str | None = None
     published_date: str | None = None
     embargo: str | None = None
     license_note: str | None = None
@@ -366,6 +386,11 @@ class SourceDiagnostic(BaseModel):
     status_label: str | None = None
     manual_only: bool = False
     failure_reason: str | None = None
+    timeout_count: int | None = None
+    rate_limit_count: int | None = None
+    budget_limit_count: int | None = None
+    forbidden_count: int | None = None
+    error_category: str | None = None
 
 
 class CandidateCoverage(BaseModel):

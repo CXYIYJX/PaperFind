@@ -275,6 +275,7 @@ def build_metadata_source_diagnostics(
                 "error_count": int(metric.get("error_count") or 0) if tested else 0,
                 "timeout_count": int(metric.get("timeout_count") or metric.get("timeouts") or 0) if tested else 0,
                 "rate_limit_count": int(metric.get("rate_limit_count") or 0) if tested else 0,
+                "budget_limit_count": int(metric.get("budget_limit_count") or 0) if tested else 0,
                 "forbidden_count": int(metric.get("forbidden_count") or 0) if tested else 0,
                 "skipped_attempts": skipped if skipped else None,
                 "candidates": int(metric.get("candidates") or 0) if tested else None,

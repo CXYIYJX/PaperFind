@@ -36,7 +36,7 @@ from app.services.rate_limit import SlidingWindowRateLimiter
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api")
-SOURCE_STATUS_CACHE_KEY = "sources:status:v6"
+SOURCE_STATUS_CACHE_KEY = "sources:status:v7"
 
 
 def _metadata_diagnostics_for_persistence(diagnostics: list) -> list:
@@ -229,6 +229,36 @@ async def sources_status(request: Request) -> dict:
         "per_request_unique_match": "单次检索响应 source_diagnostics.matched 为去重后归因该来源的论文数，unique_papers 为仅由该来源提供的独立论文数",
         "current_request_events": "非缓存请求真实调用后会写入 source_metric_events 并立即使来源诊断缓存失效",
     }
+    data["api_key_configuration"] = [
+        {
+            "env_var": "CORE_API_KEY",
+            "configured": bool(deps.settings.core_api_key),
+            "required_for": "CORE 元数据检索与机构知识库全文候选",
+            "official_url": "https://core.ac.uk/services/api",
+            "note": "未配置时 CORE 来源明确标记 not_configured，不计为零命中。",
+        },
+        {
+            "env_var": "OPENALEX_API_KEY",
+            "configured": bool(deps.settings.openalex_api_key),
+            "required_for": "OpenAlex 全文存档（PDF/TEI）下载与更高 API 额度",
+            "official_url": "https://help.openalex.org/quickstart/",
+            "note": "OpenAlex 元数据检索无需 Key；免费账户有每日额度，超出不会由代码自动购买。",
+        },
+        {
+            "env_var": "SEMANTIC_SCHOLAR_API_KEY",
+            "configured": bool(deps.settings.semantic_scholar_api_key),
+            "required_for": "Semantic Scholar 更高请求配额（减少匿名池 429）",
+            "official_url": "https://www.semanticscholar.org/product/api",
+            "note": "未配置时仍遵守公开限流并可能返回 429，不作为成功命中统计。",
+        },
+        {
+            "env_var": "UNPAYWALL_EMAIL",
+            "configured": bool(deps.settings.unpaywall_email),
+            "required_for": "Unpaywall DOI 开放获取查询",
+            "official_url": "https://unpaywall.org/products/api",
+            "note": "仅用于合法联系邮箱参数，不输出具体值。",
+        },
+    ]
     leaderboard = sorted(
         [
             {
@@ -240,6 +270,7 @@ async def sources_status(request: Request) -> dict:
                 "candidates": d.get("candidates"),
                 "errors": d.get("errors"),
                 "rate_limit_count": d.get("rate_limit_count"),
+                "budget_limit_count": d.get("budget_limit_count"),
                 "forbidden_count": d.get("forbidden_count"),
                 "timeout_count": d.get("timeout_count"),
                 "average_latency": d.get("average_latency"),
@@ -523,6 +554,9 @@ class PdfVerifyRequest(BaseModel):
     url: str = Field(max_length=2000)
     expected_doi: str | None = Field(default=None, max_length=300)
     expected_title: str | None = Field(default=None, max_length=1000)
+    expected_authors: list[str] | None = Field(default=None, max_length=50)
+    expected_year: int | None = None
+    expected_journal: str | None = Field(default=None, max_length=300)
     license_info: str | None = Field(default=None, max_length=500)
 
 
@@ -534,6 +568,9 @@ async def verify_pdf_deep(request: Request, payload: PdfVerifyRequest) -> dict:
         payload.url,
         expected_doi=payload.expected_doi,
         expected_title=payload.expected_title,
+        expected_authors=payload.expected_authors,
+        expected_year=payload.expected_year,
+        expected_journal=payload.expected_journal,
         license_info=payload.license_info,
     )
     try:
@@ -555,6 +592,17 @@ async def verify_pdf_deep(request: Request, payload: PdfVerifyRequest) -> dict:
         "direct_access": result.direct_access,
         "identity_status": result.identity_status,
         "identity_reason": result.identity_reason,
+        "identity_confidence": result.identity_confidence,
+        "identity_score": result.identity_score,
+        "identity_evidence": result.identity_evidence,
+        "identity_basis": result.identity_basis,
+        "extracted_doi": result.extracted_doi,
+        "extracted_title": result.extracted_title,
+        "extracted_authors": result.extracted_authors,
+        "extracted_year": result.extracted_year,
+        "extracted_journal": result.extracted_journal,
+        "pdf_text_extracted": result.pdf_text_extracted,
+        "text_extraction_status": result.text_extraction_status,
         "http_status": result.http_status,
         "content_type": result.content_type,
         "file_size": result.file_size,

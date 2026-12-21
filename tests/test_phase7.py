@@ -60,7 +60,9 @@ async def test_phase7_pdf_deep_verification_states() -> None:
         assert result.verification_status == "verified"
         assert result.structure_checked is True and result.has_eof is True
         assert result.file_size == len(PDF_BYTES)
-        assert result.identity_status == "unverified"  # PDF_BYTES contains no DOI/title evidence
+        assert result.identity_status == "match"  # PDF fixture contains the target DOI in its text layer
+        assert result.identity_confidence in {"high", "medium"}
+        assert result.pdf_text_extracted is True
     finally:
         await http.aclose()
 
@@ -342,8 +344,8 @@ def test_phase7_discovery_store_and_alembic_migration(tmp_path: Path, monkeypatc
     assert stored["repository_logs"][0]["repository_name"] == "OpenAIRE"
     stats = store.stats_sync()
     assert stats["paper_fulltext_sources"] == 1 and stats["paper_versions"] == 1 and stats["fulltext_verification_records"] == 1
-    assert store.seed_repository_sources_sync(build_repository_registry(SimpleNamespace(openaire_enabled=True, core_api_key=None, openalex_api_key=None, semantic_scholar_enabled=True, semantic_scholar_api_key=None, hal_enabled=True, zenodo_enabled=True, figshare_enabled=True, unpaywall_email="x@example.org"))) == 16
-    assert len(store.list_repository_sources_sync()) == 16
+    assert store.seed_repository_sources_sync(build_repository_registry(SimpleNamespace(openaire_enabled=True, core_api_key=None, openalex_api_key=None, semantic_scholar_enabled=True, semantic_scholar_api_key=None, hal_enabled=True, zenodo_enabled=True, figshare_enabled=True, unpaywall_email="x@example.org"))) == 17
+    assert len(store.list_repository_sources_sync()) == 17
     database.dispose()
 
 

@@ -113,12 +113,15 @@ class Settings:
     hal_enabled: bool = True
     zenodo_enabled: bool = True
     figshare_enabled: bool = True
+    osf_preprints_enabled: bool = True
     openaire_enabled: bool = True
     repository_discovery_enabled: bool = True
     author_profile_discovery_enabled: bool = True
     # ---- Phase 8: global metadata search + deeper fulltext discovery ----
     fulltext_max_candidates: int = 28
     fulltext_sync_verify_limit: int = 20
+    fulltext_candidate_timeout_seconds: float = 15.0
+    openalex_cache_ttl_seconds: int = 12 * 3600
     metadata_search_candidate_cap: int = 100
     europepmc_search_enabled: bool = True
     doaj_enabled: bool = True
@@ -234,11 +237,18 @@ class Settings:
             hal_enabled=_bool_env("HAL_ENABLED", True),
             zenodo_enabled=_bool_env("ZENODO_ENABLED", True),
             figshare_enabled=_bool_env("FIGSHARE_ENABLED", True),
+            osf_preprints_enabled=_bool_env("OSF_PREPRINTS_ENABLED", True),
             openaire_enabled=_bool_env("OPENAIRE_ENABLED", True),
             repository_discovery_enabled=_bool_env("REPOSITORY_DISCOVERY_ENABLED", True),
             author_profile_discovery_enabled=_bool_env("AUTHOR_PROFILE_DISCOVERY_ENABLED", True),
             fulltext_max_candidates=max(6, _int_env("FULLTEXT_MAX_CANDIDATES", 28)),
             fulltext_sync_verify_limit=max(4, _int_env("FULLTEXT_SYNC_VERIFY_LIMIT", 20)),
+            fulltext_candidate_timeout_seconds=max(
+                4.0, _float_env("FULLTEXT_CANDIDATE_TIMEOUT_SECONDS", 15.0)
+            ),
+            openalex_cache_ttl_seconds=max(
+                60, _int_env("OPENALEX_CACHE_TTL_SECONDS", 12 * 3600)
+            ),
             metadata_search_candidate_cap=max(40, _int_env("METADATA_SEARCH_CANDIDATE_CAP", 100)),
             europepmc_search_enabled=_bool_env("EUROPEPMC_SEARCH_ENABLED", True),
             doaj_enabled=_bool_env("DOAJ_ENABLED", True),

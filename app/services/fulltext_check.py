@@ -11,10 +11,10 @@ from app.services.search_service import SearchService
 logger = logging.getLogger(__name__)
 
 FULLTEXT_STATUS_LABELS = {
-    "A": "A · 已验证可访问的 PDF",
-    "B": "B · 发现 PDF 地址，尚未验证",
-    "C": "C · 未发现可用开放全文",
-    "D": "D · 链接失效或验证失败",
+    "A": "A · 已确认论文身份并找到合法免费 PDF",
+    "B": "B · 找到 PDF 文件，论文身份待确认",
+    "C": "C · 已找到论文来源页面或暂未找到可验证 PDF",
+    "D": "D · 仅找到失效、受限或付费版本",
     "E": "E · 来源暂时无法访问",
 }
 
@@ -34,10 +34,29 @@ class FulltextCheckService:
         if verified:
             return (
                 "A",
-                "已找到并通过 PDF 文件头与内容类型检查的合法开放获取全文，可在线预览或下载。",
+                "已找到通过 PDF 结构与论文身份核验的合法开放获取全文，可在线预览或下载。",
                 "free_pdf",
             )
         candidates = response.pdf_sources or []
+        unverified_pdf = [
+            c
+            for c in candidates
+            if (c.check_status or "") == "unverified_pdf"
+            or (bool(getattr(c, "is_pdf", False)) and (getattr(c, "verification_status", "") or "") == "unverified")
+        ]
+        if unverified_pdf:
+            return (
+                "B",
+                "找到有效 PDF 文件，但正文中没有足够证据确认其属于目标论文（论文身份待确认），因此未计为已验证全文；请打开原始来源页面核对。",
+                "pdf_unverified",
+            )
+        legacy_unverified = [c for c in candidates if (getattr(c, "check_status", "") or "") == "unverified"]
+        if legacy_unverified:
+            return (
+                "B",
+                "发现了公开全文候选，但尚未完成 PDF 身份与内容核验；可稍后点击“检查全文”重新验证。",
+                "landing_only",
+            )
         active_statuses = [s for s in (response.source_statuses or []) if s.status != "skipped"]
         all_sources_down = bool(active_statuses) and all(
             s.status in {"error", "timeout"} for s in active_statuses
@@ -71,10 +90,10 @@ class FulltextCheckService:
                 "no_free_fulltext",
             )
         return (
-            "B",
-            "发现了公开全文地址，但尚未通过 PDF 验证（可能是来源页面、尚未检查或需要进一步验证）；可稍后点击“检查全文”重新验证。",
-            "landing_only",
-        )
+                "C",
+                "已找到论文公开来源页面，暂未找到可通过身份核验的 PDF；这不代表全球不存在免费版本，可通过出版社页面、科研通或机构图书馆等正规渠道获取。",
+                "landing_only",
+            )
 
     async def check(self, raw_doi: str, *, force_refresh: bool = False) -> FulltextCheckResponse:
         doi = normalize_doi(raw_doi)

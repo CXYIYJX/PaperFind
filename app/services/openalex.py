@@ -252,36 +252,93 @@ def _extract_language(work: dict[str, Any]) -> str | None:
 class OpenAlexService:
     name = "openalex"
 
-    def __init__(self, http: HttpClient, mailto: str | None = None, api_key: str | None = None) -> None:
+    def __init__(
+        self,
+        http: HttpClient,
+        mailto: str | None = None,
+        api_key: str | None = None,
+        cache: Any | None = None,
+        cache_ttl_seconds: int = 12 * 3600,
+    ) -> None:
         self.http = http
         self.mailto = mailto
-        self.api_key = api_key
+        self.api_key = (api_key or "").strip() or None
+        self.cache = cache
+        self.cache_ttl_seconds = max(60, int(cache_ttl_seconds))
 
     def _common_params(self) -> dict[str, Any]:
         params: dict[str, Any] = {}
         if self.mailto:
             params["mailto"] = self.mailto
-        if self.api_key:
-            params["api_key"] = self.api_key
+        # API Key is sent via Authorization header, never placed in the URL/query
+        # string so it cannot leak into access logs or error URLs.
         return params
 
+    def _headers(self) -> dict[str, str]:
+        headers = {"Accept": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        return headers
+
+    @staticmethod
+    def _raise_for_response(response: Any) -> None:
+        status = int(getattr(response, "status_code", 0) or 0)
+        if status == 200:
+            return
+        body = ""
+        try:
+            body = str(getattr(response, "text", "") or "")[:1000].lower()
+        except Exception:
+            body = ""
+        if status in (401, 403):
+            error = UpstreamError(
+                f"OpenAlex 认证失败或 API Key 无访问权限（HTTP {status}）。",
+                service="openalex",
+            )
+            error.error_category = "forbidden"
+            raise error
+        if status == 429:
+            budget_markers = (
+                "insufficient budget",
+                "budget exhausted",
+                "daily budget",
+                "spending limit",
+                "budget limit",
+                "out of budget",
+            )
+            if any(marker in body for marker in budget_markers):
+                error = UpstreamError(
+                    "OpenAlex 每日 API 预算耗尽（HTTP 429，Insufficient budget），请稍后重试或检查账户预算。",
+                    service="openalex",
+                )
+                error.error_category = "budget"
+                raise error
+            error = UpstreamError("OpenAlex 请求频率受限（HTTP 429）。", service="openalex")
+            error.error_category = "rate_limit"
+            raise error
+        raise UpstreamError(f"OpenAlex 返回异常状态（HTTP {status}）。", service="openalex")
+
     async def fetch_work(self, doi: str) -> dict[str, Any] | None:
+        cache_key = f"openalex:work:{str(doi).lower()}:v1"
+        if self.cache is not None:
+            try:
+                cached = await self.cache.get_json(cache_key)
+                if isinstance(cached, dict) and isinstance(cached.get("work"), dict):
+                    return cached["work"]
+            except Exception:
+                pass
         encoded = quote(f"https://doi.org/{doi}", safe=":/")
         url = f"{API_BASE}/{encoded}"
         params = self._common_params() or None
         response = await self.http.get(
             url,
             params=params,
-            headers={"Accept": "application/json"},
+            headers=self._headers(),
         )
 
         if response.status_code == 404:
             return None
-        if response.status_code != 200:
-            raise UpstreamError(
-                f"OpenAlex 返回异常状态（HTTP {response.status_code}）。",
-                service="openalex",
-            )
+        self._raise_for_response(response)
 
         try:
             payload = response.json()
@@ -290,6 +347,11 @@ class OpenAlexService:
 
         if not isinstance(payload, dict):
             raise UpstreamError("OpenAlex 返回的数据结构不完整。", service="openalex")
+        if self.cache is not None:
+            try:
+                await self.cache.set_json(cache_key, {"work": payload}, self.cache_ttl_seconds)
+            except Exception:
+                pass
         return payload
 
     async def search_works(
@@ -302,6 +364,14 @@ class OpenAlexService:
     ) -> tuple[list[dict[str, Any]], int | None]:
         """Search OpenAlex works by title/keywords or author name."""
 
+        cache_key = f"openalex:search:v1:{mode}:{per_page}:{page}:{query.strip().lower()[:300]}"
+        if self.cache is not None:
+            try:
+                cached = await self.cache.get_json(cache_key)
+                if isinstance(cached, dict) and isinstance(cached.get("results"), list):
+                    return cached["results"], cached.get("total")
+            except Exception:
+                pass
         params: dict[str, Any] = {
             "per-page": max(1, min(int(per_page), 200)),
             "page": max(1, int(page)),
@@ -330,13 +400,9 @@ class OpenAlexService:
         response = await self.http.get(
             API_BASE,
             params=params,
-            headers={"Accept": "application/json"},
+            headers=self._headers(),
         )
-        if response.status_code != 200:
-            raise UpstreamError(
-                f"OpenAlex 返回异常状态（HTTP {response.status_code}）。",
-                service="openalex",
-            )
+        self._raise_for_response(response)
         try:
             payload = response.json()
         except ValueError as exc:
@@ -349,6 +415,15 @@ class OpenAlexService:
         meta = payload.get("meta")
         raw_count = meta.get("count") if isinstance(meta, dict) else None
         total = int(raw_count) if isinstance(raw_count, int) and raw_count >= 0 else None
+        if self.cache is not None:
+            try:
+                await self.cache.set_json(
+                    cache_key,
+                    {"results": results, "total": total},
+                    min(self.cache_ttl_seconds, 6 * 3600),
+                )
+            except Exception:
+                pass
         return results, total
 
     def parse_metadata(self, doi: str, work: dict[str, Any]) -> MetadataRecord:

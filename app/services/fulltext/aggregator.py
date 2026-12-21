@@ -61,6 +61,16 @@ class _CandidateState:
     verification_status: str = "unverified"
     identity_status: str = "source_unverified"
     identity_basis: str | None = None
+    identity_confidence: str = "none"
+    identity_score: float = 0.0
+    identity_evidence: list[str] = field(default_factory=list)
+    extracted_doi: str | None = None
+    extracted_title: str | None = None
+    extracted_authors: list[str] = field(default_factory=list)
+    extracted_year: int | None = None
+    extracted_journal: str | None = None
+    pdf_text_extracted: bool = False
+    text_extraction_status: str | None = None
     file_size: int | None = None
     access_restriction: str | None = None
 
@@ -110,6 +120,7 @@ def _raw_score(raw: RawLocation) -> int:
         "zenodo": 1,
         "figshare": 1,
         "core": 1,
+        "osf_preprints": 1,
     }.get(raw.provider, 0)
     return score + provider_tie
 
@@ -198,6 +209,16 @@ def build_versions(candidates: list[PdfSource]) -> list[dict[str, Any]]:
                 "direct_access": candidate.direct_access,
                 "identity_status": candidate.identity_status,
                 "identity_match_basis": candidate.identity_match_basis,
+                "identity_confidence": candidate.identity_confidence,
+                "identity_score": candidate.identity_score,
+                "identity_evidence": candidate.identity_evidence,
+                "extracted_doi": candidate.extracted_doi,
+                "extracted_title": candidate.extracted_title,
+                "extracted_authors": candidate.extracted_authors,
+                "extracted_year": candidate.extracted_year,
+                "extracted_journal": candidate.extracted_journal,
+                "pdf_text_extracted": candidate.pdf_text_extracted,
+                "text_extraction_status": candidate.text_extraction_status,
                 "published_date": candidate.published_date,
                 "embargo": candidate.embargo,
                 "license_note": candidate.access_restriction,
@@ -359,11 +380,28 @@ class FullTextAggregator:
         state.http_status = result.http_status
         state.content_type = result.content_type
         state.direct_access = result.verified
-        state.verification_status = getattr(result, "verification_status", "") or verification_status_from_check(
-            result.status, verified=result.verified
+        state.verification_status = result.verification_status or verification_status_from_check(
+            result.status,
+            verified=result.verified,
+            identity_status=getattr(result, "identity_status", None),
+            restricted=result.status == "restricted",
         )
         state.identity_status = getattr(result, "identity_status", None) or "unverified"
-        state.identity_basis = getattr(result, "identity_reason", None)
+        state.identity_basis = (
+            getattr(result, "identity_basis", None)
+            or getattr(result, "identity_reason", None)
+            or state.identity_basis
+        )
+        state.identity_confidence = getattr(result, "identity_confidence", None) or "none"
+        state.identity_score = float(getattr(result, "identity_score", 0.0) or 0.0)
+        state.identity_evidence = list(getattr(result, "identity_evidence", None) or [])
+        state.extracted_doi = getattr(result, "extracted_doi", None)
+        state.extracted_title = getattr(result, "extracted_title", None)
+        state.extracted_authors = list(getattr(result, "extracted_authors", None) or [])
+        state.extracted_year = getattr(result, "extracted_year", None)
+        state.extracted_journal = getattr(result, "extracted_journal", None)
+        state.pdf_text_extracted = bool(getattr(result, "pdf_text_extracted", False))
+        state.text_extraction_status = getattr(result, "text_extraction_status", None)
         state.file_size = getattr(result, "file_size", None)
         state.access_restriction = getattr(result, "access_restriction", None)
 
@@ -376,11 +414,25 @@ class FullTextAggregator:
             logger.exception("Landing-page PDF discovery failed for %s", landing_url)
             return []
 
-    async def _prepare(self, state: _CandidateState, *, expected_doi: str | None = None, expected_title: str | None = None) -> None:
+    async def _prepare(
+        self,
+        state: _CandidateState,
+        *,
+        expected_doi: str | None = None,
+        expected_title: str | None = None,
+        expected_authors: list[str] | None = None,
+        expected_year: int | None = None,
+    ) -> None:
         async with self._check_semaphore:
             try:
                 await asyncio.wait_for(
-                    self._prepare_impl(state, expected_doi=expected_doi, expected_title=expected_title),
+                    self._prepare_impl(
+                        state,
+                        expected_doi=expected_doi,
+                        expected_title=expected_title,
+                        expected_authors=expected_authors,
+                        expected_year=expected_year,
+                    ),
                     timeout=self.candidate_timeout_seconds,
                 )
             except asyncio.TimeoutError:
@@ -398,8 +450,22 @@ class FullTextAggregator:
                 state.verification_status = "unavailable"
                 _ = exc
 
-    async def _prepare_impl(self, state: _CandidateState, *, expected_doi: str | None = None, expected_title: str | None = None) -> None:
-        check_kwargs = {"expected_doi": expected_doi, "expected_title": expected_title, "license_info": state.raw.license}
+    async def _prepare_impl(
+        self,
+        state: _CandidateState,
+        *,
+        expected_doi: str | None = None,
+        expected_title: str | None = None,
+        expected_authors: list[str] | None = None,
+        expected_year: int | None = None,
+    ) -> None:
+        check_kwargs = {
+            "expected_doi": expected_doi,
+            "expected_title": expected_title,
+            "expected_authors": expected_authors,
+            "expected_year": expected_year,
+            "license_info": state.raw.license,
+        }
         if state.pdf_url:
             result = await self.pdf_service.check_pdf(state.pdf_url, **check_kwargs)
             if (
@@ -502,7 +568,13 @@ class FullTextAggregator:
         pending_verification_count = max(0, len(states) - self.sync_verify_limit)
         await asyncio.gather(
             *(
-                self._prepare(state, expected_doi=doi, expected_title=title)
+                self._prepare(
+                    state,
+                    expected_doi=doi,
+                    expected_title=title,
+                    expected_authors=authors,
+                    expected_year=year,
+                )
                 for state in states[: self.sync_verify_limit]
             )
         )
@@ -519,10 +591,12 @@ class FullTextAggregator:
         def sort_key(state: _CandidateState) -> tuple[int, int, int, int, int, str]:
             if state.check_status == "verified_pdf" and state.direct_access:
                 group = 0
-            elif state.check_status in {"landing_page_only", "unchecked"}:
+            elif state.check_status == "unverified_pdf":
                 group = 1
-            else:
+            elif state.check_status in {"landing_page_only", "unchecked"}:
                 group = 2
+            else:
+                group = 3
             # Prefer verified PDF > Version of Record/Published PDF > accepted > preprint > unknown.
             verification_rank = 0 if state.verification_status == "verified" else 1
             version_rank = {
@@ -545,11 +619,16 @@ class FullTextAggregator:
 
         for state in states:
             raw = state.raw
-            verified = state.check_status == "verified_pdf" and state.direct_access
+            verified = bool(
+                state.check_status == "verified_pdf"
+                and state.direct_access
+                and state.verification_status == "verified"
+                and state.identity_status in {"match", "not_applicable"}
+            )
             if verified:
                 verified_count += 1
                 source_verified_hits[raw.provider] = source_verified_hits.get(raw.provider, 0) + 1
-            if state.pdf_url and state.check_status not in {"verified_pdf", "landing_page_only", "unchecked"}:
+            if state.pdf_url and state.check_status not in {"verified_pdf", "unverified_pdf", "landing_page_only", "unchecked"}:
                 broken_links += 1
 
             is_recommended = verified and not recommended_assigned
@@ -557,12 +636,16 @@ class FullTextAggregator:
                 recommended_assigned = True
 
             verification_status = state.verification_status or verification_status_from_check(
-                state.check_status, verified=verified
+                state.check_status, verified=verified, identity_status=state.identity_status
             )
             identity_status = state.identity_status
-            if verification_status == "mismatch":
+            if verification_status in {"mismatch", "restricted"}:
                 verified = False
-            downloadable = bool(verified and verification_status == "verified" and identity_status != "mismatch")
+            downloadable = bool(
+                verified
+                and verification_status == "verified"
+                and identity_status in {"match", "not_applicable"}
+            )
             license_category, license_category_text, is_redistributable = normalize_license_category(
                 raw.license, access_restriction=state.access_restriction
             )
@@ -603,6 +686,16 @@ class FullTextAggregator:
                     verification_status_label=verification_status_label(verification_status),
                     identity_status=identity_status,
                     identity_match_basis=state.identity_basis,
+                    identity_confidence=state.identity_confidence,
+                    identity_score=state.identity_score,
+                    identity_evidence=state.identity_evidence,
+                    extracted_doi=state.extracted_doi,
+                    extracted_title=state.extracted_title,
+                    extracted_authors=state.extracted_authors,
+                    extracted_year=state.extracted_year,
+                    extracted_journal=state.extracted_journal,
+                    pdf_text_extracted=state.pdf_text_extracted,
+                    text_extraction_status=state.text_extraction_status,
                     version_evidence=state.version_evidence,
                     embargo=raw.embargo,
                     access_restriction=state.access_restriction,
