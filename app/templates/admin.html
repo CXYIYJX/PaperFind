@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} · 管理后台 · PaperFind{% endblock %}
+
+{% block content %}
+<section class="p6-page">
+  <div class="container">
+    <div class="p6-page-head">
+      <div>
+        <div class="eyebrow p6-eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> COLLABORATION ADMIN</div>
+        <h1 class="p6-title">{{ page_title }}</h1>
+        <p class="p6-lead">PaperFind 私人协作版管理后台。权限由后端接口强制校验；管理员的敏感操作会写入审计日志，不记录密码、Cookie 或访问令牌。</p>
+      </div>
+      <div class="p6-header-account">
+        <span class="p6-badge p6-badge--ok">{{ current_user.role_label }} · {{ current_user.username }}</span>
+      </div>
+    </div>
+
+    <div class="p6-admin-layout" id="admin-app" data-section="{{ section }}" data-role="{{ current_user.role }}">
+      <nav class="p6-admin-nav" aria-label="管理后台导航">
+        <a href="/admin" class="{% if section == 'overview' %}is-active{% endif %}">系统概览</a>
+        <a href="/admin/users" class="{% if section == 'users' %}is-active{% endif %}">用户管理</a>
+        <a href="/admin/invitations" class="{% if section == 'invitations' %}is-active{% endif %}">邀请码管理</a>
+        <a href="/admin/sharing" class="{% if section == 'sharing' %}is-active{% endif %}">共享文献审核</a>
+        <a href="/admin/audit-logs" class="{% if section == 'audit-logs' %}is-active{% endif %}">操作日志</a>
+        <a href="/shared-library">共享文献库</a>
+        <a href="/library">我的文献</a>
+      </nav>
+      <div id="admin-main">
+        <div class="p6-card"><div class="p4-loading"><span class="p4-loading__dot" aria-hidden="true"></span><span>正在加载管理后台…</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/phase6-admin.js?v={{ app_version|default('1.0.0') }}" defer></script>
+{% endblock %}

@@ -54,7 +54,6 @@ ADMIN_PERMISSIONS = USER_PERMISSIONS | {
     "admin:reports:manage",
     "admin:audit:view",
     "admin:stats:view",
-    "admin:system:status",
 }
 ROLE_PERMISSIONS: dict[str, set[str]] = {
     ROLE_USER: set(USER_PERMISSIONS),

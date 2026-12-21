@@ -17,6 +17,7 @@ from app.config import Settings
 from app.dependencies import build_dependencies
 from app.errors import PaperFindError, RateLimitExceededError
 from app.routers import (
+    admin as admin_router,
     api,
     auth as auth_router,
     invitations as invitations_router,
@@ -199,6 +200,7 @@ def create_app(
     app.include_router(phase5_router.router)
     app.include_router(auth_router.router)
     app.include_router(invitations_router.router)
+    app.include_router(admin_router.router)
     app.include_router(library_router.router)
     app.include_router(system_router.router)
 

@@ -20,6 +20,7 @@ from app.database import (
     RolePermission,
     SharedPaper,
     SharingRequest,
+    SystemSetting,
     User,
     UserFavorite,
     UserPdf,
@@ -462,6 +463,25 @@ class CollaborationStore:
                 created_at=_utcnow(),
             )
         )
+
+    def record_audit_sync(
+        self,
+        *,
+        actor: dict[str, Any],
+        action: str,
+        target_type: str | None = None,
+        target_id: str | None = None,
+        result: str = "success",
+        detail: dict[str, Any] | None = None,
+        ip_address: str | None = None,
+        user_agent: str | None = None,
+    ) -> None:
+        """Persist a standalone audit entry (e.g. denied sensitive operation)."""
+
+        self.require_database()
+        with self.database.session() as session:
+            self._audit(session, actor, action, target_type, target_id, result, detail, ip_address, user_agent)
+            session.flush()
 
     def create_invitations_sync(
         self,
@@ -941,6 +961,82 @@ class CollaborationStore:
                 },
                 "viewer_role": actor_role,
             }
+
+    # ------------------------------------------------------------------
+    # System-level settings (super admin only for writes)
+    # ------------------------------------------------------------------
+    DEFAULT_SYSTEM_SETTINGS: dict[str, Any] = {
+        "site_notice": "",
+        "shared_library_enabled": True,
+        "shared_upload_enabled": True,
+        "shared_download_enabled": True,
+    }
+
+    def get_settings_sync(self) -> dict[str, Any]:
+        self.require_database()
+        result = dict(self.DEFAULT_SYSTEM_SETTINGS)
+        with self.database.session() as session:
+            rows = session.scalars(select(SystemSetting)).all()
+            for row in rows:
+                if row.key in result:
+                    result[row.key] = row.value_json
+        return result
+
+    def update_settings_sync(
+        self,
+        *,
+        actor: dict[str, Any],
+        updates: dict[str, Any],
+        ip_address: str | None = None,
+        user_agent: str | None = None,
+    ) -> dict[str, Any]:
+        self.require_database()
+        if normalize_role(actor.get("role")) != ROLE_SUPER_ADMIN:
+            raise PermissionDeniedError("只有超级管理员可以修改系统级设置。")
+        allowed = set(self.DEFAULT_SYSTEM_SETTINGS.keys())
+        unknown = [key for key in updates if key not in allowed]
+        if unknown:
+            raise InvalidSearchQueryError(f"不支持的设置项：{', '.join(unknown)}")
+        cleaned: dict[str, Any] = {}
+        for key, value in updates.items():
+            if key == "site_notice":
+                text = str(value or "").strip()
+                if len(text) > 500:
+                    raise InvalidSearchQueryError("站点公告不能超过 500 个字符。")
+                cleaned[key] = text
+            else:
+                if not isinstance(value, bool):
+                    raise InvalidSearchQueryError(f"设置项 {key} 必须是布尔值。")
+                cleaned[key] = value
+        now = _utcnow()
+        with self.database.session() as session:
+            before = dict(self.DEFAULT_SYSTEM_SETTINGS)
+            for row in session.scalars(select(SystemSetting)).all():
+                if row.key in before:
+                    before[row.key] = row.value_json
+            for key, value in cleaned.items():
+                row = session.get(SystemSetting, key)
+                if row is None:
+                    row = SystemSetting(key=key, value_json=value, updated_by=int(actor["id"]), updated_at=now)
+                    session.add(row)
+                else:
+                    row.value_json = value
+                    row.updated_by = int(actor["id"])
+                    row.updated_at = now
+            self._audit(
+                session,
+                actor,
+                "system.settings_update",
+                "system_settings",
+                "global",
+                detail={"changed_keys": sorted(cleaned.keys()), "before": {k: before.get(k) for k in cleaned}, "after": cleaned},
+                ip_address=ip_address,
+                user_agent=user_agent,
+            )
+            session.flush()
+        result = dict(self.DEFAULT_SYSTEM_SETTINGS)
+        result.update(cleaned)
+        return result
 
     # ------------------------------------------------------------------
     # Profile / password helpers

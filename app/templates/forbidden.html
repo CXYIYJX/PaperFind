@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} · PaperFind{% endblock %}
+
+{% block content %}
+<section class="p6-page">
+  <div class="container">
+    <div class="p6-page-head">
+      <div>
+        <div class="eyebrow p6-eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> ACCESS DENIED</div>
+        <h1 class="p6-title">{{ title }}</h1>
+        <p class="p6-lead">当前账户没有访问该页面的权限。管理后台仅对管理员和超级管理员开放；普通用户请返回个人文献库。</p>
+      </div>
+    </div>
+    <div class="p6-card">
+      <div class="p6-actions">
+        <a class="p6-btn" href="/library">返回我的文献</a>
+        <a class="p6-btn p6-btn--ghost" href="/">返回首页</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

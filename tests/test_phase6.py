@@ -49,6 +49,8 @@ def make_p6_client(tmp_path: Path, *, bootstrap: bool = True, **overrides: Any):
         "redis_client": fakeredis.aioredis.FakeRedis(decode_responses=True),
         "fulltext_worker_enabled": False,
         "app_secret_key": "phase6-test-secret-key-0123456789",
+        "auth_rate_limit_per_minute": 100,
+        "library_rate_limit_per_minute": 1000,
     }
     if bootstrap:
         settings.update(
@@ -331,6 +333,198 @@ def test_profile_update_and_password_change(tmp_path: Path) -> None:
         assert login(client, ROOT_EMAIL, "NewRootPass-12345!").status_code == 200
 
 
+def register_member(client: httpx.Client, email: str, username: str, invitation_code: str) -> httpx.Response:
+    return register_via_api(client, email=email, username=username, invitation_code=invitation_code)
+
+
+def login_root(client: httpx.Client) -> None:
+    response = login(client, ROOT_EMAIL, ROOT_PASSWORD)
+    assert response.status_code == 200, response.text
+
+
+def test_admin_permissions_audit_and_system_settings(tmp_path: Path) -> None:
+    from app.database import Paper, UserNote
+
+    client, app = make_p6_client(tmp_path)
+    with client:
+        login_root(client)
+        invite = create_invite(client, max_uses=4)
+        assert register_member(client, "alice@example.com", "alice", invite["code"]).status_code == 200
+        assert register_member(client, "bob@example.com", "bob", invite["code"]).status_code == 200
+        assert register_member(client, "carol@example.com", "carol", invite["code"]).status_code == 200
+
+        # Ordinary user cannot access admin pages/APIs.
+        assert login(client, "alice@example.com", "member-pass-123").status_code == 200
+        assert client.get("/api/admin/overview").status_code == 403
+        assert client.get("/api/admin/users").status_code == 403
+        assert client.patch("/api/admin/users/1/role", json={"role": "admin"}).status_code == 403
+        assert client.get("/admin", follow_redirects=False).status_code == 403
+
+        # Anonymous page access redirects to login.
+        anon_client = httpx.Client(transport=client._transport, base_url="http://testserver")
+        assert anon_client.get("/admin", follow_redirects=False).status_code == 302
+        anon_client.close()
+
+        # Insert a private note for bob directly; admin user listing must never expose it.
+        with app.state.deps.database.session() as session:
+            paper = Paper(doi="10.5555/p6.private", title="Private note paper", authors_json=[], created_at=datetime.now(timezone.utc), updated_at=datetime.now(timezone.utc))
+            session.add(paper)
+            session.flush()
+            session.add(UserNote(user_id=3, paper_id=paper.id, content="TOP-SECRET-PRIVATE-NOTE", created_at=datetime.now(timezone.utc), updated_at=datetime.now(timezone.utc)))
+            session.flush()
+
+        login_root(client)
+        users = client.get("/api/admin/users", params={"page_size": 100})
+        assert users.status_code == 200
+        by_username = {u["username"]: u for u in users.json()["items"]}
+        alice_id = by_username["alice"]["id"]
+        bob_id = by_username["bob"]["id"]
+        carol_id = by_username["carol"]["id"]
+        root_id = by_username[ROOT_USERNAME]["id"]
+        assert "TOP-SECRET-PRIVATE-NOTE" not in users.text
+        assert "private_note" not in users.text
+        assert "content" not in by_username["bob"]
+
+        # Promote alice to admin; super_admin promotion through API is forbidden.
+        promoted = client.patch(f"/api/admin/users/{alice_id}/role", json={"role": "admin"})
+        assert promoted.status_code == 200
+        assert promoted.json()["user"]["role"] == "admin"
+        assert client.patch(f"/api/admin/users/{bob_id}/role", json={"role": "super_admin"}).status_code == 403
+        assert client.patch(f"/api/admin/users/{root_id}/role", json={"role": "user"}).status_code == 403
+        assert client.patch(f"/api/admin/users/{root_id}/status", json={"is_active": False}).status_code == 403
+
+        # Admin role boundaries.
+        assert login(client, "alice@example.com", "member-pass-123").status_code == 200
+        admin_overview = client.get("/api/admin/overview")
+        assert admin_overview.status_code == 200
+        overview_body = admin_overview.json()
+        assert overview_body["actor"]["role"] == "admin"
+        assert "system" not in overview_body
+        assert client.get("/api/admin/system-status").status_code == 403
+        assert client.patch(f"/api/admin/users/{bob_id}/role", json={"role": "admin"}).status_code == 403
+        assert client.patch(f"/api/admin/users/{alice_id}/role", json={"role": "admin"}).status_code == 403
+        assert client.delete(f"/api/admin/users/{bob_id}").status_code == 403
+        assert client.patch(f"/api/admin/users/{root_id}/status", json={"is_active": False}).status_code == 403
+        assert client.patch("/api/admin/settings", json={"site_notice": "hacked"}).status_code == 403
+        assert client.get("/api/admin/settings").status_code == 200
+        assert client.get("/admin").status_code == 200
+        assert client.post("/api/invitations", json={"count": 1, "max_uses": 1}).status_code == 200
+
+        # Admin can disable an ordinary user, but not another admin or super admin.
+        disabled = client.patch(f"/api/admin/users/{bob_id}/status", json={"is_active": False})
+        assert disabled.status_code == 200
+        assert disabled.json()["user"]["is_active"] is False
+        admin2 = client.post("/api/invitations", json={"count": 1, "max_uses": 1}).json()["items"][0]
+        client.post("/api/auth/logout")
+        assert login(client, "bob@example.com", "member-pass-123").status_code == 401
+        login_root(client)
+        assert client.patch(f"/api/admin/users/{bob_id}/role", json={"role": "admin"}).status_code == 200
+        assert login(client, "alice@example.com", "member-pass-123").status_code == 200
+        assert client.patch(f"/api/admin/users/{bob_id}/status", json={"is_active": False}).status_code == 403
+
+        # Super admin can enable/re-enable and demote admin, delete only ordinary users.
+        login_root(client)
+        assert client.patch(f"/api/admin/users/{bob_id}/status", json={"is_active": True}).status_code == 200
+        assert client.patch(f"/api/admin/users/{bob_id}/role", json={"role": "user"}).status_code == 200
+        assert client.delete(f"/api/admin/users/{bob_id}").status_code == 200
+        assert client.delete(f"/api/admin/users/{alice_id}").status_code == 403
+        assert client.delete(f"/api/admin/users/{root_id}").status_code == 403
+        remaining = {u["username"] for u in client.get("/api/admin/users").json()["items"]}
+        assert "bob" not in remaining and "alice" in remaining and "carol" in remaining
+
+        # Audit trail: actor, role, action, target, result, IP and safe detail; no secrets.
+        logs = client.get("/api/admin/audit-logs", params={"page_size": 200})
+        assert logs.status_code == 200
+        log_items = logs.json()["items"]
+        actions = {log["action"] for log in log_items}
+        assert {"user.role_change", "user.disable", "user.enable", "user.delete"} <= actions
+        denied = [log for log in log_items if log["action"] == "user.disable" and log["result"] == "denied"]
+        assert len(denied) >= 1
+        assert denied[0]["ip_address"]
+        assert denied[0]["created_at"]
+        serialized = json.dumps(log_items, ensure_ascii=False)
+        assert ROOT_PASSWORD not in serialized
+        assert "member-pass-123" not in serialized
+        assert "paperfind_session" not in serialized
+        assert "TOP-SECRET-PRIVATE-NOTE" not in serialized
+        for item in log_items:
+            assert item["actor_role"] in {"super_admin", "admin", "user", "system"}
+
+        # System settings are super_admin-only for writes; admin can read.
+        assert client.get("/api/admin/settings").json()["settings"]["site_notice"] == ""
+        patched = client.patch(
+            "/api/admin/settings",
+            json={"site_notice": "欢迎使用 PaperFind 私人协作版", "shared_download_enabled": False},
+        )
+        assert patched.status_code == 200
+        assert patched.json()["settings"]["site_notice"] == "欢迎使用 PaperFind 私人协作版"
+        assert patched.json()["settings"]["shared_download_enabled"] is False
+        assert client.patch("/api/admin/settings", json={"unknown_key": True}).status_code == 400
+        assert client.get("/api/admin/system-status").status_code == 200
+        assert client.get("/api/admin/system-status").json()["ai"]["mode"] in {"llm", "extractive_fallback"}
+
+        # Admin pages render for admin/super_admin; ordinary user gets 403.
+        for path in ("/admin", "/admin/users", "/admin/invitations", "/admin/sharing", "/admin/audit-logs"):
+            page = client.get(path)
+            assert page.status_code == 200, path
+            assert 'id="admin-app"' in page.text
+        assert login(client, "carol@example.com", "member-pass-123").status_code == 200
+        assert client.get("/admin/users").status_code == 403
+
+
+def test_multiple_admins_concurrent_operations_do_not_conflict(tmp_path: Path) -> None:
+    client, app = make_p6_client(tmp_path)
+    with client:
+        login_root(client)
+        invite = create_invite(client, max_uses=3)
+        for index in range(3):
+            assert register_member(client, f"u{index}@example.com", f"user_{index}", invite["code"]).status_code == 200
+        login_root(client)
+        users = {u["username"]: u for u in client.get("/api/admin/users", params={"page_size": 100}).json()["items"]}
+        admin_a = users["user_0"]["id"]
+        admin_b = users["user_1"]["id"]
+        target = users["user_2"]["id"]
+        assert client.patch(f"/api/admin/users/{admin_a}/role", json={"role": "admin"}).status_code == 200
+        assert client.patch(f"/api/admin/users/{admin_b}/role", json={"role": "admin"}).status_code == 200
+        store = app.state.deps.collaboration
+        actor_a = store.get_user_by_id_sync(admin_a)
+        actor_b = store.get_user_by_id_sync(admin_b)
+        barrier = threading.Barrier(2)
+        results: list[str] = []
+
+        def worker(actor: dict[str, Any], active: bool) -> None:
+            barrier.wait(timeout=10)
+            try:
+                store.update_user_status_sync(actor=actor, target_id=target, is_active=active, ip_address="127.0.0.1", user_agent="concurrency-test")
+                results.append("ok")
+            except Exception as exc:  # noqa: BLE001
+                results.append(f"error:{type(exc).__name__}:{exc}")
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f1 = pool.submit(worker, actor_a, False)
+            f2 = pool.submit(worker, actor_b, True)
+            f1.result(); f2.result()
+        assert results == ["ok", "ok"], results
+        final_user = store.get_user_by_id_sync(target)
+        assert isinstance(final_user["is_active"], bool)
+        with app.state.deps.database.session() as session:
+            from app.database import AdminAuditLog
+
+            rows = session.query(AdminAuditLog).filter(AdminAuditLog.target_id == str(target), AdminAuditLog.action.in_(["user.disable", "user.enable"])).all()
+            assert len(rows) >= 2
+            assert {row.actor_user_id for row in rows} == {admin_a, admin_b}
+
+        # One admin cannot disable/demote another admin; super admin can demote.
+        denied = False
+        try:
+            store.update_user_status_sync(actor=actor_a, target_id=admin_b, is_active=False)
+        except Exception as exc:  # noqa: BLE001
+            from app.errors import PermissionDeniedError
+
+            denied = isinstance(exc, PermissionDeniedError)
+        assert denied
+
+
 def test_phase6_migration_backfills_existing_users_and_is_repeatable(tmp_path: Path, monkeypatch) -> None:
     from alembic import command
     from alembic.config import Config
@@ -360,7 +554,7 @@ def test_phase6_migration_backfills_existing_users_and_is_repeatable(tmp_path: P
         tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         for name in (
             "roles", "permissions", "role_permissions", "user_roles", "invitations", "invitation_usages",
-            "admin_audit_logs", "pdf_blobs", "user_pdfs", "sharing_requests", "shared_papers",
+            "admin_audit_logs", "system_settings", "pdf_blobs", "user_pdfs", "sharing_requests", "shared_papers",
             "shared_paper_files", "sharing_reviews", "file_access_logs", "user_reports", "user_shared_favorites",
         ):
             assert name in tables, name
