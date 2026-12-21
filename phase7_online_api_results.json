@@ -1,0 +1,727 @@
+{
+  "run_at": "2026-12-21T06:08:14Z",
+  "base_url": "https://paperfind-production.up.railway.app",
+  "mode": "online_real_api_sample",
+  "note": "Online Railway real API sample: one representative paper per dataset category (5 papers), not a full 100-paper online run. Full 100-paper real-API run is recorded separately as local_real_api.",
+  "sample_size": 5,
+  "metadata_found": 5,
+  "verified_pdf_found": 2,
+  "results": [
+    {
+      "id": "P7-001",
+      "category": "paywalled_with_author_version",
+      "doi": "10.34755/irok.2022.89.35.006",
+      "title": "Teachable Machine как стартовая точка в Machine Learning",
+      "http_status": 200,
+      "metadata_found": true,
+      "metadata_title": "Teachable Machine как стартовая точка в Machine Learning",
+      "result_state": "landing_only",
+      "result_state_label": "B · 找到免费全文页面，暂未验证 PDF",
+      "candidate_count": 2,
+      "verified_pdf_count": 0,
+      "verified_sources": [],
+      "versions": [
+        {
+          "type": "unknown",
+          "files": 2,
+          "verified": 0
+        }
+      ],
+      "fulltext_discovery": {
+        "paper_id": "doi:10.34755/irok.2022.89.35.006",
+        "total_versions": 1,
+        "verified_pdf_count": 0,
+        "accessible_source_count": 0,
+        "restricted_source_count": 0,
+        "unverified_count": 1,
+        "failed_count": 1,
+        "candidate_count": 2,
+        "last_updated_at": "2026-12-21T06:07:27Z",
+        "match_basis": "doi_query",
+        "note": "候选结果来自当前已启用来源，不代表全球全部学术资源总量。"
+      },
+      "source_statuses": [
+        {
+          "provider": "openalex",
+          "status": "ok",
+          "candidates": 2,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "openalex_content",
+          "status": "skipped",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "unpaywall",
+          "status": "ok",
+          "candidates": 2,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "europepmc",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 2812
+        },
+        {
+          "provider": "pmc",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 50
+        },
+        {
+          "provider": "doaj",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 127
+        },
+        {
+          "provider": "core",
+          "status": "skipped",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "arxiv",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 40
+        },
+        {
+          "provider": "biorxiv",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "openaire",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 680
+        },
+        {
+          "provider": "semantic_scholar",
+          "status": "ok",
+          "candidates": 1,
+          "verified": 0,
+          "duration_ms": 130
+        },
+        {
+          "provider": "hal",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 559
+        },
+        {
+          "provider": "zenodo",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 5060
+        },
+        {
+          "provider": "figshare",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 551
+        }
+      ],
+      "author_profiles_count": 3,
+      "repository_records_count": 2,
+      "warnings": [],
+      "elapsed_ms": 8525
+    },
+    {
+      "id": "P7-021",
+      "category": "gold_oa",
+      "doi": "10.9767/bcrec.16.3.10313.588-600",
+      "title": "The Effect of Time on the Activation of Bayah Natural Zeolite for Application of Palm Oil Shell Pyrolysis",
+      "http_status": 200,
+      "metadata_found": true,
+      "metadata_title": "The Effect of Time on the Activation of Bayah Natural Zeolite for Application of Palm Oil Shell Pyrolysis",
+      "result_state": "free_pdf",
+      "result_state_label": "A · 已找到免费 PDF",
+      "candidate_count": 4,
+      "verified_pdf_count": 2,
+      "verified_sources": [
+        "doaj",
+        "openalex"
+      ],
+      "versions": [
+        {
+          "type": "published_pdf",
+          "files": 1,
+          "verified": 1
+        },
+        {
+          "type": "version_of_record",
+          "files": 1,
+          "verified": 1
+        },
+        {
+          "type": "unknown",
+          "files": 2,
+          "verified": 0
+        }
+      ],
+      "fulltext_discovery": {
+        "paper_id": "doi:10.9767/bcrec.16.3.10313.588-600",
+        "total_versions": 3,
+        "verified_pdf_count": 2,
+        "accessible_source_count": 2,
+        "restricted_source_count": 0,
+        "unverified_count": 2,
+        "failed_count": 0,
+        "candidate_count": 4,
+        "last_updated_at": "2026-12-21T06:07:39Z",
+        "match_basis": "doi_query",
+        "note": "候选结果来自当前已启用来源，不代表全球全部学术资源总量。"
+      },
+      "source_statuses": [
+        {
+          "provider": "openalex",
+          "status": "ok",
+          "candidates": 2,
+          "verified": 1,
+          "duration_ms": 0
+        },
+        {
+          "provider": "openalex_content",
+          "status": "skipped",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "unpaywall",
+          "status": "ok",
+          "candidates": 2,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "europepmc",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 2860
+        },
+        {
+          "provider": "pmc",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 40
+        },
+        {
+          "provider": "doaj",
+          "status": "ok",
+          "candidates": 1,
+          "verified": 1,
+          "duration_ms": 152
+        },
+        {
+          "provider": "core",
+          "status": "skipped",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "arxiv",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 22
+        },
+        {
+          "provider": "biorxiv",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "openaire",
+          "status": "ok",
+          "candidates": 3,
+          "verified": 0,
+          "duration_ms": 488
+        },
+        {
+          "provider": "semantic_scholar",
+          "status": "ok",
+          "candidates": 1,
+          "verified": 0,
+          "duration_ms": 114
+        },
+        {
+          "provider": "hal",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 1128
+        },
+        {
+          "provider": "zenodo",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 759
+        },
+        {
+          "provider": "figshare",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 538
+        }
+      ],
+      "author_profiles_count": 4,
+      "repository_records_count": 2,
+      "warnings": [],
+      "elapsed_ms": 8801
+    },
+    {
+      "id": "P7-041",
+      "category": "preprints",
+      "doi": "10.1101/2024.09.14.613029",
+      "title": "Opportunistic partner choice among arctic plants and root-associated fungi is driven by environmental conditions",
+      "http_status": 200,
+      "metadata_found": true,
+      "metadata_title": "Opportunistic partner choice among arctic plants and root-associated fungi is driven by environmental conditions",
+      "result_state": "free_pdf",
+      "result_state_label": "A · 已找到免费 PDF",
+      "candidate_count": 13,
+      "verified_pdf_count": 2,
+      "verified_sources": [
+        "biorxiv",
+        "openalex"
+      ],
+      "versions": [
+        {
+          "type": "version_of_record",
+          "files": 3,
+          "verified": 0
+        },
+        {
+          "type": "preprint",
+          "files": 4,
+          "verified": 2
+        },
+        {
+          "type": "unknown",
+          "files": 6,
+          "verified": 0
+        }
+      ],
+      "fulltext_discovery": {
+        "paper_id": "doi:10.1101/2024.09.14.613029",
+        "total_versions": 3,
+        "verified_pdf_count": 2,
+        "accessible_source_count": 2,
+        "restricted_source_count": 1,
+        "unverified_count": 7,
+        "failed_count": 3,
+        "candidate_count": 13,
+        "last_updated_at": "2026-12-21T06:07:55Z",
+        "match_basis": "doi_query",
+        "note": "候选结果来自当前已启用来源，不代表全球全部学术资源总量。"
+      },
+      "source_statuses": [
+        {
+          "provider": "openalex",
+          "status": "ok",
+          "candidates": 9,
+          "verified": 1,
+          "duration_ms": 0
+        },
+        {
+          "provider": "openalex_content",
+          "status": "skipped",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "unpaywall",
+          "status": "ok",
+          "candidates": 9,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "europepmc",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 3805
+        },
+        {
+          "provider": "pmc",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 56
+        },
+        {
+          "provider": "doaj",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 143
+        },
+        {
+          "provider": "core",
+          "status": "skipped",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "arxiv",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 41
+        },
+        {
+          "provider": "biorxiv",
+          "status": "ok",
+          "candidates": 1,
+          "verified": 1,
+          "duration_ms": 62
+        },
+        {
+          "provider": "openaire",
+          "status": "ok",
+          "candidates": 8,
+          "verified": 0,
+          "duration_ms": 608
+        },
+        {
+          "provider": "semantic_scholar",
+          "status": "ok",
+          "candidates": 1,
+          "verified": 0,
+          "duration_ms": 164
+        },
+        {
+          "provider": "hal",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 500
+        },
+        {
+          "provider": "zenodo",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 448
+        },
+        {
+          "provider": "figshare",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 590
+        }
+      ],
+      "author_profiles_count": 4,
+      "repository_records_count": 12,
+      "warnings": [],
+      "elapsed_ms": 16741
+    },
+    {
+      "id": "P7-061",
+      "category": "chinese_papers",
+      "doi": "10.61654/rgznyj2026.06.001",
+      "title": "人工智能时代智能化陆战模式研究",
+      "http_status": 200,
+      "metadata_found": true,
+      "metadata_title": "人工智能时代智能化陆战模式研究",
+      "result_state": "landing_only",
+      "result_state_label": "B · 找到免费全文页面，暂未验证 PDF",
+      "candidate_count": 1,
+      "verified_pdf_count": 0,
+      "verified_sources": [],
+      "versions": [
+        {
+          "type": "unknown",
+          "files": 1,
+          "verified": 0
+        }
+      ],
+      "fulltext_discovery": {
+        "paper_id": "doi:10.61654/rgznyj2026.06.001",
+        "total_versions": 1,
+        "verified_pdf_count": 0,
+        "accessible_source_count": 0,
+        "restricted_source_count": 0,
+        "unverified_count": 1,
+        "failed_count": 0,
+        "candidate_count": 1,
+        "last_updated_at": "2026-12-21T06:08:07Z",
+        "match_basis": "doi_query",
+        "note": "候选结果来自当前已启用来源，不代表全球全部学术资源总量。"
+      },
+      "source_statuses": [
+        {
+          "provider": "openalex",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "openalex_content",
+          "status": "skipped",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "unpaywall",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "europepmc",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 2124
+        },
+        {
+          "provider": "pmc",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 39
+        },
+        {
+          "provider": "doaj",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 122
+        },
+        {
+          "provider": "core",
+          "status": "skipped",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "arxiv",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 20
+        },
+        {
+          "provider": "biorxiv",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "openaire",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 370
+        },
+        {
+          "provider": "semantic_scholar",
+          "status": "ok",
+          "candidates": 1,
+          "verified": 0,
+          "duration_ms": 136
+        },
+        {
+          "provider": "hal",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 409
+        },
+        {
+          "provider": "zenodo",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 1494
+        },
+        {
+          "provider": "figshare",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 517
+        }
+      ],
+      "author_profiles_count": 3,
+      "repository_records_count": 1,
+      "warnings": [],
+      "elapsed_ms": 3052
+    },
+    {
+      "id": "P7-081",
+      "category": "hard_paywalled",
+      "doi": "10.4172/1948-5956-c9-147",
+      "title": "Onnetsu therapy for various cancer",
+      "http_status": 200,
+      "metadata_found": true,
+      "metadata_title": "Onnetsu therapy for various cancer",
+      "result_state": "landing_only",
+      "result_state_label": "B · 找到免费全文页面，暂未验证 PDF",
+      "candidate_count": 1,
+      "verified_pdf_count": 0,
+      "verified_sources": [],
+      "versions": [
+        {
+          "type": "unknown",
+          "files": 1,
+          "verified": 0
+        }
+      ],
+      "fulltext_discovery": {
+        "paper_id": "doi:10.4172/1948-5956-c9-147",
+        "total_versions": 1,
+        "verified_pdf_count": 0,
+        "accessible_source_count": 0,
+        "restricted_source_count": 0,
+        "unverified_count": 1,
+        "failed_count": 0,
+        "candidate_count": 1,
+        "last_updated_at": "2026-12-21T06:08:14Z",
+        "match_basis": "doi_query",
+        "note": "候选结果来自当前已启用来源，不代表全球全部学术资源总量。"
+      },
+      "source_statuses": [
+        {
+          "provider": "openalex",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "openalex_content",
+          "status": "skipped",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "unpaywall",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "europepmc",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 2067
+        },
+        {
+          "provider": "pmc",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 39
+        },
+        {
+          "provider": "doaj",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 126
+        },
+        {
+          "provider": "core",
+          "status": "skipped",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "arxiv",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 31
+        },
+        {
+          "provider": "biorxiv",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 0
+        },
+        {
+          "provider": "openaire",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 441
+        },
+        {
+          "provider": "semantic_scholar",
+          "status": "ok",
+          "candidates": 1,
+          "verified": 0,
+          "duration_ms": 118
+        },
+        {
+          "provider": "hal",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 440
+        },
+        {
+          "provider": "zenodo",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 1468
+        },
+        {
+          "provider": "figshare",
+          "status": "empty",
+          "candidates": 0,
+          "verified": 0,
+          "duration_ms": 623
+        }
+      ],
+      "author_profiles_count": 1,
+      "repository_records_count": 1,
+      "warnings": [],
+      "elapsed_ms": 2751
+    }
+  ]
+}
