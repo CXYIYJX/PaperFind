@@ -10,6 +10,9 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
 from app.services.http_client import HttpClient
+from app.services.access_control import hash_invitation_code
+
+TEST_INVITATION_CODE = "PF-TEST-TEST-TEST"
 
 SAMPLE_DOI = "10.1016/j.ins.2021.06.071"
 SAMPLE_TITLE = "A novel webpage layout aesthetic evaluation model for quantifying webpage layout design"
@@ -58,6 +61,30 @@ def make_test_client(
     )
     app = create_app(settings=settings, http_client=http_client, redis_client=redis_client)
     return TestClient(app), app
+
+
+def ensure_test_invitation(client: TestClient) -> str:
+    """Create a reusable test invitation directly in the test database (Phase 6 invite-only auth)."""
+
+    from app.database import Invitation
+
+    deps = client.app.state.deps
+    if deps.persistence.enabled:
+        with deps.database.session() as session:
+            existing = session.query(Invitation).filter(Invitation.code_hash == hash_invitation_code(TEST_INVITATION_CODE)).first()
+            if existing is None:
+                session.add(
+                    Invitation(
+                        code_hash=hash_invitation_code(TEST_INVITATION_CODE),
+                        code_prefix=TEST_INVITATION_CODE[:8],
+                        created_by=None,
+                        max_uses=100000,
+                        used_count=0,
+                        status="active",
+                        note="pytest reusable invitation",
+                    )
+                )
+    return TEST_INVITATION_CODE
 
 
 def json_response(payload: Any, status_code: int = 200) -> httpx.Response:

@@ -126,7 +126,22 @@ def _oa_handler(requests_seen: list[httpx.Request] | None = None, *, pdf_mode: s
 
 
 def _register(client: TestClient, email: str, password: str = "secret-pass-123", name: str = "Test User") -> httpx.Response:
-    return client.post("/api/auth/register", json={"email": email, "password": password, "display_name": name})
+    import re as _re
+
+    from tests.helpers import ensure_test_invitation
+
+    code = ensure_test_invitation(client)
+    username = "user_" + _re.sub(r"[^A-Za-z0-9_]", "_", email.split("@")[0].lower())[:30]
+    return client.post(
+        "/api/auth/register",
+        json={
+            "email": email,
+            "password": password,
+            "display_name": name,
+            "username": username,
+            "invitation_code": code,
+        },
+    )
 
 
 # ---------------------------------------------------------------------------

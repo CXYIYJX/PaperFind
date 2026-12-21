@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}邀请码注册 · PaperFind{% endblock %}
+
+{% block content %}
+<section class="p6-auth-page">
+  <div class="container p6-auth-wrap">
+    <div class="p4-panel p6-auth-card">
+      <div class="eyebrow p6-eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> INVITATION ONLY</div>
+      <h1 class="p6-auth-title">使用邀请码注册</h1>
+      <p class="p4-panel__desc">PaperFind 采用邀请制注册。请填写管理员提供的邀请码；注册成功后默认分配普通用户角色，不能自行选择管理员身份。</p>
+      <form id="standalone-register-form" class="p4-form" autocomplete="on" data-next="{{ next }}">
+        <label class="p4-field">用户名
+          <input id="register-username" type="text" minlength="3" maxlength="40" required autocomplete="username" placeholder="3–40 个字符，如 zhang_student">
+        </label>
+        <label class="p4-field">邮箱
+          <input id="register-email" type="email" maxlength="254" required autocomplete="email" placeholder="name@example.com">
+        </label>
+        <label class="p4-field">昵称（可选）
+          <input id="register-display-name" type="text" maxlength="80" autocomplete="nickname" placeholder="例如 张同学">
+        </label>
+        <label class="p4-field">密码
+          <input id="register-password" type="password" minlength="8" maxlength="128" required autocomplete="new-password" placeholder="至少 8 个字符">
+        </label>
+        <label class="p4-field">邀请码
+          <input id="register-invitation" type="text" maxlength="40" required autocomplete="off" placeholder="例如 PF-XXXX-XXXX-XXXX">
+        </label>
+        <p id="register-error" class="p4-error" role="alert" hidden></p>
+        <div class="p4-actions">
+          <button id="register-submit" type="submit" class="btn btn--primary">注册并登录</button>
+          <span class="p4-note">已有账号？<a href="/login{% if next %}?next={{ next|urlencode }}{% endif %}">直接登录</a></span>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/phase6-auth.js?v={{ app_version|default('1.0.0') }}" defer></script>
+{% endblock %}

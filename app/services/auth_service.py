@@ -20,6 +20,8 @@ from app.errors import (
     InvalidCredentialsError,
     InvalidSearchQueryError,
 )
+from app.services.access_control import normalize_invitation_code, normalize_username
+from app.services.collaboration_store import CollaborationStore
 from app.services.persistence import PersistenceService
 
 logger = logging.getLogger(__name__)
@@ -77,9 +79,16 @@ class SessionSigner:
 
 
 class AuthService:
-    def __init__(self, persistence: PersistenceService, settings: Settings, secret: str) -> None:
+    def __init__(
+        self,
+        persistence: PersistenceService,
+        settings: Settings,
+        secret: str,
+        collaboration: CollaborationStore | None = None,
+    ) -> None:
         self.persistence = persistence
         self.settings = settings
+        self.collaboration = collaboration
         self.password_hasher = PasswordHasher(
             time_cost=2,
             memory_cost=65536,
@@ -107,6 +116,13 @@ class AuthService:
             raise InvalidSearchQueryError("密码长度不能超过 128 个字符。")
         return value
 
+    @staticmethod
+    def _validate_username(username: str | None) -> str:
+        try:
+            return normalize_username(username)
+        except ValueError as exc:
+            raise InvalidSearchQueryError(str(exc)) from exc
+
     def hash_password(self, password: str) -> str:
         return self.password_hasher.hash(password)
 
@@ -118,23 +134,80 @@ class AuthService:
         except Exception:
             return False
 
-    async def register(self, email: str, password: str, display_name: str | None = None) -> dict[str, Any]:
-        if not self.persistence.enabled:
+    async def register(
+        self,
+        email: str,
+        password: str,
+        username: str | None = None,
+        invitation_code: str | None = None,
+        display_name: str | None = None,
+        *,
+        ip_address: str | None = None,
+        user_agent: str | None = None,
+    ) -> dict[str, Any]:
+        if not self.persistence.enabled or self.collaboration is None:
             raise DatabaseUnavailableError("数据库尚未配置，暂时无法注册账户。")
         normalized = self._normalize_email(email)
         pwd = self._validate_password(password)
+        clean_username = self._validate_username(username)
+        clean_code = normalize_invitation_code(invitation_code)
+        if not clean_code:
+            raise InvalidSearchQueryError("请输入邀请码后再注册。")
         name = (display_name or "").strip()[:80] or None
         password_hash = await run_in_threadpool(self.hash_password, pwd)
-        user = await run_in_threadpool(self.persistence.create_user_sync, normalized, password_hash, name)
-        if user is None:
-            raise EmailAlreadyExistsError("该邮箱已注册，请直接登录。")
+        user = await run_in_threadpool(
+            self.collaboration.register_with_invitation_sync,
+            email=normalized,
+            password_hash=password_hash,
+            username=clean_username,
+            display_name=name,
+            invitation_code=clean_code,
+            ip_address=ip_address,
+            user_agent=user_agent,
+        )
         return user
+
+    async def bootstrap_super_admin_from_env(self) -> dict[str, Any] | None:
+        """Create the initial super admin from Railway/local environment variables only."""
+
+        if self.collaboration is None:
+            return None
+        email = (self.settings.bootstrap_super_admin_email or "").strip().lower()
+        password = self.settings.bootstrap_super_admin_password or ""
+        username = (self.settings.bootstrap_super_admin_username or "").strip()
+        if not email or not password or not username:
+            return None
+        normalized_email = self._normalize_email(email)
+        if len(password) < 12:
+            logger.warning("Bootstrap super admin skipped: password must be at least 12 characters.")
+            return None
+        try:
+            normalized_username = normalize_username(username)
+        except ValueError as exc:
+            logger.warning("Bootstrap super admin skipped: %s", exc)
+            return None
+        if await run_in_threadpool(self.collaboration.has_super_admin_sync):
+            return None
+        password_hash = await run_in_threadpool(self.hash_password, password)
+        created = await run_in_threadpool(
+            self.collaboration.bootstrap_super_admin_sync,
+            email=normalized_email,
+            password_hash=password_hash,
+            username=normalized_username,
+            display_name=self.settings.bootstrap_super_admin_name,
+        )
+        if created is not None:
+            logger.info("Bootstrap super admin ready (user_id=%s).", created.get("id"))
+        return created
 
     async def login(self, email: str, password: str) -> dict[str, Any]:
         if not self.persistence.enabled:
             raise DatabaseUnavailableError("数据库尚未配置，暂时无法登录。")
         normalized = (email or "").strip().lower()
-        user = await run_in_threadpool(self.persistence.get_user_by_email_sync, normalized) if normalized else None
+        if self.collaboration is not None:
+            user = await run_in_threadpool(self.collaboration.get_user_by_email_sync, normalized) if normalized else None
+        else:
+            user = await run_in_threadpool(self.persistence.get_user_by_email_sync, normalized) if normalized else None
         if user is None:
             # Equalize hashing cost for unknown email addresses.
             await run_in_threadpool(self.verify_password, self._dummy_hash, password or "")
@@ -142,18 +215,53 @@ class AuthService:
         ok = await run_in_threadpool(self.verify_password, user.get("password_hash", ""), password or "")
         if not ok or not user.get("is_active", True):
             raise InvalidCredentialsError("邮箱或密码不正确。")
-        safe_user = {k: v for k, v in user.items() if k != "password_hash"}
-        return safe_user
+        return {k: v for k, v in user.items() if k != "password_hash"}
 
     async def get_user(self, user_id: int) -> dict[str, Any] | None:
         if not self.persistence.enabled:
             return None
+        if self.collaboration is not None:
+            return await run_in_threadpool(self.collaboration.get_user_by_id_sync, user_id)
         return await run_in_threadpool(self.persistence.get_user_by_id_sync, user_id)
 
-    async def update_profile(self, user_id: int, display_name: str | None) -> dict[str, Any] | None:
+    async def update_profile(
+        self,
+        user_id: int,
+        display_name: str | None = None,
+        *,
+        username: str | None = None,
+        update_username: bool = False,
+        update_display_name: bool = False,
+    ) -> dict[str, Any] | None:
         if not self.persistence.enabled:
             raise DatabaseUnavailableError("数据库尚未配置。")
+        if self.collaboration is not None:
+            return await run_in_threadpool(
+                self.collaboration.update_profile_sync,
+                user_id,
+                username=username if update_username else None,
+                display_name=display_name if update_display_name else None,
+            )
         return await run_in_threadpool(self.persistence.update_user_profile_sync, user_id, display_name)
+
+    async def change_password(self, user_id: int, current_password: str, new_password: str) -> dict[str, Any]:
+        if not self.persistence.enabled or self.collaboration is None:
+            raise DatabaseUnavailableError("数据库尚未配置。")
+        user = await run_in_threadpool(self.collaboration.get_user_by_id_sync, user_id)
+        if user is None:
+            raise InvalidCredentialsError("登录状态已失效，请重新登录。")
+        email_user = await run_in_threadpool(self.collaboration.get_user_by_email_sync, user["email"])
+        if email_user is None:
+            raise InvalidCredentialsError("邮箱或密码不正确。")
+        ok = await run_in_threadpool(self.verify_password, email_user.get("password_hash", ""), current_password or "")
+        if not ok:
+            raise InvalidCredentialsError("当前密码不正确。")
+        new_valid = self._validate_password(new_password)
+        new_hash = await run_in_threadpool(self.hash_password, new_valid)
+        updated = await run_in_threadpool(self.collaboration.update_password_hash_sync, user_id, new_hash)
+        if not updated:
+            raise InvalidCredentialsError("账户不存在或已失效。")
+        return {"ok": True}
 
     def create_session_token(self, user_id: int) -> str:
         return self.signer.sign(user_id)

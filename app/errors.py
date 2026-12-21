@@ -119,6 +119,30 @@ class ResourceNotFoundError(PaperFindError):
     default_message = "未找到对应记录，或无权访问该记录。"
 
 
+class PermissionDeniedError(PaperFindError):
+    code = "forbidden"
+    status_code = 403
+    default_message = "当前账户没有执行该操作的权限。"
+
+
+class InvalidInvitationError(PaperFindError):
+    code = "invalid_invitation"
+    status_code = 400
+    default_message = "邀请码无效、已过期或已失效。"
+
+
+class PayloadTooLargeError(PaperFindError):
+    code = "payload_too_large"
+    status_code = 413
+    default_message = "上传文件超过大小限制。"
+
+
+class UnsupportedFileError(PaperFindError):
+    code = "unsupported_file"
+    status_code = 400
+    default_message = "文件格式不符合要求。"
+
+
 class ConflictError(PaperFindError):
     code = "conflict"
     status_code = 409

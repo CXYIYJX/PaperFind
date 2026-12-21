@@ -6,6 +6,7 @@ from app.dependencies import AppDependencies
 from app.errors import AuthenticationError, DatabaseUnavailableError, RateLimitExceededError
 from app.services.auth_service import SESSION_COOKIE_NAME
 from app.services.rate_limit import SlidingWindowRateLimiter
+from app.errors import PermissionDeniedError
 
 
 def get_deps(request: Request) -> AppDependencies:
@@ -50,4 +51,18 @@ async def require_user(request: Request) -> dict:
     user = await deps.auth.get_user(user_id)
     if user is None:
         raise AuthenticationError("登录状态已失效，请重新登录。")
+    if not user.get("is_active", True):
+        raise AuthenticationError("该账户已被禁用，请联系管理员。")
     return user
+
+
+async def require_permission(request: Request, permission: str) -> dict:
+    user = await require_user(request)
+    permissions = set(user.get("permissions") or [])
+    if permission not in permissions:
+        raise PermissionDeniedError(f"当前账户角色（{user.get('role_label', user.get('role', '用户'))}）没有执行该操作的权限。")
+    return user
+
+
+def request_meta(request: Request) -> tuple[str, str]:
+    return client_key(request), (request.headers.get("user-agent") or "")[:500]

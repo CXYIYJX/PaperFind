@@ -12,6 +12,7 @@ from app.services.advanced_search import AdvancedSearchService
 from app.services.auth_service import AuthService
 from app.services.author_service import AuthorService
 from app.services.citation_service import CitationService
+from app.services.collaboration_store import CollaborationStore
 from app.services.crossref import CrossrefService
 from app.services.fulltext.aggregator import FullTextAggregator
 from app.services.fulltext_check import FulltextCheckService
@@ -67,6 +68,8 @@ class AppDependencies:
     ai_service: AIService
     reader_service: ReaderService
     ai_limiter: SlidingWindowRateLimiter
+    # Phase 6
+    collaboration: CollaborationStore
 
 
 def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: object | None = None) -> AppDependencies:
@@ -129,7 +132,8 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
     author_service = AuthorService(http, settings, cache=cache)
     citation_service = CitationService(http, openalex, crossref, settings, cache=cache)
     persistence = PersistenceService(database, settings)
-    auth = AuthService(persistence, settings, secret)
+    collaboration = CollaborationStore(database, settings)
+    auth = AuthService(persistence, settings, secret, collaboration=collaboration)
     library = LibraryService(persistence, search)
     fulltext_check = FulltextCheckService(search, cache)
     phase5_store = Phase5Store(database, settings)
@@ -170,4 +174,5 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         ai_service=ai_service,
         reader_service=reader_service,
         ai_limiter=SlidingWindowRateLimiter(settings.ai_rate_limit_per_minute),
+        collaboration=collaboration,
     )

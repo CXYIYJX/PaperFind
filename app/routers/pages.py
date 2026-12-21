@@ -27,6 +27,24 @@ async def home(request: Request) -> HTMLResponse:
     )
 
 
+@router.get("/login", response_class=HTMLResponse, include_in_schema=False)
+async def login_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html",
+        context={"next": request.query_params.get("next", ""), "app_version": "1.0.0"},
+    )
+
+
+@router.get("/register", response_class=HTMLResponse, include_in_schema=False)
+async def register_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="register.html",
+        context={"next": request.query_params.get("next", ""), "app_version": "1.0.0"},
+    )
+
+
 @router.get("/advanced", response_class=HTMLResponse, include_in_schema=False)
 async def advanced(request: Request) -> HTMLResponse:
     deps = request.app.state.deps

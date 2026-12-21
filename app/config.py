@@ -100,6 +100,14 @@ class Settings:
     ai_rate_limit_per_minute: int = 20
     ai_context_chars: int = 14000
 
+    # ---- Phase 6: private invitations / RBAC / private and shared PDF library ----
+    bootstrap_super_admin_email: str | None = None
+    bootstrap_super_admin_password: str | None = None
+    bootstrap_super_admin_username: str | None = None
+    bootstrap_super_admin_name: str | None = None
+    private_pdf_max_bytes: int = 20 * 1024 * 1024
+    private_file_token_ttl_seconds: int = 900
+
     @property
     def ai_configured(self) -> bool:
         return bool(self.ai_api_key and self.ai_base_url and self.ai_model)
@@ -194,4 +202,10 @@ class Settings:
             ai_max_output_tokens=max(200, _int_env("AI_MAX_OUTPUT_TOKENS", 1400)),
             ai_rate_limit_per_minute=max(1, _int_env("AI_RATE_LIMIT_PER_MINUTE", 20)),
             ai_context_chars=max(2000, _int_env("AI_CONTEXT_CHARS", 14000)),
+            bootstrap_super_admin_email=_clean(os.getenv("BOOTSTRAP_SUPER_ADMIN_EMAIL")),
+            bootstrap_super_admin_password=_clean(os.getenv("BOOTSTRAP_SUPER_ADMIN_PASSWORD")),
+            bootstrap_super_admin_username=_clean(os.getenv("BOOTSTRAP_SUPER_ADMIN_USERNAME")),
+            bootstrap_super_admin_name=_clean(os.getenv("BOOTSTRAP_SUPER_ADMIN_NAME")),
+            private_pdf_max_bytes=max(1024 * 1024, _int_env("PRIVATE_PDF_MAX_BYTES", 20 * 1024 * 1024)),
+            private_file_token_ttl_seconds=max(60, _int_env("PRIVATE_FILE_TOKEN_TTL_SECONDS", 900)),
         )

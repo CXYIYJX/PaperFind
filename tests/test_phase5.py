@@ -162,7 +162,22 @@ def add_paper(app: Any, *, doi: str, title: str, year: int = 2024, abstract: str
 
 
 def register(client: httpx.Client, email: str, password: str = "phase5-pass-123") -> httpx.Response:
-    return client.post("/api/auth/register", json={"email": email, "password": password, "display_name": "Phase5 User"})
+    import re as _re
+
+    from tests.helpers import ensure_test_invitation
+
+    code = ensure_test_invitation(client)
+    username = "user_" + _re.sub(r"[^A-Za-z0-9_]", "_", email.split("@")[0].lower())[:30]
+    return client.post(
+        "/api/auth/register",
+        json={
+            "email": email,
+            "password": password,
+            "display_name": "Phase5 User",
+            "username": username,
+            "invitation_code": code,
+        },
+    )
 
 
 def make_p5_client(tmp_path: Path, handler, *, worker: bool = False, **overrides: Any):
@@ -213,7 +228,7 @@ def test_phase5_migration_preserves_phase4_data_and_is_repeatable(tmp_path: Path
         tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         expected = {"paper_fulltexts", "paper_pages", "paper_sections", "paper_chunks", "fulltext_jobs", "reading_progress", "paper_analyses"}
         assert expected.issubset(tables)
-        assert con.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0002_phase5"
+        assert con.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0003_phase6"
         assert con.execute("SELECT email FROM users").fetchone()[0] == "keep@example.com"
         assert con.execute("SELECT title FROM papers").fetchone()[0] == "Keep Paper"
     finally:

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}登录 · PaperFind{% endblock %}
+
+{% block content %}
+<section class="p6-auth-page">
+  <div class="container p6-auth-wrap">
+    <div class="p4-panel p6-auth-card">
+      <div class="eyebrow p6-eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> MEMBER ACCESS</div>
+      <h1 class="p6-auth-title">登录 PaperFind</h1>
+      <p class="p4-panel__desc">PaperFind 是邀请制私人协作平台。登录后可管理个人文献、上传私人 PDF，并浏览审核通过的共享文献库。</p>
+      <form id="standalone-login-form" class="p4-form" autocomplete="on" data-next="{{ next }}">
+        <label class="p4-field">邮箱
+          <input id="login-email" type="email" maxlength="254" required autocomplete="email" placeholder="name@example.com">
+        </label>
+        <label class="p4-field">密码
+          <input id="login-password" type="password" minlength="8" maxlength="128" required autocomplete="current-password" placeholder="输入密码">
+        </label>
+        <p id="login-error" class="p4-error" role="alert" hidden></p>
+        <div class="p4-actions">
+          <button id="login-submit" type="submit" class="btn btn--primary">登录</button>
+          <span class="p4-note">还没有账号？<a href="/register{% if next %}?next={{ next|urlencode }}{% endif %}">使用邀请码注册</a></span>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/phase6-auth.js?v={{ app_version|default('1.0.0') }}" defer></script>
+{% endblock %}
