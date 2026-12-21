@@ -64,6 +64,7 @@ class HttpClient:
         headers: dict[str, str] | None = None,
         retries: int | None = None,
         follow_redirects: bool | None = None,
+        timeout: float | None = None,
     ) -> httpx.Response:
         attempts = (self.max_retries if retries is None else max(0, int(retries))) + 1
         last_error: Exception | None = None
@@ -76,6 +77,7 @@ class HttpClient:
                         params=params,
                         headers=headers,
                         follow_redirects=follow_redirects,
+                        timeout=timeout if timeout is not None else self.timeout,
                     )
             except httpx.TimeoutException as exc:
                 last_error = exc
@@ -106,6 +108,7 @@ class HttpClient:
         headers: dict[str, str] | None = None,
         retries: int | None = None,
         follow_redirects: bool | None = None,
+        timeout: float | None = None,
     ) -> httpx.Response:
         attempts = (self.max_retries if retries is None else max(0, int(retries))) + 1
         last_error: Exception | None = None
@@ -118,6 +121,7 @@ class HttpClient:
                         params=params,
                         headers=headers,
                         follow_redirects=follow_redirects,
+                        timeout=timeout if timeout is not None else self.timeout,
                     )
             except httpx.TimeoutException as exc:
                 last_error = exc

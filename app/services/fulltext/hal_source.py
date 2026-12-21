@@ -46,7 +46,7 @@ class HalSource:
             if wait > 0:
                 await asyncio.sleep(wait)
             try:
-                response = await self.http.get(API_URL, params=params, headers={"Accept": "application/json"})
+                response = await self.http.get(API_URL, params=params, headers={"Accept": "application/json"}, retries=0, timeout=5.0)
             finally:
                 HalSource._last_request_at = time.monotonic()
         if response.status_code == 404:

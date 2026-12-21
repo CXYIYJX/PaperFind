@@ -1,0 +1,1891 @@
+{
+  "name": "PaperFind Phase 7 100-paper real DOI dataset",
+  "created_at": "2026-12-21",
+  "selection_method": "Selected from real public scholarly APIs (DOAJ API, Crossref+Unpaywall for green/closed and Crossref-indexed preprints, Crossref for Chinese-language records), globally deduplicated by DOI. No DOI, title or author was fabricated.",
+  "categories": {
+    "paywalled_with_author_version": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本",
+    "gold_oa": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文",
+    "preprints": "Crossref 收录的真实预印本（bioRxiv/medRxiv、Research Square、SSRN）",
+    "chinese_papers": "Crossref 收录的真实中文题录论文（中文期刊 DOI）",
+    "hard_paywalled": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+  },
+  "count": 100,
+  "category_counts": {
+    "paywalled_with_author_version": 20,
+    "gold_oa": 20,
+    "preprints": 20,
+    "chinese_papers": 20,
+    "hard_paywalled": 20
+  },
+  "papers": [
+    {
+      "id": "P7-001",
+      "category": "paywalled_with_author_version",
+      "doi": "10.34755/irok.2022.89.35.006",
+      "title": "Teachable Machine как стартовая точка в Machine Learning",
+      "year": 2022,
+      "journal": "Научная матрица",
+      "language": "ru",
+      "authors": [
+        "С.А. Костырева",
+        "И.С. Курьян",
+        "Д.В. Негина"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-002",
+      "category": "paywalled_with_author_version",
+      "doi": "10.2105/ajph.2020.306100",
+      "title": "Public Health Education and Changing Public Health Realities in the Public Health 3.0 Era",
+      "year": 2021,
+      "journal": "American Journal of Public Health",
+      "language": "en",
+      "authors": [
+        "Gulzar H. Shah"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-003",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1016/j.puhe.2019.03.011",
+      "title": "How important is public health practitioner registration to UK public health employers?",
+      "year": 2019,
+      "journal": "Public Health",
+      "language": "en",
+      "authors": [
+        "D. Evans",
+        "C. Gray"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "acceptedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-004",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1016/j.puhe.2018.06.010",
+      "title": "Public health implications of #ShoutYourAbortion",
+      "year": 2018,
+      "journal": "Public Health",
+      "language": "en",
+      "authors": [
+        "W. Ahmed"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-005",
+      "category": "paywalled_with_author_version",
+      "doi": "10.17269/s41997-019-00197-1",
+      "title": "A collective voice for advancing public health: why public health associations matter today",
+      "year": 2019,
+      "journal": "Canadian Journal of Public Health",
+      "language": "en",
+      "authors": [
+        "The Canadian Network of Public Health Associations"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-006",
+      "category": "paywalled_with_author_version",
+      "doi": "10.2105/ajph.2018.304626",
+      "title": "Public Health 3.0: Supporting Local Public Health in Addressing Behavioral Health",
+      "year": 2018,
+      "journal": "American Journal of Public Health",
+      "language": "en",
+      "authors": [
+        "Karen B. DeSalvo",
+        "Y. Claire Wang"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-007",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1080/09581596.2020.1713302",
+      "title": "What price public health? Funding the local public health system in England post-2013",
+      "year": 2021,
+      "journal": "Critical Public Health",
+      "language": "en",
+      "authors": [
+        "David Evans"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "acceptedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-008",
+      "category": "paywalled_with_author_version",
+      "doi": "10.2105/ajph.2023.307268",
+      "title": "Public Health Practice and Health Equity for Vulnerable Workers: A Public Health of Consequence, May 2023",
+      "year": 2023,
+      "journal": "American Journal of Public Health",
+      "language": "en",
+      "authors": [
+        "Farzana Kapadia"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-009",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1002/wcc.607",
+      "title": "Coal and climate change",
+      "year": 2019,
+      "journal": "WIREs Climate Change",
+      "language": "en",
+      "authors": [
+        "Gareth A. S. Edwards"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-010",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1002/wcc.520",
+      "title": "Transformational adaptation of agricultural systems to climate change",
+      "year": 2018,
+      "journal": "WIREs Climate Change",
+      "language": "en",
+      "authors": [
+        "Architesh Panda"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-011",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1002/wcc.620",
+      "title": "Post‐truth and anthropogenic climate change: Asking the right questions",
+      "year": 2019,
+      "journal": "WIREs Climate Change",
+      "language": "en",
+      "authors": [
+        "Christopher Groves"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "acceptedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-012",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1038/s41558-018-0269-8",
+      "title": "Limiting climate change requires research on climate action",
+      "year": 2018,
+      "journal": "Nature Climate Change",
+      "language": "en",
+      "authors": [
+        "Linda Steg"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-013",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1002/wcc.729",
+      "title": "Framing “nature‐based” solutions to climate change",
+      "year": 2021,
+      "journal": "WIREs Climate Change",
+      "language": "en",
+      "authors": [
+        "Shannon Osaka",
+        "Rob Bellamy",
+        "Noel Castree"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-014",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1002/wcc.510",
+      "title": "Climate and colonialism",
+      "year": 2018,
+      "journal": "WIREs Climate Change",
+      "language": "en",
+      "authors": [
+        "Martin Mahony",
+        "Georgina Endfield"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-015",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1002/ecy.2116",
+      "title": "Applied ecology in the 21st century",
+      "year": 2018,
+      "journal": "Ecology",
+      "language": "en",
+      "authors": [
+        "Nathalie Pettorelli"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-016",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1111/rec.12943",
+      "title": "A modest proposal for restoration ecology",
+      "year": 2019,
+      "journal": "Restoration Ecology",
+      "language": "en",
+      "authors": [
+        "Cameron Brick"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-017",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1080/14796678.2024.2354079",
+      "title": "Clinical trial evaluation: the EDOSURE clinical trial program",
+      "year": 2024,
+      "journal": "Future Cardiology",
+      "language": "en",
+      "authors": [
+        "Michael Griffin",
+        "Gregory YH Lip"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-018",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1016/j.jclinepi.2019.05.010",
+      "title": "Estimated legacy effects from simulated post-trial data were less biased than from combined trial/post-trial data",
+      "year": 2019,
+      "journal": "Journal of Clinical Epidemiology",
+      "language": "en",
+      "authors": [
+        "Lin Zhu",
+        "Katy J.L. Bell",
+        "Andrew Hayen"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-019",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1016/j.cct.2019.105852",
+      "title": "A pragmatic, adaptive clinical trial design for a rare disease: The FOcal Cerebral Arteriopathy Steroid (FOCAS) trial",
+      "year": 2019,
+      "journal": "Contemporary Clinical Trials",
+      "language": "en",
+      "authors": [
+        "Yeonhee Park",
+        "Heather J. Fullerton",
+        "Jordan J. Elm"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "acceptedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-020",
+      "category": "paywalled_with_author_version",
+      "doi": "10.1016/j.cct.2021.106292",
+      "title": "Clinical trial preparations for the next pandemic",
+      "year": 2021,
+      "journal": "Contemporary Clinical Trials",
+      "language": "en",
+      "authors": [
+        "Jay Herson"
+      ],
+      "target_source": "repository/unpaywall",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "出版社版本可能收费，但 Unpaywall 显示存在 green OA（作者稿/机构仓储）版本"
+    },
+    {
+      "id": "P7-021",
+      "category": "gold_oa",
+      "doi": "10.9767/bcrec.16.3.10313.588-600",
+      "title": "The Effect of Time on the Activation of Bayah Natural Zeolite for Application of Palm Oil Shell Pyrolysis",
+      "year": 2021,
+      "journal": "Bulletin of Chemical Reaction Engineering & Catalysis",
+      "language": null,
+      "authors": [
+        "Endang Suhendi",
+        "Teguh Kurniawan",
+        "Adian Yoga Pradana",
+        "Vicky Zayan Giffari"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-022",
+      "category": "gold_oa",
+      "doi": "10.18637/jss.v017.i05",
+      "title": "ltm: An R Package for Latent Variable Modeling and Item Response Analysis",
+      "year": 2006,
+      "journal": "Journal of Statistical Software",
+      "language": null,
+      "authors": [
+        "Dimitris Rizopoulos"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-023",
+      "category": "gold_oa",
+      "doi": "10.3998/ergo.8584",
+      "title": "Paths to Diversity: A Simulation of Conformity in Environments with Different Geometries",
+      "year": 2025,
+      "journal": "Ergo, An Open Access Journal of Philosophy",
+      "language": null,
+      "authors": [
+        "Matteo Colombo",
+        "Michael Cohen"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-024",
+      "category": "gold_oa",
+      "doi": "10.1344/bid2014.32.16",
+      "title": "Revistes usades pels investigadors de ciències de la informació del Brasil per publicar i la seva visibilitat en les bases de dades Web of Science i Scopus",
+      "year": 2014,
+      "journal": "BiD: Textos Universitaris de Biblioteconomia i Documentació",
+      "language": null,
+      "authors": [
+        "Pinheiro, Liliana Vierira",
+        "Da Silva, Edna Lúcia",
+        "Rodríguez, Rosangela Schwarz"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-025",
+      "category": "gold_oa",
+      "doi": "10.59532/e4pvaj81",
+      "title": "Feedbackgeletterdheid van docenten versterken via e-learning",
+      "year": 2026,
+      "journal": "Tijdschrift voor Hoger Onderwijs",
+      "language": null,
+      "authors": [
+        "Anne-Marieke van Loon",
+        "Anje Ros",
+        "Fieke Tychon"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-026",
+      "category": "gold_oa",
+      "doi": "10.1371/journal.pone.0270285",
+      "title": "Identifying corridors of river recovery in coastal NSW Australia, for use in river management decision support and prioritisation systems.",
+      "year": 2022,
+      "journal": "PLoS ONE",
+      "language": null,
+      "authors": [
+        "Danelle Agnew",
+        "Kirstie Fryirs"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-027",
+      "category": "gold_oa",
+      "doi": "10.1371/journal.pone.0272730",
+      "title": "National differences in dissemination and use of open access literature.",
+      "year": 2022,
+      "journal": "PLoS ONE",
+      "language": null,
+      "authors": [
+        "Marc-André Simard",
+        "Gita Ghiasi",
+        "Philippe Mongeon",
+        "Vincent Larivière"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-028",
+      "category": "gold_oa",
+      "doi": "10.1107/s2052252516018315",
+      "title": "Raw diffraction data preservation and reuse: overview, update on practicalities and metadata requirements",
+      "year": 2017,
+      "journal": "IUCrJ",
+      "language": null,
+      "authors": [
+        "Loes M. J. Kroon-Batenburg",
+        "John R. Helliwell",
+        "Brian McMahon",
+        "Thomas C. Terwilliger"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-029",
+      "category": "gold_oa",
+      "doi": "10.3828/jbs.2023.7",
+      "title": "‘Used as propaganda’: the Beatles’ Greek island plans and international politics",
+      "year": 2023,
+      "journal": "Journal of Beatles Studies",
+      "language": null,
+      "authors": [
+        "Jonathan Knott"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-030",
+      "category": "gold_oa",
+      "doi": "10.22331/q-2022-04-13-685",
+      "title": "Entropy production and fluctuation theorems in a continuously monitored optical cavity at zero temperature",
+      "year": 2022,
+      "journal": "Quantum",
+      "language": null,
+      "authors": [
+        "Michael J. Kewming",
+        "Sally Shrapnel"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-031",
+      "category": "gold_oa",
+      "doi": "10.1049/ipr2.13287",
+      "title": "A comprehensive construction of deep neural network‐based encoder–decoder framework for automatic image captioning systems",
+      "year": 2024,
+      "journal": "IET Image Processing",
+      "language": null,
+      "authors": [
+        "Md Mijanur Rahman",
+        "Ashik Uzzaman",
+        "Sadia Islam Sami",
+        "Fatema Khatun",
+        "Md Al‐Amin Bhuiyan"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-032",
+      "category": "gold_oa",
+      "doi": "10.1136/bmjopen-2023-080629",
+      "title": "Group-format, peer-facilitated mental health promotion interventions for students in higher education settings: a scoping review protocol",
+      "year": 2024,
+      "journal": "BMJ Open",
+      "language": null,
+      "authors": [
+        "Carrie Brooke-Sumner",
+        "Yandisa Sikweyiya",
+        "Mercilene T Machisa",
+        "Pinky Mahlangu"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-033",
+      "category": "gold_oa",
+      "doi": "10.1136/bmjopen-2025-115825",
+      "title": "Human–animal cross-host infection and environmental contamination of Soil-transmitted helminths in the Philippines: a scoping review protocol",
+      "year": 2026,
+      "journal": "BMJ Open",
+      "language": null,
+      "authors": [
+        "Efren Cubales Deocades",
+        "Ivan Neil B Gomez",
+        "Gregorio Lising Martin I"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-034",
+      "category": "gold_oa",
+      "doi": "10.1007/s43621-026-03275-w",
+      "title": "A bibliometric analysis of industry 4.0 digital manufacturing and smart technologies for sustainable development",
+      "year": 2026,
+      "journal": "Discover Sustainability",
+      "language": null,
+      "authors": [
+        "Ferhat Yilmaz",
+        "Zeynep Ozguner"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-035",
+      "category": "gold_oa",
+      "doi": "10.18637/jss.v069.b02",
+      "title": "Humanities Data in R",
+      "year": 2016,
+      "journal": "Journal of Statistical Software",
+      "language": null,
+      "authors": [
+        "Jose M. Pavía"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-036",
+      "category": "gold_oa",
+      "doi": "10.1177/2332858416674007",
+      "title": "A Randomized Experiment Testing the Efficacy of a Scheduling Nudge in a Massive Open Online Course (MOOC)",
+      "year": 2016,
+      "journal": "AERA Open",
+      "language": null,
+      "authors": [
+        "Rachel Baker",
+        "Brent Evans",
+        "Thomas Dee"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-037",
+      "category": "gold_oa",
+      "doi": "10.18524/1810-4215.2013.26.82276",
+      "title": "BELARUSIAN PROJECT “ASTROBLOKNOT”  (ASTRONOMICAL NOTEBOOK) AND DATA MINING:  RESULTS OBTAINED IN THE CONSTELLATION OF EQUULEUS",
+      "year": 2013,
+      "journal": "Odessa Astronomical Publications",
+      "language": null,
+      "authors": [
+        "Ivan Sergey",
+        "Sergei Dubrouski",
+        "Igor Baluk",
+        "Alexander Pobiacha"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-038",
+      "category": "gold_oa",
+      "doi": "10.29352/mill0217e.39015",
+      "title": "Types of discomfort and pre-hospital interventions administered to trauma victims: scoping review protocol",
+      "year": 2025,
+      "journal": "Millenium",
+      "language": null,
+      "authors": [
+        "Filipe Melo",
+        "Mauro Mota",
+        "Margarida Reis Santos",
+        "Miguel Castelo Branco"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-039",
+      "category": "gold_oa",
+      "doi": "10.1007/s43621-025-02203-8",
+      "title": "Development of a BIM-based AI-driven matching tool for LCA datasets",
+      "year": 2025,
+      "journal": "Discover Sustainability",
+      "language": null,
+      "authors": [
+        "Dino Petrosa",
+        "Pamela Haverkamp",
+        "Jana Gerta Backes",
+        "David Crampen",
+        "Jörg Blankenbach",
+        "Marzia Traverso"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-040",
+      "category": "gold_oa",
+      "doi": "10.7592/ejhr2013.1.1.popa",
+      "title": "Editorial",
+      "year": 2013,
+      "journal": "The European Journal of Humour Research",
+      "language": null,
+      "authors": [
+        "Diana Elena Popa",
+        "Wladyslaw Chlopicki",
+        "Dorota Brzozowska"
+      ],
+      "target_source": "doaj",
+      "openalex_oa_status": "gold",
+      "openalex_best_oa_version": "publishedVersion",
+      "openalex_best_oa_host_type": "publisher",
+      "category_note": "DOAJ 官方 API 收录的正式开放获取（gold OA）期刊论文"
+    },
+    {
+      "id": "P7-041",
+      "category": "preprints",
+      "doi": "10.1101/2024.09.14.613029",
+      "title": "Opportunistic partner choice among arctic plants and root-associated fungi is driven by environmental conditions",
+      "year": 2024,
+      "journal": "Cold Spring Harbor Laboratory",
+      "language": "en",
+      "authors": [
+        "B Parisy",
+        "N.M Schmidt",
+        "A.R Cirtwill",
+        "E Villa-Galaviz",
+        "M Tiusanen",
+        "J Siren",
+        "C.F.C Klütsch",
+        "P.E Aspholm"
+      ],
+      "target_source": "biorxiv/medrxiv",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Cold Spring Harbor Laboratory 预印本（bioRxiv/medRxiv）"
+    },
+    {
+      "id": "P7-042",
+      "category": "preprints",
+      "doi": "10.1101/2024.11.14.623570",
+      "title": "PCMD-1 stabilizes the PCM scaffold and facilitates centriole separation",
+      "year": 2024,
+      "journal": "Cold Spring Harbor Laboratory",
+      "language": "en",
+      "authors": [
+        "Alina Schreiner",
+        "Astrid Heim",
+        "Friederike Wolff",
+        "Esther Zanin",
+        "Tamara Mikeladze-Dvali"
+      ],
+      "target_source": "biorxiv/medrxiv",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Cold Spring Harbor Laboratory 预印本（bioRxiv/medRxiv）"
+    },
+    {
+      "id": "P7-043",
+      "category": "preprints",
+      "doi": "10.1101/2024.08.26.609756",
+      "title": "Electrostatic changes enabled the diversification of an exocyst subunit via protein complex escape",
+      "year": 2024,
+      "journal": "Cold Spring Harbor Laboratory",
+      "language": "en",
+      "authors": [
+        "Juan Carlos De la Concepcion",
+        "Héloïse Duverge",
+        "Yoonwoo Kim",
+        "Jose Julian",
+        "Haonan D. Xu",
+        "Sara Ait Ikene",
+        "Anita Bianchi",
+        "Nenad Grujic"
+      ],
+      "target_source": "biorxiv/medrxiv",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Cold Spring Harbor Laboratory 预印本（bioRxiv/medRxiv）"
+    },
+    {
+      "id": "P7-044",
+      "category": "preprints",
+      "doi": "10.1101/2024.09.11.612578",
+      "title": "Natural variation in root exudate composition in the genetically structured\n                  <i>Arabidopsis thaliana</i>\n                  in the Iberian Peninsula",
+      "year": 2024,
+      "journal": "Cold Spring Harbor Laboratory",
+      "language": "en",
+      "authors": [
+        "Harihar Jaishree Subrahmaniam",
+        "F. Xavier Picó",
+        "Thomas Bataillon",
+        "Camilla Lind Salomonsen",
+        "Marianne Glasius",
+        "Bodil K. Ehlers"
+      ],
+      "target_source": "biorxiv/medrxiv",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Cold Spring Harbor Laboratory 预印本（bioRxiv/medRxiv）"
+    },
+    {
+      "id": "P7-045",
+      "category": "preprints",
+      "doi": "10.1101/2024.06.06.597768",
+      "title": "Timing matters in Macrophage / CD4+ T cell interactions: An agent-based model comparing\n                  <i>Mycobacterium tuberculosis</i>\n                  host-pathogen interactions between latently infected and naïve individuals",
+      "year": 2024,
+      "journal": "Cold Spring Harbor Laboratory",
+      "language": "en",
+      "authors": [
+        "Alexis Hoerter",
+        "Alexa Petrucciani",
+        "Jordan Bonifacio",
+        "Eusondia Arnett",
+        "Larry S. Schlesinger",
+        "Elsje Pienaar"
+      ],
+      "target_source": "biorxiv/medrxiv",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Cold Spring Harbor Laboratory 预印本（bioRxiv/medRxiv）"
+    },
+    {
+      "id": "P7-046",
+      "category": "preprints",
+      "doi": "10.1101/2024.05.01.591941",
+      "title": "Emergence of metabolic coupling to the heterotroph\n                  <i>Alteromonas</i>\n                  promotes dark survival in\n                  <i>Prochlorococcus</i>",
+      "year": 2024,
+      "journal": "Cold Spring Harbor Laboratory",
+      "language": "en",
+      "authors": [
+        "Allison Coe",
+        "Rogier Braakman",
+        "Steven J. Biller",
+        "Aldo Arellano",
+        "Christina Bliem",
+        "Nhi N. Vo",
+        "Konnor von Emster",
+        "Elaina Thomas"
+      ],
+      "target_source": "biorxiv/medrxiv",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Cold Spring Harbor Laboratory 预印本（bioRxiv/medRxiv）"
+    },
+    {
+      "id": "P7-047",
+      "category": "preprints",
+      "doi": "10.1101/2024.01.22.576596",
+      "title": "Disrupting\n                  <i>fzd9b</i>\n                  in zebrafish recapitulates stress- and anxiety-like behaviours associated with Williams syndrome",
+      "year": 2024,
+      "journal": "Cold Spring Harbor Laboratory",
+      "language": "en",
+      "authors": [
+        "Jose V. Torres-Perez",
+        "Adele Leggieri",
+        "Aleksandra M. Mech",
+        "Sofia Anagianni",
+        "William Havelange",
+        "Caroline H. Brennan"
+      ],
+      "target_source": "biorxiv/medrxiv",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Cold Spring Harbor Laboratory 预印本（bioRxiv/medRxiv）"
+    },
+    {
+      "id": "P7-048",
+      "category": "preprints",
+      "doi": "10.1101/2024.09.15.613153",
+      "title": "Glutamatergic regulation of miRNA-containing exosome precursor trafficking and secretion from cortical neurons",
+      "year": 2024,
+      "journal": "Cold Spring Harbor Laboratory",
+      "language": "en",
+      "authors": [
+        "Marcela Bertolio",
+        "Qiyi Li",
+        "Francesca E Mowry",
+        "Kathryn E Reynolds",
+        "Haichao Wei",
+        "Kyoeun Keum",
+        "Rachel Jarvis",
+        "Jiaqian Wu"
+      ],
+      "target_source": "biorxiv/medrxiv",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Cold Spring Harbor Laboratory 预印本（bioRxiv/medRxiv）"
+    },
+    {
+      "id": "P7-049",
+      "category": "preprints",
+      "doi": "10.1101/2024.09.12.612645",
+      "title": "Assessing differential cell composition in single-cell studies using voomCLR",
+      "year": 2024,
+      "journal": "Cold Spring Harbor Laboratory",
+      "language": "en",
+      "authors": [
+        "Alemu Takele Assefa",
+        "Bie Verbist",
+        "Koen Van den Berge"
+      ],
+      "target_source": "biorxiv/medrxiv",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Cold Spring Harbor Laboratory 预印本（bioRxiv/medRxiv）"
+    },
+    {
+      "id": "P7-050",
+      "category": "preprints",
+      "doi": "10.1101/2024.04.17.589894",
+      "title": "A high-continuity and annotated reference genome of allotetraploid Siberian wildrye (\n                  <i>Elymus sibiricus</i>\n                  L., Poaceae: Triticeae)",
+      "year": 2024,
+      "journal": "Cold Spring Harbor Laboratory",
+      "language": "en",
+      "authors": [
+        "Jiajun Yan",
+        "Xinrui Li",
+        "Lili Wang",
+        "Daxu Li",
+        "Changmian Ji",
+        "Zujun Yang",
+        "Lili Chen",
+        "Changbing Zhang"
+      ],
+      "target_source": "biorxiv/medrxiv",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Cold Spring Harbor Laboratory 预印本（bioRxiv/medRxiv）"
+    },
+    {
+      "id": "P7-051",
+      "category": "preprints",
+      "doi": "10.21203/rs.3.rs-4840802/v1",
+      "title": "Construct validity and reliability of the Thai version of the Brief Illness Perception Questionnaire and its association with overall functioning and health in patients with ankylosing spondylitis",
+      "year": 2024,
+      "journal": "Springer Science and Business Media LLC",
+      "language": "en",
+      "authors": [
+        "Praveena Chiowchanwisawakit",
+        "Woraphat Ratta-apha",
+        "Nutwara Meannui"
+      ],
+      "target_source": "researchsquare",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Research Square 预印本"
+    },
+    {
+      "id": "P7-052",
+      "category": "preprints",
+      "doi": "10.21203/rs.3.rs-4143819/v1",
+      "title": "Decreased expression of the HDAC2 disrupts the SLIT-ROBO signaling pathway and induced angiogenesis in placental endothelial cells in preeclampsia",
+      "year": 2024,
+      "journal": "Research Square Platform LLC",
+      "language": "en",
+      "authors": [
+        "Xufei Fan",
+        "Xiujuan Zheng",
+        "Samiullah Malik",
+        "Jianyun Yu",
+        "Yali Yang"
+      ],
+      "target_source": "researchsquare",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Research Square 预印本"
+    },
+    {
+      "id": "P7-053",
+      "category": "preprints",
+      "doi": "10.21203/rs.3.rs-5305350/v1",
+      "title": "Prevalence of chronic fatigue syndrome and its related factors in covid- 19 patients discharged from at northwest of Iran hospitals in 2022",
+      "year": 2024,
+      "journal": "Springer Science and Business Media LLC",
+      "language": "en",
+      "authors": [
+        "Arman Alizadeh",
+        "Behrouz Dadkhah",
+        "Nasser Mozaffari",
+        "Mohammad Ali Mohammadi"
+      ],
+      "target_source": "researchsquare",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Research Square 预印本"
+    },
+    {
+      "id": "P7-054",
+      "category": "preprints",
+      "doi": "10.21203/rs.3.rs-4804600/v1",
+      "title": "The prognostic value of combined CBC and immune cell profiles in patients with multiple myeloma treated with PAD sequential transplantation",
+      "year": 2024,
+      "journal": "Springer Science and Business Media LLC",
+      "language": "en",
+      "authors": [
+        "Jiang Zhang",
+        "Yao Chen",
+        "Yaoming Chen",
+        "Mengzhi Hong",
+        "Peisong Chen",
+        "Junxun Li",
+        "Juan Ouyang"
+      ],
+      "target_source": "researchsquare",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Research Square 预印本"
+    },
+    {
+      "id": "P7-055",
+      "category": "preprints",
+      "doi": "10.21203/rs.3.rs-4820843/v1",
+      "title": "Implementing Machine Learning to Enhance Energy Efficiency in IoT Sensors and Devices",
+      "year": 2024,
+      "journal": "Springer Science and Business Media LLC",
+      "language": "en",
+      "authors": [
+        "Rajesh Kunwar",
+        "Mridul Chawla"
+      ],
+      "target_source": "researchsquare",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "Research Square 预印本"
+    },
+    {
+      "id": "P7-056",
+      "category": "preprints",
+      "doi": "10.2139/ssrn.5238498",
+      "title": "Fit-Slam 2: Efficient 3d Exploration with Fisher Information and Traversability Based Adaptive Roadmap",
+      "year": 2025,
+      "journal": "Elsevier BV",
+      "language": "en",
+      "authors": [
+        "Suchetan Saravanan",
+        "Anais Bains",
+        "Caroline Ponzoni Carvalho Chanel",
+        "Damien Vivet"
+      ],
+      "target_source": "ssrn",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "SSRN 预印本"
+    },
+    {
+      "id": "P7-057",
+      "category": "preprints",
+      "doi": "10.2139/ssrn.4609352",
+      "title": "Effect of Epoxy Resin/Mineralized Film Composite Coating on the Corrosion Resistance of Mg-3nd Alloy",
+      "year": 2023,
+      "journal": "Elsevier BV",
+      "language": "en",
+      "authors": [
+        "Ye Liu",
+        "Hongbin Ma",
+        "Zhe Wang",
+        "Qingwei Qin",
+        "Liang Liang",
+        "Jinhui Wang",
+        "Peipeng Jin"
+      ],
+      "target_source": "ssrn",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "SSRN 预印本"
+    },
+    {
+      "id": "P7-058",
+      "category": "preprints",
+      "doi": "10.2139/ssrn.4609477",
+      "title": "Numerical Study on Thermal Storage and Exothermic Characteristics of Subway Station Fresh Air Shaft Surrounding Rock",
+      "year": 2023,
+      "journal": "Elsevier BV",
+      "language": "en",
+      "authors": [
+        "Zhili Ren",
+        "Xiangkui Gao",
+        "Tao Wang",
+        "Yimin Xiao",
+        "Zhen Zeng",
+        "Long Chen",
+        "Yantao Pang",
+        "Yunlong Ma"
+      ],
+      "target_source": "ssrn",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "SSRN 预印本"
+    },
+    {
+      "id": "P7-059",
+      "category": "preprints",
+      "doi": "10.2139/ssrn.4615148",
+      "title": "Application of Mems Sensor in High-Speed Railway Sound Barrier Disease Detection: A Preliminary Study on the Relationship between Vibration Acceleration and Bolt Loosening",
+      "year": 2023,
+      "journal": "Elsevier BV",
+      "language": "en",
+      "authors": [
+        "Shihui Hu",
+        "Jiangxue Chen",
+        "Changjin Wang",
+        "Chunyu Qi",
+        "Zhao Tan",
+        "Qi Xue"
+      ],
+      "target_source": "ssrn",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "SSRN 预印本"
+    },
+    {
+      "id": "P7-060",
+      "category": "preprints",
+      "doi": "10.2139/ssrn.4568128",
+      "title": "High Efficiency and Fog Flow Direction-Independent Fog Collector with Pentagonal Bumps",
+      "year": 2023,
+      "journal": "Elsevier BV",
+      "language": "en",
+      "authors": [
+        "Zhiguang Guo",
+        "Shiping He",
+        "Xiaobo Wang",
+        "Shanpeng Li",
+        "Ke Pei"
+      ],
+      "target_source": "ssrn",
+      "openalex_oa_status": "green",
+      "openalex_best_oa_version": "submittedVersion",
+      "openalex_best_oa_host_type": "repository",
+      "category_note": "SSRN 预印本"
+    },
+    {
+      "id": "P7-061",
+      "category": "chinese_papers",
+      "doi": "10.61654/rgznyj2026.06.001",
+      "title": "人工智能时代智能化陆战模式研究",
+      "year": 2026,
+      "journal": "人工智能研究",
+      "language": "zh",
+      "authors": [
+        "建军 彭",
+        "建国 赵",
+        "利 邵"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-062",
+      "category": "chinese_papers",
+      "doi": "10.33142/sca.v9i9.20357",
+      "title": "人工智能赋能电气工程智能运维研究",
+      "year": 2026,
+      "journal": "智能城市应用",
+      "language": "zh",
+      "authors": [
+        "瑞鹏 郝"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-063",
+      "category": "chinese_papers",
+      "doi": "10.71411/ai.2025.v1i1.1090",
+      "title": "人工智能技术在中小学智慧校区建设中的应用探究",
+      "year": 2026,
+      "journal": "人工智能学刊",
+      "language": "zh",
+      "authors": [
+        "彭鹏"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-064",
+      "category": "chinese_papers",
+      "doi": "10.54254/3050-2160/2026.36001",
+      "title": "人工智能治理专著《人工智能的新衣》出版",
+      "year": 2026,
+      "journal": "公众与政策",
+      "language": "zh",
+      "authors": [
+        "塍迪 仇"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-065",
+      "category": "chinese_papers",
+      "doi": "10.54254/3050-2160/10.54254/3050-2160/2026.36001",
+      "title": "人工智能治理专著《人工智能的新衣》出版",
+      "year": 2026,
+      "journal": "公众与政策",
+      "language": "zh",
+      "authors": [
+        "塍迪 仇"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-066",
+      "category": "chinese_papers",
+      "doi": "10.33142/hst.v9i7.20242",
+      "title": "人工智能赋能水利工程智能决策研究",
+      "year": 2026,
+      "journal": "水电科技",
+      "language": "zh",
+      "authors": [
+        "浩 雷"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-067",
+      "category": "chinese_papers",
+      "doi": "10.71411/ai.2025.v1i1.793",
+      "title": "人工智能技术在中小学智慧校区建设中的应用探究",
+      "year": 2026,
+      "journal": "人工智能学刊",
+      "language": "zh",
+      "authors": [
+        "彭鹏"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-068",
+      "category": "chinese_papers",
+      "doi": "10.64216/3080-1494.26.10.062",
+      "title": "人工智能赋能班级管理——“双减”背景下人工智能赋能班主任管理路径探析",
+      "year": 2026,
+      "journal": "东方教育学刊",
+      "language": "zh",
+      "authors": [],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-069",
+      "category": "chinese_papers",
+      "doi": "10.69979/3029-2735.24.11.057",
+      "title": "人工智能背景下新工科人才就业能力提升策略研究",
+      "year": 2024,
+      "journal": "智慧教育",
+      "language": "zh",
+      "authors": [
+        "高启明 吴莉莉"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-070",
+      "category": "chinese_papers",
+      "doi": "10.69979/3029-2727.25.08.024",
+      "title": "人工智能在智能工地管控中的应用",
+      "year": 2025,
+      "journal": "建筑技术与创新",
+      "language": "zh",
+      "authors": [],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-071",
+      "category": "chinese_papers",
+      "doi": "10.33142/sca.v7i10.13648",
+      "title": "人工智能在工程机械创新中的应用",
+      "year": 2024,
+      "journal": "智能城市应用",
+      "language": "zh",
+      "authors": [
+        "镪 郭"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-072",
+      "category": "chinese_papers",
+      "doi": "10.33142/sca.v7i12.14704",
+      "title": "人工智能在数控加工中的应用",
+      "year": 2024,
+      "journal": "智能城市应用",
+      "language": "zh",
+      "authors": [
+        "新 刘",
+        "琦 王"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-073",
+      "category": "chinese_papers",
+      "doi": "10.33142/sca.v7i9.13420",
+      "title": "人工智能在电气工程自动化中的运用",
+      "year": 2024,
+      "journal": "智能城市应用",
+      "language": "zh",
+      "authors": [
+        "洪星 李"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-074",
+      "category": "chinese_papers",
+      "doi": "10.65285/jsjyrgzn.v1i1.001",
+      "title": "基于人工智能与大数据的电信用户流失预测研究",
+      "year": 2026,
+      "journal": "计算机与人工智能",
+      "language": "zh",
+      "authors": [
+        "涵 李",
+        "旭峰 张"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-075",
+      "category": "chinese_papers",
+      "doi": "10.63887/fet.2025.1.7.10",
+      "title": "人工智能驱动的建筑工程施工进度智能预警与优化管理",
+      "year": 2025,
+      "journal": "工程技术前沿",
+      "language": "zh",
+      "authors": [
+        "吴卓行"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-076",
+      "category": "chinese_papers",
+      "doi": "10.37155/2811-0609-0504-65",
+      "title": "基于人工智能的新能源风力发电功率预测与智能调度研究",
+      "year": 2026,
+      "journal": "工程施工新技术",
+      "language": "zh",
+      "authors": [
+        "池家乐"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-077",
+      "category": "chinese_papers",
+      "doi": "10.52810/jir.2024.002",
+      "title": "人工智能技术在数控机床主轴系统的研究进展",
+      "year": 2024,
+      "journal": "智能机器人",
+      "language": "zh",
+      "authors": [
+        "若轩 王"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-078",
+      "category": "chinese_papers",
+      "doi": "10.33142/sca.v2i2.337",
+      "title": "人工智能在电气工程自动化中的运用分析",
+      "year": 2019,
+      "journal": "智能城市应用",
+      "language": "zh",
+      "authors": [
+        "娟 李",
+        "钢锋 任"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-079",
+      "category": "chinese_papers",
+      "doi": "10.32629/btr.v8i6.4782",
+      "title": "人工智能辅助建筑工程施工进度智能管控实践探索",
+      "year": 2025,
+      "journal": "建筑技术研究",
+      "language": "zh",
+      "authors": [
+        "聿迅 朱",
+        "方达 朱"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-080",
+      "category": "chinese_papers",
+      "doi": "10.33142/sca.v5i5.7310",
+      "title": "人工智能技术在机械电子工程领域的应用",
+      "year": 2022,
+      "journal": "智能城市应用",
+      "language": "zh",
+      "authors": [
+        "志强 徐"
+      ],
+      "target_source": "crossref/zh",
+      "openalex_oa_status": "unknown",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Crossref 收录的真实中文题录论文（中文期刊 DOI）"
+    },
+    {
+      "id": "P7-081",
+      "category": "hard_paywalled",
+      "doi": "10.4172/1948-5956-c9-147",
+      "title": "Onnetsu therapy for various cancer",
+      "year": 2018,
+      "journal": "Journal of Cancer Science &amp; Therapy",
+      "language": null,
+      "authors": [
+        "Kazuko Tatsumura"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-082",
+      "category": "hard_paywalled",
+      "doi": "10.36266/jcet/104",
+      "title": "Deep Learning –An Overview",
+      "year": 2019,
+      "journal": "Journal of Current Engineering and Technology",
+      "language": null,
+      "authors": [],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-083",
+      "category": "hard_paywalled",
+      "doi": "10.1007/s11370-021-00398-z",
+      "title": "A survey on deep learning and deep reinforcement learning in robotics with a tutorial on deep reinforcement learning",
+      "year": 2021,
+      "journal": "Intelligent Service Robotics",
+      "language": "en",
+      "authors": [
+        "Eduardo F. Morales",
+        "Rafael Murrieta-Cid",
+        "Israel Becerra",
+        "Marco A. Esquivel-Basaldua"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-084",
+      "category": "hard_paywalled",
+      "doi": "10.1016/j.phycom.2023.102157",
+      "title": "Deep learning and deep transfer learning-based OPM for FMF systems",
+      "year": 2023,
+      "journal": "Physical Communication",
+      "language": "en",
+      "authors": [
+        "M.A. Amirabadi",
+        "M.H. Kahaei",
+        "S.A. Nezamalhosseini"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-085",
+      "category": "hard_paywalled",
+      "doi": "10.56238/arev7n3-111",
+      "title": "COMBINAÇÃO DE DEEP LEARNING E MACHINE LEARNING PARA DIAGNÓSTICO AUXILIADO POR INTELIGÊNCIA ARTIFICIAL",
+      "year": 2025,
+      "journal": "ARACÊ",
+      "language": null,
+      "authors": [
+        "Fábio Lofredo Cesar",
+        "Hygor Santiago Lara"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-086",
+      "category": "hard_paywalled",
+      "doi": "10.1530/endoabs.92.op-08-01",
+      "title": "Evaluation of learning methods similar to deep learning and device using deep learning for the diagnosis of thyroid nodules",
+      "year": 2023,
+      "journal": "Endocrine Abstracts",
+      "language": null,
+      "authors": [
+        "Kwak Jin Young",
+        "Daham Kim",
+        "Kim Youngsook Kim",
+        "Eunjung Lee"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-087",
+      "category": "hard_paywalled",
+      "doi": "10.1080/13504851.2026.2730501",
+      "title": "AI preparedness, population growth, and economic growth",
+      "year": 2026,
+      "journal": "Applied Economics Letters",
+      "language": "en",
+      "authors": [
+        "João Tovar Jalles"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-088",
+      "category": "hard_paywalled",
+      "doi": "10.1016/j.ecolecon.2018.10.010",
+      "title": "The Post-growth Challenge: Secular Stagnation, Inequality and the Limits to Growth",
+      "year": 2019,
+      "journal": "Ecological Economics",
+      "language": "en",
+      "authors": [
+        "Tim Jackson"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-089",
+      "category": "hard_paywalled",
+      "doi": "10.1016/j.inteco.2026.100760",
+      "title": "Foreign direct investment, trade, and endogenous economic growth: investigating the contingent growth effects of openness",
+      "year": 2026,
+      "journal": "International Economics",
+      "language": "en",
+      "authors": [
+        "Fatih Ciftci"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-090",
+      "category": "hard_paywalled",
+      "doi": "10.1111/rode.12762",
+      "title": "Foreign aid network diversification and its impact on growth, growth acceleration, and growth spell",
+      "year": 2021,
+      "journal": "Review of Development Economics",
+      "language": "en",
+      "authors": [
+        "Sambit Bhattacharyya",
+        "Maurizio Intartaglia"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-091",
+      "category": "hard_paywalled",
+      "doi": "10.1177/13548166221111311",
+      "title": "Tourism specialization, growth stage, and economic growth",
+      "year": 2023,
+      "journal": "Tourism Economics",
+      "language": "en",
+      "authors": [
+        "Herman Sahni",
+        "Christian Nsiah",
+        "Bichaka Fayissa"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-092",
+      "category": "hard_paywalled",
+      "doi": "10.1080/13504851.2026.2737302",
+      "title": "Ageing, education spending, and growth: why higher taxes do not always promote growth",
+      "year": 2026,
+      "journal": "Applied Economics Letters",
+      "language": "en",
+      "authors": [
+        "Makoto Hirono"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-093",
+      "category": "hard_paywalled",
+      "doi": "10.1016/j.econlet.2021.110022",
+      "title": "Network structure and economic growth",
+      "year": 2021,
+      "journal": "Economics Letters",
+      "language": "en",
+      "authors": [
+        "Jingong Huang"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-094",
+      "category": "hard_paywalled",
+      "doi": "10.1016/j.eneco.2025.108786",
+      "title": "Energy availability and economic growth",
+      "year": 2025,
+      "journal": "Energy Economics",
+      "language": "en",
+      "authors": [
+        "Gregory Casey"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-095",
+      "category": "hard_paywalled",
+      "doi": "10.1016/j.ecolecon.2020.106919",
+      "title": "Economic growth, environmental constraints and convergence",
+      "year": 2021,
+      "journal": "Ecological Economics",
+      "language": "en",
+      "authors": [
+        "Nicolás Blampied"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-096",
+      "category": "hard_paywalled",
+      "doi": "10.1016/j.econlet.2018.11.010",
+      "title": "Savings and growth in neoclassical growth models: A comment on “Is Piketty’s “second law of capitalism” fundamental?”",
+      "year": 2019,
+      "journal": "Economics Letters",
+      "language": "en",
+      "authors": [
+        "Fracisco Alvarez-Cuadrado"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-097",
+      "category": "hard_paywalled",
+      "doi": "10.1016/j.econlet.2026.113346",
+      "title": "R&amp;D subsidies, commercialization, and growth",
+      "year": 2027,
+      "journal": "Economics Letters",
+      "language": "en",
+      "authors": [
+        "Daishoku Kanehara"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-098",
+      "category": "hard_paywalled",
+      "doi": "10.1016/j.eneco.2022.106331",
+      "title": "Innovation, the knowledge economy, and green growth: Is knowledge-intensive growth really environmentally friendly?",
+      "year": 2022,
+      "journal": "Energy Economics",
+      "language": "en",
+      "authors": [
+        "Xinxin Wang",
+        "Zeshui Xu",
+        "Yong Qin",
+        "Marinko Skare"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-099",
+      "category": "hard_paywalled",
+      "doi": "10.56739/jor.v38i2.137093",
+      "title": "Foliar application of plant growth regulators on growth, yield and economics of linseed (Linum usitatissimum L.)",
+      "year": 2021,
+      "journal": "Journal of Oilseeds Research",
+      "language": null,
+      "authors": [
+        "S K DWIVEDI",
+        "R K SATYARAJ GURU",
+        "S PANDA"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    },
+    {
+      "id": "P7-100",
+      "category": "hard_paywalled",
+      "doi": "10.1016/j.asieco.2026.102227",
+      "title": "Unearthing growth: Industrial transition and child growth in China’s resource-exhausted cities",
+      "year": 2026,
+      "journal": "Journal of Asian Economics",
+      "language": "en",
+      "authors": [
+        "Lili Xu",
+        "Ding Li",
+        "Shuai Shao"
+      ],
+      "target_source": "publisher/unpaywall",
+      "openalex_oa_status": "closed",
+      "openalex_best_oa_version": null,
+      "openalex_best_oa_host_type": null,
+      "category_note": "Unpaywall 判定为 closed（无合法开放获取版本）的付费期刊论文"
+    }
+  ]
+}

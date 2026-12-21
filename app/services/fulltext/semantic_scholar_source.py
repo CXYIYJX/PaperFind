@@ -49,6 +49,8 @@ class SemanticScholarSource:
                     f"{API_BASE}/DOI:{quote(doi, safe='/:;()._-')}",
                     params={"fields": fields},
                     headers=headers,
+                    retries=0,
+                    timeout=5.0,
                 )
             finally:
                 SemanticScholarSource._last_request_at = time.monotonic()

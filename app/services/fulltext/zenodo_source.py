@@ -30,6 +30,8 @@ class ZenodoSource:
             API_URL,
             params={"q": f'doi:"{target_doi}"', "size": "3"},
             headers={"Accept": "application/json"},
+            retries=0,
+            timeout=5.0,
         )
         if response.status_code == 404:
             return []

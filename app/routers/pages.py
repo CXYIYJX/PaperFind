@@ -188,3 +188,8 @@ async def paper_analysis_page(request: Request, paper_id: str) -> HTMLResponse:
 @router.get("/ai", response_class=HTMLResponse, include_in_schema=False)
 async def ai_assistant_page(request: Request) -> HTMLResponse:
     return await _render(request, "ai.html")
+
+
+@router.get("/sources", response_class=HTMLResponse, include_in_schema=False)
+async def sources_diagnostics_page(request: Request) -> HTMLResponse:
+    return await _render(request, "sources.html", title="数据源诊断")

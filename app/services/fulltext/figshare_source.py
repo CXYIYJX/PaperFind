@@ -31,6 +31,8 @@ class FigshareSource:
             SEARCH_URL,
             json={"search_for": target_doi, "limit": 3},
             headers={"Accept": "application/json"},
+            retries=0,
+            timeout=4.5,
         )
         if response.status_code == 404:
             return []
@@ -57,7 +59,7 @@ class FigshareSource:
             landing = clean_http_url(item.get("url_public_html"))
             if not article_id or not landing:
                 continue
-            detail_resp = await self.http.get(f"{ARTICLE_URL}/{article_id}", headers={"Accept": "application/json"})
+            detail_resp = await self.http.get(f"{ARTICLE_URL}/{article_id}", headers={"Accept": "application/json"}, retries=0, timeout=4.5)
             license_value = None
             published_date = str(item.get("published_date") or "").strip() or None
             if detail_resp.status_code == 200:
@@ -70,7 +72,7 @@ class FigshareSource:
                         published_date = str(detail.get("published_date"))
                 except ValueError:
                     pass
-            files_resp = await self.http.get(f"{ARTICLE_URL}/{article_id}/files", headers={"Accept": "application/json"})
+            files_resp = await self.http.get(f"{ARTICLE_URL}/{article_id}/files", headers={"Accept": "application/json"}, retries=0, timeout=4.5)
             if files_resp.status_code != 200:
                 continue
             try:

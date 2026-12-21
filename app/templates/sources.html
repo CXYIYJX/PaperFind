@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}数据源诊断 · PaperFind{% endblock %}
+{% block content %}
+<section class="p7-sources-page">
+  <div class="container">
+    <div class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>SOURCE DIAGNOSTICS</div>
+    <h1>全文数据源诊断</h1>
+    <p class="p7-muted">真实展示每个来源是否启用、是否需要/已配置 API Key、请求状态、耗时、验证命中、最近成功/失败时间。未配置、仅官方入口或未测试的来源不会被显示为“正常运行”。</p>
+    <p id="sources-error" class="p4-error" role="alert" hidden></p>
+    <div id="sources-loading" class="p4-loading"><span class="p4-loading__dot" aria-hidden="true"></span><span>正在读取数据源诊断…</span></div>
+    <section class="p7-card" aria-labelledby="p7-diag-title">
+      <h2 id="p7-diag-title">全文来源诊断</h2>
+      <div class="p7-table-wrap"><table class="p7-diag-table" id="p7-diag-table"><thead><tr><th>来源</th><th>状态</th><th>API Key</th><th>平均耗时</th><th>验证命中</th><th>历史尝试/错误</th><th>最近成功</th><th>最近失败</th><th>说明</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section class="p7-card" aria-labelledby="p7-registry-title">
+      <h2 id="p7-registry-title">机构知识库与开放来源登记</h2>
+      <p class="p7-muted">BASE、SSRN 无开放公开 API 或限制自动访问，仅提供官方入口，不进行抓取；其余来源使用官方 API 或 OAI-PMH 公开协议。</p>
+      <div class="p7-table-wrap"><table class="p7-diag-table" id="p7-registry-table"><thead><tr><th>来源</th><th>接入方式</th><th>启用</th><th>需要 Key</th><th>已配置 Key</th><th>官方入口</th><th>覆盖说明</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/sources.js?v={{ app_version|default('1.0.0') }}" defer></script>
+{% endblock %}

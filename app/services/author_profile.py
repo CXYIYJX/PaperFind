@@ -72,13 +72,19 @@ class AuthorProfileDiscovery:
         items = researcher_urls.get("researcher-url")
         if isinstance(items, dict):
             items = [items]
+        social_hosts = ("twitter.com", "x.com", "facebook.com", "linkedin.com", "instagram.com", "youtube.com", "weibo.com", "github.com")
         if isinstance(items, list):
             for item in items:
                 if not isinstance(item, dict):
                     continue
                 url_obj = item.get("url") if isinstance(item.get("url"), dict) else {}
                 cleaned = clean_http_url(url_obj.get("value"))
-                if cleaned and cleaned not in urls:
+                if not cleaned:
+                    continue
+                host = (cleaned.split("/")[2] if "//" in cleaned and len(cleaned.split("/")) > 2 else "").lower()
+                if any(host == s or host.endswith("." + s) for s in social_hosts):
+                    continue
+                if cleaned not in urls:
                     urls.append(cleaned)
         return urls[:3]
 

@@ -86,6 +86,8 @@ class OpenAireSource:
                     API_URL,
                     params={"doi": doi, "format": "json", "size": "5"},
                     headers={"Accept": "application/json"},
+                    retries=0,
+                    timeout=6.0,
                 )
             finally:
                 OpenAireSource._last_request_at = time.monotonic()

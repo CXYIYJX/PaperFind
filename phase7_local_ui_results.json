@@ -1,0 +1,96 @@
+{
+  "base_url": "http://127.0.0.1:8772",
+  "prefix": "local",
+  "doi": "10.1371/journal.pone.0000308",
+  "passed": 13,
+  "failed": 0,
+  "steps": [
+    {
+      "name": "doi_result_page_loaded",
+      "passed": true,
+      "detail": "http://127.0.0.1:8772/?doi=10.1371/journal.pone.0000308"
+    },
+    {
+      "name": "phase7_discovery_summary_visible",
+      "passed": true,
+      "detail": "3\n已发现版本数量\n3\n已验证 PDF 数量\n2\n可访问全文来源\n1\n受限来源数量\n3\n未验证候选\n3\n失败/不匹配\n最近更新：2026/12/21 13:57\n论文标识：doi:10.1371/journal.pone.0000308\n\n候选结果来自当前已启用来源，不代表全球全部学术资源总量。"
+    },
+    {
+      "name": "phase7_version_cards_rendered",
+      "passed": true,
+      "detail": {
+        "cards": 3
+      }
+    },
+    {
+      "name": "phase7_discovery_actions_rendered",
+      "passed": true,
+      "detail": {
+        "buttons": 6
+      }
+    },
+    {
+      "name": "discovery_action_texts",
+      "passed": true,
+      "detail": "重新搜索全文\n搜索其他版本\n查看作者主页\n联系作者\n图书馆文献传递\n添加到个人文献库"
+    },
+    {
+      "name": "legacy_result_sections_still_present",
+      "passed": true,
+      "detail": {
+        "access_options": 1,
+        "pdf_hero": 1,
+        "source_cards": 9
+      }
+    },
+    {
+      "name": "contact_author_email_template",
+      "passed": true,
+      "detail": {
+        "length": 827
+      }
+    },
+    {
+      "name": "library_delivery_channels",
+      "passed": true,
+      "detail": "图书馆文献传递 / 馆际互借资料\n正规渠道\n\n以下资料可直接复制后提交给本校图书馆或正规文献传递机构；各机构政策与费用不同，PaperFind 不承诺一定能够免费获取。\n\n【图书馆文献传递申请资料】\n论文标题：Sharing Detailed Research Data Is Associated with Incre"
+    },
+    {
+      "name": "mobile_no_horizontal_overflow",
+      "passed": true,
+      "detail": {
+        "sw": 391,
+        "iw": 391
+      }
+    },
+    {
+      "name": "sources_page_diagnostics_rows",
+      "passed": true,
+      "detail": {
+        "rows": 16
+      }
+    },
+    {
+      "name": "sources_page_registry_rows",
+      "passed": true,
+      "detail": {
+        "rows": 16
+      }
+    },
+    {
+      "name": "sources_page_no_false_normal_for_unconfigured",
+      "passed": true,
+      "detail": "来源\t状态\tAPI Key\t平均耗时\t验证命中\t历史尝试/错误\t最近成功\t最近失败\t说明\nOpenAlex\t正常\t无需 Key / 可选已配置\t0 ms\t6\t43 / 错 0\t—\t—\tOpenAlex 元数据与 OA locations；全文存档需 OPENALEX_API_KEY（按次计费）。\nUnpaywall\t正常\t已配置\t0 ms\t33\t40 / 错 0\t—\t—\tUnpaywall 按 DOI 查询合法 OA 位置；需要 UNPAYWALL_EMAIL。\nEurope PMC\t正常\t无需 Key / 可选已"
+    },
+    {
+      "name": "no_console_or_page_errors",
+      "passed": true,
+      "detail": {
+        "console": [],
+        "page": []
+      }
+    }
+  ],
+  "console_errors": [],
+  "page_errors": []
+}

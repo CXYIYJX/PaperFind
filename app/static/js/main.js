@@ -1176,7 +1176,246 @@
       text: "PaperFind 不登录、不爬取科研通，也不保存科研通用户资料或应助文件；请遵守科研通规则和版权许可。",
     });
     card.append(head, desc, pre, actions, note);
+
+    const outreach = make("div", { className: "p7-outreach" });
+    if (options.author_email_body) {
+      const contactBlock = make("div", { className: "p7-outreach-card", attrs: { id: "phase7-contact-author" } }, [
+        make("div", { className: "p7-outreach-card__head" }, [
+          make("h4", { text: "联系作者（英文邮件模板）" }),
+          tag("由你本人发送", "info"),
+        ]),
+        make("p", {
+          className: "p7-muted",
+          text: "模板已包含论文标题和研究用途说明。PaperFind 不会冒用你的身份自动发送邮件，请核对作者公开联系方式后由你本人发送。",
+        }),
+        make("div", { className: "p7-outreach-subject", text: `Subject: ${options.author_email_subject || ""}` }),
+        make("pre", { className: "access-options__text", attrs: { id: "phase7-author-email" }, text: options.author_email_body }),
+        make("div", { className: "access-options__actions" }, [
+          copyActionButton(options.author_email_body, "复制英文邮件", "复制联系作者英文邮件"),
+        ]),
+      ]);
+      outreach.append(contactBlock);
+    }
+    if (options.library_request_text || (Array.isArray(options.channels) && options.channels.length)) {
+      const libraryBlock = make("div", { className: "p7-outreach-card", attrs: { id: "phase7-library-request" } }, [
+        make("div", { className: "p7-outreach-card__head" }, [
+          make("h4", { text: "图书馆文献传递 / 馆际互借资料" }),
+          tag("正规渠道", "info"),
+        ]),
+        make("p", {
+          className: "p7-muted",
+          text: "以下资料可直接复制后提交给本校图书馆或正规文献传递机构；各机构政策与费用不同，PaperFind 不承诺一定能够免费获取。",
+        }),
+      ]);
+      if (options.library_request_text) {
+        libraryBlock.append(
+          make("pre", { className: "access-options__text", attrs: { id: "phase7-library-request-text" }, text: options.library_request_text }),
+          make("div", { className: "access-options__actions" }, [
+            copyActionButton(options.library_request_text, "复制文献传递资料", "复制图书馆文献传递申请资料"),
+          ])
+        );
+      }
+      if (Array.isArray(options.channels) && options.channels.length) {
+        const channelList = make("ul", { className: "p7-channel-list" });
+        options.channels.forEach((channel) => {
+          const item = make("li", { className: "p7-channel-item" }, [
+            make("div", { className: "p7-channel-item__head" }, [
+              make("strong", { text: channel.name || "正规渠道" }),
+              safeHttpUrl(channel.url) ? externalLink(channel.url, "官方入口", { className: "p7-inline-link" }) : null,
+            ].filter(Boolean)),
+            make("p", { className: "p7-muted", text: channel.description || "" }),
+            channel.note ? make("p", { className: "p7-muted p7-muted--small", text: channel.note }) : null,
+          ].filter(Boolean));
+          channelList.append(item);
+        });
+        libraryBlock.append(channelList);
+      }
+      outreach.append(libraryBlock);
+    }
+    if (outreach.childNodes.length) card.append(outreach);
+    const publisherHref = safeHttpUrl(data.publisher_url || data.metadata?.publisher_url);
+    if (publisherHref) {
+      card.append(
+        make("div", { className: "p7-publisher-entry" }, [
+          make("h4", { text: "出版社原文页面" }),
+          make("p", { className: "p7-muted", text: options.publisher_note || "出版社页面可能需要订阅或付费；PaperFind 不绕过访问控制。" }),
+          externalLink(publisherHref, "前往出版社官方页面（DOI）", { className: "btn btn--outline btn--sm" }),
+        ])
+      );
+    }
     return card;
+  }
+
+  function renderDiscoverySummary(data) {
+    const summary = data.fulltext_discovery;
+    if (!summary) return null;
+    const metrics = [
+      ["已发现版本数量", summary.total_versions || 0],
+      ["已验证 PDF 数量", summary.verified_pdf_count || 0],
+      ["可访问全文来源", summary.accessible_source_count || 0],
+      ["受限来源数量", summary.restricted_source_count || 0],
+      ["未验证候选", summary.unverified_count || 0],
+      ["失败/不匹配", summary.failed_count || 0],
+    ];
+    const grid = make("div", { className: "p7-summary-grid" }, metrics.map(([label, value]) =>
+      make("div", { className: "p7-summary-metric" }, [
+        make("strong", { className: "p7-summary-metric__value", text: String(value) }),
+        make("span", { className: "p7-summary-metric__label", text: label }),
+      ])
+    ));
+    const meta = make("div", { className: "p7-summary-meta" }, [
+      make("span", { text: `最近更新：${formatDateTime(summary.last_updated_at)}` }),
+      make("span", { text: `论文标识：${summary.paper_id || data.query_doi || "未知"}` }),
+    ]);
+    const note = make("p", { className: "p7-muted p7-muted--small", text: summary.note || "候选结果来自当前已启用来源，不代表全球全部学术资源总量。" });
+    return make("section", { className: "p7-discovery-summary", attrs: { "aria-label": "全文发现汇总" } }, [grid, meta, note]);
+  }
+
+  function renderDiscoveryActions(data) {
+    const doi = data.query_doi || data.metadata?.doi || "";
+    if (!doi) return null;
+    const bar = make("div", { className: "p7-action-bar", attrs: { id: "phase7-discovery-actions", "aria-label": "全文发现操作" } });
+    const recheck = make("button", {
+      className: "btn btn--primary btn--sm js-check-fulltext",
+      attrs: { type: "button", "data-check-fulltext": doi, "data-force-refresh": "1", title: "强制刷新缓存，重新查询全部合法开放获取来源并验证 PDF" },
+    }, [icon("search"), "重新搜索全文"]);
+    bar.append(recheck);
+    const otherVersions = make("button", { className: "btn btn--ghost btn--sm", attrs: { type: "button" } }, [icon("file"), "搜索其他版本"]);
+    otherVersions.addEventListener("click", () => {
+      const target = document.getElementById("phase7-versions");
+      if (target) {
+        target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+      } else {
+        runSearch(doi, { pushHistory: true });
+      }
+    });
+    bar.append(otherVersions);
+
+    const profiles = Array.isArray(data.author_profiles) ? data.author_profiles : [];
+    const firstWithHome = profiles.find((p) => safeHttpUrl(p.homepage_url || p.profile_url));
+    const metas = data.metadata || {};
+    const firstAuthor = Array.isArray(metas.authors) && metas.authors.length ? metas.authors[0] : null;
+    if (firstWithHome) {
+      bar.append(externalLink(firstWithHome.homepage_url || firstWithHome.profile_url, "查看作者主页", { className: "btn btn--ghost btn--sm" }));
+    } else if (firstAuthor && firstAuthor.name) {
+      const authorId = firstAuthor.openalex_id || firstAuthor.orcid;
+      const href = authorId ? `/authors/${encodeURIComponent(authorId)}` : `/authors?q=${encodeURIComponent(firstAuthor.name)}`;
+      bar.append(make("a", { className: "btn btn--ghost btn--sm", text: "查看作者主页", attrs: { href } }));
+    }
+    const contactBtn = make("button", { className: "btn btn--ghost btn--sm", attrs: { type: "button" } }, [icon("mail"), "联系作者"]);
+    contactBtn.addEventListener("click", () => {
+      const target = document.getElementById("phase7-contact-author");
+      if (target) {
+        if (target.tagName === "DETAILS") target.open = true;
+        target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+      }
+    });
+    bar.append(contactBtn);
+    const libraryBtn = make("button", { className: "btn btn--ghost btn--sm", attrs: { type: "button" } }, [icon("library"), "图书馆文献传递"]);
+    libraryBtn.addEventListener("click", () => {
+      const target = document.getElementById("phase7-library-request");
+      if (target) {
+        if (target.tagName === "DETAILS") target.open = true;
+        target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+      }
+    });
+    bar.append(libraryBtn);
+    const favoriteBtn = make("button", {
+      className: "btn btn--ghost btn--sm js-favorite-btn",
+      text: "添加到个人文献库",
+      attrs: { type: "button", "data-favorite-doi": doi, title: "收藏到我的文献（需登录）" },
+    });
+    bar.append(favoriteBtn);
+    return bar;
+  }
+
+  function renderPhase7Versions(data) {
+    const versions = Array.isArray(data.versions) ? data.versions : [];
+    if (!versions.length) return null;
+    const doi = data.query_doi || data.metadata?.doi || "";
+    const section = make("section", { className: "p7-versions", attrs: { id: "phase7-versions", "aria-label": "全文版本列表" } });
+    section.append(make("div", { className: "p7-section-head" }, [
+      make("h3", { text: "全文版本列表（同一论文的多来源版本）" }),
+      make("p", { className: "p7-muted", text: "按正式出版版、作者接收稿、预印本与未知版本分类展示；未通过验证的记录不会显示下载按钮。" }),
+    ]));
+    const statusVariant = (status) => {
+      if (status === "verified") return "ok";
+      if (status === "blocked" || status === "restricted" || status === "unverified") return "warn";
+      if (status === "invalid" || status === "mismatch" || status === "unavailable") return "fail";
+      return "neutral";
+    };
+    versions.forEach((version) => {
+      const card = make("article", { className: "p7-version-card", attrs: { "data-version-type": version.version_type || "unknown" } });
+      card.append(make("div", { className: "p7-version-card__head" }, [
+        make("div", {}, [
+          make("h4", { text: version.version_type_label || version.version_label || "未知版本（Unknown Version）" }),
+          make("div", { className: "p7-muted p7-muted--small", text: `来源：${(version.sources || []).join("、") || "未标注"} · 已验证 ${version.verified_pdf_count || 0} 个` }),
+        ]),
+        tag(`${version.files ? version.files.length : 0} 个文件`, "neutral"),
+      ]));
+      const fileList = make("div", { className: "p7-version-files" });
+      (version.files || []).forEach((file) => {
+        const fileRow = make("div", { className: "p7-version-file" });
+        const fileHead = make("div", { className: "p7-version-file__head" }, [
+          make("strong", { text: file.source_name || file.provider || "开放获取来源" }),
+          tag(file.verification_status_label || file.verification_status || "尚未完成验证", statusVariant(file.verification_status)),
+        ]);
+        const details = [
+          file.version_evidence ? `版本识别依据：${file.version_evidence}` : null,
+          file.license ? `许可证：${shortLicense(file.license)}` : "许可证：未标注",
+          file.license_note ? `许可/访问限制：${file.license_note}` : null,
+          file.embargo ? `禁发期：${file.embargo}` : null,
+          file.published_date ? `公开日期：${file.published_date}` : null,
+          file.identity_match_basis ? `身份匹配：${file.identity_match_basis}` : null,
+          file.last_checked_at ? `最后检查：${formatDateTime(file.last_checked_at)}` : null,
+        ].filter(Boolean);
+        fileRow.append(fileHead, make("ul", { className: "p7-version-file__meta" }, details.map((text) => make("li", { text }))));
+        if (file.check_message) fileRow.append(make("p", { className: "p7-muted p7-muted--small", text: file.check_message }));
+        const fileActions = make("div", { className: "p7-version-file__actions" });
+        const sourceHref = safeHttpUrl(file.source_url || file.pdf_url);
+        if (sourceHref) fileActions.append(externalLink(sourceHref, "打开原始来源页面", { className: "btn btn--ghost btn--sm" }));
+        if (file.is_verified_pdf && file.is_downloadable && file.direct_access && safeInternalPath(file.preview_path)) {
+          fileActions.append(buildPreviewButton({ ...file, check_status: "verified_pdf", direct_access: true }, doi, { primary: true }));
+        }
+        if (file.is_verified_pdf && file.is_downloadable && file.direct_access && safeInternalPath(file.download_path)) {
+          const dl = buildDownloadLink(file, doi);
+          if (dl) fileActions.append(dl);
+        }
+        if (fileActions.childNodes.length) fileRow.append(fileActions);
+        fileList.append(fileRow);
+      });
+      card.append(fileList);
+      section.append(card);
+    });
+    return section;
+  }
+
+  function renderAuthorProfiles(data) {
+    const profiles = Array.isArray(data.author_profiles) ? data.author_profiles : [];
+    if (!profiles.length) return null;
+    const section = make("section", { className: "p7-author-profiles", attrs: { "aria-label": "作者公开主页与联系线索" } });
+    section.append(make("div", { className: "p7-section-head" }, [
+      make("h3", { text: "作者公开主页与联系线索" }),
+      make("p", { className: "p7-muted", text: "来自 OpenAlex / ORCID 官方公开记录；PaperFind 不爬取未授权个人页面，也不自动发送邮件。" }),
+    ]));
+    const grid = make("div", { className: "p7-profile-grid" });
+    profiles.forEach((profile) => {
+      const links = make("div", { className: "p7-profile-actions" });
+      if (safeHttpUrl(profile.homepage_url)) links.append(externalLink(profile.homepage_url, "作者公开主页", { className: "btn btn--outline btn--sm" }));
+      if (safeHttpUrl(profile.profile_url)) links.append(externalLink(profile.profile_url, "查看作者资料", { className: "btn btn--ghost btn--sm" }));
+      if (profile.orcid) links.append(externalLink(`https://orcid.org/${profile.orcid}`, "ORCID", { className: "btn btn--ghost btn--sm" }));
+      grid.append(make("article", { className: "p7-profile-card" }, [
+        make("div", { className: "p7-profile-card__head" }, [
+          make("strong", { text: profile.author_name || "作者" }),
+          tag(profile.verified ? "官方记录已验证" : "待核验", profile.verified ? "ok" : "warn"),
+        ]),
+        make("p", { className: "p7-muted p7-muted--small", text: [profile.institution, profile.source_name].filter(Boolean).join(" · ") || "机构未标注" }),
+        profile.contact_note ? make("p", { className: "p7-muted p7-muted--small", text: profile.contact_note }) : null,
+        links,
+      ].filter(Boolean)));
+    });
+    section.append(grid);
+    return section;
   }
 
   function renderResults(data) {
@@ -1192,8 +1431,14 @@
 
     const section = make("section", { className: "fulltext-section", attrs: { "aria-label": "免费全文检索结果" } });
     section.append(renderFulltextHead(verified.length));
+    const discoverySummary = renderDiscoverySummary(data);
+    if (discoverySummary) section.append(discoverySummary);
+    const discoveryActions = renderDiscoveryActions(data);
+    if (discoveryActions) section.append(discoveryActions);
     const versionGroups = renderVersionGroups(data);
     if (versionGroups) section.append(versionGroups);
+    const phase7Versions = renderPhase7Versions(data);
+    if (phase7Versions) section.append(phase7Versions);
 
     if (verified.length > 0 && recommended) {
       section.append(renderPdfHero(recommended, data));
@@ -1215,6 +1460,12 @@
 
     const accessOptions = renderAccessOptions(data);
     if (accessOptions) section.append(accessOptions);
+    if (phase7Versions) {
+      const authorProfiles = renderAuthorProfiles(data);
+      if (authorProfiles) section.append(authorProfiles);
+    }
+    const orphanProfiles = phase7Versions ? null : renderAuthorProfiles(data);
+    if (orphanProfiles) section.append(orphanProfiles);
 
     resultsContent.append(section);
 

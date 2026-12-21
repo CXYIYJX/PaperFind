@@ -342,3 +342,20 @@ def test_phase7_discovery_store_and_alembic_migration(tmp_path: Path, monkeypatc
     assert store.seed_repository_sources_sync(build_repository_registry(SimpleNamespace(openaire_enabled=True, core_api_key=None, openalex_api_key=None, semantic_scholar_enabled=True, semantic_scholar_api_key=None, hal_enabled=True, zenodo_enabled=True, figshare_enabled=True, unpaywall_email="x@example.org"))) == 16
     assert len(store.list_repository_sources_sync()) == 16
     database.dispose()
+
+
+def test_phase7_author_homepages_filter_social_networks() -> None:
+    record = {
+        "person": {
+            "researcher-urls": {
+                "researcher-url": [
+                    {"url": {"value": "https://twitter.com/researcher"}},
+                    {"url": {"value": "https://www.linkedin.com/in/researcher"}},
+                    {"url": {"value": "https://scholar.example.edu/people/researcher"}},
+                    {"url": {"value": "https://orcid.org/0000-0002-1234-5678"}},
+                ]
+            }
+        }
+    }
+    urls = AuthorProfileDiscovery._orcid_homepages(record)
+    assert urls == ["https://scholar.example.edu/people/researcher", "https://orcid.org/0000-0002-1234-5678"]
