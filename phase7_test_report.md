@@ -4,8 +4,8 @@
 - 线上地址：<https://paperfind-production.up.railway.app>
 - GitHub：<https://github.com/CXYIYJX/PaperFind>
 - 基线版本：`e54a492`（第六阶段完成版，备份分支/标签 `backup-before-phase7`）
-- 最终提交：`1bb23c7`（功能主体 `091898b` + 前端/诊断/缓存优化 `fabaa8e` + 诊断统计修正 `1c6f52e` + 诊断缓存键 `1bb23c7`）
-- Railway 最新部署：`f37ace0b-19bf-4ca7-a066-d038c93f3925`，状态 `SUCCESS`，提交 `1bb23c7`；`/api/system/status` 返回迁移 `0004_phase7`，PostgreSQL `connected=true`，Redis `connected=true`
+- 功能最终提交：`1bb23c7`（功能主体 `091898b` + 前端/诊断/缓存优化 `fabaa8e` + 诊断统计修正 `1c6f52e` + 诊断缓存键 `1bb23c7`）；报告与测试证据提交：`12e93f6`
+- Railway 最新部署（含本报告）：`36e574d8`（提交 `12e93f6`），状态 `SUCCESS`；功能部署 `f37ace0b-19bf-4ca7-a066-d038c93f3925`（`1bb23c7`）此前同样 `SUCCESS`；`/api/system/status` 返回迁移 `0004_phase7`，PostgreSQL `connected=true`，Redis `connected=true`
 - 重要说明：本报告所有数字均来自实际命令输出；本地 Mock 自动化测试、本地真实 API 100 篇测试、线上真实 API 抽样测试与浏览器测试分开记录，未混用。
 
 ---
