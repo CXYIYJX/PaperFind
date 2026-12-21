@@ -173,6 +173,7 @@ def build_dependencies(settings: Settings, http: HttpClient, *, redis_client: ob
         semantic_scholar_api_key=settings.semantic_scholar_api_key,
         source_overrides={
             "openaire": settings.openaire_enabled,
+            "openaire_graph": settings.openaire_graph_enabled,
             "semantic_scholar": settings.semantic_scholar_enabled,
             "hal": settings.hal_enabled,
             "zenodo": settings.zenodo_enabled,

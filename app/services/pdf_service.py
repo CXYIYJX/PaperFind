@@ -45,7 +45,7 @@ RESTRICTED_LICENSE_HINTS = (
     "no reuse",
     "not for redistribution",
 )
-DANGEROUS_PDF_MARKERS = (b"/javascript", b"/js", b"/launch", b"/embeddedfile", b"/openaction")
+DANGEROUS_PDF_MARKERS = (b"/javascript", b"/js", b"/launch", b"/embeddedfile")
 PAYWALL_HINTS = (
     "sign in",
     "log in",

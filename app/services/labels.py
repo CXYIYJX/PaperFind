@@ -62,6 +62,7 @@ PROVIDER_LABELS = {
     "zenodo": "Zenodo",
     "figshare": "Figshare",
     "osf_preprints": "OSF Preprints",
+    "openaire_graph": "OpenAIRE Graph v2",
     "repository_discovery": "机构知识库检索",
     "author_homepage": "作者公开主页",
 }

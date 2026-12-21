@@ -12,6 +12,7 @@ from app.services.fulltext.aggregator import FullTextAggregator
 from app.services.fulltext.base import RawLocation
 from app.services.fulltext.matching import normalize_doi
 from app.services.fulltext.osf_preprints_source import OsfPreprintsSource
+from app.services.fulltext.openaire_graph_source import OpenAireGraphSource
 from app.services.http_client import HttpClient
 from app.services.labels import verification_status_from_check
 from app.services.openalex import OpenAlexService
@@ -338,6 +339,64 @@ async def test_osf_preprints_source_parses_official_api_and_rejects_mismatch() -
     assert loc.landing_page_url == "https://osf.io/preprints/psyarxiv/gu4pv_v1/"
     assert loc.match_basis == "osf_title_match"
     assert mismatch == []
+
+
+@pytest.mark.anyio
+async def test_openaire_graph_source_extracts_only_open_instances_for_exact_doi() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.openaire.eu":
+            return httpx.Response(
+                200,
+                json={
+                    "results": [
+                        {
+                            "pids": [{"scheme": "doi", "value": TARGET_DOI}],
+                            "sources": ["Information Sciences"],
+                            "instances": [
+                                {
+                                    "type": "Article",
+                                    "accessRight": {"label": "CLOSED", "openAccessRoute": None},
+                                    "urls": ["https://publisher.example.org/closed.pdf"],
+                                    "hostedBy": {"value": "Elsevier"},
+                                    "license": "https://www.elsevier.com/tdm/userlicense/1.0/",
+                                },
+                                {
+                                    "type": "Article",
+                                    "accessRight": {"label": "OPEN", "openAccessRoute": "green"},
+                                    "urls": ["https://hal.science/hal-123456/document"],
+                                    "hostedBy": {"value": "HAL AMU"},
+                                    "publicationDate": "2021-01-01",
+                                    "license": "https://creativecommons.org/licenses/by/4.0/",
+                                },
+                                {
+                                    "type": "Preprint",
+                                    "accessRight": {"label": "OPEN", "openAccessRoute": "green"},
+                                    "urls": ["https://ora.ox.ac.uk/objects/uuid:abc"],
+                                    "hostedBy": {"value": "Oxford University Research Archive"},
+                                    "publicationDate": "2020-01-01",
+                                },
+                            ],
+                        }
+                    ]
+                },
+            )
+        return httpx.Response(404)
+
+    http = HttpClient(timeout=2.0, max_retries=0, retry_backoff=0, transport=httpx.MockTransport(handler))
+    try:
+        locations = await OpenAireGraphSource(http).collect(TARGET_DOI.upper())
+        non_exact = await OpenAireGraphSource(http).collect("10.9999/not-this-paper")
+    finally:
+        await http.aclose()
+
+    assert len(locations) == 2
+    assert all(loc.provider == "openaire_graph" for loc in locations)
+    assert all(loc.license != "https://www.elsevier.com/tdm/userlicense/1.0/" for loc in locations)
+    assert locations[0].pdf_url == "https://hal.science/hal-123456/document"
+    assert locations[0].host_type == "repository" and locations[0].version == "acceptedVersion"
+    assert locations[0].license == "cc-by"
+    assert locations[1].pdf_url is None and locations[1].landing_page_url == "https://ora.ox.ac.uk/objects/uuid:abc"
+    assert non_exact == []
 
 
 @pytest.mark.anyio

@@ -21,6 +21,7 @@ from app.services.fulltext.europepmc_source import EuropePmcSource
 from app.services.fulltext.figshare_source import FigshareSource
 from app.services.fulltext.hal_source import HalSource
 from app.services.fulltext.openaire_source import OpenAireSource
+from app.services.fulltext.openaire_graph_source import OpenAireGraphSource
 from app.services.fulltext.osf_preprints_source import OsfPreprintsSource
 from app.services.fulltext.semantic_scholar_source import SemanticScholarSource
 from app.services.fulltext.zenodo_source import ZenodoSource
@@ -101,7 +102,7 @@ class SearchService:
 
     @staticmethod
     def _doi_cache_key(doi: str) -> str:
-        return f"search:doi:v4:{doi.lower()}"
+        return f"search:doi:v5:{doi.lower()}"
 
     async def _record_safely(self, event: dict[str, Any]) -> None:
         try:
@@ -338,6 +339,8 @@ class SearchService:
             # Phase 7 global sources (each fails isolated in FullTextAggregator)
             if self.source_overrides.get("openaire", True):
                 sources.append(OpenAireSource(self.http))
+            if self.source_overrides.get("openaire_graph", True):
+                sources.append(OpenAireGraphSource(self.http))
             if self.source_overrides.get("semantic_scholar", True):
                 sources.append(SemanticScholarSource(self.http, api_key=self.semantic_scholar_api_key))
             if self.source_overrides.get("hal", True):

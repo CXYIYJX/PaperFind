@@ -377,6 +377,13 @@ class AdvancedSearchService:
                 None if getattr(s, "osf_preprints_enabled", True) else "OSF Preprints 已通过环境变量禁用。",
                 "OSF Preprints 官方 API（PsyArXiv/SocArXiv/EdArXiv 等）；用于 DOI 单篇全文发现，不参与元数据候选检索。",
             ),
+            (
+                "openaire_graph",
+                "OpenAIRE Graph v2",
+                bool(getattr(s, "openaire_graph_enabled", True)),
+                None if getattr(s, "openaire_graph_enabled", True) else "OpenAIRE Graph v2 已通过环境变量禁用。",
+                "OpenAIRE Graph v2 官方 API；用于 DOI 单篇全文发现（欧洲机构知识库 OPEN 实例），不参与元数据候选检索。",
+            ),
         ]
         for provider, label, configured, skip_reason, note in specs:
             entries.append(

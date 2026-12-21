@@ -115,6 +115,7 @@ class Settings:
     figshare_enabled: bool = True
     osf_preprints_enabled: bool = True
     openaire_enabled: bool = True
+    openaire_graph_enabled: bool = True
     repository_discovery_enabled: bool = True
     author_profile_discovery_enabled: bool = True
     # ---- Phase 8: global metadata search + deeper fulltext discovery ----
@@ -239,6 +240,7 @@ class Settings:
             figshare_enabled=_bool_env("FIGSHARE_ENABLED", True),
             osf_preprints_enabled=_bool_env("OSF_PREPRINTS_ENABLED", True),
             openaire_enabled=_bool_env("OPENAIRE_ENABLED", True),
+            openaire_graph_enabled=_bool_env("OPENAIRE_GRAPH_ENABLED", True),
             repository_discovery_enabled=_bool_env("REPOSITORY_DISCOVERY_ENABLED", True),
             author_profile_discovery_enabled=_bool_env("AUTHOR_PROFILE_DISCOVERY_ENABLED", True),
             fulltext_max_candidates=max(6, _int_env("FULLTEXT_MAX_CANDIDATES", 28)),

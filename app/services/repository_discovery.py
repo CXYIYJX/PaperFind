@@ -27,6 +27,19 @@ def build_repository_registry(settings: Any) -> list[dict[str, Any]]:
             "coverage_note": "OpenAIRE 公共搜索 API（JSON）；聚合欧洲及全球机构知识库、Crossref、DOAJ、PMC 等公开记录。",
         },
         {
+            "name": "OpenAIRE Graph v2",
+            "source_type": "api",
+            "base_url": "https://api.openaire.eu/graph/v2/researchProducts",
+            "official_url": "https://graph.openaire.eu/",
+            "enabled": enabled(getattr(settings, "openaire_graph_enabled", True)),
+            "requires_key": False,
+            "api_key_configured": True,
+            "coverage_note": (
+                "OpenAIRE Graph v2 官方公开 API（无需 Key）：按 DOI 精确匹配论文并读取 OPEN 实例，"
+                "发现 HAL、eScholarship、ORA、剑桥 Apollo 等欧洲机构知识库公开版本；候选 PDF 由正文身份核验。"
+            ),
+        },
+        {
             "name": "CORE",
             "source_type": "api",
             "base_url": "https://api.core.ac.uk/v3/search/works",
@@ -192,6 +205,7 @@ def build_repository_registry(settings: Any) -> list[dict[str, Any]]:
     ]
     repository_meta = {
         "OpenAIRE": ("EU / Global", "OpenAIRE"),
+        "OpenAIRE Graph v2": ("EU / Global", "OpenAIRE"),
         "CORE": ("Global", "CORE (Open University)"),
         "OpenAlex": ("US / Global", "OurResearch"),
         "Unpaywall": ("US / Global", "OurResearch"),
@@ -238,6 +252,7 @@ _FULLTEXT_DIAGNOSTIC_SPECS = (
     ("core", "CORE", "CORE", True, False),
     ("openalex_content", "OpenAlex 全文存档", "OpenAlex", True, False),
     ("openaire", "OpenAIRE", "OpenAIRE", False, False),
+    ("openaire_graph", "OpenAIRE Graph v2", "OpenAIRE Graph v2", False, False),
     ("semantic_scholar", "Semantic Scholar", "Semantic Scholar", False, False),
     ("hal", "HAL", "HAL", False, False),
     ("zenodo", "Zenodo", "Zenodo", False, False),
@@ -262,6 +277,8 @@ def _source_key_configured(settings: Any, source_key: str) -> bool:
         return True
     if source_key == "openaire":
         return bool(getattr(settings, "openaire_enabled", True))
+    if source_key == "openaire_graph":
+        return bool(getattr(settings, "openaire_graph_enabled", True))
     if source_key == "hal":
         return bool(getattr(settings, "hal_enabled", True))
     if source_key == "zenodo":
@@ -424,6 +441,7 @@ def build_repository_records(pdf_sources: list[Any]) -> list[dict[str, Any]]:
 def build_repository_logs(source_statuses: list[Any], pdf_sources: list[Any]) -> list[dict[str, Any]]:
     repo_providers = {
         "openaire",
+        "openaire_graph",
         "core",
         "hal",
         "zenodo",
