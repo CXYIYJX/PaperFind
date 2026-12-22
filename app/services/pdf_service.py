@@ -433,7 +433,7 @@ class PdfService:
             else ""
         )
         digest = hashlib.sha256((canonicalize_url(url) + scope).encode("utf-8")).hexdigest()
-        return f"pdf:check:v8:{digest}"
+        return f"pdf:check:v9:{digest}"
 
     def _auth_url(self, url: str) -> str:
         """Attach provider credentials server-side; never expose them in tokens."""
@@ -1229,7 +1229,7 @@ class PdfService:
             async with self._stream_following(
                 cleaned,
                 headers,
-                timeout=max(self.check_timeout, 10.0),
+                timeout=max(self.check_timeout, 12.0),
                 max_redirects=min(4, self.max_redirects),
             ) as response:
                 if response.status_code not in (200, 206):
@@ -1239,11 +1239,26 @@ class PdfService:
                 final_url = str(response.url)
 
                 body = bytearray()
+                parser: _PdfLinkParser | None = None
+                last_parsed = 0
                 try:
                     async for part in response.aiter_bytes():
                         body.extend(part)
-                        if len(body) >= 524288:
-                            break
+                        # Parse incrementally: most repository pages expose
+                        # their PDF link in the first 64 KB. Stopping early
+                        # avoids waiting for large Angular/DSpace pages.
+                        if len(body) - last_parsed >= 65536 or len(body) >= 524288:
+                            raw_part = bytes(body[:524288])
+                            if PDF_MAGIC in raw_part[:1024] or content_type == "application/pdf":
+                                return [final_url]
+                            parser = _PdfLinkParser(final_url)
+                            parser.feed(_decode_html(raw_part, response.headers.get("content-type")))
+                            found = parser.candidates()
+                            if found:
+                                return found[:4]
+                            last_parsed = len(body)
+                            if len(body) >= 524288:
+                                break
                 except httpx.HTTPError:
                     return []
 
