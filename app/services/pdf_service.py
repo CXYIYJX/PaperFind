@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import logging
+import re
 import socket
 import hashlib
 from contextlib import asynccontextmanager
@@ -1233,46 +1234,77 @@ class PdfService:
                 max_redirects=min(4, self.max_redirects),
             ) as response:
                 if response.status_code not in (200, 206):
-                    return []
-                raw_content_type = response.headers.get("content-type") or ""
-                content_type = raw_content_type.split(";", 1)[0].strip().lower() or None
-                final_url = str(response.url)
+                    fallback_url = str(response.url)
+                else:
+                    fallback_url = None
+                    raw_content_type = response.headers.get("content-type") or ""
+                    content_type = raw_content_type.split(";", 1)[0].strip().lower() or None
+                    final_url = str(response.url)
 
-                body = bytearray()
-                parser: _PdfLinkParser | None = None
-                last_parsed = 0
-                try:
-                    async for part in response.aiter_bytes():
-                        body.extend(part)
-                        # Parse incrementally: most repository pages expose
-                        # their PDF link in the first 64 KB. Stopping early
-                        # avoids waiting for large Angular/DSpace pages.
-                        if len(body) - last_parsed >= 65536 or len(body) >= 524288:
-                            raw_part = bytes(body[:524288])
-                            if PDF_MAGIC in raw_part[:1024] or content_type == "application/pdf":
-                                return [final_url]
-                            parser = _PdfLinkParser(final_url)
-                            parser.feed(_decode_html(raw_part, response.headers.get("content-type")))
-                            found = parser.candidates()
-                            if found:
-                                return found[:4]
-                            last_parsed = len(body)
-                            if len(body) >= 524288:
-                                break
-                except httpx.HTTPError:
-                    return []
-
-                raw = bytes(body[:524288])
-                if PDF_MAGIC in raw[:1024] or content_type == "application/pdf":
-                    return [final_url]
-                if content_type and content_type not in HTML_CONTENT_TYPES and content_type != "":
-                    if b"<html" not in raw[:512].lower() and b"<!doctype html" not in raw[:512].lower():
+                    body = bytearray()
+                    parser: _PdfLinkParser | None = None
+                    last_parsed = 0
+                    try:
+                        async for part in response.aiter_bytes():
+                            body.extend(part)
+                            # Parse incrementally: most repository pages expose
+                            # their PDF link in the first 64 KB. Stopping early
+                            # avoids waiting for large Angular/DSpace pages.
+                            if len(body) - last_parsed >= 65536 or len(body) >= 524288:
+                                raw_part = bytes(body[:524288])
+                                if PDF_MAGIC in raw_part[:1024] or content_type == "application/pdf":
+                                    return [final_url]
+                                parser = _PdfLinkParser(final_url)
+                                parser.feed(_decode_html(raw_part, response.headers.get("content-type")))
+                                found = parser.candidates()
+                                if found:
+                                    return found[:4]
+                                last_parsed = len(body)
+                                if len(body) >= 524288:
+                                    break
+                    except httpx.HTTPError:
                         return []
 
-                parser = _PdfLinkParser(final_url)
-                parser.feed(_decode_html(raw, response.headers.get("content-type")))
-                return parser.candidates()[:4]
+                    raw = bytes(body[:524288])
+                    if PDF_MAGIC in raw[:1024] or content_type == "application/pdf":
+                        return [final_url]
+                    if content_type and content_type not in HTML_CONTENT_TYPES and content_type != "":
+                        if b"<html" not in raw[:512].lower() and b"<!doctype html" not in raw[:512].lower():
+                            return []
+
+                    parser = _PdfLinkParser(final_url)
+                    parser.feed(_decode_html(raw, response.headers.get("content-type")))
+                    return parser.candidates()[:4]
+
+            if fallback_url:
+                return await self._resolve_elifesciences(fallback_url)
+            return []
         except (UnsafeURLError, URLResolutionError, RedirectError, httpx.HTTPError, OSError):
+            return []
+
+    async def _resolve_elifesciences(self, page_url: str) -> list[str]:
+        """Use the official eLife API when the article page blocks HTML fetches."""
+
+        match = re.search(r"elifesciences\.org/(?:articles|reviewed-preprints)/(\d+)", page_url or "", re.IGNORECASE)
+        if not match:
+            return []
+        article_id = match.group(1)
+        try:
+            response = await self.http.get(
+                f"https://api.elifesciences.org/articles/{article_id}",
+                headers={"Accept": "*/*"},
+                timeout=self.check_timeout,
+            )
+            if response.status_code != 200:
+                return []
+            payload = response.json()
+            version = payload.get("version") if isinstance(payload, dict) else None
+            version = int(version) if isinstance(version, int) and version >= 1 else 1
+            pdf_url = clean_http_url(
+                f"https://cdn.elifesciences.org/articles/{article_id}/elife-{article_id}-v{version}.pdf"
+            )
+            return [pdf_url] if pdf_url else []
+        except Exception:  # noqa: BLE001 - fallback must never break discovery
             return []
 
     @asynccontextmanager

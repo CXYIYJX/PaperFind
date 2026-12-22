@@ -213,3 +213,26 @@ async def test_resolver_extracts_repository_bitstream_download_and_skips_interna
         await http.aclose()
     assert "https://repo.example.org/bitstreams/41300b02/download" in candidates
     assert all(".local" not in item for item in candidates)
+
+
+@pytest.mark.anyio
+async def test_resolver_uses_elife_api_fallback_for_blocked_article_page() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "doi.org":
+            return httpx.Response(302, headers={"location": "https://elifesciences.org/articles/33144"})
+        if request.url.host == "elifesciences.org":
+            return httpx.Response(406, headers={"content-type": "text/html"}, content="<html>not acceptable</html>")
+        if request.url.host == "api.elifesciences.org":
+            return httpx.Response(200, headers={"content-type": "application/json"}, content=b'{"id":"33144","version":1}')
+        return httpx.Response(404)
+
+    transport = httpx.MockTransport(handler)
+    from app.services.http_client import HttpClient
+
+    http = HttpClient(timeout=5.0, max_retries=0, retry_backoff=0, transport=transport)
+    pdf = PdfService(http, check_timeout=5.0, resolve_dns=False)
+    try:
+        candidates = await pdf.resolve_pdf_candidates("https://doi.org/10.7554/eLife.33144")
+    finally:
+        await http.aclose()
+    assert candidates == ["https://cdn.elifesciences.org/articles/33144/elife-33144-v1.pdf"]
