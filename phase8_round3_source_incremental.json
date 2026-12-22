@@ -1,0 +1,853 @@
+{
+  "generated_at": "2026-12-22T08:21:28Z",
+  "definitions": {
+    "participating": "论文至少有一条严格身份确认 PDF 候选来自该来源（其他来源也可同时出现，不表示独占）。",
+    "exclusive": "论文全部严格身份确认 PDF 候选只来自该这一个来源。",
+    "new_source_exclusive": "论文全部严格身份确认 PDF 候选只来自新增来源集合 {openaire_graph, osf_preprints}（可来自其中多个）。"
+  },
+  "all_200": {
+    "sources": {
+      "arxiv": {
+        "verified_candidate_entries": 3,
+        "verified_paper_ids": [
+          "F50-001",
+          "F50-003",
+          "F50-042"
+        ],
+        "verified_paper_count": 3,
+        "exclusive_paper_ids": [],
+        "exclusive_paper_count": 0,
+        "verified_urls": [
+          "https://arxiv.org/pdf/2007.01441v4",
+          "https://arxiv.org/pdf/1707.06338v1",
+          "https://arxiv.org/pdf/2402.06318v1"
+        ]
+      },
+      "doaj": {
+        "verified_candidate_entries": 3,
+        "verified_paper_ids": [
+          "F50-037",
+          "R3-048",
+          "R3-073"
+        ],
+        "verified_paper_count": 3,
+        "exclusive_paper_ids": [],
+        "exclusive_paper_count": 0,
+        "verified_urls": [
+          "https://www.mdpi.com/2624-800X/5/2/15/pdf",
+          "https://www.mdpi.com/2072-4292/14/8/1889/pdf",
+          "https://www.mdpi.com/2624-800X/3/1/4/pdf"
+        ]
+      },
+      "hal": {
+        "verified_candidate_entries": 2,
+        "verified_paper_ids": [
+          "F50-035",
+          "R3-104"
+        ],
+        "verified_paper_count": 2,
+        "exclusive_paper_ids": [],
+        "exclusive_paper_count": 0,
+        "verified_urls": [
+          "https://hal.science/hal-04750376/document",
+          "https://pasteur.hal.science/pasteur-00716392/document"
+        ]
+      },
+      "openaire": {
+        "verified_candidate_entries": 21,
+        "verified_paper_ids": [
+          "F50-001",
+          "F50-003",
+          "F50-030",
+          "F50-035",
+          "F50-037",
+          "F50-040",
+          "F50-041",
+          "F50-045",
+          "R3-042",
+          "R3-069",
+          "R3-071",
+          "R3-073",
+          "R3-074",
+          "R3-092",
+          "R3-100",
+          "R3-104"
+        ],
+        "verified_paper_count": 16,
+        "exclusive_paper_ids": [],
+        "exclusive_paper_count": 0,
+        "verified_urls": [
+          "https://arxiv.org/pdf/2007.01441",
+          "https://arxiv.org/pdf/1707.06338",
+          "https://www.mdpi.com/2077-0383/13/11/3295/pdf",
+          "https://hal.science/hal-04736052v1/document",
+          "https://hal.science/hal-04750376v1/document",
+          "https://www.mdpi.com/2624-800X/5/2/15/pdf",
+          "https://hal.science/hal-02291128/document",
+          "https://www.mdpi.com/2077-0383/9/7/2078/pdf",
+          "https://pure.uva.nl/ws/files/26578276/_1_8_2018_Whatever_.pdf",
+          "https://arxiv.org/pdf/1402.1956",
+          "https://voljournals.utk.edu/ijns/article/id/2760/download/pdf/",
+          "https://arxiv.org/pdf/2011.02930",
+          "https://www.mdpi.com/2624-800X/3/1/4/pdf",
+          "https://inria.hal.science/hal-04453750v1/document",
+          "https://www.mdpi.com/1660-4601/18/1/32/pdf",
+          "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/2785D301229DD7F0807153E66163FD7F/S1368980025101250a.pdf/div-class-title-dietary-behaviours-of-young-south-asians-in-australia-insights-from-a-qualitative-study-div.pdf",
+          "https://pasteur.hal.science/pasteur-00716392v1/document"
+        ]
+      },
+      "openaire_graph": {
+        "verified_candidate_entries": 25,
+        "verified_paper_ids": [
+          "F50-005",
+          "F50-017",
+          "F50-035",
+          "F50-037",
+          "F50-040",
+          "F50-041",
+          "F50-046",
+          "F50-047",
+          "R3-020",
+          "R3-036",
+          "R3-042",
+          "R3-043",
+          "R3-074",
+          "R3-079",
+          "R3-082",
+          "R3-085",
+          "R3-092",
+          "R3-104",
+          "R3-114",
+          "R3-115",
+          "R3-123",
+          "R3-135",
+          "R3-136"
+        ],
+        "verified_paper_count": 23,
+        "exclusive_paper_ids": [
+          "F50-005",
+          "R3-020",
+          "R3-079",
+          "R3-082",
+          "R3-114",
+          "R3-115",
+          "R3-123",
+          "R3-136"
+        ],
+        "exclusive_paper_count": 8,
+        "verified_urls": [
+          "https://dspace.mit.edu/bitstreams/ba1dcfb7-fb32-4222-bc84-7bfe1165588c/download",
+          "https://ora.ox.ac.uk/objects/uuid:61ac86b8-d106-402a-9cbc-82813c232f06/files/rwp988m92b",
+          "https://hal.science/hal-04750376v1/document",
+          "https://digital.csic.es/bitstream/10261/365901/1/EGU24_8578_oral.pdf",
+          "https://hal.science/hal-05323716/document",
+          "https://hal.archives-ouvertes.fr/hal-02291128/file/Evaluating%20Education%20Systems_WP13.pdf",
+          "https://mdpi-res.com/d_attachment/jcm/jcm-09-02078/article_deploy/jcm-09-02078-v3.pdf?version=1594277553",
+          "https://iris.uniroma1.it/bitstream/11573/966669/6/Orlando_firm-diversification-impact_2018.pdf",
+          "https://diposit.ub.edu/bitstreams/8ab8411c-7e4e-465c-bfdb-9921704c20b6/download",
+          "https://curis.ku.dk/ws/files/344654251/3546744.pdf",
+          "https://watermark02.silverchair.com/tacl_a_00111.pdf?token=AQECAHi208BE49Ooan9kkhW_Ercy7Dm3ZL_9Cf3qfKAc485ysgAAAj4wggI6BgkqhkiG9w0BBwagggIrMIICJwIBADCCAiAGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMlu5F3styMM6UwBZbAgEQgIIB8UhHNgIi2JJmbU5uslNckHetuNuxI_A0dpExqEMhPTHUK8rTX5VAk2283J5Y3bSQVIiMcElHehQ5pkjLJ2QOkD9NQPWac3XTZzBZxXBEJTuQIQPj7AuHGEs85Bn6MYu3nPYCf3OAT1J7VMBCVD5-mGDzymffMHNLlOqOJ8K5jK_Tr__LHW-ddxmdv2gQ9YEbluZXGNxNpg4peROKsAKc8v-VCrzhod3kntTwRLzhpPxncal0Ibc7Td6v_34OIOUIQKKoBZ28FMvRIv5ajlJh0inC_QLLuThf8DX2hAH8fkRHDoQPUYvOOYRTtEidtuI9iZR91zLwoFWAQCeDIREn7R35JhrqAPnsGFZawWmgUb5oYEnCzo9r_DiHLZCBP2JadUW0XNsFHUl_oWoLtXTgDrfwg0JylEnLklDDRo3n55si2TyLhrlUWYhRdb87zKgeTJ-_Opq5MbT0uiub2KCGS2OqU3wyFXO6Soo9dsG699K6_cP_uOVrj5Asi5QKVxxQveF8-IVXJ1eYAvMRrXMFWmBpo0jTp22btw2FBmqHghVIDJAy5dibE_N5GHYrk5FwMrMcMcbltw5iRLaMVTtzLkeEML78AlaPWasJ4lPmdkAyXW0BobgzJ_eXbEX181NJRDlq8L6dog1UjvCrQIWoPjqf",
+          "https://arxiv.org/pdf/1402.1956",
+          "https://mdpi-res.com/d_attachment/make/make-01-00006/article_deploy/make-01-00006.pdf?version=1545199852",
+          "https://inria.hal.science/hal-04453750/document",
+          "https://inria.hal.science/hal-04453750v1/document",
+          "http://postprint.nivel.nl/PPpp4543.pdf",
+          "https://backend.orbit.dtu.dk/ws/files/108551242/B_gh_et_al._abstract_Clin._Transl._Allergy._2015.pdf",
+          "https://www.jstage.jst.go.jp/article/jspccs/32/4/32_2016-0021/_pdf",
+          "https://mdpi-res.com/d_attachment/ijerph/ijerph-18-00032/article_deploy/ijerph-18-00032.pdf?version=1608713611",
+          "https://pasteur.hal.science/pasteur-00716392v1/document",
+          "https://curis.ku.dk/ws/files/216504229/TheMonitoringCapacityofCivilSocietyNetworks_postprint.pdf",
+          "https://curis.ku.dk/ws/files/222566481/Warburg_The_Danish_Reformation_Celebrations_as_Civil_Religion_JCS_2019.pdf",
+          "https://www.pure.ed.ac.uk/ws/files/329804103/Drag_Reduction_and_Leidenfrost_Effect_on_Submerged_Ratcheted_Cylinder.pdf",
+          "https://discovery.ucl.ac.uk/10072459/1/Speed%2Bup%2Bsociety_Sociology_complete.pdf",
+          "https://kclpure.kcl.ac.uk/ws/files/48486587/Fitzgerald_Rose_Singh_Revitalizing_sociology_Submitted_and_Accepted_but_uncorrected.pdf"
+        ]
+      },
+      "openalex": {
+        "verified_candidate_entries": 52,
+        "verified_paper_ids": [
+          "F50-001",
+          "F50-003",
+          "F50-006",
+          "F50-011",
+          "F50-014",
+          "F50-015",
+          "F50-017",
+          "F50-019",
+          "F50-022",
+          "F50-030",
+          "F50-035",
+          "F50-037",
+          "F50-040",
+          "F50-041",
+          "F50-042",
+          "F50-045",
+          "F50-046",
+          "F50-047",
+          "F50-050",
+          "R3-001",
+          "R3-011",
+          "R3-032",
+          "R3-036",
+          "R3-042",
+          "R3-043",
+          "R3-046",
+          "R3-048",
+          "R3-055",
+          "R3-069",
+          "R3-071",
+          "R3-073",
+          "R3-085",
+          "R3-092",
+          "R3-093",
+          "R3-100",
+          "R3-104",
+          "R3-116",
+          "R3-125",
+          "R3-128",
+          "R3-135",
+          "R3-141",
+          "R3-142",
+          "R3-150"
+        ],
+        "verified_paper_count": 43,
+        "exclusive_paper_ids": [
+          "F50-006",
+          "F50-011",
+          "F50-014",
+          "F50-019",
+          "F50-022",
+          "F50-050",
+          "R3-001",
+          "R3-011",
+          "R3-032",
+          "R3-046",
+          "R3-055",
+          "R3-093",
+          "R3-116",
+          "R3-125",
+          "R3-128",
+          "R3-141",
+          "R3-142",
+          "R3-150"
+        ],
+        "exclusive_paper_count": 18,
+        "verified_urls": [
+          "https://arxiv.org/pdf/2007.01441",
+          "https://arxiv.org/pdf/1707.06338",
+          "https://csecurity.kubg.edu.ua/index.php/journal/article/download/84/93",
+          "https://www.csecurity.kubg.edu.ua/index.php/journal/article/download/84/93",
+          "https://dspace.mit.edu/bitstreams/e70dd88c-b089-4372-bcda-d23988ce029e/download",
+          "https://www.econstor.eu/bitstream/10419/150276/1/v11-i1-p0187-TE436.pdf",
+          "https://dspace.mit.edu/bitstreams/d4750893-e606-4ae8-9e9c-2da43c606b82/download",
+          "https://psyarxiv.com/gu4pv/download",
+          "https://ora.ox.ac.uk/objects/uuid:61ac86b8-d106-402a-9cbc-82813c232f06/files/rwp988m92b",
+          "https://ora.ox.ac.uk/objects/uuid:ac8004e1-4bd1-4abe-abd4-4bf06bf17079/files/r8623hz260",
+          "https://ora.ox.ac.uk/objects/uuid:e9f36854-6ffc-40ea-a68d-841cee7f36ec/files/m9b81b2d4607162a8a862c7ac61552537",
+          "https://www.mdpi.com/2077-0383/13/11/3295/pdf?version=1717417454",
+          "https://hal.science/hal-04736052v1/document",
+          "https://hal.science/hal-04750376v1/file/Kerswelletal_JGRMLC.2024.pdf",
+          "https://www.mdpi.com/2624-800X/5/2/15/pdf?version=1744295707",
+          "https://hal.science/hal-05323716/document",
+          "https://hal.science/hal-02291128v1/document",
+          "https://halshs.archives-ouvertes.fr/halshs-02284265/document",
+          "https://www.mdpi.com/2077-0383/9/7/2078/pdf?version=1594277553",
+          "https://arxiv.org/pdf/2402.06318",
+          "https://pure.uva.nl/ws/files/26578276/_1_8_2018_Whatever_.pdf",
+          "https://iris.uniroma1.it/bitstream/11573/966669/6/Orlando_firm-diversification-impact_2018.pdf",
+          "https://diposit.ub.edu/bitstreams/8ab8411c-7e4e-465c-bfdb-9921704c20b6/download",
+          "https://csecurity.kubg.edu.ua/index.php/journal/article/download/618/489",
+          "https://www.csecurity.kubg.edu.ua/index.php/journal/article/download/618/489",
+          "https://dmtcs.episciences.org/3019/pdf",
+          "https://hal.science/hal-01283151v1/file/dmAR0106.pdf",
+          "https://ddd.uab.cat/pub/artpub/2016/199580/paper_3.pdf",
+          "https://arxiv.org/pdf/1406.2210",
+          "http://www.mitpressjournals.org/doi/pdf/10.1162/tacl_a_00111",
+          "https://arxiv.org/pdf/1605.04462",
+          "https://arxiv.org/pdf/1402.1956",
+          "https://www.mdpi.com/2504-4990/1/1/6/pdf?version=1545199852",
+          "https://repository.tudelft.nl/file/File_3910f199-9e57-42f3-b81e-717af835322f",
+          "https://www.mdpi.com/2072-4292/14/8/1889/pdf?version=1650264173",
+          "https://www.jstage.jst.go.jp/article/transinf/E95.D/12/E95.D_3017/_pdf",
+          "https://voljournals.utk.edu/ijns/article/id/2760/download/pdf/",
+          "https://arxiv.org/pdf/2011.02930",
+          "https://www.mdpi.com/2624-800X/3/1/4/pdf?version=1675690008",
+          "https://www.jstage.jst.go.jp/article/jspccs/32/4/32_2016-0021/_pdf",
+          "https://www.mdpi.com/1660-4601/18/1/32/pdf?version=1608713611",
+          "https://mediatum.ub.tum.de/doc/1612623/document.pdf",
+          "https://iris.uniroma1.it/bitstream/11573/1329018/2/Paffi_Stimulation_2018.pdf",
+          "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/2785D301229DD7F0807153E66163FD7F/S1368980025101250a.pdf/div-class-title-dietary-behaviours-of-young-south-asians-in-australia-insights-from-a-qualitative-study-div.pdf",
+          "https://pasteur.hal.science/pasteur-00716392v1/file/1089.full.pdf",
+          "https://mcgill.scholaris.ca/bitstreams/54f55797-83a8-4350-be60-da1d05fded38/download",
+          "https://repository.tudelft.nl/file/File_ec5a6f33-9092-44d1-8aac-152b84cf846f",
+          "https://infoscience.epfl.ch/bitstreams/b7e2f895-dc30-4fdf-8743-0c65f4eb0c2b/download",
+          "https://ora.ox.ac.uk/objects/uuid:9a837e21-7e86-4d77-ab66-60c14dea8b97/files/maa7b9cd7a0e86c206a4113679ec4ca4f",
+          "https://repository.tudelft.nl/file/File_2bfc6569-3d0d-4d83-a017-470f5e23a569",
+          "https://repository.tudelft.nl/file/File_a47d40b5-fef2-40d6-88e0-d35892feeb0d",
+          "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/FBC6D77F437C94213266AE24D75A9CC7/S2049847024000529a.pdf/div-class-title-the-national-network-of-us-state-legislators-on-twitter-div.pdf"
+        ]
+      },
+      "osf_preprints": {
+        "verified_candidate_entries": 1,
+        "verified_paper_ids": [
+          "F50-015"
+        ],
+        "verified_paper_count": 1,
+        "exclusive_paper_ids": [],
+        "exclusive_paper_count": 0,
+        "verified_urls": [
+          "https://osf.io/download/zjupa/"
+        ]
+      }
+    },
+    "new_fulltext_sources": {
+      "sources": [
+        "openaire_graph",
+        "osf_preprints"
+      ],
+      "participating_paper_ids": [
+        "F50-005",
+        "F50-015",
+        "F50-017",
+        "F50-035",
+        "F50-037",
+        "F50-040",
+        "F50-041",
+        "F50-046",
+        "F50-047",
+        "R3-020",
+        "R3-036",
+        "R3-042",
+        "R3-043",
+        "R3-074",
+        "R3-079",
+        "R3-082",
+        "R3-085",
+        "R3-092",
+        "R3-104",
+        "R3-114",
+        "R3-115",
+        "R3-123",
+        "R3-135",
+        "R3-136"
+      ],
+      "participating_paper_count": 24,
+      "exclusive_paper_ids": [
+        "F50-005",
+        "R3-020",
+        "R3-079",
+        "R3-082",
+        "R3-114",
+        "R3-115",
+        "R3-123",
+        "R3-136"
+      ],
+      "exclusive_paper_count": 8,
+      "exclusive_by_source": {
+        "openaire_graph": [
+          "F50-005",
+          "R3-020",
+          "R3-079",
+          "R3-082",
+          "R3-114",
+          "R3-115",
+          "R3-123",
+          "R3-136"
+        ],
+        "osf_preprints": []
+      }
+    }
+  },
+  "new_150": {
+    "sources": {
+      "doaj": {
+        "verified_candidate_entries": 2,
+        "verified_paper_ids": [
+          "R3-048",
+          "R3-073"
+        ],
+        "verified_paper_count": 2,
+        "exclusive_paper_ids": [],
+        "exclusive_paper_count": 0,
+        "verified_urls": [
+          "https://www.mdpi.com/2072-4292/14/8/1889/pdf",
+          "https://www.mdpi.com/2624-800X/3/1/4/pdf"
+        ]
+      },
+      "hal": {
+        "verified_candidate_entries": 1,
+        "verified_paper_ids": [
+          "R3-104"
+        ],
+        "verified_paper_count": 1,
+        "exclusive_paper_ids": [],
+        "exclusive_paper_count": 0,
+        "verified_urls": [
+          "https://pasteur.hal.science/pasteur-00716392/document"
+        ]
+      },
+      "openaire": {
+        "verified_candidate_entries": 9,
+        "verified_paper_ids": [
+          "R3-042",
+          "R3-069",
+          "R3-071",
+          "R3-073",
+          "R3-074",
+          "R3-092",
+          "R3-100",
+          "R3-104"
+        ],
+        "verified_paper_count": 8,
+        "exclusive_paper_ids": [],
+        "exclusive_paper_count": 0,
+        "verified_urls": [
+          "https://arxiv.org/pdf/1402.1956",
+          "https://voljournals.utk.edu/ijns/article/id/2760/download/pdf/",
+          "https://arxiv.org/pdf/2011.02930",
+          "https://www.mdpi.com/2624-800X/3/1/4/pdf",
+          "https://inria.hal.science/hal-04453750v1/document",
+          "https://www.mdpi.com/1660-4601/18/1/32/pdf",
+          "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/2785D301229DD7F0807153E66163FD7F/S1368980025101250a.pdf/div-class-title-dietary-behaviours-of-young-south-asians-in-australia-insights-from-a-qualitative-study-div.pdf",
+          "https://pasteur.hal.science/pasteur-00716392v1/document"
+        ]
+      },
+      "openaire_graph": {
+        "verified_candidate_entries": 16,
+        "verified_paper_ids": [
+          "R3-020",
+          "R3-036",
+          "R3-042",
+          "R3-043",
+          "R3-074",
+          "R3-079",
+          "R3-082",
+          "R3-085",
+          "R3-092",
+          "R3-104",
+          "R3-114",
+          "R3-115",
+          "R3-123",
+          "R3-135",
+          "R3-136"
+        ],
+        "verified_paper_count": 15,
+        "exclusive_paper_ids": [
+          "R3-020",
+          "R3-079",
+          "R3-082",
+          "R3-114",
+          "R3-115",
+          "R3-123",
+          "R3-136"
+        ],
+        "exclusive_paper_count": 7,
+        "verified_urls": [
+          "https://curis.ku.dk/ws/files/344654251/3546744.pdf",
+          "https://watermark02.silverchair.com/tacl_a_00111.pdf?token=AQECAHi208BE49Ooan9kkhW_Ercy7Dm3ZL_9Cf3qfKAc485ysgAAAj4wggI6BgkqhkiG9w0BBwagggIrMIICJwIBADCCAiAGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMlu5F3styMM6UwBZbAgEQgIIB8UhHNgIi2JJmbU5uslNckHetuNuxI_A0dpExqEMhPTHUK8rTX5VAk2283J5Y3bSQVIiMcElHehQ5pkjLJ2QOkD9NQPWac3XTZzBZxXBEJTuQIQPj7AuHGEs85Bn6MYu3nPYCf3OAT1J7VMBCVD5-mGDzymffMHNLlOqOJ8K5jK_Tr__LHW-ddxmdv2gQ9YEbluZXGNxNpg4peROKsAKc8v-VCrzhod3kntTwRLzhpPxncal0Ibc7Td6v_34OIOUIQKKoBZ28FMvRIv5ajlJh0inC_QLLuThf8DX2hAH8fkRHDoQPUYvOOYRTtEidtuI9iZR91zLwoFWAQCeDIREn7R35JhrqAPnsGFZawWmgUb5oYEnCzo9r_DiHLZCBP2JadUW0XNsFHUl_oWoLtXTgDrfwg0JylEnLklDDRo3n55si2TyLhrlUWYhRdb87zKgeTJ-_Opq5MbT0uiub2KCGS2OqU3wyFXO6Soo9dsG699K6_cP_uOVrj5Asi5QKVxxQveF8-IVXJ1eYAvMRrXMFWmBpo0jTp22btw2FBmqHghVIDJAy5dibE_N5GHYrk5FwMrMcMcbltw5iRLaMVTtzLkeEML78AlaPWasJ4lPmdkAyXW0BobgzJ_eXbEX181NJRDlq8L6dog1UjvCrQIWoPjqf",
+          "https://arxiv.org/pdf/1402.1956",
+          "https://mdpi-res.com/d_attachment/make/make-01-00006/article_deploy/make-01-00006.pdf?version=1545199852",
+          "https://inria.hal.science/hal-04453750/document",
+          "https://inria.hal.science/hal-04453750v1/document",
+          "http://postprint.nivel.nl/PPpp4543.pdf",
+          "https://backend.orbit.dtu.dk/ws/files/108551242/B_gh_et_al._abstract_Clin._Transl._Allergy._2015.pdf",
+          "https://www.jstage.jst.go.jp/article/jspccs/32/4/32_2016-0021/_pdf",
+          "https://mdpi-res.com/d_attachment/ijerph/ijerph-18-00032/article_deploy/ijerph-18-00032.pdf?version=1608713611",
+          "https://pasteur.hal.science/pasteur-00716392v1/document",
+          "https://curis.ku.dk/ws/files/216504229/TheMonitoringCapacityofCivilSocietyNetworks_postprint.pdf",
+          "https://curis.ku.dk/ws/files/222566481/Warburg_The_Danish_Reformation_Celebrations_as_Civil_Religion_JCS_2019.pdf",
+          "https://www.pure.ed.ac.uk/ws/files/329804103/Drag_Reduction_and_Leidenfrost_Effect_on_Submerged_Ratcheted_Cylinder.pdf",
+          "https://discovery.ucl.ac.uk/10072459/1/Speed%2Bup%2Bsociety_Sociology_complete.pdf",
+          "https://kclpure.kcl.ac.uk/ws/files/48486587/Fitzgerald_Rose_Singh_Revitalizing_sociology_Submitted_and_Accepted_but_uncorrected.pdf"
+        ]
+      },
+      "openalex": {
+        "verified_candidate_entries": 27,
+        "verified_paper_ids": [
+          "R3-001",
+          "R3-011",
+          "R3-032",
+          "R3-036",
+          "R3-042",
+          "R3-043",
+          "R3-046",
+          "R3-048",
+          "R3-055",
+          "R3-069",
+          "R3-071",
+          "R3-073",
+          "R3-085",
+          "R3-092",
+          "R3-093",
+          "R3-100",
+          "R3-104",
+          "R3-116",
+          "R3-125",
+          "R3-128",
+          "R3-135",
+          "R3-141",
+          "R3-142",
+          "R3-150"
+        ],
+        "verified_paper_count": 24,
+        "exclusive_paper_ids": [
+          "R3-001",
+          "R3-011",
+          "R3-032",
+          "R3-046",
+          "R3-055",
+          "R3-093",
+          "R3-116",
+          "R3-125",
+          "R3-128",
+          "R3-141",
+          "R3-142",
+          "R3-150"
+        ],
+        "exclusive_paper_count": 12,
+        "verified_urls": [
+          "https://dmtcs.episciences.org/3019/pdf",
+          "https://hal.science/hal-01283151v1/file/dmAR0106.pdf",
+          "https://ddd.uab.cat/pub/artpub/2016/199580/paper_3.pdf",
+          "https://arxiv.org/pdf/1406.2210",
+          "http://www.mitpressjournals.org/doi/pdf/10.1162/tacl_a_00111",
+          "https://arxiv.org/pdf/1605.04462",
+          "https://arxiv.org/pdf/1402.1956",
+          "https://www.mdpi.com/2504-4990/1/1/6/pdf?version=1545199852",
+          "https://repository.tudelft.nl/file/File_3910f199-9e57-42f3-b81e-717af835322f",
+          "https://www.mdpi.com/2072-4292/14/8/1889/pdf?version=1650264173",
+          "https://www.jstage.jst.go.jp/article/transinf/E95.D/12/E95.D_3017/_pdf",
+          "https://voljournals.utk.edu/ijns/article/id/2760/download/pdf/",
+          "https://arxiv.org/pdf/2011.02930",
+          "https://www.mdpi.com/2624-800X/3/1/4/pdf?version=1675690008",
+          "https://www.jstage.jst.go.jp/article/jspccs/32/4/32_2016-0021/_pdf",
+          "https://www.mdpi.com/1660-4601/18/1/32/pdf?version=1608713611",
+          "https://mediatum.ub.tum.de/doc/1612623/document.pdf",
+          "https://iris.uniroma1.it/bitstream/11573/1329018/2/Paffi_Stimulation_2018.pdf",
+          "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/2785D301229DD7F0807153E66163FD7F/S1368980025101250a.pdf/div-class-title-dietary-behaviours-of-young-south-asians-in-australia-insights-from-a-qualitative-study-div.pdf",
+          "https://pasteur.hal.science/pasteur-00716392v1/file/1089.full.pdf",
+          "https://mcgill.scholaris.ca/bitstreams/54f55797-83a8-4350-be60-da1d05fded38/download",
+          "https://repository.tudelft.nl/file/File_ec5a6f33-9092-44d1-8aac-152b84cf846f",
+          "https://infoscience.epfl.ch/bitstreams/b7e2f895-dc30-4fdf-8743-0c65f4eb0c2b/download",
+          "https://ora.ox.ac.uk/objects/uuid:9a837e21-7e86-4d77-ab66-60c14dea8b97/files/maa7b9cd7a0e86c206a4113679ec4ca4f",
+          "https://repository.tudelft.nl/file/File_2bfc6569-3d0d-4d83-a017-470f5e23a569",
+          "https://repository.tudelft.nl/file/File_a47d40b5-fef2-40d6-88e0-d35892feeb0d",
+          "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/FBC6D77F437C94213266AE24D75A9CC7/S2049847024000529a.pdf/div-class-title-the-national-network-of-us-state-legislators-on-twitter-div.pdf"
+        ]
+      }
+    },
+    "new_fulltext_sources": {
+      "sources": [
+        "openaire_graph",
+        "osf_preprints"
+      ],
+      "participating_paper_ids": [
+        "R3-020",
+        "R3-036",
+        "R3-042",
+        "R3-043",
+        "R3-074",
+        "R3-079",
+        "R3-082",
+        "R3-085",
+        "R3-092",
+        "R3-104",
+        "R3-114",
+        "R3-115",
+        "R3-123",
+        "R3-135",
+        "R3-136"
+      ],
+      "participating_paper_count": 15,
+      "exclusive_paper_ids": [
+        "R3-020",
+        "R3-079",
+        "R3-082",
+        "R3-114",
+        "R3-115",
+        "R3-123",
+        "R3-136"
+      ],
+      "exclusive_paper_count": 7,
+      "exclusive_by_source": {
+        "openaire_graph": [
+          "R3-020",
+          "R3-079",
+          "R3-082",
+          "R3-114",
+          "R3-115",
+          "R3-123",
+          "R3-136"
+        ],
+        "osf_preprints": []
+      }
+    }
+  },
+  "regression_50": {
+    "sources": {
+      "arxiv": {
+        "verified_candidate_entries": 3,
+        "verified_paper_ids": [
+          "F50-001",
+          "F50-003",
+          "F50-042"
+        ],
+        "verified_paper_count": 3,
+        "exclusive_paper_ids": [],
+        "exclusive_paper_count": 0,
+        "verified_urls": [
+          "https://arxiv.org/pdf/2007.01441v4",
+          "https://arxiv.org/pdf/1707.06338v1",
+          "https://arxiv.org/pdf/2402.06318v1"
+        ]
+      },
+      "doaj": {
+        "verified_candidate_entries": 1,
+        "verified_paper_ids": [
+          "F50-037"
+        ],
+        "verified_paper_count": 1,
+        "exclusive_paper_ids": [],
+        "exclusive_paper_count": 0,
+        "verified_urls": [
+          "https://www.mdpi.com/2624-800X/5/2/15/pdf"
+        ]
+      },
+      "hal": {
+        "verified_candidate_entries": 1,
+        "verified_paper_ids": [
+          "F50-035"
+        ],
+        "verified_paper_count": 1,
+        "exclusive_paper_ids": [],
+        "exclusive_paper_count": 0,
+        "verified_urls": [
+          "https://hal.science/hal-04750376/document"
+        ]
+      },
+      "openaire": {
+        "verified_candidate_entries": 12,
+        "verified_paper_ids": [
+          "F50-001",
+          "F50-003",
+          "F50-030",
+          "F50-035",
+          "F50-037",
+          "F50-040",
+          "F50-041",
+          "F50-045"
+        ],
+        "verified_paper_count": 8,
+        "exclusive_paper_ids": [],
+        "exclusive_paper_count": 0,
+        "verified_urls": [
+          "https://arxiv.org/pdf/2007.01441",
+          "https://arxiv.org/pdf/1707.06338",
+          "https://www.mdpi.com/2077-0383/13/11/3295/pdf",
+          "https://hal.science/hal-04736052v1/document",
+          "https://hal.science/hal-04750376v1/document",
+          "https://www.mdpi.com/2624-800X/5/2/15/pdf",
+          "https://hal.science/hal-02291128/document",
+          "https://www.mdpi.com/2077-0383/9/7/2078/pdf",
+          "https://pure.uva.nl/ws/files/26578276/_1_8_2018_Whatever_.pdf"
+        ]
+      },
+      "openaire_graph": {
+        "verified_candidate_entries": 9,
+        "verified_paper_ids": [
+          "F50-005",
+          "F50-017",
+          "F50-035",
+          "F50-037",
+          "F50-040",
+          "F50-041",
+          "F50-046",
+          "F50-047"
+        ],
+        "verified_paper_count": 8,
+        "exclusive_paper_ids": [
+          "F50-005"
+        ],
+        "exclusive_paper_count": 1,
+        "verified_urls": [
+          "https://dspace.mit.edu/bitstreams/ba1dcfb7-fb32-4222-bc84-7bfe1165588c/download",
+          "https://ora.ox.ac.uk/objects/uuid:61ac86b8-d106-402a-9cbc-82813c232f06/files/rwp988m92b",
+          "https://hal.science/hal-04750376v1/document",
+          "https://digital.csic.es/bitstream/10261/365901/1/EGU24_8578_oral.pdf",
+          "https://hal.science/hal-05323716/document",
+          "https://hal.archives-ouvertes.fr/hal-02291128/file/Evaluating%20Education%20Systems_WP13.pdf",
+          "https://mdpi-res.com/d_attachment/jcm/jcm-09-02078/article_deploy/jcm-09-02078-v3.pdf?version=1594277553",
+          "https://iris.uniroma1.it/bitstream/11573/966669/6/Orlando_firm-diversification-impact_2018.pdf",
+          "https://diposit.ub.edu/bitstreams/8ab8411c-7e4e-465c-bfdb-9921704c20b6/download"
+        ]
+      },
+      "openalex": {
+        "verified_candidate_entries": 25,
+        "verified_paper_ids": [
+          "F50-001",
+          "F50-003",
+          "F50-006",
+          "F50-011",
+          "F50-014",
+          "F50-015",
+          "F50-017",
+          "F50-019",
+          "F50-022",
+          "F50-030",
+          "F50-035",
+          "F50-037",
+          "F50-040",
+          "F50-041",
+          "F50-042",
+          "F50-045",
+          "F50-046",
+          "F50-047",
+          "F50-050"
+        ],
+        "verified_paper_count": 19,
+        "exclusive_paper_ids": [
+          "F50-006",
+          "F50-011",
+          "F50-014",
+          "F50-019",
+          "F50-022",
+          "F50-050"
+        ],
+        "exclusive_paper_count": 6,
+        "verified_urls": [
+          "https://arxiv.org/pdf/2007.01441",
+          "https://arxiv.org/pdf/1707.06338",
+          "https://csecurity.kubg.edu.ua/index.php/journal/article/download/84/93",
+          "https://www.csecurity.kubg.edu.ua/index.php/journal/article/download/84/93",
+          "https://dspace.mit.edu/bitstreams/e70dd88c-b089-4372-bcda-d23988ce029e/download",
+          "https://www.econstor.eu/bitstream/10419/150276/1/v11-i1-p0187-TE436.pdf",
+          "https://dspace.mit.edu/bitstreams/d4750893-e606-4ae8-9e9c-2da43c606b82/download",
+          "https://psyarxiv.com/gu4pv/download",
+          "https://ora.ox.ac.uk/objects/uuid:61ac86b8-d106-402a-9cbc-82813c232f06/files/rwp988m92b",
+          "https://ora.ox.ac.uk/objects/uuid:ac8004e1-4bd1-4abe-abd4-4bf06bf17079/files/r8623hz260",
+          "https://ora.ox.ac.uk/objects/uuid:e9f36854-6ffc-40ea-a68d-841cee7f36ec/files/m9b81b2d4607162a8a862c7ac61552537",
+          "https://www.mdpi.com/2077-0383/13/11/3295/pdf?version=1717417454",
+          "https://hal.science/hal-04736052v1/document",
+          "https://hal.science/hal-04750376v1/file/Kerswelletal_JGRMLC.2024.pdf",
+          "https://www.mdpi.com/2624-800X/5/2/15/pdf?version=1744295707",
+          "https://hal.science/hal-05323716/document",
+          "https://hal.science/hal-02291128v1/document",
+          "https://halshs.archives-ouvertes.fr/halshs-02284265/document",
+          "https://www.mdpi.com/2077-0383/9/7/2078/pdf?version=1594277553",
+          "https://arxiv.org/pdf/2402.06318",
+          "https://pure.uva.nl/ws/files/26578276/_1_8_2018_Whatever_.pdf",
+          "https://iris.uniroma1.it/bitstream/11573/966669/6/Orlando_firm-diversification-impact_2018.pdf",
+          "https://diposit.ub.edu/bitstreams/8ab8411c-7e4e-465c-bfdb-9921704c20b6/download",
+          "https://csecurity.kubg.edu.ua/index.php/journal/article/download/618/489",
+          "https://www.csecurity.kubg.edu.ua/index.php/journal/article/download/618/489"
+        ]
+      },
+      "osf_preprints": {
+        "verified_candidate_entries": 1,
+        "verified_paper_ids": [
+          "F50-015"
+        ],
+        "verified_paper_count": 1,
+        "exclusive_paper_ids": [],
+        "exclusive_paper_count": 0,
+        "verified_urls": [
+          "https://osf.io/download/zjupa/"
+        ]
+      }
+    },
+    "new_fulltext_sources": {
+      "sources": [
+        "openaire_graph",
+        "osf_preprints"
+      ],
+      "participating_paper_ids": [
+        "F50-005",
+        "F50-015",
+        "F50-017",
+        "F50-035",
+        "F50-037",
+        "F50-040",
+        "F50-041",
+        "F50-046",
+        "F50-047"
+      ],
+      "participating_paper_count": 9,
+      "exclusive_paper_ids": [
+        "F50-005"
+      ],
+      "exclusive_paper_count": 1,
+      "exclusive_by_source": {
+        "openaire_graph": [
+          "F50-005"
+        ],
+        "osf_preprints": []
+      }
+    }
+  },
+  "new_metadata_source_net_new": {
+    "title_top10": [
+      "F50-031",
+      "F50-035",
+      "F50-036",
+      "F50-038",
+      "F50-050",
+      "R3-003",
+      "R3-010",
+      "R3-013",
+      "R3-015",
+      "R3-018",
+      "R3-024",
+      "R3-029",
+      "R3-033",
+      "R3-038",
+      "R3-039",
+      "R3-044",
+      "R3-046",
+      "R3-054",
+      "R3-058",
+      "R3-059",
+      "R3-061",
+      "R3-064",
+      "R3-065",
+      "R3-067",
+      "R3-071",
+      "R3-072",
+      "R3-078",
+      "R3-096",
+      "R3-103",
+      "R3-107",
+      "R3-108",
+      "R3-110",
+      "R3-120",
+      "R3-130",
+      "R3-150"
+    ],
+    "keyword_top10": [
+      "F50-044",
+      "R3-018",
+      "R3-049",
+      "R3-073",
+      "R3-095",
+      "R3-096",
+      "R3-098",
+      "R3-100",
+      "R3-111",
+      "R3-113",
+      "R3-141",
+      "R3-149"
+    ]
+  },
+  "source_status_30d_summary": {
+    "source": "postgresql:source_metric_events",
+    "persistent_fulltext_sources": 16,
+    "persistent_metadata_sources": 9,
+    "window_days": 30,
+    "fulltext_metrics_source": "postgresql:source_metric_events",
+    "metadata_metrics_source": "postgresql:source_metric_events",
+    "semantics": {
+      "historical_status": "最近 30 天持久化事件聚合（PostgreSQL source_metric_events）",
+      "single_request": "每次 /api/search/multi、/api/search/advanced、/api/fulltext/discover 响应中的 source_diagnostics 为本次请求真实调用与去重命中",
+      "skipped_or_unconfigured": "skipped/not_configured 来源不计入 attempts/candidates/hits，对应字段为 null"
+    }
+  }
+}
