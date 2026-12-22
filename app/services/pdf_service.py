@@ -434,7 +434,7 @@ class PdfService:
             else ""
         )
         digest = hashlib.sha256((canonicalize_url(url) + scope).encode("utf-8")).hexdigest()
-        return f"pdf:check:v9:{digest}"
+        return f"pdf:check:v10:{digest}"
 
     def _auth_url(self, url: str) -> str:
         """Attach provider credentials server-side; never expose them in tokens."""
@@ -1227,6 +1227,7 @@ class PdfService:
             "Accept": "text/html,application/pdf;q=0.9,*/*;q=0.5",
         }
         try:
+            fallback_url: str | None = None
             async with self._stream_following(
                 cleaned,
                 headers,
@@ -1274,7 +1275,10 @@ class PdfService:
 
                     parser = _PdfLinkParser(final_url)
                     parser.feed(_decode_html(raw, response.headers.get("content-type")))
-                    return parser.candidates()[:4]
+                    found = parser.candidates()[:4]
+                    if found:
+                        return found
+                    fallback_url = final_url
 
             if fallback_url:
                 return await self._resolve_elifesciences(fallback_url)

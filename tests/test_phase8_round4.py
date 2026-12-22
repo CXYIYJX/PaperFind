@@ -236,3 +236,24 @@ async def test_resolver_uses_elife_api_fallback_for_blocked_article_page() -> No
     finally:
         await http.aclose()
     assert candidates == ["https://cdn.elifesciences.org/articles/33144/elife-33144-v1.pdf"]
+
+
+@pytest.mark.anyio
+async def test_resolver_uses_elife_api_fallback_when_article_page_is_html_200() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "elifesciences.org":
+            return httpx.Response(200, headers={"content-type": "text/html"}, content="<html>no pdf links</html>")
+        if request.url.host == "api.elifesciences.org":
+            return httpx.Response(200, headers={"content-type": "application/json"}, content=b'{"id":"33144","version":1}')
+        return httpx.Response(404)
+
+    transport = httpx.MockTransport(handler)
+    from app.services.http_client import HttpClient
+
+    http = HttpClient(timeout=5.0, max_retries=0, retry_backoff=0, transport=transport)
+    pdf = PdfService(http, check_timeout=5.0, resolve_dns=False)
+    try:
+        candidates = await pdf.resolve_pdf_candidates("https://elifesciences.org/articles/33144")
+    finally:
+        await http.aclose()
+    assert candidates == ["https://cdn.elifesciences.org/articles/33144/elife-33144-v1.pdf"]
