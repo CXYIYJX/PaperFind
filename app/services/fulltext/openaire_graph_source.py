@@ -8,7 +8,7 @@ from app.services.doi import normalize_doi as normalize_doi_input
 from app.services.fulltext.base import RawLocation
 from app.services.fulltext.matching import normalize_doi
 from app.services.http_client import HttpClient
-from app.services.urls import clean_http_url
+from app.services.urls import clean_http_url, looks_like_direct_pdf_url
 
 API_URL = "https://api.openaire.eu/graph/v2/researchProducts"
 
@@ -78,16 +78,9 @@ def _version_for_instance(instance_type: str | None, host_type: str) -> str:
 
 
 def _looks_like_direct_pdf(url: str) -> bool:
-    path = urlsplit(url).path.lower()
-    if path.endswith(".pdf"):
-        return True
-    if "/document" in path and ("hal." in url.lower() or "archives-ouvertes" in url.lower()):
-        return True
-    if "/bitstream/" in path or "/content/" in path and ".pdf" in path:
-        return True
-    if "/files/" in path and "download" in path and "zenodo.org" not in url.lower():
-        return True
-    return False
+    # Keep the helper name for existing imports/tests, delegate to the shared
+    # conservative direct-PDF detector used by all fulltext sources.
+    return looks_like_direct_pdf_url(url)
 
 
 class OpenAireGraphSource:
@@ -103,9 +96,9 @@ class OpenAireGraphSource:
     provider_label = "OpenAIRE Graph v2"
     configured = True
 
-    def __init__(self, http: HttpClient, *, limit: int = 2) -> None:
+    def __init__(self, http: HttpClient, *, limit: int = 6) -> None:
         self.http = http
-        self.limit = max(1, min(4, int(limit)))
+        self.limit = max(1, min(8, int(limit)))
 
     async def collect(self, doi: str) -> list[RawLocation]:
         target_doi = normalize_doi(doi) or normalize_doi_input(doi)
@@ -204,9 +197,9 @@ class OpenAireGraphSource:
                     direct_locations.append(location)
                 else:
                     landing_locations.append(location)
-                if len(direct_locations) + len(landing_locations) >= self.limit + 2:
+                if len(direct_locations) + len(landing_locations) >= self.limit * 2:
                     break
-            if len(direct_locations) + len(landing_locations) >= self.limit + 2:
+            if len(direct_locations) + len(landing_locations) >= self.limit * 2:
                 break
 
         chosen = (direct_locations + landing_locations)[: self.limit]

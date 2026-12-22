@@ -6,7 +6,7 @@ from urllib.parse import quote, urlsplit
 from app.errors import UpstreamError
 from app.services.fulltext.base import RawLocation
 from app.services.http_client import HttpClient
-from app.services.urls import clean_http_url
+from app.services.urls import clean_http_url, looks_like_direct_pdf_url
 
 API_BASE = "https://doaj.org/api/search/articles/"
 
@@ -96,8 +96,7 @@ class DoajSource:
                     fulltext_urls.append(cleaned)
 
             for url in fulltext_urls:
-                path = urlsplit(url).path.lower()
-                is_pdf = path.endswith(".pdf")
+                is_pdf = looks_like_direct_pdf_url(url)
                 locations.append(
                     RawLocation(
                         provider=self.name,

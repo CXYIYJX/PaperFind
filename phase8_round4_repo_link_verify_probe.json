@@ -1,0 +1,112 @@
+[
+  {
+    "id": "F50-044",
+    "url": "https://dspace.library.uu.nl/bitstreams/5617064a-ebb7-458c-8919-bda74f08ff2d/download",
+    "api_status": 200,
+    "verification_status": "verified",
+    "verified": true,
+    "http_status": 206,
+    "identity_status": "match",
+    "identity_basis": "pdf_text_doi_exact",
+    "message": "已通过 PDF 可靠性检查。"
+  },
+  {
+    "id": "F50-044",
+    "url": "https://dspace.library.uu.nl/bitstreams/06a15163-fd76-499a-8a8d-09cfab5994f7/download",
+    "api_status": 200,
+    "verification_status": "verified",
+    "verified": true,
+    "http_status": 206,
+    "identity_status": "match",
+    "identity_basis": "pdf_text_doi_exact",
+    "message": "已通过 PDF 可靠性检查。"
+  },
+  {
+    "id": "R3-010",
+    "url": "https://diposit.ub.edu/bitstreams/ac35b3f7-5a09-47c2-ae35-e6614a043355/download",
+    "api_status": 200,
+    "verification_status": "verified",
+    "verified": true,
+    "http_status": 206,
+    "identity_status": "match",
+    "identity_basis": "pdf_text_title_exact+author",
+    "message": "已通过 PDF 可靠性检查。"
+  },
+  {
+    "id": "R3-013",
+    "url": "https://pure.uva.nl/ws/files/53714540/A_head_to_head_comparison_of_the_out_of_control_performance_of_control_charts_adjusted_for_parameter_estimation.pdf",
+    "api_status": 200,
+    "verification_status": "verified",
+    "verified": true,
+    "http_status": 200,
+    "identity_status": "match",
+    "identity_basis": "pdf_text_doi_exact",
+    "message": "已通过 PDF 可靠性检查。"
+  },
+  {
+    "id": "R3-056",
+    "url": "https://www.jstage.jst.go.jp/article/transinf/E99.D/8/E99.D_2015EDP749/_article",
+    "api_status": 200,
+    "verification_status": "unavailable",
+    "verified": false,
+    "http_status": 500,
+    "identity_status": "unverified",
+    "identity_basis": null,
+    "message": "来源返回异常状态（HTTP 500）。"
+  },
+  {
+    "id": "R3-072",
+    "url": "https://spiral.imperial.ac.uk/bitstreams/1ea41db1-3b76-4cc7-bcd2-5339145b5182/download",
+    "api_status": 200,
+    "verification_status": "verified",
+    "verified": true,
+    "http_status": 206,
+    "identity_status": "match",
+    "identity_basis": "pdf_text_title_exact+author",
+    "message": "已通过 PDF 可靠性检查。"
+  },
+  {
+    "id": "R3-075",
+    "url": "https://library.cut.ac.cy/pdf/national_policy.pdf",
+    "api_status": 200,
+    "verification_status": "unverified",
+    "verified": false,
+    "http_status": 206,
+    "identity_status": "unverified",
+    "identity_basis": "pdf_text_weak_evidence",
+    "message": "PDF 文件有效，但论文身份证据不足，未计为已验证全文：PDF 文件有效，但正文标题与目标差异较大且未找到作者信息，身份待确认。"
+  },
+  {
+    "id": "R3-117",
+    "url": "https://research.dial.uclouvain.be/bitstreams/5c5fbf4a-1218-4c75-b12b-324ee574d9d8/download",
+    "api_status": 200,
+    "verification_status": "verified",
+    "verified": true,
+    "http_status": 206,
+    "identity_status": "match",
+    "identity_basis": "pdf_text_title_exact+author",
+    "message": "已通过 PDF 可靠性检查。"
+  },
+  {
+    "id": "R3-120",
+    "url": "https://journals.vgtu.lt/index.php/JCEM/article/download/16013/10928",
+    "api_status": 200,
+    "verification_status": "verified",
+    "verified": true,
+    "http_status": 200,
+    "identity_status": "match",
+    "identity_basis": "pdf_text_doi_exact",
+    "message": "已通过 PDF 可靠性检查。"
+  },
+  {
+    "id": "R3-124",
+    "url": "https://ltu.diva-portal.org/smash/get/diva2:1940104/FULLTEXT01",
+    "api_status": 200,
+    "verification_status": "verified",
+    "verified": true,
+    "http_status": 200,
+    "identity_status": "match",
+    "identity_basis": "pdf_text_title_exact+author",
+    "message": "已通过 PDF 可靠性检查。"
+  }
+]

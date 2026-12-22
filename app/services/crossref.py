@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import html
 import re
+import time
 from typing import Any
 from urllib.parse import quote
 
@@ -10,6 +11,7 @@ from app.schemas import Author
 from app.services.doi import doi_url
 from app.services.http_client import HttpClient
 from app.services.records import MetadataRecord
+from app.services.source_throttle import get_throttle
 
 API_BASE = "https://api.crossref.org/works"
 
@@ -99,6 +101,20 @@ class CrossrefService:
     def __init__(self, http: HttpClient, mailto: str | None = None) -> None:
         self.http = http
         self.mailto = mailto
+        self._cooldown_until = 0.0
+
+    async def _before_request(self) -> None:
+        remaining = self._cooldown_until - time.monotonic()
+        if remaining > 0:
+            raise UpstreamError(
+                f"Crossref 请求频率受限（HTTP 429），处于退避冷却期，请约 {int(remaining) + 1} 秒后重试。",
+                service="crossref",
+            )
+        await get_throttle().wait("crossref_metadata", 0.15)
+
+    def _note_response(self, status_code: int) -> None:
+        if status_code == 429:
+            self._cooldown_until = max(self._cooldown_until, time.monotonic() + 15.0)
 
     def _record_from_message(self, message: dict[str, Any]) -> MetadataRecord | None:
         doi = _text(message.get("DOI"))
@@ -153,7 +169,9 @@ class CrossrefService:
 
         url = f"{API_BASE}/{quote(doi, safe='/')}"
         params = {"mailto": self.mailto} if self.mailto else None
-        response = await self.http.get(url, params=params, headers={"Accept": "application/json"})
+        await self._before_request()
+        response = await self.http.get(url, params=params, headers={"Accept": "application/json"}, retries=0)
+        self._note_response(response.status_code)
         if response.status_code == 404:
             return None
         if response.status_code != 200:
@@ -173,11 +191,14 @@ class CrossrefService:
     async def fetch(self, doi: str) -> MetadataRecord | None:
         url = f"{API_BASE}/{quote(doi, safe='/')}"
         params = {"mailto": self.mailto} if self.mailto else None
+        await self._before_request()
         response = await self.http.get(
             url,
             params=params,
             headers={"Accept": "application/json"},
+            retries=0,
         )
+        self._note_response(response.status_code)
 
         if response.status_code == 404:
             return None
@@ -231,11 +252,14 @@ class CrossrefService:
         else:
             params["query.bibliographic"] = query
 
+        await self._before_request()
         response = await self.http.get(
             API_BASE,
             params=params,
             headers={"Accept": "application/json"},
+            retries=0,
         )
+        self._note_response(response.status_code)
         if response.status_code != 200:
             raise UpstreamError(
                 f"Crossref 返回异常状态（HTTP {response.status_code}）。",

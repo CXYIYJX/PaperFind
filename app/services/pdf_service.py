@@ -26,7 +26,13 @@ from app.services.pdf_identity import (
     extract_pdf_first_pages,
     identify_pdf_identity,
 )
-from app.services.urls import canonicalize_url, clean_http_url, host_of
+from app.services.urls import (
+    canonicalize_url,
+    clean_http_url,
+    host_of,
+    is_probably_internal_host,
+    looks_like_direct_pdf_url,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -112,6 +118,13 @@ class PdfCheckResult:
     extracted_journal: str | None = None
     pdf_text_extracted: bool = False
     text_extraction_status: str | None = None
+    # Phase 8 round 4: explicit verification evidence fields
+    doi_match: bool = False
+    title_match: bool = False
+    author_match: bool = False
+    year_match: bool = False
+    source_metadata_match: bool = False
+    verification_evidence: list[str] = field(default_factory=list)
 
     @property
     def verified(self) -> bool:
@@ -147,6 +160,12 @@ class PdfCheckResult:
             "extracted_journal": self.extracted_journal,
             "pdf_text_extracted": self.pdf_text_extracted,
             "text_extraction_status": self.text_extraction_status,
+            "doi_match": self.doi_match,
+            "title_match": self.title_match,
+            "author_match": self.author_match,
+            "year_match": self.year_match,
+            "source_metadata_match": self.source_metadata_match,
+            "verification_evidence": list(self.verification_evidence or self.identity_evidence),
             "file_size": self.file_size,
             "structure_checked": self.structure_checked,
             "has_eof": self.has_eof,
@@ -215,6 +234,39 @@ def _decode_html(body: bytes, content_type: str | None) -> str:
         return body.decode("utf-8", errors="replace")
 
 
+def _normalize_pdf_payload(raw: bytes) -> bytes:
+    """Strip a small MIME/whitespace wrapper around a valid PDF payload.
+
+    A few institutional repositories return a ``multipart/form-data`` body
+    with ``Content-Type: application/pdf``.  The PDF itself still starts with
+    ``%PDF-`` after a small part header.  We only strip bytes before ``%PDF-``
+    when the prefix is clearly whitespace or MIME headers; HTML/error pages
+    are never rewritten into a PDF.
+    """
+
+    if not raw or raw.startswith(PDF_MAGIC):
+        return raw
+    index = raw.find(PDF_MAGIC, 0, 16384)
+    if index <= 0:
+        return raw
+    prefix = raw[:index]
+    trimmed = prefix.lstrip(b"\r\n\t \xef\xbb\xbf")
+    lowered = trimmed[:4096].lower()
+    looks_mime = (
+        not trimmed
+        or trimmed.startswith(b"--")
+        or b"content-type:" in lowered
+        or b"content-disposition:" in lowered
+        or b"content-range:" in lowered
+        or b"multipart" in lowered
+    )
+    if not looks_mime:
+        return raw
+    if b"<html" in trimmed[:2048].lower() or b"<!doctype html" in trimmed[:2048].lower():
+        return raw
+    return raw[index:]
+
+
 class _PdfLinkParser(HTMLParser):
     """Conservative parser for PDF links explicitly exposed by an OA landing page."""
 
@@ -231,6 +283,8 @@ class _PdfLinkParser(HTMLParser):
             return
         absolute = clean_http_url(urljoin(self.base_url, raw_href.strip()))
         if not absolute:
+            return
+        if is_probably_internal_host(absolute):
             return
         if canonicalize_url(absolute) == canonicalize_url(self.base_url):
             return
@@ -289,7 +343,7 @@ class _PdfLinkParser(HTMLParser):
         path = urlsplit(absolute).path.lower()
         host = host_of(absolute)
         same_host = bool(host and self._base_host and (host == self._base_host or host.endswith("." + self._base_host)))
-        is_pdf_path = path.endswith(".pdf")
+        is_pdf_path = looks_like_direct_pdf_url(absolute)
         looks_like_pdf_link = (
             is_pdf_path
             or "pdf" in label
@@ -349,6 +403,7 @@ class PdfService:
         expected_title: str | None = None,
         expected_authors: Iterable[str] | None = None,
         expected_year: int | None = None,
+        source_metadata_match: bool = False,
         license_info: str | None = None,
     ) -> str:
         has_target = bool(expected_doi or expected_title or expected_authors or expected_year)
@@ -356,12 +411,12 @@ class PdfService:
         scope = (
             f"|{normalize_doi(expected_doi) or ''}|{normalize_title(expected_title)[:120]}"
             f"|{author_scope}|{expected_year if expected_year is not None else ''}"
-            f"|{(license_info or '')[:120]}"
-            if has_target or license_info
+            f"|{int(bool(source_metadata_match))}|{(license_info or '')[:120]}"
+            if has_target or license_info or source_metadata_match
             else ""
         )
         digest = hashlib.sha256((canonicalize_url(url) + scope).encode("utf-8")).hexdigest()
-        return f"pdf:check:v5:{digest}"
+        return f"pdf:check:v6:{digest}"
 
     def _auth_url(self, url: str) -> str:
         """Attach provider credentials server-side; never expose them in tokens."""
@@ -388,6 +443,7 @@ class PdfService:
     ) -> AsyncIterator[httpx.Response]:
         current = url
         limit = self.max_redirects if max_redirects is None else max_redirects
+        headers = dict(headers)
         for _ in range(limit + 1):
             await ensure_public_url(current, resolve_dns=self.resolve_dns)
             request_url = self._auth_url(current)
@@ -399,6 +455,11 @@ class PdfService:
                 follow_redirects=False,
                 timeout=timeout,
             ) as response:
+                if response.status_code in (405, 416) and "Range" in headers:
+                    # Some repositories/CDNs reject Range on a redirect target
+                    # while serving the same PDF normally without Range.
+                    headers = {key: value for key, value in headers.items() if key.lower() != "range"}
+                    continue
                 if response.status_code in REDIRECT_STATUSES:
                     location = response.headers.get("location")
                     if not location:
@@ -445,6 +506,12 @@ class PdfService:
         eof_checked: bool = False,
         dangerous_action_found: bool = False,
         blocked_reason: str | None = None,
+        doi_match: bool = False,
+        title_match: bool = False,
+        author_match: bool = False,
+        year_match: bool = False,
+        source_metadata_match: bool = False,
+        verification_evidence: list[str] | None = None,
     ) -> PdfCheckResult:
         pdf_valid = is_pdf if is_pdf is not None else bool(
             verified or status in {"verified_pdf", "unverified_pdf", "restricted", "mismatch"}
@@ -483,6 +550,12 @@ class PdfService:
             eof_checked=eof_checked,
             dangerous_action_found=dangerous_action_found,
             blocked_reason=blocked_reason,
+            doi_match=doi_match,
+            title_match=title_match,
+            author_match=author_match,
+            year_match=year_match,
+            source_metadata_match=source_metadata_match,
+            verification_evidence=list(verification_evidence or identity_evidence or []),
         )
 
     @staticmethod
@@ -589,6 +662,7 @@ class PdfService:
         expected_authors: Iterable[str] | None = None,
         expected_year: int | None = None,
         expected_journal: str | None = None,
+        source_metadata_match: bool = False,
         license_info: str | None = None,
     ) -> PdfCheckResult:
         cleaned = clean_http_url(url)
@@ -601,7 +675,7 @@ class PdfService:
             cleaned
             + f"|{normalize_doi(expected_doi) or ''}|{normalize_title(expected_title)[:120]}"
             + f"|{author_scope}|{expected_year if expected_year is not None else ''}"
-            + f"|{normalize_title(expected_journal)[:80]}|{(license_info or '')[:80]}"
+            + f"|{normalize_title(expected_journal)[:80]}|{int(bool(source_metadata_match))}|{(license_info or '')[:80]}"
         )
         cached = self._check_cache.get(mem_key)
         if isinstance(cached, PdfCheckResult):
@@ -613,6 +687,7 @@ class PdfService:
             expected_title,
             expected_authors=authors_list,
             expected_year=expected_year,
+            source_metadata_match=source_metadata_match,
             license_info=license_info,
         )
         if self.cache is not None:
@@ -652,6 +727,19 @@ class PdfService:
                         extracted_journal=cached_data.get("extracted_journal"),
                         pdf_text_extracted=bool(cached_data.get("pdf_text_extracted")),
                         text_extraction_status=cached_data.get("text_extraction_status"),
+                        doi_match=bool(cached_data.get("doi_match")),
+                        title_match=bool(cached_data.get("title_match")),
+                        author_match=bool(cached_data.get("author_match")),
+                        year_match=bool(cached_data.get("year_match")),
+                        source_metadata_match=bool(cached_data.get("source_metadata_match")),
+                        verification_evidence=[
+                            str(x)
+                            for x in (
+                                cached_data.get("verification_evidence")
+                                or cached_data.get("identity_evidence")
+                                or []
+                            )
+                        ],
                         file_size=cached_data.get("file_size"),
                         structure_checked=bool(cached_data.get("structure_checked")),
                         has_eof=bool(cached_data.get("has_eof")),
@@ -673,6 +761,7 @@ class PdfService:
             expected_authors=authors_list,
             expected_year=expected_year,
             expected_journal=expected_journal,
+            source_metadata_match=source_metadata_match,
             license_info=license_info,
         )
         if result.status not in {"timeout"}:
@@ -720,16 +809,16 @@ class PdfService:
     ) -> tuple[bytes | None, str]:
         """Download a bounded PDF in memory to extract first-page identity evidence."""
 
-        max_bytes = 10 * 1024 * 1024
+        max_bytes = 32 * 1024 * 1024
         if total_size and total_size > max_bytes:
-            return None, f"PDF 文件大小 {total_size} 字节超过身份解析上限（10 MB），未下载正文核验"
+            return None, f"PDF 文件大小 {total_size} 字节超过身份解析上限（32 MB），未下载正文核验"
         target = final_url or url
         headers = {"Accept": "application/pdf,*/*;q=0.8"}
         try:
             async with self._stream_following(
                 target,
                 headers,
-                timeout=max(2.0, min(10.0, self.check_timeout + 1.0)),
+                timeout=max(6.0, min(16.0, self.check_timeout + 8.0)),
             ) as response:
                 if response.status_code not in (200, 206):
                     return None, f"下载 PDF 正文核验身份失败（HTTP {response.status_code}）"
@@ -743,7 +832,7 @@ class PdfService:
                         continue
                     total += len(part)
                     if total > max_bytes:
-                        return None, "PDF 文件超过身份解析上限（10 MB），未完成正文身份核验"
+                        return None, "PDF 文件超过身份解析上限（32 MB），未完成正文身份核验"
                     chunks.append(part)
         except httpx.TimeoutException:
             return None, "下载 PDF 正文核验身份超时"
@@ -753,7 +842,7 @@ class PdfService:
             return None, f"无法安全访问 PDF 正文：{exc}"
         except Exception:
             return None, "下载 PDF 正文核验身份失败"
-        data = b"".join(chunks)
+        data = _normalize_pdf_payload(b"".join(chunks))
         if not data.startswith(PDF_MAGIC):
             return None, "下载内容缺少 %PDF- 文件头，无法提取身份证据"
         dangerous = detect_dangerous_pdf_actions(data)
@@ -770,6 +859,7 @@ class PdfService:
         expected_authors: list[str] | None = None,
         expected_year: int | None = None,
         expected_journal: str | None = None,
+        source_metadata_match: bool = False,
         license_info: str | None = None,
     ) -> PdfCheckResult:
         headers = {
@@ -970,7 +1060,7 @@ class PdfService:
                     extraction_status = "too_large" if "超过" in (fetch_error or "") else "error"
                     extraction = PdfTextExtraction(status=extraction_status, error=fetch_error or "未取得 PDF 正文用于身份核验")
                 else:
-                    extraction = extract_pdf_first_pages(data, max_pages=2)
+                    extraction = extract_pdf_first_pages(data, max_pages=3, max_chars=45000)
                 identity = identify_pdf_identity(
                     extraction=extraction,
                     expected_doi=expected_doi,
@@ -978,6 +1068,7 @@ class PdfService:
                     expected_authors=expected_authors,
                     expected_year=expected_year,
                     expected_journal=expected_journal,
+                    source_metadata_match=source_metadata_match,
                 )
                 if (
                     identity.status == "unverified"
@@ -1007,6 +1098,12 @@ class PdfService:
                     "extracted_journal": identity.extracted_journal,
                     "pdf_text_extracted": identity.text_extracted,
                     "text_extraction_status": identity.text_extraction_status,
+                    "doi_match": identity.doi_match,
+                    "title_match": identity.title_match,
+                    "author_match": identity.author_match,
+                    "year_match": identity.year_match,
+                    "source_metadata_match": identity.source_metadata_match,
+                    "verification_evidence": list(identity.verification_evidence or identity.evidence),
                 }
                 if identity.status == "mismatch":
                     return self._result(
@@ -1107,14 +1204,14 @@ class PdfService:
             return []
 
         headers = {
-            "Range": "bytes=0-131071",
+            "Range": "bytes=0-524287",
             "Accept": "text/html,application/pdf;q=0.9,*/*;q=0.5",
         }
         try:
             async with self._stream_following(
                 cleaned,
                 headers,
-                timeout=self.check_timeout,
+                timeout=max(self.check_timeout, 10.0),
                 max_redirects=min(4, self.max_redirects),
             ) as response:
                 if response.status_code not in (200, 206):
@@ -1127,12 +1224,12 @@ class PdfService:
                 try:
                     async for part in response.aiter_bytes():
                         body.extend(part)
-                        if len(body) >= 131072:
+                        if len(body) >= 524288:
                             break
                 except httpx.HTTPError:
                     return []
 
-                raw = bytes(body[:131072])
+                raw = bytes(body[:524288])
                 if PDF_MAGIC in raw[:1024] or content_type == "application/pdf":
                     return [final_url]
                 if content_type and content_type not in HTML_CONTENT_TYPES and content_type != "":
@@ -1141,7 +1238,7 @@ class PdfService:
 
                 parser = _PdfLinkParser(final_url)
                 parser.feed(_decode_html(raw, response.headers.get("content-type")))
-                return parser.candidates()[:3]
+                return parser.candidates()[:4]
         except (UnsafeURLError, URLResolutionError, RedirectError, httpx.HTTPError, OSError):
             return []
 
@@ -1226,7 +1323,7 @@ class PdfService:
             raise PDFUnavailableError("下载 PDF 超时，请稍后重试。") from exc
         except httpx.HTTPError as exc:
             raise PDFUnavailableError("PDF 文件传输中断，请稍后重试。") from exc
-        data = b"".join(chunks)
+        data = _normalize_pdf_payload(b"".join(chunks))
         if not data.startswith(b"%PDF-"):
             raise PDFUnavailableError("下载内容不是有效 PDF（缺少 %PDF- 文件头）。")
         if b"%%EOF" not in data[-4096:]:

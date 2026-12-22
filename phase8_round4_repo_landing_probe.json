@@ -1,0 +1,145 @@
+[
+  {
+    "id": "F50-044",
+    "url": "https://dspace.library.uu.nl/handle/1874/466518",
+    "provider": "openalex",
+    "status": 200,
+    "ctype": "text/html; charset=utf-8",
+    "links": [
+      "https://dspace.library.uu.nl/bitstreams/5617064a-ebb7-458c-8919-bda74f08ff2d/download"
+    ]
+  },
+  {
+    "id": "F50-044",
+    "url": "https://dspace.library.uu.nl/handle/1874/477173",
+    "provider": "openalex",
+    "status": 200,
+    "ctype": "text/html; charset=utf-8",
+    "links": [
+      "https://dspace.library.uu.nl/bitstreams/06a15163-fd76-499a-8a8d-09cfab5994f7/download"
+    ]
+  },
+  {
+    "id": "R3-010",
+    "url": "https://hdl.handle.net/2445/124913",
+    "provider": "openaire",
+    "status": 200,
+    "ctype": "text/html; charset=utf-8",
+    "links": [
+      "https://diposit.ub.edu/bitstreams/ac35b3f7-5a09-47c2-ae35-e6614a043355/download"
+    ]
+  },
+  {
+    "id": "R3-013",
+    "url": "https://hdl.handle.net/11245.1/6f86f5fa-f66d-438b-887f-b3001faa97f0",
+    "provider": "openaire_graph",
+    "status": 200,
+    "ctype": "text/html; charset=utf-8",
+    "links": [
+      "https://pure.uva.nl/ws/files/53714540/A_head_to_head_comparison_of_the_out_of_control_performance_of_control_charts_adjusted_for_parameter_estimation.pdf"
+    ]
+  },
+  {
+    "id": "R3-013",
+    "url": "https://handle.uba.uva.nl/personal/pure/en/publications/a-headtohead-comparison-of-the-outofcontrol-performance-of-control-charts-adjusted-for-parameter-estimation(6f86f5fa-f66d-438b-887f-b3001faa97f0).html",
+    "provider": "openalex",
+    "status": 200,
+    "ctype": "text/html; charset=utf-8",
+    "links": [
+      "https://pure.uva.nl/ws/files/53714540/A_head_to_head_comparison_of_the_out_of_control_performance_of_control_charts_adjusted_for_parameter_estimation.pdf"
+    ]
+  },
+  {
+    "id": "R3-014",
+    "url": "https://publications.scilifelab.se/publication/4f514cb335654c83b21a09ae787311a1",
+    "provider": "openaire",
+    "status": 200,
+    "ctype": "text/html; charset=utf-8",
+    "links": [
+      "https://publications.scilifelab.se/documentation"
+    ]
+  },
+  {
+    "id": "R3-056",
+    "url": "https://www.jstage.jst.go.jp/article/transinf/E99.D/8/E99.D_2015EDP7493/_pdf",
+    "provider": "openaire_graph",
+    "status": 200,
+    "ctype": "application/pdf;charset=utf-8",
+    "links": [
+      "__DIRECT_PDF__"
+    ]
+  },
+  {
+    "id": "R3-072",
+    "url": "https://hdl.handle.net/10044/1/99455",
+    "provider": "openaire",
+    "status": 200,
+    "ctype": "text/html; charset=utf-8",
+    "links": [
+      "https://spiral.imperial.ac.uk/bitstreams/1ea41db1-3b76-4cc7-bcd2-5339145b5182/download"
+    ]
+  },
+  {
+    "id": "R3-075",
+    "url": "https://hdl.handle.net/20.500.14279/92342",
+    "provider": "openalex",
+    "status": 200,
+    "ctype": "text/html; charset=utf-8",
+    "links": [
+      "https://library.cut.ac.cy/pdf/national_policy.pdf"
+    ]
+  },
+  {
+    "id": "R3-117",
+    "url": "http://hdl.handle.net/2078/225832",
+    "provider": "openalex",
+    "status": 200,
+    "ctype": "text/html; charset=utf-8",
+    "links": [
+      "https://research.dial.uclouvain.be/bitstreams/5c5fbf4a-1218-4c75-b12b-324ee574d9d8/download",
+      "https://oer.uclouvain.be/jspui/bitstream/20.500.12279/889.2/8/Flyer_Creative%20Commons%20_cl%c3%a9s%20en%20main_v2.pdf"
+    ]
+  },
+  {
+    "id": "R3-117",
+    "url": "https://hdl.handle.net/2078.5/122460",
+    "provider": "openalex",
+    "status": 200,
+    "ctype": "text/html; charset=utf-8",
+    "links": [
+      "https://research.dial.uclouvain.be/bitstreams/5c5fbf4a-1218-4c75-b12b-324ee574d9d8/download",
+      "https://oer.uclouvain.be/jspui/bitstream/20.500.12279/889.2/8/Flyer_Creative%20Commons%20_cl%c3%a9s%20en%20main_v2.pdf"
+    ]
+  },
+  {
+    "id": "R3-120",
+    "url": "https://journals.vgtu.lt/index.php/JCEM/article/download/16013/10928",
+    "provider": "openaire_graph",
+    "status": 200,
+    "ctype": "application/pdf",
+    "links": [
+      "__DIRECT_PDF__"
+    ]
+  },
+  {
+    "id": "R3-120",
+    "url": "https://mma.vgtu.lt/index.php/JCEM/article/view/16013",
+    "provider": "doaj",
+    "status": 200,
+    "ctype": "text/html; charset=utf-8",
+    "links": [
+      "https://journals.vilniustech.lt/index.php/JCEM/citationstylelanguage/download/ris?submissionId=16013&amp;publicationId=14361&amp;issueId=1196",
+      "https://journals.vilniustech.lt/index.php/JCEM/citationstylelanguage/download/bibtex?submissionId=16013&amp;publicationId=14361&amp;issueId=1196"
+    ]
+  },
+  {
+    "id": "R3-124",
+    "url": "https://ltu.diva-portal.org/smash/get/diva2:1940104/FULLTEXT01",
+    "provider": "openalex",
+    "status": 200,
+    "ctype": "application/pdf",
+    "links": [
+      "__DIRECT_PDF__"
+    ]
+  }
+]

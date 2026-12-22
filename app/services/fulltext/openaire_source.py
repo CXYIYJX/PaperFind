@@ -10,7 +10,7 @@ from app.errors import UpstreamError, UpstreamTimeoutError
 from app.services.fulltext.base import RawLocation
 from app.services.fulltext.matching import normalize_doi
 from app.services.http_client import HttpClient
-from app.services.urls import clean_http_url
+from app.services.urls import clean_http_url, looks_like_direct_pdf_url
 
 API_URL = "https://api.openaire.eu/search/publications"
 
@@ -87,7 +87,7 @@ class OpenAireSource:
                     params={"doi": doi, "format": "json", "size": "5"},
                     headers={"Accept": "application/json"},
                     retries=0,
-                    timeout=6.0,
+                    timeout=10.0,
                 )
             finally:
                 OpenAireSource._last_request_at = time.monotonic()
@@ -160,8 +160,7 @@ class OpenAireSource:
                     if url in seen_urls:
                         continue
                     seen_urls.add(url)
-                    path = urlsplit(url).path.lower()
-                    looks_pdf = path.endswith(".pdf")
+                    looks_pdf = looks_like_direct_pdf_url(url)
                     locations.append(
                         RawLocation(
                             provider=self.name,

@@ -84,6 +84,12 @@ class PdfSource(BaseModel):
     extracted_journal: str | None = None
     pdf_text_extracted: bool = False
     text_extraction_status: str | None = None
+    doi_match: bool = False
+    title_match: bool = False
+    author_match: bool = False
+    year_match: bool = False
+    source_metadata_match: bool = False
+    verification_evidence: list[str] = Field(default_factory=list)
     version_evidence: str | None = None
     embargo: str | None = None
     access_restriction: str | None = None
@@ -147,6 +153,12 @@ class FulltextVersionFile(BaseModel):
     extracted_journal: str | None = None
     pdf_text_extracted: bool = False
     text_extraction_status: str | None = None
+    doi_match: bool = False
+    title_match: bool = False
+    author_match: bool = False
+    year_match: bool = False
+    source_metadata_match: bool = False
+    verification_evidence: list[str] = Field(default_factory=list)
     published_date: str | None = None
     embargo: str | None = None
     license_note: str | None = None

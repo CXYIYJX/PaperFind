@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import time
 from typing import Any
 from urllib.parse import quote, urlsplit
@@ -8,7 +9,7 @@ from urllib.parse import quote, urlsplit
 from app.errors import UpstreamError
 from app.services.fulltext.base import RawLocation
 from app.services.http_client import HttpClient
-from app.services.urls import clean_http_url
+from app.services.urls import canonicalize_url, clean_http_url
 
 API_BASE = "https://api.semanticscholar.org/graph/v1/paper"
 
@@ -117,7 +118,7 @@ class SemanticScholarSource:
             pass
         license_value = str(oa_pdf.get("license") or "").strip() or None
         published_date = str(payload.get("year")) if payload.get("year") else None
-        return [
+        locations: list[RawLocation] = [
             RawLocation(
                 provider=self.name,
                 provider_label=self.provider_label,
@@ -137,3 +138,32 @@ class SemanticScholarSource:
                 identity_status="source_match",
             )
         ]
+
+        # externalIds.ArXiv is an official Semantic Scholar identifier. When a
+        # public arXiv PDF is exposed there, add it as an explicit arXiv
+        # preprint candidate; PdfService still verifies the PDF text identity.
+        arxiv_id = str(external_ids.get("ArXiv") or "").strip()
+        if arxiv_id and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9./-]{3,79}", arxiv_id):
+            arxiv_pdf = clean_http_url(f"https://arxiv.org/pdf/{quote(arxiv_id, safe='/')}")
+            if arxiv_pdf and (not pdf_url or canonicalize_url(arxiv_pdf) != canonicalize_url(pdf_url)):
+                locations.append(
+                    RawLocation(
+                        provider=self.name,
+                        provider_label=self.provider_label,
+                        host_name="arXiv（Semantic Scholar externalIds）",
+                        host_type="repository",
+                        version="submittedVersion",
+                        license=license_value,
+                        pdf_url=arxiv_pdf,
+                        landing_page_url=clean_http_url(f"https://arxiv.org/abs/{quote(arxiv_id, safe='/')}"),
+                        source_url=clean_http_url(f"https://arxiv.org/abs/{quote(arxiv_id, safe='/')}") or arxiv_pdf,
+                        is_best=False,
+                        published_date=published_date,
+                        is_open_access=True,
+                        version_evidence="Semantic Scholar externalIds 提供 arXiv ID；公开预印本版本",
+                        repository_name="arXiv",
+                        match_basis="semantic_scholar_external_arxiv",
+                        identity_status="source_match",
+                    )
+                )
+        return locations

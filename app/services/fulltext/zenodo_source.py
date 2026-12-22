@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import time
 from typing import Any
 
-from app.errors import UpstreamError
+from app.errors import UpstreamError, UpstreamTimeoutError
 from app.services.fulltext.base import RawLocation
 from app.services.fulltext.matching import normalize_doi
 from app.services.http_client import HttpClient
+from app.services.source_throttle import get_throttle
 from app.services.urls import clean_http_url
 
 API_URL = "https://zenodo.org/api/records"
@@ -16,6 +18,8 @@ class ZenodoSource:
 
     name = "zenodo"
     provider_label = "Zenodo"
+    _consecutive_timeouts = 0
+    _skip_until = 0.0
 
     def __init__(self, http: HttpClient) -> None:
         self.http = http
@@ -26,13 +30,27 @@ class ZenodoSource:
         target_doi = normalize_doi(doi)
         if not target_doi:
             return []
-        response = await self.http.get(
-            API_URL,
-            params={"q": f'doi:"{target_doi}"', "size": "3"},
-            headers={"Accept": "application/json"},
-            retries=0,
-            timeout=5.0,
-        )
+        now = time.monotonic()
+        if now < ZenodoSource._skip_until:
+            raise UpstreamError("Zenodo 连续超时，已启用短期熔断，稍后自动恢复。", service="zenodo")
+        await get_throttle().wait("zenodo", 0.25)
+        try:
+            response = await self.http.get(
+                API_URL,
+                params={"q": f'doi:"{target_doi}"', "size": "3"},
+                headers={"Accept": "application/json"},
+                retries=0,
+                timeout=12.0,
+            )
+        except UpstreamTimeoutError:
+            ZenodoSource._consecutive_timeouts += 1
+            if ZenodoSource._consecutive_timeouts >= 8:
+                ZenodoSource._skip_until = time.monotonic() + 120.0
+                ZenodoSource._consecutive_timeouts = 0
+            raise
+        ZenodoSource._consecutive_timeouts = 0
+        if response.status_code == 429:
+            get_throttle().set_cooldown("zenodo", 30.0)
         if response.status_code == 404:
             return []
         if response.status_code in (401, 403):

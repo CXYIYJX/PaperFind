@@ -1,0 +1,29 @@
+{
+  "fails_checked": 148,
+  "papers_with_extra_direct_pdf_urls": 2,
+  "extra_url_count": 2,
+  "items": [
+    {
+      "id": "R3-018",
+      "doi": "10.1177/0894439319836389",
+      "extra": [
+        [
+          "https://opus.bibliothek.uni-augsburg.de/opus4/files/97760/97760.pdf",
+          "Article",
+          "OPUS Augsburg"
+        ]
+      ]
+    },
+    {
+      "id": "R3-080",
+      "doi": "10.1177/0963662510394251",
+      "extra": [
+        [
+          "https://sonar.ch/global/documents/134604",
+          "Article",
+          "SONAR - Swiss Open Access Repository"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+[
+  {
+    "id": "F50-016",
+    "doi": "10.1287/mnsc.2024.4985",
+    "extra": [
+      "https://dblp.org/rec/journals/mansci/BuellC25.html"
+    ]
+  },
+  {
+    "id": "F50-029",
+    "doi": "10.1109/msec.2025.3551590",
+    "extra": [
+      "https://dblp.org/rec/journals/ieeesp/Bohme25.html",
+      "https://hdl.handle.net/1871.1/22bc663b-a639-468e-9cfc-3d95003c2c84"
+    ]
+  },
+  {
+    "id": "F50-034",
+    "doi": "10.1080/13504851.2016.1226486",
+    "extra": [
+      "https://pure.eur.nl/en/publications/8b55e5b8-8605-45c1-82ed-7fc389cc787b",
+      "https://hdl.handle.net/11858/00-001M-0000-002B-2162-A"
+    ]
+  },
+  {
+    "id": "F50-049",
+    "doi": "10.1080/08839514.2018.1536105",
+    "extra": [
+      "https://dblp.org/rec/journals/aai/ArmerinHK19.html"
+    ]
+  },
+  {
+    "id": "R3-008",
+    "doi": "10.1145/2559934",
+    "extra": [
+      "https://dblp.org/rec/journals/tosem/MariMST14.html"
+    ]
+  },
+  {
+    "id": "R3-010",
+    "doi": "10.1002/cav.1598",
+    "extra": [
+      "https://dblp.org/rec/journals/jvca/AlmajanoLRT14.html"
+    ]
+  },
+  {
+    "id": "R3-018",
+    "doi": "10.1177/0894439319836389",
+    "extra": [
+      "https://nbn-resolving.org/urn:nbn:de:bvb:384-opus4-977605",
+      "https://opus.bibliothek.uni-augsburg.de/opus4/frontdoor/index/index/docId/97760",
+      "https://opus.bibliothek.uni-augsburg.de/opus4/files/97760/97760.pdf"
+    ]
+  },
+  {
+    "id": "R3-019",
+    "doi": "10.1093/comnet/cnab036",
+    "extra": [
+      "https://dblp.org/rec/journals/compnet/Coscia21.html"
+    ]
+  },
+  {
+    "id": "R3-026",
+    "doi": "10.1142/s021821301100019x",
+    "extra": [
+      "https://dblp.org/rec/journals/ijait/KimCM11.html"
+    ]
+  },
+  {
+    "id": "R3-029",
+    "doi": "10.1162/neco_a_00241",
+    "extra": [
+      "https://dblp.org/rec/journals/neco/YuanY12.html"
+    ]
+  },
+  {
+    "id": "R3-031",
+    "doi": "10.3390/s16111858",
+    "extra": [
+      "https://dblp.org/rec/journals/sensors/DonneVGP16.html",
+      "https://biblio.ugent.be/publication/8132952"
+    ]
+  },
+  {
+    "id": "R3-034",
+    "doi": "10.1080/10494820.2016.1225099",
+    "extra": [
+      "https://dblp.org/rec/journals/ile/IjazBT17.html"
+    ]
+  },
+  {
+    "id": "R3-041",
+    "doi": "10.1080/08839514.2020.1824090",
+    "extra": [
+      "https://dblp.org/rec/journals/corr/abs-2412-04893.html",
+      "https://dblp.org/rec/journals/aai/IsaievaLTHFV20.html"
+    ]
+  },
+  {
+    "id": "R3-049",
+    "doi": "10.1080/21681163.2024.2345165",
+    "extra": [
+      "https://dblp.org/rec/journals/cmbbeiv/AriyanfarKRDD24.html"
+    ]
+  },
+  {
+    "id": "R3-053",
+    "doi": "10.1002/sec.559",
+    "extra": [
+      "https://dblp.org/rec/journals/scn/JokarAL16.html"
+    ]
+  },
+  {
+    "id": "R3-056",
+    "doi": "10.1587/transinf.2015edp7493",
+    "extra": [
+      "https://dblp.org/rec/journals/ieicet/BaekLLY16.html"
+    ]
+  },
+  {
+    "id": "R3-057",
+    "doi": "10.1049/iet-ifs.2014.0337",
+    "extra": [
+      "https://dblp.org/rec/journals/iet-ifs/Chan-TinHHK15.html"
+    ]
+  },
+  {
+    "id": "R3-059",
+    "doi": "10.1515/jmc-2016-0013",
+    "extra": [
+      "https://dblp.org/rec/journals/jmc/GuptaPR17.html"
+    ]
+  },
+  {
+    "id": "R3-060",
+    "doi": "10.3233/jcs-15773",
+    "extra": [
+      "https://dblp.org/rec/journals/jcs/ContinellaCPLZM17.html"
+    ]
+  },
+  {
+    "id": "R3-064",
+    "doi": "10.1109/msec.2019.2909710",
+    "extra": [
+      "https://dblp.org/rec/journals/ieeesp/FrankenGJ19.html"
+    ]
+  },
+  {
+    "id": "R3-066",
+    "doi": "10.1049/iet-ifs.2020.0223",
+    "extra": [
+      "https://dblp.org/rec/journals/iet-ifs/Farokhi20.html"
+    ]
+  },
+  {
+    "id": "R3-072",
+    "doi": "10.56553/popets-2023-0032",
+    "extra": [
+      "https://dblp.org/rec/journals/corr/abs-2208-05009.html",
+      "https://dblp.org/rec/journals/popets/ZhanHM23.html"
+    ]
+  },
+  {
+    "id": "R3-075",
+    "doi": "10.1109/te.2023.3340868",
+    "extra": [
+      "https://dblp.org/rec/journals/te/RicciPJDCBLJ24.html"
+    ]
+  },
+  {
+    "id": "R3-076",
+    "doi": "10.3851/imp1955",
+    "extra": [
+      "https://fundanet.igtp.cat/Publicaciones/ProdCientif/PublicacionFrw.aspx?id=9690"
+    ]
+  },
+  {
+    "id": "R3-078",
+    "doi": "10.1111/j.1476-5829.2012.00329.x",
+    "extra": [
+      "https://research-portal.uu.nl/en/publications/8ef21dc2-23ab-48e9-9357-327e7bafbb13"
+    ]
+  },
+  {
+    "id": "R3-080",
+    "doi": "10.1177/0963662510394251",
+    "extra": [
+      "https://sonar.ch/global/documents/134604"
+    ]
+  },
+  {
+    "id": "R3-110",
+    "doi": "10.1680/geng.14.00040",
+    "extra": [
+      "https://handle.uba.uva.nl/personal/pure/en/publications/numerical-prediction-of-the-ijkdijk-trial-embankment-failure(c5978767-898e-4a81-b837-c52cc49d7a99).html",
+      "https://hdl.handle.net/11245/1.407880"
+    ]
+  },
+  {
+    "id": "R3-111",
+    "doi": "10.1177/0191453716638562",
+    "extra": [
+      "https://hdl.handle.net/11245.1/2e2b2bd4-6cbf-4cdd-a7cc-518dcc1d7c06",
+      "https://handle.uba.uva.nl/personal/pure/en/publications/democratizing-civil-disobedience(2e2b2bd4-6cbf-4cdd-a7cc-518dcc1d7c06).html"
+    ]
+  },
+  {
+    "id": "R3-130",
+    "doi": "10.1111/1467-8500.12045",
+    "extra": [
+      "https://api.library.uq.edu.au/view/UQ:323235",
+      "https://espace.library.uq.edu.au/view/UQ:323235"
+    ]
+  },
+  {
+    "id": "R3-147",
+    "doi": "10.1126/science.abl4300",
+    "extra": [
+      "https://hdl.handle.net/21.11116/0000-000A-012A-6"
+    ]
+  }
+]

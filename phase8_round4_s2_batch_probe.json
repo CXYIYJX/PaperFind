@@ -1,0 +1,30 @@
+{
+  "items": [
+    [
+      "F50-036",
+      "2303.09197",
+      "https://arxiv.org/pdf/2303.09197"
+    ],
+    [
+      "R3-008",
+      "1107.5638",
+      "https://arxiv.org/pdf/1107.5638"
+    ],
+    [
+      "R3-016",
+      "1911.06582",
+      "https://aip.scitation.org/doi/pdf/10.1063/1.5110305"
+    ],
+    [
+      "R3-041",
+      "2412.04893",
+      "https://www.tandfonline.com/doi/pdf/10.1080/08839514.2020.1824090?needAccess=true"
+    ]
+  ],
+  "counts": {
+    "no_arxiv": 140,
+    "pmc": 26,
+    "no_pmc": 118,
+    "arxiv": 4
+  }
+}

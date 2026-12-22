@@ -558,6 +558,7 @@ class PdfVerifyRequest(BaseModel):
     expected_year: int | None = None
     expected_journal: str | None = Field(default=None, max_length=300)
     license_info: str | None = Field(default=None, max_length=500)
+    source_metadata_match: bool = False
 
 
 @router.post("/pdf/verify")
@@ -571,6 +572,7 @@ async def verify_pdf_deep(request: Request, payload: PdfVerifyRequest) -> dict:
         expected_authors=payload.expected_authors,
         expected_year=payload.expected_year,
         expected_journal=payload.expected_journal,
+        source_metadata_match=payload.source_metadata_match,
         license_info=payload.license_info,
     )
     try:
@@ -596,6 +598,12 @@ async def verify_pdf_deep(request: Request, payload: PdfVerifyRequest) -> dict:
         "identity_score": result.identity_score,
         "identity_evidence": result.identity_evidence,
         "identity_basis": result.identity_basis,
+        "doi_match": result.doi_match,
+        "title_match": result.title_match,
+        "author_match": result.author_match,
+        "year_match": result.year_match,
+        "source_metadata_match": result.source_metadata_match,
+        "verification_evidence": result.verification_evidence,
         "extracted_doi": result.extracted_doi,
         "extracted_title": result.extracted_title,
         "extracted_authors": result.extracted_authors,

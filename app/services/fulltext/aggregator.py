@@ -71,6 +71,12 @@ class _CandidateState:
     extracted_journal: str | None = None
     pdf_text_extracted: bool = False
     text_extraction_status: str | None = None
+    doi_match: bool = False
+    title_match: bool = False
+    author_match: bool = False
+    year_match: bool = False
+    source_metadata_match: bool = False
+    verification_evidence: list[str] = field(default_factory=list)
     file_size: int | None = None
     access_restriction: str | None = None
 
@@ -219,6 +225,12 @@ def build_versions(candidates: list[PdfSource]) -> list[dict[str, Any]]:
                 "extracted_journal": candidate.extracted_journal,
                 "pdf_text_extracted": candidate.pdf_text_extracted,
                 "text_extraction_status": candidate.text_extraction_status,
+                "doi_match": candidate.doi_match,
+                "title_match": candidate.title_match,
+                "author_match": candidate.author_match,
+                "year_match": candidate.year_match,
+                "source_metadata_match": candidate.source_metadata_match,
+                "verification_evidence": list(candidate.verification_evidence or candidate.identity_evidence),
                 "published_date": candidate.published_date,
                 "embargo": candidate.embargo,
                 "license_note": candidate.access_restriction,
@@ -402,6 +414,12 @@ class FullTextAggregator:
         state.extracted_journal = getattr(result, "extracted_journal", None)
         state.pdf_text_extracted = bool(getattr(result, "pdf_text_extracted", False))
         state.text_extraction_status = getattr(result, "text_extraction_status", None)
+        state.doi_match = bool(getattr(result, "doi_match", False))
+        state.title_match = bool(getattr(result, "title_match", False))
+        state.author_match = bool(getattr(result, "author_match", False))
+        state.year_match = bool(getattr(result, "year_match", False))
+        state.source_metadata_match = bool(getattr(result, "source_metadata_match", False))
+        state.verification_evidence = list(getattr(result, "verification_evidence", None) or [])
         state.file_size = getattr(result, "file_size", None)
         state.access_restriction = getattr(result, "access_restriction", None)
 
@@ -465,6 +483,9 @@ class FullTextAggregator:
             "expected_authors": expected_authors,
             "expected_year": expected_year,
             "license_info": state.raw.license,
+            "source_metadata_match": bool(
+                state.raw.match_basis or state.raw.identity_status == "source_match"
+            ),
         }
         if state.pdf_url:
             result = await self.pdf_service.check_pdf(state.pdf_url, **check_kwargs)
@@ -696,6 +717,12 @@ class FullTextAggregator:
                     extracted_journal=state.extracted_journal,
                     pdf_text_extracted=state.pdf_text_extracted,
                     text_extraction_status=state.text_extraction_status,
+                    doi_match=state.doi_match,
+                    title_match=state.title_match,
+                    author_match=state.author_match,
+                    year_match=state.year_match,
+                    source_metadata_match=state.source_metadata_match,
+                    verification_evidence=state.verification_evidence,
                     version_evidence=state.version_evidence,
                     embargo=raw.embargo,
                     access_restriction=state.access_restriction,

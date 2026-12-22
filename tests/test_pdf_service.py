@@ -189,7 +189,7 @@ async def test_resolve_pdf_candidates_from_landing_page() -> None:
     """
 
     def handler(request: httpx.Request) -> httpx.Response:
-        assert request.headers.get("range") == "bytes=0-131071"
+        assert request.headers.get("range") == "bytes=0-524287"
         return httpx.Response(200, headers={"content-type": "text/html; charset=utf-8"}, content=html.encode("utf-8"))
 
     service, http = make_pdf_service(handler)
@@ -202,7 +202,7 @@ async def test_resolve_pdf_candidates_from_landing_page() -> None:
     assert "https://cdn.example.org/alt.pdf" in candidates
     assert "https://landing.example.org/download/file?id=1" in candidates
     assert all("about" not in item for item in candidates)
-    assert len(candidates) <= 3
+    assert len(candidates) <= 4
 
 
 @pytest.mark.anyio

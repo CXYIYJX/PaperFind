@@ -91,6 +91,13 @@ class PdfIdentityResult:
     extracted_journal: str | None = None
     text_extracted: bool = False
     text_extraction_status: str = "not_attempted"
+    # Explicit evidence fields requested for round-4 auditing/UI.
+    doi_match: bool = False
+    title_match: bool = False
+    author_match: bool = False
+    year_match: bool = False
+    source_metadata_match: bool = False
+    verification_evidence: list[str] = field(default_factory=list)
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -107,6 +114,12 @@ class PdfIdentityResult:
             "extracted_journal": self.extracted_journal,
             "text_extracted": self.text_extracted,
             "text_extraction_status": self.text_extraction_status,
+            "doi_match": self.doi_match,
+            "title_match": self.title_match,
+            "author_match": self.author_match,
+            "year_match": self.year_match,
+            "source_metadata_match": self.source_metadata_match,
+            "verification_evidence": list(self.verification_evidence or self.evidence),
         }
 
 
@@ -147,7 +160,7 @@ def detect_dangerous_pdf_actions(data: bytes) -> str | None:
     return None
 
 
-def extract_pdf_first_pages(data: bytes, *, max_pages: int = 2, max_chars: int = 30000) -> PdfTextExtraction:
+def extract_pdf_first_pages(data: bytes, *, max_pages: int = 3, max_chars: int = 45000) -> PdfTextExtraction:
     """Extract text from the first pages of an in-memory PDF using PyMuPDF.
 
     Never persists the PDF and never raises on malformed input.
@@ -155,7 +168,7 @@ def extract_pdf_first_pages(data: bytes, *, max_pages: int = 2, max_chars: int =
 
     if not data:
         return PdfTextExtraction(status="error", error="PDF 内容为空")
-    if len(data) > 24 * 1024 * 1024:
+    if len(data) > 40 * 1024 * 1024:
         return PdfTextExtraction(status="too_large", error="PDF 超过身份解析大小上限")
     doc = None
     try:
@@ -299,6 +312,7 @@ def identify_pdf_identity(
     expected_year: int | None = None,
     expected_journal: str | None = None,
     header_basis: str | None = None,
+    source_metadata_match: bool = False,
 ) -> PdfIdentityResult:
     """Combine PDF first-page text evidence to decide whether it belongs to the target paper.
 
@@ -318,6 +332,7 @@ def identify_pdf_identity(
             basis="no_target_identity",
             text_extracted=extraction.text_available,
             text_extraction_status=extraction.status,
+            source_metadata_match=bool(source_metadata_match),
         )
 
     if not extraction.text_available:
@@ -330,6 +345,8 @@ def identify_pdf_identity(
             evidence=[reason],
             text_extracted=False,
             text_extraction_status=extraction.status,
+            source_metadata_match=bool(source_metadata_match),
+            verification_evidence=[reason],
         )
 
     authors = [str(a).strip() for a in (expected_authors or []) if str(a or "").strip()]
@@ -393,6 +410,12 @@ def identify_pdf_identity(
             extracted_journal=extracted_journal,
             text_extracted=True,
             text_extraction_status=extraction.status,
+            doi_match=bool(target_doi_found),
+            title_match=bool(target_title and (title_exact or title_score >= 0.70)),
+            author_match=bool(authors_matched),
+            year_match=bool(year_found),
+            source_metadata_match=bool(source_metadata_match),
+            verification_evidence=list(evidence),
         )
 
     # 1) Target DOI directly present in the PDF text: strongest positive evidence.
