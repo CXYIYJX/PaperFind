@@ -1,0 +1,1493 @@
+{
+  "generated_at": "2026-12-21T15:07:39Z",
+  "data_sources": {
+    "round1": "phase8_online_50_results.json",
+    "round2": "phase8_round2_online_50_results.json",
+    "round2_diagnostics": "phase8_round2_online_source_diagnostics.json",
+    "verify_candidates_online": "phase8_round2_verify_candidates_online.json"
+  },
+  "definitions": {
+    "participating_verified_paper": "该来源在第二轮 50 篇 DOI 全文发现的已验证候选条目中至少出现一次（同一论文多来源只算一篇论文，但允许与其他来源共同参与）。",
+    "exclusive_in_round2": "该论文第二轮所有已验证候选只来自这一个来源。",
+    "strict_net_new_only_source": "该论文在第二轮仅由该来源验证，且第一轮没有任何已验证 PDF 候选（即真正只靠该来源净新增）。",
+    "metadata_net_new": "目标论文进入前 10，但结果来源包含新元数据来源且不包含基线元数据来源（Crossref/OpenAlex/PubMed/arXiv）。"
+  },
+  "new_fulltext_sources": [
+    {
+      "source_key": "openaire_graph",
+      "participating_verified_paper_ids": [
+        "F50-005",
+        "F50-017",
+        "F50-035",
+        "F50-040",
+        "F50-041",
+        "F50-046",
+        "F50-047"
+      ],
+      "participating_verified_paper_count": 7,
+      "verified_candidate_entries": 8,
+      "exclusive_verified_paper_ids_in_round2": [
+        "F50-005"
+      ],
+      "exclusive_verified_paper_count_in_round2": 1,
+      "strict_net_new_only_this_source_paper_ids": [],
+      "strict_net_new_only_this_source_paper_count": 0,
+      "note": "only this source verified a PDF in round2; strict net-new requires also not verified in round1"
+    },
+    {
+      "source_key": "osf_preprints",
+      "participating_verified_paper_ids": [
+        "F50-015"
+      ],
+      "participating_verified_paper_count": 1,
+      "verified_candidate_entries": 1,
+      "exclusive_verified_paper_ids_in_round2": [],
+      "exclusive_verified_paper_count_in_round2": 0,
+      "strict_net_new_only_this_source_paper_ids": [],
+      "strict_net_new_only_this_source_paper_count": 0,
+      "note": "only this source verified a PDF in round2; strict net-new requires also not verified in round1"
+    },
+    {
+      "source_key": "__combined_new_fulltext_sources__",
+      "participating_verified_paper_ids": [
+        "F50-005",
+        "F50-015",
+        "F50-017",
+        "F50-035",
+        "F50-040",
+        "F50-041",
+        "F50-046",
+        "F50-047"
+      ],
+      "strict_net_new_only_new_sources_paper_ids": [],
+      "strict_net_new_only_new_sources_paper_count": 0
+    }
+  ],
+  "fulltext_sources": [
+    {
+      "source_key": "arxiv",
+      "source_name": "arXiv",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": false,
+      "api_key_configured": true,
+      "status_30d": "degraded",
+      "attempts_30d": 113,
+      "errors_30d": 1,
+      "timeout_count_30d": 1,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": 2051.4,
+      "candidates_30d": 8,
+      "matched_papers_30d_events": 8,
+      "verified_pdf_count_30d_events": 5,
+      "fifty_test_candidates": 4,
+      "fifty_test_verified_entries": 3,
+      "fifty_test_verified_paper_ids": [
+        "F50-001",
+        "F50-003",
+        "F50-042"
+      ],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [
+        "https://arxiv.org/pdf/2007.01441v4",
+        "https://arxiv.org/pdf/1707.06338v1",
+        "https://arxiv.org/pdf/2402.06318v1"
+      ],
+      "skip_reason": "arXiv 响应超时。"
+    },
+    {
+      "source_key": "base",
+      "source_name": "BASE",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": false,
+      "api_key_configured": true,
+      "status_30d": "manual_only",
+      "attempts_30d": null,
+      "errors_30d": null,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": null,
+      "candidates_30d": null,
+      "matched_papers_30d_events": null,
+      "verified_pdf_count_30d_events": null,
+      "fifty_test_candidates": 0,
+      "fifty_test_verified_entries": 0,
+      "fifty_test_verified_paper_ids": [],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [],
+      "skip_reason": "该来源无开放公开检索 API 或限制自动访问，仅提供官方检索入口。"
+    },
+    {
+      "source_key": "biorxiv",
+      "source_name": "bioRxiv / medRxiv",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": false,
+      "api_key_configured": true,
+      "status_30d": "normal",
+      "attempts_30d": 113,
+      "errors_30d": 0,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": 0.0,
+      "candidates_30d": 0,
+      "matched_papers_30d_events": 0,
+      "verified_pdf_count_30d_events": 0,
+      "fifty_test_candidates": 0,
+      "fifty_test_verified_entries": 0,
+      "fifty_test_verified_paper_ids": [],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [],
+      "skip_reason": null
+    },
+    {
+      "source_key": "core",
+      "source_name": "CORE",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": true,
+      "api_key_configured": false,
+      "status_30d": "not_configured",
+      "attempts_30d": null,
+      "errors_30d": null,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": null,
+      "candidates_30d": null,
+      "matched_papers_30d_events": null,
+      "verified_pdf_count_30d_events": null,
+      "fifty_test_candidates": 0,
+      "fifty_test_verified_entries": 0,
+      "fifty_test_verified_paper_ids": [],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [],
+      "skip_reason": "未配置 CORE_API_KEY，已跳过 CORE 来源。"
+    },
+    {
+      "source_key": "doaj",
+      "source_name": "DOAJ",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": false,
+      "api_key_configured": true,
+      "status_30d": "degraded",
+      "attempts_30d": 113,
+      "errors_30d": 4,
+      "timeout_count_30d": 4,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": 2575.7,
+      "candidates_30d": 16,
+      "matched_papers_30d_events": 16,
+      "verified_pdf_count_30d_events": 0,
+      "fifty_test_candidates": 6,
+      "fifty_test_verified_entries": 0,
+      "fifty_test_verified_paper_ids": [],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [],
+      "skip_reason": "DOAJ 响应超时。"
+    },
+    {
+      "source_key": "europepmc",
+      "source_name": "Europe PMC",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": false,
+      "api_key_configured": true,
+      "status_30d": "degraded",
+      "attempts_30d": 113,
+      "errors_30d": 17,
+      "timeout_count_30d": 16,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": 7993.6,
+      "candidates_30d": 17,
+      "matched_papers_30d_events": 13,
+      "verified_pdf_count_30d_events": 1,
+      "fifty_test_candidates": 5,
+      "fifty_test_verified_entries": 0,
+      "fifty_test_verified_paper_ids": [],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [],
+      "skip_reason": "Europe PMC 响应超时。"
+    },
+    {
+      "source_key": "figshare",
+      "source_name": "Figshare",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": false,
+      "api_key_configured": true,
+      "status_30d": "normal",
+      "attempts_30d": 113,
+      "errors_30d": 0,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": 3563.2,
+      "candidates_30d": 6,
+      "matched_papers_30d_events": 6,
+      "verified_pdf_count_30d_events": 0,
+      "fifty_test_candidates": 3,
+      "fifty_test_verified_entries": 0,
+      "fifty_test_verified_paper_ids": [],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [],
+      "skip_reason": null
+    },
+    {
+      "source_key": "hal",
+      "source_name": "HAL",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": false,
+      "api_key_configured": true,
+      "status_30d": "degraded",
+      "attempts_30d": 113,
+      "errors_30d": 1,
+      "timeout_count_30d": 1,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": 3110.3,
+      "candidates_30d": 10,
+      "matched_papers_30d_events": 10,
+      "verified_pdf_count_30d_events": 1,
+      "fifty_test_candidates": 5,
+      "fifty_test_verified_entries": 1,
+      "fifty_test_verified_paper_ids": [
+        "F50-035"
+      ],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [
+        "https://hal.science/hal-04750376/document"
+      ],
+      "skip_reason": "HAL 响应超时。"
+    },
+    {
+      "source_key": "openaire",
+      "source_name": "OpenAIRE",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": false,
+      "api_key_configured": true,
+      "status_30d": "degraded",
+      "attempts_30d": 113,
+      "errors_30d": 48,
+      "timeout_count_30d": 48,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": 6562.1,
+      "candidates_30d": 170,
+      "matched_papers_30d_events": 53,
+      "verified_pdf_count_30d_events": 25,
+      "fifty_test_candidates": 38,
+      "fifty_test_verified_entries": 12,
+      "fifty_test_verified_paper_ids": [
+        "F50-001",
+        "F50-003",
+        "F50-030",
+        "F50-035",
+        "F50-037",
+        "F50-040",
+        "F50-041",
+        "F50-045"
+      ],
+      "exclusive_verified_paper_ids_in_round2": [
+        "F50-037"
+      ],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [
+        "F50-037"
+      ],
+      "verified_urls_in_round2": [
+        "https://arxiv.org/pdf/2007.01441",
+        "https://arxiv.org/pdf/1707.06338",
+        "https://www.mdpi.com/2077-0383/13/11/3295/pdf",
+        "https://hal.science/hal-04736052v1/document",
+        "https://hal.science/hal-04750376v1/document",
+        "https://www.mdpi.com/2624-800X/5/2/15/pdf",
+        "https://hal.science/hal-02291128/document",
+        "https://www.mdpi.com/2077-0383/9/7/2078/pdf",
+        "https://pure.uva.nl/ws/files/26578276/_1_8_2018_Whatever_.pdf"
+      ],
+      "skip_reason": "OpenAIRE 响应超时。"
+    },
+    {
+      "source_key": "openaire_graph",
+      "source_name": "OpenAIRE Graph v2",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": true,
+      "requires_key": false,
+      "api_key_configured": true,
+      "status_30d": "normal",
+      "attempts_30d": 54,
+      "errors_30d": 0,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": 1936.2,
+      "candidates_30d": 62,
+      "matched_papers_30d_events": 39,
+      "verified_pdf_count_30d_events": 10,
+      "fifty_test_candidates": 41,
+      "fifty_test_verified_entries": 8,
+      "fifty_test_verified_paper_ids": [
+        "F50-005",
+        "F50-017",
+        "F50-035",
+        "F50-040",
+        "F50-041",
+        "F50-046",
+        "F50-047"
+      ],
+      "exclusive_verified_paper_ids_in_round2": [
+        "F50-005"
+      ],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [
+        "https://dspace.mit.edu/bitstreams/ba1dcfb7-fb32-4222-bc84-7bfe1165588c/download",
+        "https://ora.ox.ac.uk/objects/uuid:61ac86b8-d106-402a-9cbc-82813c232f06/files/rwp988m92b",
+        "https://hal.science/hal-04750376v1/document",
+        "https://digital.csic.es/bitstream/10261/365901/1/EGU24_8578_oral.pdf",
+        "https://hal.archives-ouvertes.fr/hal-02291128/file/Evaluating%20Education%20Systems_WP13.pdf",
+        "https://mdpi-res.com/d_attachment/jcm/jcm-09-02078/article_deploy/jcm-09-02078-v3.pdf?version=1594277553",
+        "https://iris.uniroma1.it/bitstream/11573/966669/6/Orlando_firm-diversification-impact_2018.pdf",
+        "https://diposit.ub.edu/bitstreams/8ab8411c-7e4e-465c-bfdb-9921704c20b6/download"
+      ],
+      "skip_reason": null
+    },
+    {
+      "source_key": "openalex",
+      "source_name": "OpenAlex",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": false,
+      "api_key_configured": true,
+      "status_30d": "normal",
+      "attempts_30d": 113,
+      "errors_30d": 0,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": 0.1,
+      "candidates_30d": 328,
+      "matched_papers_30d_events": 98,
+      "verified_pdf_count_30d_events": 36,
+      "fifty_test_candidates": 99,
+      "fifty_test_verified_entries": 23,
+      "fifty_test_verified_paper_ids": [
+        "F50-001",
+        "F50-003",
+        "F50-006",
+        "F50-011",
+        "F50-014",
+        "F50-015",
+        "F50-017",
+        "F50-019",
+        "F50-022",
+        "F50-030",
+        "F50-035",
+        "F50-040",
+        "F50-041",
+        "F50-042",
+        "F50-045",
+        "F50-046",
+        "F50-047",
+        "F50-050"
+      ],
+      "exclusive_verified_paper_ids_in_round2": [
+        "F50-006",
+        "F50-011",
+        "F50-014",
+        "F50-019",
+        "F50-022",
+        "F50-050"
+      ],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [
+        "F50-006",
+        "F50-014"
+      ],
+      "verified_urls_in_round2": [
+        "https://arxiv.org/pdf/2007.01441",
+        "https://arxiv.org/pdf/1707.06338",
+        "https://csecurity.kubg.edu.ua/index.php/journal/article/download/84/93",
+        "https://www.csecurity.kubg.edu.ua/index.php/journal/article/download/84/93",
+        "https://dspace.mit.edu/bitstreams/e70dd88c-b089-4372-bcda-d23988ce029e/download",
+        "https://www.econstor.eu/bitstream/10419/150276/1/v11-i1-p0187-TE436.pdf",
+        "https://dspace.mit.edu/bitstreams/d4750893-e606-4ae8-9e9c-2da43c606b82/download",
+        "https://psyarxiv.com/gu4pv/download",
+        "https://ora.ox.ac.uk/objects/uuid:61ac86b8-d106-402a-9cbc-82813c232f06/files/rwp988m92b",
+        "https://ora.ox.ac.uk/objects/uuid:ac8004e1-4bd1-4abe-abd4-4bf06bf17079/files/r8623hz260",
+        "https://ora.ox.ac.uk/objects/uuid:e9f36854-6ffc-40ea-a68d-841cee7f36ec/files/m9b81b2d4607162a8a862c7ac61552537",
+        "https://www.mdpi.com/2077-0383/13/11/3295/pdf?version=1717417454",
+        "https://hal.science/hal-04736052v1/document",
+        "https://hal.science/hal-04750376v1/file/Kerswelletal_JGRMLC.2024.pdf",
+        "https://hal.science/hal-02291128v1/document",
+        "https://halshs.archives-ouvertes.fr/halshs-02284265/document",
+        "https://www.mdpi.com/2077-0383/9/7/2078/pdf?version=1594277553",
+        "https://arxiv.org/pdf/2402.06318",
+        "https://pure.uva.nl/ws/files/26578276/_1_8_2018_Whatever_.pdf",
+        "https://iris.uniroma1.it/bitstream/11573/966669/6/Orlando_firm-diversification-impact_2018.pdf",
+        "https://diposit.ub.edu/bitstreams/8ab8411c-7e4e-465c-bfdb-9921704c20b6/download",
+        "https://csecurity.kubg.edu.ua/index.php/journal/article/download/618/489",
+        "https://www.csecurity.kubg.edu.ua/index.php/journal/article/download/618/489"
+      ],
+      "skip_reason": null
+    },
+    {
+      "source_key": "openalex_content",
+      "source_name": "OpenAlex",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": true,
+      "api_key_configured": false,
+      "status_30d": "not_configured",
+      "attempts_30d": null,
+      "errors_30d": null,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": null,
+      "candidates_30d": null,
+      "matched_papers_30d_events": null,
+      "verified_pdf_count_30d_events": null,
+      "fifty_test_candidates": 0,
+      "fifty_test_verified_entries": 0,
+      "fifty_test_verified_paper_ids": [],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [],
+      "skip_reason": "未配置 OPENALEX_API_KEY，已跳过 OpenAlex 全文存档（PDF / TEI XML）下载。"
+    },
+    {
+      "source_key": "osf_preprints",
+      "source_name": "OSF Preprints",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": true,
+      "requires_key": false,
+      "api_key_configured": true,
+      "status_30d": "degraded",
+      "attempts_30d": 55,
+      "errors_30d": 1,
+      "timeout_count_30d": 1,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": 3275.2,
+      "candidates_30d": 3,
+      "matched_papers_30d_events": 3,
+      "verified_pdf_count_30d_events": 3,
+      "fifty_test_candidates": 1,
+      "fifty_test_verified_entries": 1,
+      "fifty_test_verified_paper_ids": [
+        "F50-015"
+      ],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [
+        "https://osf.io/download/zjupa/"
+      ],
+      "skip_reason": "OSF Preprints 响应超时。"
+    },
+    {
+      "source_key": "pmc",
+      "source_name": "PubMed Central",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": false,
+      "api_key_configured": true,
+      "status_30d": "degraded",
+      "attempts_30d": 113,
+      "errors_30d": 3,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 3,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": 1645.3,
+      "candidates_30d": 21,
+      "matched_papers_30d_events": 21,
+      "verified_pdf_count_30d_events": 0,
+      "fifty_test_candidates": 2,
+      "fifty_test_verified_entries": 0,
+      "fifty_test_verified_paper_ids": [],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [],
+      "skip_reason": "PubMed Central 暂时不可用：PubMed Central ID 转换服务返回异常状态（HTTP 429）。"
+    },
+    {
+      "source_key": "semantic_scholar",
+      "source_name": "Semantic Scholar",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": false,
+      "api_key_configured": false,
+      "status_30d": "normal",
+      "attempts_30d": 113,
+      "errors_30d": 0,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": 2609.0,
+      "candidates_30d": 97,
+      "matched_papers_30d_events": 97,
+      "verified_pdf_count_30d_events": 0,
+      "fifty_test_candidates": 13,
+      "fifty_test_verified_entries": 0,
+      "fifty_test_verified_paper_ids": [],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [],
+      "skip_reason": null
+    },
+    {
+      "source_key": "ssrn",
+      "source_name": "SSRN",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": false,
+      "api_key_configured": true,
+      "status_30d": "manual_only",
+      "attempts_30d": null,
+      "errors_30d": null,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": null,
+      "candidates_30d": null,
+      "matched_papers_30d_events": null,
+      "verified_pdf_count_30d_events": null,
+      "fifty_test_candidates": 0,
+      "fifty_test_verified_entries": 0,
+      "fifty_test_verified_paper_ids": [],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [],
+      "skip_reason": "该来源无开放公开检索 API 或限制自动访问，仅提供官方检索入口。"
+    },
+    {
+      "source_key": "unpaywall",
+      "source_name": "Unpaywall",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": true,
+      "api_key_configured": true,
+      "status_30d": "normal",
+      "attempts_30d": 113,
+      "errors_30d": 0,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": 0.0,
+      "candidates_30d": 328,
+      "matched_papers_30d_events": 98,
+      "verified_pdf_count_30d_events": 0,
+      "fifty_test_candidates": 1,
+      "fifty_test_verified_entries": 0,
+      "fifty_test_verified_paper_ids": [],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [],
+      "skip_reason": null
+    },
+    {
+      "source_key": "zenodo",
+      "source_name": "Zenodo",
+      "role": "fulltext_only_or_dual",
+      "is_new_round2_source": false,
+      "requires_key": false,
+      "api_key_configured": true,
+      "status_30d": "degraded",
+      "attempts_30d": 113,
+      "errors_30d": 25,
+      "timeout_count_30d": 25,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "budget_limit_count_30d": 0,
+      "average_latency_ms_30d": 4641.4,
+      "candidates_30d": 1,
+      "matched_papers_30d_events": 1,
+      "verified_pdf_count_30d_events": 0,
+      "fifty_test_candidates": 0,
+      "fifty_test_verified_entries": 0,
+      "fifty_test_verified_paper_ids": [],
+      "exclusive_verified_paper_ids_in_round2": [],
+      "strict_net_new_exclusive_vs_round1_paper_ids": [],
+      "verified_urls_in_round2": [],
+      "skip_reason": "Zenodo 响应超时。"
+    }
+  ],
+  "metadata_sources": {
+    "crossref": {
+      "source_name": "Crossref",
+      "status_30d": "degraded",
+      "attempts_30d": 317,
+      "errors_30d": 11,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 11,
+      "forbidden_count_30d": 0,
+      "candidates_30d": 6917,
+      "matched_papers_30d_events": 5970,
+      "skip_reason": null,
+      "title_50_queries": {
+        "provider_label": "Crossref",
+        "queries_attempted": 50,
+        "queries_succeeded": 47,
+        "queries_empty": 0,
+        "queries_failed": 3,
+        "candidates_total": 1410,
+        "matched_papers_total": 1409,
+        "unique_papers_total": 1314,
+        "last_status": "ok",
+        "status_counts": {
+          "ok": 47,
+          "rate_limited": 3
+        }
+      },
+      "keyword_50_queries": {
+        "provider_label": "Crossref",
+        "queries_attempted": 50,
+        "queries_succeeded": 47,
+        "queries_empty": 0,
+        "queries_failed": 3,
+        "candidates_total": 1410,
+        "matched_papers_total": 1390,
+        "unique_papers_total": 1273,
+        "last_status": "ok",
+        "status_counts": {
+          "ok": 47,
+          "rate_limited": 3
+        }
+      }
+    },
+    "openalex": {
+      "source_name": "OpenAlex",
+      "status_30d": "degraded",
+      "attempts_30d": 319,
+      "errors_30d": 102,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 52,
+      "forbidden_count_30d": 0,
+      "candidates_30d": 4988,
+      "matched_papers_30d_events": 4264,
+      "skip_reason": null,
+      "title_50_queries": {
+        "provider_label": "OpenAlex",
+        "queries_attempted": 50,
+        "queries_succeeded": 35,
+        "queries_empty": 0,
+        "queries_failed": 15,
+        "candidates_total": 1003,
+        "matched_papers_total": 992,
+        "unique_papers_total": 910,
+        "last_status": "rate_limited",
+        "status_counts": {
+          "ok": 35,
+          "rate_limited": 15
+        }
+      },
+      "keyword_50_queries": {
+        "provider_label": "OpenAlex",
+        "queries_attempted": 50,
+        "queries_succeeded": 35,
+        "queries_empty": 0,
+        "queries_failed": 15,
+        "candidates_total": 1028,
+        "matched_papers_total": 1018,
+        "unique_papers_total": 861,
+        "last_status": "rate_limited",
+        "status_counts": {
+          "ok": 35,
+          "rate_limited": 15
+        }
+      }
+    },
+    "pubmed": {
+      "source_name": "NCBI PubMed",
+      "status_30d": "normal",
+      "attempts_30d": 217,
+      "errors_30d": 0,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "candidates_30d": 3030,
+      "matched_papers_30d_events": 2709,
+      "skip_reason": null,
+      "title_50_queries": {
+        "provider_label": "NCBI PubMed",
+        "queries_attempted": 50,
+        "queries_succeeded": 50,
+        "queries_empty": 31,
+        "queries_failed": 0,
+        "candidates_total": 101,
+        "matched_papers_total": 101,
+        "unique_papers_total": 79,
+        "last_status": "ok",
+        "status_counts": {
+          "ok": 19,
+          "empty": 31
+        }
+      },
+      "keyword_50_queries": {
+        "provider_label": "NCBI PubMed",
+        "queries_attempted": 50,
+        "queries_succeeded": 50,
+        "queries_empty": 2,
+        "queries_failed": 0,
+        "candidates_total": 1236,
+        "matched_papers_total": 1236,
+        "unique_papers_total": 1124,
+        "last_status": "ok",
+        "status_counts": {
+          "ok": 48,
+          "empty": 2
+        }
+      }
+    },
+    "arxiv": {
+      "source_name": "arXiv",
+      "status_30d": "normal",
+      "attempts_30d": 315,
+      "errors_30d": 0,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "candidates_30d": 3226,
+      "matched_papers_30d_events": 3074,
+      "skip_reason": null,
+      "title_50_queries": {
+        "provider_label": "arXiv",
+        "queries_attempted": 50,
+        "queries_succeeded": 50,
+        "queries_empty": 46,
+        "queries_failed": 0,
+        "candidates_total": 4,
+        "matched_papers_total": 4,
+        "unique_papers_total": 3,
+        "last_status": "empty",
+        "status_counts": {
+          "ok": 4,
+          "empty": 46
+        }
+      },
+      "keyword_50_queries": {
+        "provider_label": "arXiv",
+        "queries_attempted": 50,
+        "queries_succeeded": 50,
+        "queries_empty": 0,
+        "queries_failed": 0,
+        "candidates_total": 1500,
+        "matched_papers_total": 1500,
+        "unique_papers_total": 1491,
+        "last_status": "ok",
+        "status_counts": {
+          "ok": 50
+        }
+      }
+    },
+    "semantic_scholar": {
+      "source_name": "Semantic Scholar",
+      "status_30d": "degraded",
+      "attempts_30d": 314,
+      "errors_30d": 289,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 289,
+      "forbidden_count_30d": 0,
+      "candidates_30d": 450,
+      "matched_papers_30d_events": 352,
+      "skip_reason": null,
+      "title_50_queries": {
+        "provider_label": "Semantic Scholar",
+        "queries_attempted": 50,
+        "queries_succeeded": 8,
+        "queries_empty": 0,
+        "queries_failed": 42,
+        "candidates_total": 142,
+        "matched_papers_total": 119,
+        "unique_papers_total": 101,
+        "last_status": "rate_limited",
+        "status_counts": {
+          "rate_limited": 42,
+          "ok": 8
+        }
+      },
+      "keyword_50_queries": {
+        "provider_label": "Semantic Scholar",
+        "queries_attempted": 50,
+        "queries_succeeded": 3,
+        "queries_empty": 0,
+        "queries_failed": 47,
+        "candidates_total": 90,
+        "matched_papers_total": 90,
+        "unique_papers_total": 65,
+        "last_status": "rate_limited",
+        "status_counts": {
+          "rate_limited": 47,
+          "ok": 3
+        }
+      }
+    },
+    "openaire": {
+      "source_name": "OpenAIRE",
+      "status_30d": "degraded",
+      "attempts_30d": 314,
+      "errors_30d": 124,
+      "timeout_count_30d": 124,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "candidates_30d": 1916,
+      "matched_papers_30d_events": 1748,
+      "skip_reason": null,
+      "title_50_queries": {
+        "provider_label": "OpenAIRE",
+        "queries_attempted": 50,
+        "queries_succeeded": 50,
+        "queries_empty": 0,
+        "queries_failed": 0,
+        "candidates_total": 127,
+        "matched_papers_total": 125,
+        "unique_papers_total": 63,
+        "last_status": "ok",
+        "status_counts": {
+          "ok": 50
+        }
+      },
+      "keyword_50_queries": {
+        "provider_label": "OpenAIRE",
+        "queries_attempted": 50,
+        "queries_succeeded": 50,
+        "queries_empty": 0,
+        "queries_failed": 0,
+        "candidates_total": 1264,
+        "matched_papers_total": 1257,
+        "unique_papers_total": 1167,
+        "last_status": "ok",
+        "status_counts": {
+          "ok": 50
+        }
+      }
+    },
+    "europepmc": {
+      "source_name": "Europe PMC",
+      "status_30d": "degraded",
+      "attempts_30d": 315,
+      "errors_30d": 76,
+      "timeout_count_30d": 71,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "candidates_30d": 2019,
+      "matched_papers_30d_events": 1962,
+      "skip_reason": null,
+      "title_50_queries": {
+        "provider_label": "Europe PMC",
+        "queries_attempted": 50,
+        "queries_succeeded": 50,
+        "queries_empty": 31,
+        "queries_failed": 0,
+        "candidates_total": 19,
+        "matched_papers_total": 19,
+        "unique_papers_total": 0,
+        "last_status": "empty",
+        "status_counts": {
+          "ok": 19,
+          "empty": 31
+        }
+      },
+      "keyword_50_queries": {
+        "provider_label": "Europe PMC",
+        "queries_attempted": 50,
+        "queries_succeeded": 48,
+        "queries_empty": 1,
+        "queries_failed": 2,
+        "candidates_total": 1376,
+        "matched_papers_total": 1373,
+        "unique_papers_total": 1294,
+        "last_status": "ok",
+        "status_counts": {
+          "timeout": 2,
+          "ok": 47,
+          "empty": 1
+        }
+      }
+    },
+    "doaj": {
+      "source_name": "DOAJ",
+      "status_30d": "degraded",
+      "attempts_30d": 315,
+      "errors_30d": 24,
+      "timeout_count_30d": 4,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 4,
+      "candidates_30d": 2366,
+      "matched_papers_30d_events": 2291,
+      "skip_reason": null,
+      "title_50_queries": {
+        "provider_label": "DOAJ",
+        "queries_attempted": 50,
+        "queries_succeeded": 45,
+        "queries_empty": 36,
+        "queries_failed": 5,
+        "candidates_total": 9,
+        "matched_papers_total": 9,
+        "unique_papers_total": 0,
+        "last_status": "empty",
+        "status_counts": {
+          "empty": 36,
+          "error": 4,
+          "ok": 9,
+          "forbidden": 1
+        }
+      },
+      "keyword_50_queries": {
+        "provider_label": "DOAJ",
+        "queries_attempted": 50,
+        "queries_succeeded": 49,
+        "queries_empty": 6,
+        "queries_failed": 1,
+        "candidates_total": 1061,
+        "matched_papers_total": 1057,
+        "unique_papers_total": 971,
+        "last_status": "ok",
+        "status_counts": {
+          "ok": 43,
+          "empty": 6,
+          "timeout": 1
+        }
+      }
+    },
+    "core": {
+      "source_name": "CORE",
+      "status_30d": "not_configured",
+      "attempts_30d": null,
+      "errors_30d": null,
+      "timeout_count_30d": 0,
+      "rate_limit_count_30d": 0,
+      "forbidden_count_30d": 0,
+      "candidates_30d": null,
+      "matched_papers_30d_events": null,
+      "skip_reason": "CORE_API_KEY 未配置，CORE 检索已跳过。",
+      "title_50_queries": {
+        "provider_label": "CORE",
+        "queries_attempted": 0,
+        "queries_succeeded": 0,
+        "queries_empty": 0,
+        "queries_failed": 0,
+        "candidates_total": 0,
+        "matched_papers_total": 0,
+        "unique_papers_total": 0,
+        "last_status": "not_configured",
+        "status_counts": {
+          "not_configured": 50
+        }
+      },
+      "keyword_50_queries": {
+        "provider_label": "CORE",
+        "queries_attempted": 0,
+        "queries_succeeded": 0,
+        "queries_empty": 0,
+        "queries_failed": 0,
+        "candidates_total": 0,
+        "matched_papers_total": 0,
+        "unique_papers_total": 0,
+        "last_status": "not_configured",
+        "status_counts": {
+          "not_configured": 50
+        }
+      }
+    }
+  },
+  "new_metadata_source_net_new": {
+    "title_top10": {
+      "paper_ids": [
+        "F50-036"
+      ],
+      "evidence": {
+        "F50-036": {
+          "target_sources": [
+            "OpenAIRE"
+          ],
+          "target_rank": 1
+        }
+      }
+    },
+    "keyword_top10": {
+      "paper_ids": [
+        "F50-044",
+        "F50-047"
+      ],
+      "evidence": {
+        "F50-044": {
+          "target_sources": [
+            "Europe PMC"
+          ],
+          "target_rank": 1
+        },
+        "F50-047": {
+          "target_sources": [
+            "OpenAIRE"
+          ],
+          "target_rank": 1
+        }
+      }
+    }
+  },
+  "error_audit": {
+    "fifty_paper_request_status_messages": {
+      "fulltext": {
+        "arxiv": {
+          "status_ok": 4,
+          "status_empty": 46
+        },
+        "biorxiv": {
+          "status_empty": 50
+        },
+        "core": {
+          "status_skipped": 50
+        },
+        "doaj": {
+          "status_empty": 39,
+          "status_ok": 8,
+          "status_timeout": 3,
+          "event_timeout": 3
+        },
+        "europepmc": {
+          "status_ok": 7,
+          "status_empty": 43
+        },
+        "figshare": {
+          "status_empty": 47,
+          "status_ok": 3
+        },
+        "hal": {
+          "status_empty": 44,
+          "status_timeout": 1,
+          "event_timeout": 1,
+          "status_ok": 5
+        },
+        "openaire": {
+          "status_ok": 42,
+          "status_empty": 8
+        },
+        "openaire_graph": {
+          "status_ok": 36,
+          "status_empty": 14
+        },
+        "openalex": {
+          "status_ok": 44,
+          "status_empty": 6
+        },
+        "openalex_content": {
+          "status_skipped": 50
+        },
+        "osf_preprints": {
+          "status_empty": 48,
+          "status_ok": 1,
+          "status_timeout": 1,
+          "event_timeout": 1
+        },
+        "pmc": {
+          "status_empty": 37,
+          "status_ok": 11,
+          "status_error": 2,
+          "event_429": 2
+        },
+        "semantic_scholar": {
+          "status_ok": 48,
+          "status_empty": 2
+        },
+        "unpaywall": {
+          "status_ok": 44,
+          "status_empty": 6
+        },
+        "zenodo": {
+          "status_empty": 28,
+          "status_timeout": 21,
+          "event_timeout": 21,
+          "status_ok": 1
+        }
+      },
+      "metadata": {
+        "arxiv": {
+          "status_ok": 54,
+          "status_empty": 46
+        },
+        "core": {
+          "status_not_configured": 100
+        },
+        "crossref": {
+          "status_ok": 94,
+          "status_rate_limited": 6,
+          "event_429": 6
+        },
+        "doaj": {
+          "status_empty": 42,
+          "status_ok": 52,
+          "status_error": 4,
+          "status_forbidden": 1,
+          "event_403": 1,
+          "status_timeout": 1,
+          "event_timeout": 1
+        },
+        "europepmc": {
+          "status_ok": 66,
+          "status_timeout": 2,
+          "event_timeout": 2,
+          "status_empty": 32
+        },
+        "openaire": {
+          "status_ok": 100
+        },
+        "openalex": {
+          "status_ok": 70,
+          "status_rate_limited": 30,
+          "event_429": 30
+        },
+        "pubmed": {
+          "status_ok": 67,
+          "status_empty": 33
+        },
+        "semantic_scholar": {
+          "status_rate_limited": 89,
+          "event_429": 89,
+          "status_ok": 11
+        }
+      }
+    },
+    "online_status_30d": {
+      "note": "30 天持久化事件聚合（含前序测试/矩阵/50 篇），不是单次 50 篇的计数；/api/sources/status 不提供单独 404_count 字段。",
+      "metadata_sources": {
+        "crossref": {
+          "status": "degraded",
+          "attempts": 317,
+          "errors": 11,
+          "timeout_count": 0,
+          "rate_limit_count": 11,
+          "forbidden_count": 0,
+          "budget_limit_count": 0
+        },
+        "openalex": {
+          "status": "degraded",
+          "attempts": 319,
+          "errors": 102,
+          "timeout_count": 0,
+          "rate_limit_count": 52,
+          "forbidden_count": 0,
+          "budget_limit_count": 50
+        },
+        "pubmed": {
+          "status": "normal",
+          "attempts": 217,
+          "errors": 0,
+          "timeout_count": 0,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0
+        },
+        "arxiv": {
+          "status": "normal",
+          "attempts": 315,
+          "errors": 0,
+          "timeout_count": 0,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0
+        },
+        "semantic_scholar": {
+          "status": "degraded",
+          "attempts": 314,
+          "errors": 289,
+          "timeout_count": 0,
+          "rate_limit_count": 289,
+          "forbidden_count": 0,
+          "budget_limit_count": 0
+        },
+        "openaire": {
+          "status": "degraded",
+          "attempts": 314,
+          "errors": 124,
+          "timeout_count": 124,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0
+        },
+        "europepmc": {
+          "status": "degraded",
+          "attempts": 315,
+          "errors": 76,
+          "timeout_count": 71,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0
+        },
+        "doaj": {
+          "status": "degraded",
+          "attempts": 315,
+          "errors": 24,
+          "timeout_count": 4,
+          "rate_limit_count": 0,
+          "forbidden_count": 4,
+          "budget_limit_count": 0
+        },
+        "core": {
+          "status": "not_configured",
+          "attempts": null,
+          "errors": null,
+          "timeout_count": 0,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0
+        }
+      },
+      "fulltext_sources": {
+        "openalex": {
+          "status": "normal",
+          "attempts": 113,
+          "errors": 0,
+          "timeout_count": 0,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": null
+        },
+        "unpaywall": {
+          "status": "normal",
+          "attempts": 113,
+          "errors": 0,
+          "timeout_count": 0,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": null
+        },
+        "europepmc": {
+          "status": "degraded",
+          "attempts": 113,
+          "errors": 17,
+          "timeout_count": 16,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": "Europe PMC 响应超时。"
+        },
+        "pmc": {
+          "status": "degraded",
+          "attempts": 113,
+          "errors": 3,
+          "timeout_count": 0,
+          "rate_limit_count": 3,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": "PubMed Central 暂时不可用：PubMed Central ID 转换服务返回异常状态（HTTP 429）。"
+        },
+        "doaj": {
+          "status": "degraded",
+          "attempts": 113,
+          "errors": 4,
+          "timeout_count": 4,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": "DOAJ 响应超时。"
+        },
+        "core": {
+          "status": "not_configured",
+          "attempts": null,
+          "errors": null,
+          "timeout_count": 0,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": "未配置 CORE_API_KEY，已跳过 CORE 来源。"
+        },
+        "openalex_content": {
+          "status": "not_configured",
+          "attempts": null,
+          "errors": null,
+          "timeout_count": 0,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": "未配置 OPENALEX_API_KEY，已跳过 OpenAlex 全文存档（PDF / TEI XML）下载。"
+        },
+        "openaire": {
+          "status": "degraded",
+          "attempts": 113,
+          "errors": 48,
+          "timeout_count": 48,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": "OpenAIRE 响应超时。"
+        },
+        "openaire_graph": {
+          "status": "normal",
+          "attempts": 54,
+          "errors": 0,
+          "timeout_count": 0,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": null
+        },
+        "semantic_scholar": {
+          "status": "normal",
+          "attempts": 113,
+          "errors": 0,
+          "timeout_count": 0,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": null
+        },
+        "hal": {
+          "status": "degraded",
+          "attempts": 113,
+          "errors": 1,
+          "timeout_count": 1,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": "HAL 响应超时。"
+        },
+        "zenodo": {
+          "status": "degraded",
+          "attempts": 113,
+          "errors": 25,
+          "timeout_count": 25,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": "Zenodo 响应超时。"
+        },
+        "figshare": {
+          "status": "normal",
+          "attempts": 113,
+          "errors": 0,
+          "timeout_count": 0,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": null
+        },
+        "osf_preprints": {
+          "status": "degraded",
+          "attempts": 55,
+          "errors": 1,
+          "timeout_count": 1,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": "OSF Preprints 响应超时。"
+        },
+        "arxiv": {
+          "status": "degraded",
+          "attempts": 113,
+          "errors": 1,
+          "timeout_count": 1,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": "arXiv 响应超时。"
+        },
+        "biorxiv": {
+          "status": "normal",
+          "attempts": 113,
+          "errors": 0,
+          "timeout_count": 0,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": null
+        },
+        "base": {
+          "status": "manual_only",
+          "attempts": null,
+          "errors": null,
+          "timeout_count": 0,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": "该来源无开放公开检索 API 或限制自动访问，仅提供官方检索入口。"
+        },
+        "ssrn": {
+          "status": "manual_only",
+          "attempts": null,
+          "errors": null,
+          "timeout_count": 0,
+          "rate_limit_count": 0,
+          "forbidden_count": 0,
+          "budget_limit_count": 0,
+          "skip_reason": "该来源无开放公开检索 API 或限制自动访问，仅提供官方检索入口。"
+        }
+      }
+    },
+    "representative_candidate_recheck_8": {
+      "count": 8,
+      "verification_status_counts": {
+        "unavailable": 2,
+        "blocked": 3,
+        "invalid": 3
+      },
+      "http_404_cases": {
+        "F50-038": {
+          "url": "https://jcsm.aasm.org/doi/pdf/10.5664/jcsm.8864",
+          "identity_status": "unverified"
+        }
+      },
+      "note": "8 条均为失败/代表候选，全部未被判 verified；其中 1 条 HTTP 404 判 unavailable。"
+    },
+    "pdf_verified_links_recheck": {
+      "unique_urls": 37,
+      "final_verified_url_count": 37,
+      "channel_counts": {
+        "local_pass1": 19,
+        "online_api": 15,
+        "local_pass2_range": 3
+      },
+      "unresolved": [],
+      "local_pass1_http_status_counts": {
+        "200": 20,
+        "405": 3,
+        "None": 12,
+        "502": 1,
+        "403": 1
+      },
+      "local_pass2_http_status_counts": {
+        "206": 3,
+        "None": 13,
+        "502": 1,
+        "403": 1
+      },
+      "online_api_http_status_counts": {
+        "200": 15
+      }
+    }
+  }
+}

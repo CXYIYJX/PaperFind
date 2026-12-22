@@ -1,0 +1,635 @@
+{
+  "summary": {
+    "generated_at": "2026-12-22T04:26:16Z",
+    "retried_url_count": 18,
+    "http_status_counts": {
+      "206": 3,
+      "None": 13,
+      "502": 1,
+      "403": 1
+    },
+    "valid_pdf_count": 3,
+    "identity_status_counts": {
+      "match": 3,
+      "None": 15
+    },
+    "identity_match_count": 3
+  },
+  "results": [
+    {
+      "url": "https://dspace.mit.edu/bitstreams/ba1dcfb7-fb32-4222-bc84-7bfe1165588c/download",
+      "paper_ids": [
+        "F50-005"
+      ],
+      "providers": [
+        "openaire_graph"
+      ],
+      "expected_doi": "10.1093/cybsec/tyab024",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_doi_exact",
+      "checked_at": "2026-12-22T04:23:53Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": 206,
+      "content_type": "application/pdf",
+      "bytes": 249125,
+      "starts_with_pdf_header": true,
+      "has_eof_marker": true,
+      "pdf_page_count": 12,
+      "dangerous_action_found": false,
+      "text_extracted": true,
+      "identity_status": "match",
+      "identity_confidence": "high",
+      "identity_basis": "pdf_text_doi_exact",
+      "identity_score": 1.0,
+      "identity_reason": "PDF 正文中提取到目标 DOI（10.1093/cybsec/tyab024）",
+      "extracted_doi": "10.1093/cybsec/tyab024",
+      "extracted_title": "Cooperation amidst competition: cybersecurity partnership in the US financial services sector",
+      "error": null,
+      "elapsed_ms": 2455.5
+    },
+    {
+      "url": "https://csecurity.kubg.edu.ua/index.php/journal/article/download/84/93",
+      "paper_ids": [
+        "F50-006"
+      ],
+      "providers": [
+        "openalex"
+      ],
+      "expected_doi": "10.28925/2663-4023.2019.4.8589",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_doi_exact",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": null,
+      "content_type": null,
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "ConnectTimeout: ",
+      "elapsed_ms": 20014.1
+    },
+    {
+      "url": "https://www.csecurity.kubg.edu.ua/index.php/journal/article/download/84/93",
+      "paper_ids": [
+        "F50-006"
+      ],
+      "providers": [
+        "openalex"
+      ],
+      "expected_doi": "10.28925/2663-4023.2019.4.8589",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_doi_exact",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": null,
+      "content_type": null,
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "ConnectTimeout: ",
+      "elapsed_ms": 22408.9
+    },
+    {
+      "url": "https://dspace.mit.edu/bitstreams/e70dd88c-b089-4372-bcda-d23988ce029e/download",
+      "paper_ids": [
+        "F50-011"
+      ],
+      "providers": [
+        "openalex"
+      ],
+      "expected_doi": "10.1080/10429247.2020.1860414",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_doi_exact",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": 206,
+      "content_type": "application/pdf",
+      "bytes": 833543,
+      "starts_with_pdf_header": true,
+      "has_eof_marker": true,
+      "pdf_page_count": 27,
+      "dangerous_action_found": false,
+      "text_extracted": true,
+      "identity_status": "match",
+      "identity_confidence": "high",
+      "identity_basis": "pdf_text_doi_exact",
+      "identity_score": 1.0,
+      "identity_reason": "PDF 正文中提取到目标 DOI（10.1080/10429247.2020.1860414）",
+      "extracted_doi": "10.1080/10429247.2020.1860414",
+      "extracted_title": "From Engineering School to Careers: An Examination of Occupational Intentions of Mechanical Engineering Students",
+      "error": null,
+      "elapsed_ms": 22568.3
+    },
+    {
+      "url": "https://dspace.mit.edu/bitstreams/d4750893-e606-4ae8-9e9c-2da43c606b82/download",
+      "paper_ids": [
+        "F50-014"
+      ],
+      "providers": [
+        "openalex"
+      ],
+      "expected_doi": "10.3982/te436",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_doi_exact",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": 206,
+      "content_type": "application/pdf",
+      "bytes": 375301,
+      "starts_with_pdf_header": true,
+      "has_eof_marker": true,
+      "pdf_page_count": 40,
+      "dangerous_action_found": false,
+      "text_extracted": true,
+      "identity_status": "match",
+      "identity_confidence": "high",
+      "identity_basis": "pdf_text_doi_exact",
+      "identity_score": 1.0,
+      "identity_reason": "PDF 正文中提取到目标 DOI（10.3982/te436）",
+      "extracted_doi": "10.3982/te436",
+      "extracted_title": "Fragility of asymptotic agreement under Bayesian learning",
+      "error": null,
+      "elapsed_ms": 24687.6
+    },
+    {
+      "url": "https://www.mdpi.com/2077-0383/13/11/3295/pdf",
+      "paper_ids": [
+        "F50-030"
+      ],
+      "providers": [
+        "openaire"
+      ],
+      "expected_doi": "10.3390/jcm13113295",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_doi_exact",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": null,
+      "content_type": null,
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "ConnectError: ",
+      "elapsed_ms": 22679.1
+    },
+    {
+      "url": "https://hal.science/hal-04750376v1/document",
+      "paper_ids": [
+        "F50-035"
+      ],
+      "providers": [
+        "openaire_graph",
+        "openaire"
+      ],
+      "expected_doi": "10.1029/2024jh000264",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_doi_exact",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": null,
+      "content_type": null,
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "ConnectTimeout: ",
+      "elapsed_ms": 42692.1
+    },
+    {
+      "url": "https://digital.csic.es/bitstream/10261/365901/1/EGU24_8578_oral.pdf",
+      "paper_ids": [
+        "F50-035"
+      ],
+      "providers": [
+        "openaire_graph"
+      ],
+      "expected_doi": "10.1029/2024jh000264",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_title_exact+author",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": 502,
+      "content_type": null,
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "HTTP 502",
+      "elapsed_ms": 56037.0
+    },
+    {
+      "url": "https://hal.science/hal-04736052v1/document",
+      "paper_ids": [
+        "F50-035"
+      ],
+      "providers": [
+        "openalex",
+        "openaire"
+      ],
+      "expected_doi": "10.1029/2024jh000264",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_doi_exact",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": null,
+      "content_type": null,
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "ConnectTimeout: ",
+      "elapsed_ms": 62695.7
+    },
+    {
+      "url": "https://hal.science/hal-04750376v1/file/Kerswelletal_JGRMLC.2024.pdf",
+      "paper_ids": [
+        "F50-035"
+      ],
+      "providers": [
+        "openalex"
+      ],
+      "expected_doi": "10.1029/2024jh000264",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_doi_exact",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": null,
+      "content_type": null,
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "ConnectTimeout: ",
+      "elapsed_ms": 76053.6
+    },
+    {
+      "url": "https://hal.science/hal-04750376/document",
+      "paper_ids": [
+        "F50-035"
+      ],
+      "providers": [
+        "hal"
+      ],
+      "expected_doi": "10.1029/2024jh000264",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_doi_exact",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": null,
+      "content_type": null,
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "ConnectTimeout: ",
+      "elapsed_ms": 82711.9
+    },
+    {
+      "url": "https://hal.archives-ouvertes.fr/hal-02291128/file/Evaluating%20Education%20Systems_WP13.pdf",
+      "paper_ids": [
+        "F50-040"
+      ],
+      "providers": [
+        "openaire_graph"
+      ],
+      "expected_doi": "10.1080/00036846.2021.1922586",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_title_exact+author",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": null,
+      "content_type": null,
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "ConnectTimeout: ",
+      "elapsed_ms": 96064.2
+    },
+    {
+      "url": "https://hal.science/hal-02291128v1/document",
+      "paper_ids": [
+        "F50-040"
+      ],
+      "providers": [
+        "openalex"
+      ],
+      "expected_doi": "10.1080/00036846.2021.1922586",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_title_exact+author",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": null,
+      "content_type": null,
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "ConnectTimeout: ",
+      "elapsed_ms": 102721.6
+    },
+    {
+      "url": "https://halshs.archives-ouvertes.fr/halshs-02284265/document",
+      "paper_ids": [
+        "F50-040"
+      ],
+      "providers": [
+        "openalex"
+      ],
+      "expected_doi": "10.1080/00036846.2021.1922586",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_title_exact+author",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": null,
+      "content_type": null,
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "ConnectTimeout: ",
+      "elapsed_ms": 116070.0
+    },
+    {
+      "url": "https://hal.science/hal-02291128/document",
+      "paper_ids": [
+        "F50-040"
+      ],
+      "providers": [
+        "openaire"
+      ],
+      "expected_doi": "10.1080/00036846.2021.1922586",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_title_exact+author",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": null,
+      "content_type": null,
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "ConnectTimeout: ",
+      "elapsed_ms": 122725.4
+    },
+    {
+      "url": "https://iris.uniroma1.it/bitstream/11573/966669/6/Orlando_firm-diversification-impact_2018.pdf",
+      "paper_ids": [
+        "F50-046"
+      ],
+      "providers": [
+        "openaire_graph",
+        "openalex"
+      ],
+      "expected_doi": "10.1080/09537325.2017.1313405",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_doi_exact",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": 403,
+      "content_type": "text/html; charset=UTF-8",
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "HTTP 403",
+      "elapsed_ms": 117265.1
+    },
+    {
+      "url": "https://csecurity.kubg.edu.ua/index.php/journal/article/download/618/489",
+      "paper_ids": [
+        "F50-050"
+      ],
+      "providers": [
+        "openalex"
+      ],
+      "expected_doi": "10.28925/2663-4023.2024.23.310317",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_doi_exact",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": null,
+      "content_type": null,
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "ConnectTimeout: ",
+      "elapsed_ms": 137272.1
+    },
+    {
+      "url": "https://www.csecurity.kubg.edu.ua/index.php/journal/article/download/618/489",
+      "paper_ids": [
+        "F50-050"
+      ],
+      "providers": [
+        "openalex"
+      ],
+      "expected_doi": "10.28925/2663-4023.2024.23.310317",
+      "recorded_identity_status": "match",
+      "recorded_identity_basis": "pdf_text_doi_exact",
+      "checked_at": "2026-12-22T04:23:54Z",
+      "request_headers": {
+        "Accept": "application/pdf,*/*;q=0.8",
+        "Range": "bytes=0-"
+      },
+      "http_status": null,
+      "content_type": null,
+      "bytes": null,
+      "starts_with_pdf_header": false,
+      "has_eof_marker": false,
+      "pdf_page_count": null,
+      "dangerous_action_found": null,
+      "text_extracted": false,
+      "identity_status": null,
+      "identity_confidence": null,
+      "identity_basis": null,
+      "identity_score": null,
+      "identity_reason": null,
+      "extracted_doi": null,
+      "extracted_title": null,
+      "error": "ConnectTimeout: ",
+      "elapsed_ms": 142740.4
+    }
+  ]
+}
