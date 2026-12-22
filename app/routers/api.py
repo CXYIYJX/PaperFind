@@ -36,7 +36,7 @@ from app.services.rate_limit import SlidingWindowRateLimiter
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api")
-SOURCE_STATUS_CACHE_KEY = "sources:status:v8"
+SOURCE_STATUS_CACHE_KEY = "sources:status:v9"
 
 
 def _metadata_diagnostics_for_persistence(diagnostics: list) -> list:
@@ -404,7 +404,7 @@ async def search_multi(
         "subject": subject,
         "sort": sort,
     }
-    cache_key = "search:multi:v6:" + hashlib.sha256(
+    cache_key = "search:multi:v7:" + hashlib.sha256(
         json.dumps(
             {
                 "mode": mode.strip().lower(),

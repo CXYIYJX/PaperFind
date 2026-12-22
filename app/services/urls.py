@@ -95,7 +95,14 @@ def looks_like_direct_pdf_url(url: object) -> bool:
         return True
     if host.endswith("jstage.jst.go.jp") and path.rstrip("/").endswith("/_pdf"):
         return True
-    if "/bitstream/" in path or "/bitstreams/" in path:
+    if "/bitstream/" in path:
+        return True
+    if "/bitstreams/" in path and (
+        path.endswith("/download")
+        or path.endswith("/content")
+        or path.endswith(".pdf")
+        or ".pdf" in path
+    ):
         return True
     if "/article/download/" in path or "/article/download" in path:
         return True

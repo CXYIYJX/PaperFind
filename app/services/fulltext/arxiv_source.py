@@ -49,30 +49,16 @@ class ArxivSource:
 
     async def _get(self, params: dict[str, str]):
         throttle = get_throttle()
-        remaining = throttle.remaining_cooldown("arxiv")
-        if remaining > 0:
-            raise UpstreamError(
-                f"arXiv API 请求频率受限（HTTP 429），处于退避冷却期，请约 {int(remaining) + 1} 秒后重试。",
-                service="arxiv",
-            )
         await throttle.wait("arxiv", arxiv_min_interval_seconds())
         response = await self.http.get(
             API_URL,
             params=params,
             headers={"Accept": "application/atom+xml"},
-            retries=0,
             timeout=15.0,
         )
         if response.status_code == 429:
-            retry_after = response.headers.get("retry-after")
-            try:
-                delay = float(str(retry_after).strip()) if retry_after else 30.0
-            except ValueError:
-                delay = 30.0
-            delay = min(max(delay, 10.0), 120.0)
-            throttle.set_cooldown("arxiv", delay)
             raise UpstreamError(
-                f"arXiv API 请求频率受限（HTTP 429），已退避冷却约 {int(delay)} 秒。",
+                "arXiv API 请求频率受限（HTTP 429）。",
                 service="arxiv",
             )
         return response

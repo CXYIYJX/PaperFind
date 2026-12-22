@@ -102,7 +102,7 @@ class SearchService:
 
     @staticmethod
     def _doi_cache_key(doi: str) -> str:
-        return f"search:doi:v6:{doi.lower()}"
+        return f"search:doi:v7:{doi.lower()}"
 
     async def _record_safely(self, event: dict[str, Any]) -> None:
         try:

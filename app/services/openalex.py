@@ -267,22 +267,9 @@ class OpenAlexService:
         self.api_key = (api_key or "").strip() or None
         self.cache = cache
         self.cache_ttl_seconds = max(60, int(cache_ttl_seconds))
-        self._cooldown_until = 0.0
 
     async def _before_request(self) -> None:
-        remaining = self._cooldown_until - time.monotonic()
-        if remaining > 0:
-            error = UpstreamError(
-                f"OpenAlex API 处于退避冷却期，请约 {int(remaining) + 1} 秒后重试。",
-                service="openalex",
-            )
-            error.error_category = "rate_limit"
-            raise error
         await get_throttle().wait("openalex_metadata", 0.12)
-
-    def _note_response(self, status_code: int) -> None:
-        if status_code == 429:
-            self._cooldown_until = max(self._cooldown_until, time.monotonic() + 120.0)
 
     def _common_params(self) -> dict[str, Any]:
         params: dict[str, Any] = {}
@@ -353,9 +340,7 @@ class OpenAlexService:
             url,
             params=params,
             headers=self._headers(),
-            retries=0,
         )
-        self._note_response(response.status_code)
 
         if response.status_code == 404:
             return None
@@ -423,9 +408,7 @@ class OpenAlexService:
             API_BASE,
             params=params,
             headers=self._headers(),
-            retries=0,
         )
-        self._note_response(response.status_code)
         self._raise_for_response(response)
         try:
             payload = response.json()
