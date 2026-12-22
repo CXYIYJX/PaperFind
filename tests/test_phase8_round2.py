@@ -209,7 +209,7 @@ async def test_pdf_service_cache_key_includes_author_year_and_upgrades_version()
         key_a = PdfService._cache_key("https://example.org/a.pdf", TARGET_DOI, TARGET_TITLE, ["Alice Zhang"], 2021)
         key_b = PdfService._cache_key("https://example.org/a.pdf", TARGET_DOI, TARGET_TITLE, ["Bob Li"], 2021)
         key_c = PdfService._cache_key("https://example.org/a.pdf", TARGET_DOI, TARGET_TITLE, ["Alice Zhang"], 2020)
-        assert key_a.startswith("pdf:check:v7:")
+        assert key_a.startswith("pdf:check:v8:")
         assert len({key_a, key_b, key_c}) == 3
         first = await service.check_pdf(
             "https://example.org/a.pdf",

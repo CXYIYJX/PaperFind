@@ -291,7 +291,7 @@ class FullTextAggregator:
         pdf_service: PdfService,
         *,
         max_candidates: int = 24,
-        check_concurrency: int = 6,
+        check_concurrency: int = 4,
         source_cache_ttl_seconds: int = 300,
         candidate_timeout_seconds: float = 6.0,
         sync_verify_limit: int | None = None,

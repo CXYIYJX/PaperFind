@@ -39,6 +39,23 @@ logger = logging.getLogger(__name__)
 REDIRECT_STATUSES = {301, 302, 303, 307, 308}
 HTML_CONTENT_TYPES = {"text/html", "application/xhtml+xml"}
 PDF_MAGIC = b"%PDF-"
+_PDF_IDENTITY_SEMAPHORES: dict[int, asyncio.Semaphore] = {}
+
+
+def _pdf_identity_semaphore() -> asyncio.Semaphore:
+    """Bound concurrent full-PDF identity downloads across all requests.
+
+    The API may process several searches concurrently; each PDF can be up to
+    32 MB, so an unbounded set of simultaneous in-memory downloads could
+    exhaust the container memory and cause timeouts for unrelated papers.
+    """
+
+    loop_id = id(asyncio.get_running_loop())
+    semaphore = _PDF_IDENTITY_SEMAPHORES.get(loop_id)
+    if semaphore is None:
+        semaphore = asyncio.Semaphore(8)
+        _PDF_IDENTITY_SEMAPHORES[loop_id] = semaphore
+    return semaphore
 CAPTCHA_HINTS = (
     "captcha",
     "verify you are human",
@@ -416,7 +433,7 @@ class PdfService:
             else ""
         )
         digest = hashlib.sha256((canonicalize_url(url) + scope).encode("utf-8")).hexdigest()
-        return f"pdf:check:v7:{digest}"
+        return f"pdf:check:v8:{digest}"
 
     def _auth_url(self, url: str) -> str:
         """Attach provider credentials server-side; never expose them in tokens."""
@@ -815,25 +832,26 @@ class PdfService:
         target = final_url or url
         headers = {"Accept": "application/pdf,*/*;q=0.8"}
         try:
-            async with self._stream_following(
-                target,
-                headers,
-                timeout=max(6.0, min(16.0, self.check_timeout + 8.0)),
-            ) as response:
-                if response.status_code not in (200, 206):
-                    return None, f"下载 PDF 正文核验身份失败（HTTP {response.status_code}）"
-                raw_type = (response.headers.get("content-type") or "").split(";", 1)[0].strip().lower()
-                if raw_type in HTML_CONTENT_TYPES:
-                    return None, "下载 PDF 正文时返回了网页而不是文件"
-                chunks: list[bytes] = []
-                total = 0
-                async for part in response.aiter_bytes(64 * 1024):
-                    if not part:
-                        continue
-                    total += len(part)
-                    if total > max_bytes:
-                        return None, "PDF 文件超过身份解析上限（32 MB），未完成正文身份核验"
-                    chunks.append(part)
+            async with _pdf_identity_semaphore():
+                async with self._stream_following(
+                    target,
+                    headers,
+                    timeout=max(6.0, min(16.0, self.check_timeout + 8.0)),
+                ) as response:
+                    if response.status_code not in (200, 206):
+                        return None, f"下载 PDF 正文核验身份失败（HTTP {response.status_code}）"
+                    raw_type = (response.headers.get("content-type") or "").split(";", 1)[0].strip().lower()
+                    if raw_type in HTML_CONTENT_TYPES:
+                        return None, "下载 PDF 正文时返回了网页而不是文件"
+                    chunks: list[bytes] = []
+                    total = 0
+                    async for part in response.aiter_bytes(64 * 1024):
+                        if not part:
+                            continue
+                        total += len(part)
+                        if total > max_bytes:
+                            return None, "PDF 文件超过身份解析上限（32 MB），未完成正文身份核验"
+                        chunks.append(part)
         except httpx.TimeoutException:
             return None, "下载 PDF 正文核验身份超时"
         except httpx.HTTPError:

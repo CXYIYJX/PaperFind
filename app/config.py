@@ -53,7 +53,7 @@ class Settings:
     core_api_key: str | None = None
     app_secret_key: str | None = None
     http_timeout: float = 10.0
-    pdf_check_timeout: float = 8.0
+    pdf_check_timeout: float = 10.0
     upstream_max_retries: int = 1
     rate_limit_per_minute: int = 20
     pdf_rate_limit_per_minute: int = 30
@@ -181,7 +181,7 @@ class Settings:
             core_api_key=_clean(os.getenv("CORE_API_KEY")),
             app_secret_key=_clean(os.getenv("APP_SECRET_KEY")),
             http_timeout=max(2.0, _float_env("REQUEST_TIMEOUT_SECONDS", 10.0)),
-            pdf_check_timeout=max(2.0, _float_env("PDF_CHECK_TIMEOUT_SECONDS", 8.0)),
+            pdf_check_timeout=max(2.0, _float_env("PDF_CHECK_TIMEOUT_SECONDS", 10.0)),
             upstream_max_retries=max(0, _int_env("UPSTREAM_MAX_RETRIES", 1)),
             rate_limit_per_minute=max(1, _int_env("RATE_LIMIT_PER_MINUTE", 20)),
             pdf_rate_limit_per_minute=max(1, _int_env("PDF_RATE_LIMIT_PER_MINUTE", 30)),
@@ -246,7 +246,7 @@ class Settings:
             fulltext_max_candidates=max(6, _int_env("FULLTEXT_MAX_CANDIDATES", 28)),
             fulltext_sync_verify_limit=max(4, _int_env("FULLTEXT_SYNC_VERIFY_LIMIT", 20)),
             fulltext_candidate_timeout_seconds=max(
-                4.0, _float_env("FULLTEXT_CANDIDATE_TIMEOUT_SECONDS", 15.0)
+                4.0, _float_env("FULLTEXT_CANDIDATE_TIMEOUT_SECONDS", 35.0)
             ),
             openalex_cache_ttl_seconds=max(
                 60, _int_env("OPENALEX_CACHE_TTL_SECONDS", 12 * 3600)
