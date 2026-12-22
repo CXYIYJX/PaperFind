@@ -1,0 +1,21 @@
+# PaperFind 第八阶段第四轮封版摘要（faa05d5）
+
+- 业务代码 Commit：`faa05d59d47dd8fa1e50916c8ecccc5a9b8fb888`（已推送 main）
+- Railway Deployment：`f8262fd1-6c5b-47de-a2ea-8224c13f30c5`（SUCCESS，commit `faa05d5`）
+- 线上地址：https://paperfind-production.up.railway.app/
+- 本地测试：`pytest -q` 208 passed（133.23s）；`node --check app/static/js/main.js` 通过
+- 修复内容：R3-035 标题子串+年份误判 → `mismatch`（不再计 verified）；MIT DSpace 官方 REST API 解析 F50-005/F50-011 恢复官方 bitstream verified；新增 PDF 内容类型（full_paper/conference_abstract/preprint/accepted_manuscript/published_version/unknown）和许可证状态（license_confirmed/open_access_status_known/license_unknown/restricted/unknown）；F50-035 会议摘要标注且 HAL 完整论文优先；R3-014 本次线上恢复 verified；前端补充内容类型、许可证状态/证据、DOI/版本关系展示。
+- 固定 200 篇真实线上回归（`phase8_round4_papers_200.json`，SHA-256 `8075d8b3d38a3dffa994e47b66c030ead213c26862ed22eedc306287c1823470`）：
+  - DOI 元数据命中 200/200（100%）
+  - 标题前 10 命中 200/200（100%）
+  - 关键词前 10 命中 90/200（45.0%）
+  - 非 DOI 匹配目标 DOI 193/200（96.5%）
+  - 全文候选 199/200（99.5%）；PDF 候选 145/200（72.5%）
+  - verified 候选条目 173；去重 PDF URL 133；有 verified PDF 独立论文 70
+  - 严格身份确认免费全文 70/200（35.0%）；完整论文级严格确认 70/200（35.0%）
+  - 原 50 篇回归 20/50（40.0%）；新增 150 篇 50/150（33.3%）
+- 与独立审计对比：原始 72/200（含 R3-035 误判）；审计身份有效 71/200、当前可访问 70/200；封版 70/200，相对身份有效 -1，相对当前可访问持平。新增 6 篇（F50-005/F50-011/F50-023/F50-046/R3-124/R3-127），丢失 7 篇（F50-006/F50-015/F50-047/R3-007/R3-016/R3-019/R3-038；其中 3 篇单链复核可恢复但未回填主测，3 篇新标准下身份证据不足，1 篇超时）。
+- 原始主测保留：`phase8_round4_final_online_results.json`（主测最后一批 8 篇遇 Railway 503；`phase8_round4_final_recheck.json` 逐篇重测 8/8 恢复 HTTP 200；未修改首次结果，`phase8_round4_final_reconciled_results.json` 为对账视图）。
+- 完整报告与原始数据：见任务交付附件链接；本地 Windows 测试机在长测期间离线，封版 200 篇回归改在云主机针对同一线上服务完成，本地失败 partial 不计入成功指标。
+- 回滚：无数据库迁移（Alembic 仍 `0005_phase8`）；`git revert faa05d5` 或 Railway 回滚到上一业务部署 `3454353c-315b-40b4-bb18-c62ffc52b2bd`（commit `1a299ca`）；缓存版本隔离 v11/v13 与旧 v10/v12。
+- 未配置 Key：CORE/OpenAlex/Semantic Scholar 仍未配置；未购买额度或产生费用；未进入第九阶段。
