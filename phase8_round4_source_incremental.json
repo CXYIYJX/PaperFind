@@ -1,0 +1,2278 @@
+{
+  "generated_at": "2026-12-22T13:04:09.358388+00:00",
+  "definitions": {
+    "verified_paper_ids": "该来源至少有一条严格 verified 条目的独立论文",
+    "exclusive_paper_ids": "论文的全部严格 verified 条目只来自该来源；参与贡献与独占贡献分开统计",
+    "newly_strict_vs_round3": "第四轮严格成功但第三轮未严格成功的论文（同一 200 篇固定样本）"
+  },
+  "all_200": {
+    "sources": {
+      "openalex": {
+        "verified_candidate_entries": 85,
+        "verified_paper_ids": [
+          "F50-001",
+          "F50-006",
+          "F50-014",
+          "F50-015",
+          "F50-017",
+          "F50-019",
+          "F50-022",
+          "F50-030",
+          "F50-035",
+          "F50-036",
+          "F50-037",
+          "F50-040",
+          "F50-041",
+          "F50-042",
+          "F50-044",
+          "F50-045",
+          "F50-047",
+          "F50-050",
+          "R3-001",
+          "R3-002",
+          "R3-007",
+          "R3-008",
+          "R3-011",
+          "R3-013",
+          "R3-014",
+          "R3-016",
+          "R3-019",
+          "R3-020",
+          "R3-031",
+          "R3-032",
+          "R3-036",
+          "R3-037",
+          "R3-038",
+          "R3-041",
+          "R3-042",
+          "R3-043",
+          "R3-046",
+          "R3-048",
+          "R3-050",
+          "R3-055",
+          "R3-056",
+          "R3-060",
+          "R3-062",
+          "R3-069",
+          "R3-071",
+          "R3-072",
+          "R3-073",
+          "R3-078",
+          "R3-085",
+          "R3-092",
+          "R3-093",
+          "R3-100",
+          "R3-104",
+          "R3-116",
+          "R3-117",
+          "R3-120",
+          "R3-125",
+          "R3-128",
+          "R3-135",
+          "R3-141",
+          "R3-142",
+          "R3-150"
+        ],
+        "verified_urls": [
+          "https://www.melba-journal.org/pdf/2022:018.pdf",
+          "https://arxiv.org/pdf/2007.01441",
+          "https://csecurity.kubg.edu.ua/index.php/journal/article/download/84/93",
+          "https://www.csecurity.kubg.edu.ua/index.php/journal/article/download/84/93",
+          "https://www.econstor.eu/bitstream/10419/150276/1/v11-i1-p0187-TE436.pdf",
+          "https://psyarxiv.com/gu4pv/download",
+          "https://ora.ox.ac.uk/objects/uuid:61ac86b8-d106-402a-9cbc-82813c232f06/files/rwp988m92b",
+          "https://ora.ox.ac.uk/objects/uuid:ac8004e1-4bd1-4abe-abd4-4bf06bf17079/files/r8623hz260",
+          "https://ora.ox.ac.uk/objects/uuid:e9f36854-6ffc-40ea-a68d-841cee7f36ec/files/m9b81b2d4607162a8a862c7ac61552537",
+          "https://www.mdpi.com/2077-0383/13/11/3295/pdf?version=1717417454",
+          "https://hal.science/hal-04736052v1/document",
+          "https://hal.science/hal-04750376v1/file/Kerswelletal_JGRMLC.2024.pdf",
+          "https://arxiv.org/pdf/2303.09197",
+          "https://hal.science/hal-05004168/document",
+          "https://hal.science/hal-05323716/document",
+          "https://hal.science/hal-02291128v1/document",
+          "https://halshs.archives-ouvertes.fr/halshs-02284265/document",
+          "https://www.mdpi.com/2077-0383/9/7/2078/pdf?version=1594277553",
+          "https://www.research-collection.ethz.ch/bitstreams/df74d4bc-365d-47fa-a303-94319b439408/download",
+          "https://arxiv.org/pdf/2402.06318",
+          "https://infoscience.epfl.ch/bitstreams/e6ab4a49-6c9a-42be-af30-bee83131ade5/download",
+          "https://dspace.library.uu.nl/bitstreams/06a15163-fd76-499a-8a8d-09cfab5994f7/download",
+          "https://dspace.library.uu.nl/bitstreams/5617064a-ebb7-458c-8919-bda74f08ff2d/download",
+          "https://pure.uva.nl/ws/files/26578276/_1_8_2018_Whatever_.pdf",
+          "https://diposit.ub.edu/bitstreams/8ab8411c-7e4e-465c-bfdb-9921704c20b6/download",
+          "https://csecurity.kubg.edu.ua/index.php/journal/article/download/618/489",
+          "https://www.csecurity.kubg.edu.ua/index.php/journal/article/download/618/489",
+          "https://dmtcs.episciences.org/3019/pdf",
+          "https://hal.science/hal-01283151v1/file/dmAR0106.pdf",
+          "https://dmtcs.episciences.org/2342/pdf",
+          "https://inria.hal.science/hal-01229656/document",
+          "https://www.mdpi.com/2075-5309/6/4/50/pdf?version=1481290964",
+          "https://hal.science/hal-01955011/document",
+          "https://arxiv.org/pdf/1107.5638",
+          "https://ddd.uab.cat/pub/artpub/2016/199580/paper_3.pdf",
+          "https://pure.uva.nl/ws/files/53714540/A_head_to_head_comparison_of_the_out_of_control_performance_of_control_charts_adjusted_for_parameter_estimation.pdf",
+          "https://www.biorxiv.org/content/biorxiv/early/2018/03/27/286583.full.pdf",
+          "https://lup.lub.lu.se/search/files/68787770/bosco_APL2019_AcceptedManus.pdf",
+          "https://arxiv.org/pdf/1911.06582",
+          "https://www.research-collection.ethz.ch/bitstreams/4188350f-05c7-4c12-b499-69af2b0d2fbb/download",
+          "https://pure.itu.dk/ws/files/86377701/nvd_corr.pdf",
+          "https://alexandria.unisg.ch/bitstreams/f0f76567-ad92-4e37-81f0-2240d04bd82e/download",
+          "https://www.mdpi.com/1424-8220/16/11/1858/pdf?version=1478251937",
+          "https://biblio.ugent.be/publication/5819139/file/5819151.pdf",
+          "https://arxiv.org/pdf/1406.2210",
+          "http://www.mitpressjournals.org/doi/pdf/10.1162/tacl_a_00111",
+          "https://arxiv.org/pdf/1605.04462",
+          "https://cdn.elifesciences.org/articles/42288/elife-42288-v2.pdf",
+          "https://www.repository.cam.ac.uk/bitstreams/41300b02-4009-47bb-ab3b-9b9013215d15/download",
+          "https://www.repository.cam.ac.uk/bitstreams/2ce167a1-b8c1-420a-a030-83f639b3f048/download",
+          "https://hal.science/hal-02962336v1/document",
+          "https://arxiv.org/pdf/2412.04893",
+          "https://arxiv.org/pdf/1402.1956",
+          "https://www.mdpi.com/2504-4990/1/1/6/pdf?version=1545199852",
+          "https://www.mdpi.com/2504-4990/1/1/6/pdf",
+          "https://repository.tudelft.nl/file/File_3910f199-9e57-42f3-b81e-717af835322f",
+          "https://www.mdpi.com/2072-4292/14/8/1889/pdf?version=1650264173",
+          "https://arxiv.org/pdf/2410.01443",
+          "https://www.jstage.jst.go.jp/article/transinf/E95.D/12/E95.D_3017/_pdf",
+          "https://www.jstage.jst.go.jp/article/transinf/E99.D/8/E99.D_2015EDP7493/_pdf",
+          "https://re.public.polimi.it/bitstream/11311/1021917/2/prometheus_paper.pdf",
+          "https://cdn.elifesciences.org/articles/33144/elife-33144-v1.pdf",
+          "https://voljournals.utk.edu/ijns/article/id/2760/download/pdf/",
+          "https://arxiv.org/pdf/2011.02930",
+          "https://petsymposium.org/popets/2023/popets-2023-0032.pdf",
+          "https://arxiv.org/pdf/2208.05009",
+          "https://www.mdpi.com/2624-800X/3/1/4/pdf?version=1675690008",
+          "https://orbi.uliege.be/bitstream/2268/205585/1/2014%20Teske%20et%20al%20VCO.pdf",
+          "https://www.jstage.jst.go.jp/article/jspccs/32/4/32_2016-0021/_pdf",
+          "https://www.mdpi.com/1660-4601/18/1/32/pdf?version=1608713611",
+          "https://mediatum.ub.tum.de/doc/1612623/document.pdf",
+          "https://iris.uniroma1.it/bitstream/11573/1329018/2/Paffi_Stimulation_2018.pdf",
+          "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/2785D301229DD7F0807153E66163FD7F/S1368980025101250a.pdf/div-class-title-dietary-behaviours-of-young-south-asians-in-australia-insights-from-a-qualitative-study-div.pdf",
+          "https://pasteur.hal.science/pasteur-00716392v1/file/1089.full.pdf",
+          "https://mcgill.scholaris.ca/bitstreams/54f55797-83a8-4350-be60-da1d05fded38/download",
+          "https://research.dial.uclouvain.be/bitstreams/5c5fbf4a-1218-4c75-b12b-324ee574d9d8/download",
+          "https://journals.vilniustech.lt/index.php/JCEM/article/download/16013/10928",
+          "https://repository.tudelft.nl/file/File_ec5a6f33-9092-44d1-8aac-152b84cf846f",
+          "https://infoscience.epfl.ch/bitstreams/b7e2f895-dc30-4fdf-8743-0c65f4eb0c2b/download",
+          "https://ora.ox.ac.uk/objects/uuid:9a837e21-7e86-4d77-ab66-60c14dea8b97/files/maa7b9cd7a0e86c206a4113679ec4ca4f",
+          "https://repository.tudelft.nl/file/File_2bfc6569-3d0d-4d83-a017-470f5e23a569",
+          "https://repository.tudelft.nl/file/File_a47d40b5-fef2-40d6-88e0-d35892feeb0d",
+          "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/FBC6D77F437C94213266AE24D75A9CC7/S2049847024000529a.pdf/div-class-title-the-national-network-of-us-state-legislators-on-twitter-div.pdf"
+        ],
+        "exclusive_paper_ids": [
+          "F50-014",
+          "F50-015",
+          "F50-017",
+          "F50-019",
+          "F50-022",
+          "F50-050",
+          "R3-011",
+          "R3-013",
+          "R3-014",
+          "R3-019",
+          "R3-046",
+          "R3-050",
+          "R3-062",
+          "R3-085",
+          "R3-116",
+          "R3-117",
+          "R3-125",
+          "R3-128",
+          "R3-141",
+          "R3-142",
+          "R3-150"
+        ],
+        "verified_paper_count": 62,
+        "exclusive_paper_count": 21
+      },
+      "arxiv": {
+        "verified_candidate_entries": 14,
+        "verified_paper_ids": [
+          "F50-001",
+          "F50-003",
+          "F50-036",
+          "F50-042",
+          "R3-001",
+          "R3-008",
+          "R3-016",
+          "R3-032",
+          "R3-035",
+          "R3-036",
+          "R3-041",
+          "R3-042",
+          "R3-071",
+          "R3-072"
+        ],
+        "verified_urls": [
+          "https://arxiv.org/pdf/2007.01441v4",
+          "https://arxiv.org/pdf/1707.06338v1",
+          "https://arxiv.org/pdf/2303.09197v2",
+          "https://arxiv.org/pdf/2402.06318v1",
+          "https://arxiv.org/pdf/1106.5480v2",
+          "https://arxiv.org/pdf/1107.5638v3",
+          "https://arxiv.org/pdf/1911.06582v1",
+          "https://arxiv.org/pdf/1406.2210v2",
+          "https://arxiv.org/pdf/2111.01243v1",
+          "https://arxiv.org/pdf/1605.04462v3",
+          "https://arxiv.org/pdf/2412.04893v1",
+          "https://arxiv.org/pdf/1402.1956v1",
+          "https://arxiv.org/pdf/2011.02930v3",
+          "https://arxiv.org/pdf/2208.05009v1"
+        ],
+        "exclusive_paper_ids": [
+          "R3-035"
+        ],
+        "verified_paper_count": 14,
+        "exclusive_paper_count": 1
+      },
+      "semantic_scholar": {
+        "verified_candidate_entries": 2,
+        "verified_paper_ids": [
+          "F50-003",
+          "R3-001"
+        ],
+        "verified_urls": [
+          "https://arxiv.org/pdf/1707.06338",
+          "https://arxiv.org/pdf/1106.5480"
+        ],
+        "exclusive_paper_ids": [],
+        "verified_paper_count": 2,
+        "exclusive_paper_count": 0
+      },
+      "doaj": {
+        "verified_candidate_entries": 8,
+        "verified_paper_ids": [
+          "F50-006",
+          "R3-001",
+          "R3-002",
+          "R3-007",
+          "R3-031",
+          "R3-048",
+          "R3-073",
+          "R3-120"
+        ],
+        "verified_urls": [
+          "https://csecurity.kubg.edu.ua/index.php/journal/article/download/84/93",
+          "https://dmtcs.episciences.org/articles/3019/download",
+          "https://dmtcs.episciences.org/articles/2342/download",
+          "https://www.mdpi.com/2075-5309/6/4/50/pdf",
+          "https://www.mdpi.com/1424-8220/16/11/1858/pdf",
+          "https://www.mdpi.com/2072-4292/14/8/1889/pdf",
+          "https://www.mdpi.com/2624-800X/3/1/4/pdf",
+          "https://journals.vilniustech.lt/index.php/JCEM/article/download/16013/10928"
+        ],
+        "exclusive_paper_ids": [],
+        "verified_paper_count": 8,
+        "exclusive_paper_count": 0
+      },
+      "openaire": {
+        "verified_candidate_entries": 27,
+        "verified_paper_ids": [
+          "F50-030",
+          "F50-036",
+          "F50-037",
+          "F50-040",
+          "F50-041",
+          "R3-001",
+          "R3-007",
+          "R3-008",
+          "R3-031",
+          "R3-036",
+          "R3-037",
+          "R3-038",
+          "R3-042",
+          "R3-055",
+          "R3-056",
+          "R3-069",
+          "R3-071",
+          "R3-072",
+          "R3-073",
+          "R3-092",
+          "R3-100"
+        ],
+        "verified_urls": [
+          "https://www.mdpi.com/2077-0383/13/11/3295/pdf",
+          "https://arxiv.org/pdf/2303.09197",
+          "https://www.mdpi.com/2624-800X/5/2/15/pdf",
+          "https://hal.science/hal-02291128/document",
+          "https://www.mdpi.com/2077-0383/9/7/2078/pdf",
+          "https://arxiv.org/pdf/1106.5480",
+          "https://www.mdpi.com/2075-5309/6/4/50/pdf",
+          "https://arxiv.org/pdf/1107.5638",
+          "https://www.mdpi.com/1424-8220/16/11/1858/pdf",
+          "https://arxiv.org/pdf/1605.04462",
+          "https://cdn.elifesciences.org/articles/42288/elife-42288-v2.pdf",
+          "https://www.repository.cam.ac.uk/bitstreams/41300b02-4009-47bb-ab3b-9b9013215d15/download",
+          "https://www.repository.cam.ac.uk/bitstreams/2ce167a1-b8c1-420a-a030-83f639b3f048/download",
+          "https://arxiv.org/pdf/1402.1956",
+          "https://www.jstage.jst.go.jp/article/transinf/E95.D/12/E95.D_3017/_pdf",
+          "https://www.jstage.jst.go.jp/article/transinf/E99.D/8/E99.D_2015EDP7493/_pdf",
+          "https://voljournals.utk.edu/ijns/article/id/2760/download/pdf/",
+          "https://arxiv.org/pdf/2011.02930",
+          "https://arxiv.org/pdf/2208.05009",
+          "https://www.mdpi.com/2624-800X/3/1/4/pdf",
+          "https://www.mdpi.com/1660-4601/18/1/32/pdf",
+          "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/2785D301229DD7F0807153E66163FD7F/S1368980025101250a.pdf/div-class-title-dietary-behaviours-of-young-south-asians-in-australia-insights-from-a-qualitative-study-div.pdf"
+        ],
+        "exclusive_paper_ids": [],
+        "verified_paper_count": 21,
+        "exclusive_paper_count": 0
+      },
+      "openaire_graph": {
+        "verified_candidate_entries": 52,
+        "verified_paper_ids": [
+          "F50-035",
+          "F50-036",
+          "F50-037",
+          "F50-040",
+          "F50-041",
+          "F50-044",
+          "F50-045",
+          "F50-047",
+          "R3-001",
+          "R3-002",
+          "R3-007",
+          "R3-008",
+          "R3-010",
+          "R3-020",
+          "R3-031",
+          "R3-037",
+          "R3-038",
+          "R3-041",
+          "R3-042",
+          "R3-043",
+          "R3-060",
+          "R3-072",
+          "R3-074",
+          "R3-078",
+          "R3-079",
+          "R3-082",
+          "R3-092",
+          "R3-093",
+          "R3-104",
+          "R3-114",
+          "R3-115",
+          "R3-120",
+          "R3-123",
+          "R3-135",
+          "R3-136"
+        ],
+        "verified_urls": [
+          "https://hal.science/hal-04750376/document",
+          "https://hal.science/hal-04750376v1/document",
+          "https://digital.csic.es/bitstream/10261/365901/1/EGU24_8578_oral.pdf",
+          "https://hal.science/hal-05004168/document",
+          "https://hal.science/hal-05004168v1/document",
+          "https://hal.science/hal-05323716/document",
+          "https://hal.archives-ouvertes.fr/hal-02291128/file/Evaluating%20Education%20Systems_WP13.pdf",
+          "https://mdpi-res.com/d_attachment/jcm/jcm-09-02078/article_deploy/jcm-09-02078-v3.pdf?version=1594277553",
+          "https://www.mdpi.com/2077-0383/9/7/2078/pdf",
+          "https://zenodo.org/records/19660601/files/Adv%20Healthcare%20Materials%20-%202025%20-%20Spauwen%20-%20Engineering%20Anisotropic%20Mechanical%20Properties%20in%20Large%E2%80%90Scale%20Fabricated.pdf",
+          "https://pure.uva.nl/ws/files/26578276/_1_8_2018_Whatever_.pdf",
+          "https://diposit.ub.edu/bitstreams/8ab8411c-7e4e-465c-bfdb-9921704c20b6/download",
+          "https://hal.science/hal-01283151/document",
+          "https://dmtcs.episciences.org/articles/3019/download",
+          "https://hal.science/hal-01283151v1/document",
+          "https://dmtcs.episciences.org/en/articles/3019/download",
+          "https://inria.hal.science/hal-01229656/document",
+          "https://dmtcs.episciences.org/articles/2342/download",
+          "https://inria.hal.science/hal-01229656v1/document",
+          "https://dmtcs.episciences.org/en/articles/2342/download",
+          "https://mdpi-res.com/d_attachment/buildings/buildings-06-00050/article_deploy/buildings-06-00050.pdf?version=1481290964",
+          "https://hal.science/hal-01955011/document",
+          "https://hal.science/hal-01955011v1/document",
+          "https://arxiv.org/pdf/1107.5638",
+          "https://diposit.ub.edu/bitstreams/ac35b3f7-5a09-47c2-ae35-e6614a043355/download",
+          "https://curis.ku.dk/ws/files/344654251/3546744.pdf",
+          "https://mdpi-res.com/d_attachment/sensors/sensors-16-01858/article_deploy/sensors-16-01858.pdf?version=1478251937",
+          "https://biblio.ugent.be/publication/8132952/file/8132956.pdf",
+          "https://www.repository.cam.ac.uk/bitstreams/41300b02-4009-47bb-ab3b-9b9013215d15/download",
+          "https://www.repository.cam.ac.uk/bitstreams/2ce167a1-b8c1-420a-a030-83f639b3f048/download",
+          "https://hal.science/hal-02962336/document",
+          "https://hal.science/hal-02962336v1/document",
+          "https://arxiv.org/pdf/1402.1956",
+          "https://mdpi-res.com/d_attachment/make/make-01-00006/article_deploy/make-01-00006.pdf?version=1545199852",
+          "https://re.public.polimi.it/bitstream/11311/1021917/2/prometheus_paper.pdf",
+          "https://spiral.imperial.ac.uk/bitstreams/1ea41db1-3b76-4cc7-bcd2-5339145b5182/download",
+          "https://inria.hal.science/hal-04453750/document",
+          "https://inria.hal.science/hal-04453750v1/document",
+          "https://orbi.uliege.be/bitstream/2268/205585/1/2014%20Teske%20et%20al%20VCO.pdf",
+          "http://postprint.nivel.nl/PPpp4543.pdf",
+          "https://backend.orbit.dtu.dk/ws/files/108551242/B_gh_et_al._abstract_Clin._Transl._Allergy._2015.pdf",
+          "https://mdpi-res.com/d_attachment/ijerph/ijerph-18-00032/article_deploy/ijerph-18-00032.pdf?version=1608713611",
+          "https://iris.uniroma1.it/bitstream/11573/1329018/2/Paffi_Stimulation_2018.pdf",
+          "https://pasteur.hal.science/pasteur-00716392/document",
+          "https://pasteur.hal.science/pasteur-00716392v1/document",
+          "https://curis.ku.dk/ws/files/216504229/TheMonitoringCapacityofCivilSocietyNetworks_postprint.pdf",
+          "https://curis.ku.dk/ws/files/222566481/Warburg_The_Danish_Reformation_Celebrations_as_Civil_Religion_JCS_2019.pdf",
+          "https://journals.vgtu.lt/index.php/JCEM/article/download/16013/10928",
+          "https://www.pure.ed.ac.uk/ws/files/329804103/Drag_Reduction_and_Leidenfrost_Effect_on_Submerged_Ratcheted_Cylinder.pdf",
+          "https://discovery.ucl.ac.uk/10072459/1/Speed%2Bup%2Bsociety_Sociology_complete.pdf",
+          "https://kclpure.kcl.ac.uk/ws/files/48486587/Fitzgerald_Rose_Singh_Revitalizing_sociology_Submitted_and_Accepted_but_uncorrected.pdf"
+        ],
+        "exclusive_paper_ids": [
+          "R3-010",
+          "R3-074",
+          "R3-079",
+          "R3-082",
+          "R3-114",
+          "R3-115",
+          "R3-123",
+          "R3-136"
+        ],
+        "verified_paper_count": 35,
+        "exclusive_paper_count": 8
+      }
+    }
+  },
+  "newly_strict_vs_round3": {
+    "count": 23,
+    "paper_ids": [
+      "F50-036",
+      "F50-044",
+      "R3-002",
+      "R3-007",
+      "R3-008",
+      "R3-010",
+      "R3-013",
+      "R3-014",
+      "R3-016",
+      "R3-019",
+      "R3-031",
+      "R3-035",
+      "R3-037",
+      "R3-038",
+      "R3-041",
+      "R3-050",
+      "R3-056",
+      "R3-060",
+      "R3-062",
+      "R3-072",
+      "R3-078",
+      "R3-117",
+      "R3-120"
+    ],
+    "provider_participation_counts": {
+      "arxiv": 6,
+      "openaire": 8,
+      "openaire_graph": 14,
+      "openalex": 21,
+      "doaj": 4
+    },
+    "provider_exclusive_counts": {
+      "openaire_graph": 1,
+      "openalex": 6,
+      "arxiv": 1
+    },
+    "lost_from_round3_paper_ids": [
+      "F50-005",
+      "F50-011",
+      "F50-046"
+    ],
+    "lost_count": 3,
+    "details": [
+      {
+        "paper_id": "F50-036",
+        "doi": "10.1177/30504554251319451",
+        "title": "Integrating Temporality and Causality into Acyclic Argumentation Frameworks Using a Transition System",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "arxiv",
+          "openaire",
+          "openaire_graph",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://hal.science/hal-05004168/document",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": "CC BY NC",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Yann Munro、Camilo Sarmiento、Isabelle Bloch、Gauvain Bourgne",
+              "PDF 首页出现与目标年份一致的年份（2025）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://hal.science/hal-05004168v1/document",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": "CC BY NC",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Yann Munro、Camilo Sarmiento、Isabelle Bloch、Gauvain Bourgne",
+              "PDF 首页出现与目标年份一致的年份（2025）"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://arxiv.org/pdf/2303.09197",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": "cc-by-sa",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Yann Munro、Camilo Sarmiento、Isabelle Bloch、Gauvain Bourgne",
+              "PDF 首页出现与目标年份一致的年份（2025）"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://hal.science/hal-05004168/document",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": "cc-by-nc",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Yann Munro、Camilo Sarmiento、Isabelle Bloch、Gauvain Bourgne",
+              "PDF 首页出现与目标年份一致的年份（2025）"
+            ]
+          },
+          {
+            "provider": "arxiv",
+            "pdf_url": "https://arxiv.org/pdf/2303.09197v2",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Yann Munro、Camilo Sarmiento、Isabelle Bloch、Gauvain Bourgne",
+              "PDF 首页出现与目标年份一致的年份（2025）"
+            ]
+          },
+          {
+            "provider": "openaire",
+            "pdf_url": "https://arxiv.org/pdf/2303.09197",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Yann Munro、Camilo Sarmiento、Isabelle Bloch、Gauvain Bourgne",
+              "PDF 首页出现与目标年份一致的年份（2025）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "F50-044",
+        "doi": "10.1002/adhm.202501014",
+        "title": "Engineering Anisotropic Mechanical Properties in Large‐Scale Fabricated Cartilage Constructs Using Microfiber Reinforcement",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "openaire_graph",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://zenodo.org/records/19660601/files/Adv%20Healthcare%20Materials%20-%202025%20-%20Spauwen%20-%20Engineering%20Anisotropic%20Mechanical%20Properties%20in%20Large%E2%80%90Scale%20Fabricated.pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": "CC BY",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.1002/adhm.202501014",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Lennard Spauwen、Alba Pueyo Moliner、Patrick van Veenendaal、Roel Custers",
+              "PDF 首页出现与目标年份一致的年份（2025）"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://dspace.library.uu.nl/bitstreams/06a15163-fd76-499a-8a8d-09cfab5994f7/download",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": "other-oa",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.1002/adhm.202501014",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Lennard Spauwen、Alba Pueyo Moliner、Patrick van Veenendaal、Roel Custers",
+              "PDF 首页出现与目标年份一致的年份（2025）"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://dspace.library.uu.nl/bitstreams/5617064a-ebb7-458c-8919-bda74f08ff2d/download",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": "other-oa",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.1002/adhm.202501014",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Lennard Spauwen、Alba Pueyo Moliner、Patrick van Veenendaal、Roel Custers",
+              "PDF 首页出现与目标年份一致的年份（2025）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-002",
+        "doi": "10.46298/dmtcs.2342",
+        "title": "Balanced labellings of affine permutations",
+        "round3_result_state": "no_free_fulltext",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "doaj",
+          "openaire_graph",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openalex",
+            "pdf_url": "https://dmtcs.episciences.org/2342/pdf",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "published_pdf",
+            "license": "cc-by",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Hwanchul Yoo、Taedong Yun",
+              "PDF 首页出现与目标年份一致的年份（2013）"
+            ]
+          },
+          {
+            "provider": "doaj",
+            "pdf_url": "https://dmtcs.episciences.org/articles/2342/download",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "version_of_record",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Hwanchul Yoo、Taedong Yun",
+              "PDF 首页出现与目标年份一致的年份（2013）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://inria.hal.science/hal-01229656/document",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": "https://about.hal.science/hal-authorisation-v1/",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Hwanchul Yoo、Taedong Yun",
+              "PDF 首页出现与目标年份一致的年份（2013）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://dmtcs.episciences.org/articles/2342/download",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": "CC BY",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Hwanchul Yoo、Taedong Yun",
+              "PDF 首页出现与目标年份一致的年份（2013）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://inria.hal.science/hal-01229656v1/document",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Hwanchul Yoo、Taedong Yun",
+              "PDF 首页出现与目标年份一致的年份（2013）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://dmtcs.episciences.org/en/articles/2342/download",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Hwanchul Yoo、Taedong Yun",
+              "PDF 首页出现与目标年份一致的年份（2013）"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://inria.hal.science/hal-01229656/document",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": "other-oa",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Hwanchul Yoo、Taedong Yun",
+              "PDF 首页出现与目标年份一致的年份（2013）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-007",
+        "doi": "10.3390/buildings6040050",
+        "title": "Optimized Load Shedding Approach for Grid-Connected DC Microgrid Systems under Realistic Constraints",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "doaj",
+          "openaire",
+          "openaire_graph",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openalex",
+            "pdf_url": "https://www.mdpi.com/2075-5309/6/4/50/pdf?version=1481290964",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "published_pdf",
+            "license": "cc-by",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3390/buildings6040050",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Leonardo Trigueiro dos Santos、Manuela Sechilariu、Fabrice Locment",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://mdpi-res.com/d_attachment/buildings/buildings-06-00050/article_deploy/buildings-06-00050.pdf?version=1481290964",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "version_of_record",
+            "license": "CC BY",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3390/buildings6040050",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Leonardo Trigueiro dos Santos、Manuela Sechilariu、Fabrice Locment",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          },
+          {
+            "provider": "doaj",
+            "pdf_url": "https://www.mdpi.com/2075-5309/6/4/50/pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "version_of_record",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3390/buildings6040050",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Leonardo Trigueiro dos Santos、Manuela Sechilariu、Fabrice Locment",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://hal.science/hal-01955011/document",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": "https://about.hal.science/hal-authorisation-v1/",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3390/buildings6040050",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Leonardo Trigueiro dos Santos、Manuela Sechilariu、Fabrice Locment",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://hal.science/hal-01955011v1/document",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3390/buildings6040050",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Leonardo Trigueiro dos Santos、Manuela Sechilariu、Fabrice Locment",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://hal.science/hal-01955011/document",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": "other-oa",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3390/buildings6040050",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Leonardo Trigueiro dos Santos、Manuela Sechilariu、Fabrice Locment",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          },
+          {
+            "provider": "openaire",
+            "pdf_url": "https://www.mdpi.com/2075-5309/6/4/50/pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "unknown",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3390/buildings6040050",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Leonardo Trigueiro dos Santos、Manuela Sechilariu、Fabrice Locment",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-008",
+        "doi": "10.1145/2559934",
+        "title": "Model-based synthesis of control software from system-level formal specifications",
+        "round3_result_state": "no_free_fulltext",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "arxiv",
+          "openaire",
+          "openaire_graph",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://arxiv.org/pdf/1107.5638",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "version_of_record",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Federico Mari、Igor Melatti、Ivano Salvo、Enrico Tronci",
+              "PDF 首页出现与目标年份一致的年份（2014）"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://arxiv.org/pdf/1107.5638",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Federico Mari、Igor Melatti、Ivano Salvo、Enrico Tronci",
+              "PDF 首页出现与目标年份一致的年份（2014）"
+            ]
+          },
+          {
+            "provider": "arxiv",
+            "pdf_url": "https://arxiv.org/pdf/1107.5638v3",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Federico Mari、Igor Melatti、Ivano Salvo、Enrico Tronci",
+              "PDF 首页出现与目标年份一致的年份（2014）"
+            ]
+          },
+          {
+            "provider": "openaire",
+            "pdf_url": "https://arxiv.org/pdf/1107.5638",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Federico Mari、Igor Melatti、Ivano Salvo、Enrico Tronci",
+              "PDF 首页出现与目标年份一致的年份（2014）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-010",
+        "doi": "10.1002/cav.1598",
+        "title": "Assistant agents to advice users in hybrid structured 3D virtual environments",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "openaire_graph"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://diposit.ub.edu/bitstreams/ac35b3f7-5a09-47c2-ae35-e6614a043355/download",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "medium",
+            "version_type": "accepted_manuscript",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": false,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Pablo Almajano、Maite Lopez‐Sanchez、Inmaculada Rodriguez、Tomas Trescak"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-013",
+        "doi": "10.1080/08982112.2019.1666140",
+        "title": "A head-to-head comparison of the out-of-control performance of control charts adjusted for parameter estimation",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openalex",
+            "pdf_url": "https://pure.uva.nl/ws/files/53714540/A_head_to_head_comparison_of_the_out_of_control_performance_of_control_charts_adjusted_for_parameter_estimation.pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "version_of_record",
+            "license": "cc-by-nc-nd",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.1080/08982112.2019.1666140",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Mandla D. Diko、Rob Goedhart、Ronald J. M. M. Does",
+              "PDF 首页出现与目标年份一致的年份（2019）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-014",
+        "doi": "10.1093/nar/gkaa817",
+        "title": "MYC as a driver of stochastic chromatin networks: implications for the fitness of cancer cells",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openalex",
+            "pdf_url": "https://www.biorxiv.org/content/biorxiv/early/2018/03/27/286583.full.pdf",
+            "identity_match_basis": "pdf_text_title_similar+author",
+            "identity_confidence": "medium",
+            "version_type": "preprint",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": false,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文标题词覆盖 8/9 个目标标题词",
+              "PDF 首页出现目标作者信息：Noriyuki Sumida、Emmanouil G Sifakis、Narsis A Kiani、Barbara A Scholz",
+              "PDF 首页年份：2018、2013、2009、2016、2004"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-016",
+        "doi": "10.1063/1.5110305",
+        "title": "Thermoelectrically cooled THz quantum cascade laser operating up to 210 K",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "arxiv",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openalex",
+            "pdf_url": "https://lup.lub.lu.se/search/files/68787770/bosco_APL2019_AcceptedManus.pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": "other-oa",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.1063/1.5110305",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：L. Bosco、M. Franckié、G. Scalari、M. Beck",
+              "PDF 首页出现与目标年份一致的年份（2019）"
+            ]
+          },
+          {
+            "provider": "arxiv",
+            "pdf_url": "https://arxiv.org/pdf/1911.06582v1",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：L. Bosco、G. Scalari、M. Beck、A. Wacker",
+              "PDF 首页出现与目标年份一致的年份（2019）"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://arxiv.org/pdf/1911.06582",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：L. Bosco、G. Scalari、M. Beck、A. Wacker",
+              "PDF 首页出现与目标年份一致的年份（2019）"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://www.research-collection.ethz.ch/bitstreams/4188350f-05c7-4c12-b499-69af2b0d2fbb/download",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "unknown",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.1063/1.5110305",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：L. Bosco、M. Franckié、G. Scalari、M. Beck",
+              "PDF 首页出现与目标年份一致的年份（2019）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-019",
+        "doi": "10.1093/comnet/cnab036",
+        "title": "Pearson correlations on complex networks",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openalex",
+            "pdf_url": "https://pure.itu.dk/ws/files/86377701/nvd_corr.pdf",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "version_of_record",
+            "license": "other-oa",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Michele Coscia",
+              "PDF 首页出现与目标年份一致的年份（2021）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-031",
+        "doi": "10.3390/s16111858",
+        "title": "MATE: Machine Learning for Adaptive Calibration Template Detection",
+        "round3_result_state": "pdf_unverified",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "doaj",
+          "openaire",
+          "openaire_graph",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openalex",
+            "pdf_url": "https://www.mdpi.com/1424-8220/16/11/1858/pdf?version=1478251937",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "published_pdf",
+            "license": "cc-by",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3390/s16111858",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Simon Donné、Jonas De Vylder、Bart Goossens、Wilfried Philips",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://mdpi-res.com/d_attachment/sensors/sensors-16-01858/article_deploy/sensors-16-01858.pdf?version=1478251937",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "version_of_record",
+            "license": "CC BY",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3390/s16111858",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Simon Donné、Jonas De Vylder、Bart Goossens、Wilfried Philips",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          },
+          {
+            "provider": "doaj",
+            "pdf_url": "https://www.mdpi.com/1424-8220/16/11/1858/pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "version_of_record",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3390/s16111858",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Simon Donné、Jonas De Vylder、Bart Goossens、Wilfried Philips",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://biblio.ugent.be/publication/8132952/file/8132956.pdf",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Simon Donné、Jonas De Vylder、Bart Goossens、Wilfried Philips",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          },
+          {
+            "provider": "openaire",
+            "pdf_url": "https://www.mdpi.com/1424-8220/16/11/1858/pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "unknown",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3390/s16111858",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Simon Donné、Jonas De Vylder、Bart Goossens、Wilfried Philips",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          },
+          {
+            "provider": "openaire",
+            "pdf_url": "https://www.mdpi.com/1424-8220/16/11/1858/pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "unknown",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3390/s16111858",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Simon Donné、Jonas De Vylder、Bart Goossens、Wilfried Philips",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          },
+          {
+            "provider": "openaire",
+            "pdf_url": "https://www.mdpi.com/1424-8220/16/11/1858/pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "unknown",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3390/s16111858",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Simon Donné、Jonas De Vylder、Bart Goossens、Wilfried Philips",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-035",
+        "doi": "10.1126/science.aaa8685",
+        "title": "Advances in natural language processing",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "arxiv"
+        ],
+        "verified_entries": [
+          {
+            "provider": "arxiv",
+            "pdf_url": "https://arxiv.org/pdf/2111.01243v1",
+            "identity_match_basis": "pdf_text_title+year",
+            "identity_confidence": "medium",
+            "version_type": "preprint",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": false,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现与目标年份一致的年份（2015）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-037",
+        "doi": "10.7554/elife.42288",
+        "title": "KymoButler, a deep learning software for automated kymograph analysis",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "openaire",
+          "openaire_graph",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openalex",
+            "pdf_url": "https://cdn.elifesciences.org/articles/42288/elife-42288-v2.pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "version_of_record",
+            "license": "cc-by",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.7554/elife.42288",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Maximilian AH Jakobs、Andrea Dimitracopoulos、Kristian Franze",
+              "PDF 首页出现与目标年份一致的年份（2019）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://www.repository.cam.ac.uk/bitstreams/41300b02-4009-47bb-ab3b-9b9013215d15/download",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": "CC BY",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.7554/elife.42288",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Maximilian AH Jakobs、Andrea Dimitracopoulos、Kristian Franze",
+              "PDF 首页出现与目标年份一致的年份（2019）"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://www.repository.cam.ac.uk/bitstreams/41300b02-4009-47bb-ab3b-9b9013215d15/download",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "unknown",
+            "license": "cc-by",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.7554/elife.42288",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Maximilian AH Jakobs、Andrea Dimitracopoulos、Kristian Franze",
+              "PDF 首页出现与目标年份一致的年份（2019）"
+            ]
+          },
+          {
+            "provider": "openaire",
+            "pdf_url": "https://cdn.elifesciences.org/articles/42288/elife-42288-v2.pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "unknown",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.7554/elife.42288",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Maximilian AH Jakobs、Andrea Dimitracopoulos、Kristian Franze",
+              "PDF 首页出现与目标年份一致的年份（2019）"
+            ]
+          },
+          {
+            "provider": "openaire",
+            "pdf_url": "https://www.repository.cam.ac.uk/bitstreams/41300b02-4009-47bb-ab3b-9b9013215d15/download",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "unknown",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.7554/elife.42288",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Maximilian AH Jakobs、Andrea Dimitracopoulos、Kristian Franze",
+              "PDF 首页出现与目标年份一致的年份（2019）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-038",
+        "doi": "10.34133/2020/9515747",
+        "title": "Implementation of 10-Bit Phase Modulation for Phase-Only LCOS Devices Using Deep Learning",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "openaire",
+          "openaire_graph",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://www.repository.cam.ac.uk/bitstreams/2ce167a1-b8c1-420a-a030-83f639b3f048/download",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": "CC BY",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.34133/2020/9515747",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Yuan Tong、Mike Pivnenko、Daping Chu",
+              "PDF 首页出现与目标年份一致的年份（2020）"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://www.repository.cam.ac.uk/bitstreams/2ce167a1-b8c1-420a-a030-83f639b3f048/download",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "unknown",
+            "license": "cc-by",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.34133/2020/9515747",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Yuan Tong、Mike Pivnenko、Daping Chu",
+              "PDF 首页出现与目标年份一致的年份（2020）"
+            ]
+          },
+          {
+            "provider": "openaire",
+            "pdf_url": "https://www.repository.cam.ac.uk/bitstreams/2ce167a1-b8c1-420a-a030-83f639b3f048/download",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "unknown",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.34133/2020/9515747",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Yuan Tong、Mike Pivnenko、Daping Chu",
+              "PDF 首页出现与目标年份一致的年份（2020）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-041",
+        "doi": "10.1080/08839514.2020.1824090",
+        "title": "Automatic Tongue Delineation from MRI Images with a Convolutional Neural Network Approach",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "arxiv",
+          "openaire_graph",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://hal.science/hal-02962336/document",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": "https://about.hal.science/hal-authorisation-v1/",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Karyna Isaieva、Yves Laprie、Nicolas Turpault、Alexis Houssard",
+              "PDF 首页出现与目标年份一致的年份（2020）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://hal.science/hal-02962336v1/document",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Karyna Isaieva、Yves Laprie、Nicolas Turpault、Alexis Houssard",
+              "PDF 首页出现与目标年份一致的年份（2020）"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://hal.science/hal-02962336v1/document",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": "other-oa",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Karyna Isaieva、Yves Laprie、Nicolas Turpault、Alexis Houssard",
+              "PDF 首页出现与目标年份一致的年份（2020）"
+            ]
+          },
+          {
+            "provider": "arxiv",
+            "pdf_url": "https://arxiv.org/pdf/2412.04893v1",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "medium",
+            "version_type": "preprint",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": false,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Karyna Isaieva、Yves Laprie、Nicolas Turpault、Alexis Houssard",
+              "PDF 首页年份：2005、1996、1999、2009、2006"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://arxiv.org/pdf/2412.04893",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "medium",
+            "version_type": "preprint",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": false,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Karyna Isaieva、Yves Laprie、Nicolas Turpault、Alexis Houssard",
+              "PDF 首页年份：2005、1996、1999、2009、2006"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-050",
+        "doi": "10.1080/24699322.2025.2511126",
+        "title": "SurgPointTransformer: transformer-based vertebra shape completion using RGB-D imaging",
+        "round3_result_state": "pdf_unverified",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openalex",
+            "pdf_url": "https://arxiv.org/pdf/2410.01443",
+            "identity_match_basis": "pdf_text_title_similar+author",
+            "identity_confidence": "medium",
+            "version_type": "preprint",
+            "license": "cc-by-nc-nd",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": false,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文标题词覆盖 7/7 个目标标题词",
+              "PDF 首页出现目标作者信息：Aidana Massalimova、Florentin Liebmann、Sascha Jecklin、Fabio Carrillo",
+              "PDF 首页年份：2020"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-056",
+        "doi": "10.1587/transinf.2015edp7493",
+        "title": "Preemptive Real-Time Scheduling Incorporating Security Constraint for Cyber Physical Systems",
+        "round3_result_state": "no_free_fulltext",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "openaire",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openalex",
+            "pdf_url": "https://www.jstage.jst.go.jp/article/transinf/E99.D/8/E99.D_2015EDP7493/_pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "published_pdf",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.1587/transinf.2015edp7493",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Hyeongboo BAEK、Jaewoo LEE、Yongjae LEE、Hyunsoo YOON",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          },
+          {
+            "provider": "openaire",
+            "pdf_url": "https://www.jstage.jst.go.jp/article/transinf/E99.D/8/E99.D_2015EDP7493/_pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "unknown",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.1587/transinf.2015edp7493",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Hyeongboo BAEK、Jaewoo LEE、Yongjae LEE、Hyunsoo YOON",
+              "PDF 首页出现与目标年份一致的年份（2016）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-060",
+        "doi": "10.3233/jcs-15773",
+        "title": "Prometheus: Analyzing WebInject-based information stealers",
+        "round3_result_state": "no_free_fulltext",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "openaire_graph",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://re.public.polimi.it/bitstream/11311/1021917/2/prometheus_paper.pdf",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Andrea Continella、Michele Carminati、Mario Polino、Andrea Lanzi",
+              "PDF 首页出现与目标年份一致的年份（2017）"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://re.public.polimi.it/bitstream/11311/1021917/2/prometheus_paper.pdf",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": "other-oa",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Andrea Continella、Michele Carminati、Mario Polino、Andrea Lanzi",
+              "PDF 首页出现与目标年份一致的年份（2017）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-062",
+        "doi": "10.7554/elife.33144",
+        "title": "Network oscillation rules imposed by species-specific electrical coupling",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openalex",
+            "pdf_url": "https://cdn.elifesciences.org/articles/33144/elife-33144-v1.pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "version_of_record",
+            "license": "cc-by",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.7554/elife.33144",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Stefanos Stagkourakis、Arash Hellysaz、Rachida Ammari、Christian Broberger",
+              "PDF 首页出现与目标年份一致的年份（2018）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-072",
+        "doi": "10.56553/popets-2023-0032",
+        "title": "Privacy-Aware Adversarial Network in Human Mobility Prediction",
+        "round3_result_state": "no_free_fulltext",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "arxiv",
+          "openaire",
+          "openaire_graph",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openalex",
+            "pdf_url": "https://petsymposium.org/popets/2023/popets-2023-0032.pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "published_pdf",
+            "license": "cc-by",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.56553/popets-2023-0032",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Yuting Zhan、Hamed Haddadi、Afra Mashhadi",
+              "PDF 首页出现与目标年份一致的年份（2023）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://spiral.imperial.ac.uk/bitstreams/1ea41db1-3b76-4cc7-bcd2-5339145b5182/download",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "medium",
+            "version_type": "accepted_manuscript",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": false,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Yuting Zhan、Hamed Haddadi、Afra Mashhadi"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://arxiv.org/pdf/2208.05009",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "medium",
+            "version_type": "preprint",
+            "license": "cc-by",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": false,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Yuting Zhan、Hamed Haddadi、Afra Mashhadi"
+            ]
+          },
+          {
+            "provider": "arxiv",
+            "pdf_url": "https://arxiv.org/pdf/2208.05009v1",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "medium",
+            "version_type": "preprint",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": false,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Yuting Zhan、Hamed Haddadi、Afra Mashhadi"
+            ]
+          },
+          {
+            "provider": "openaire",
+            "pdf_url": "https://arxiv.org/pdf/2208.05009",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "medium",
+            "version_type": "preprint",
+            "license": null,
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": false,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Yuting Zhan、Hamed Haddadi、Afra Mashhadi"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-078",
+        "doi": "10.1111/j.1476-5829.2012.00329.x",
+        "title": "Intraperitoneal antineoplastic drug delivery: experience with a cyclophosphamide, vincristine and prednisolone protocol in cats with malignant lymphoma",
+        "round3_result_state": "no_free_fulltext",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "openaire_graph",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://orbi.uliege.be/bitstream/2268/205585/1/2014%20Teske%20et%20al%20VCO.pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.1111/j.1476-5829.2012.00329.x",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：E. Teske、A. J. van Lankveld、G. R. Rutteman",
+              "PDF 首页出现与目标年份一致的年份（2012）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://orbi.uliege.be/bitstream/2268/205585/1/2014%20Teske%20et%20al%20VCO.pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "accepted_manuscript",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.1111/j.1476-5829.2012.00329.x",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：E. Teske、A. J. van Lankveld、G. R. Rutteman",
+              "PDF 首页出现与目标年份一致的年份（2012）"
+            ]
+          },
+          {
+            "provider": "openalex",
+            "pdf_url": "https://orbi.uliege.be/bitstream/2268/205585/1/2014%20Teske%20et%20al%20VCO.pdf",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "preprint",
+            "license": "other-oa",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.1111/j.1476-5829.2012.00329.x",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：E. Teske、A. J. van Lankveld、G. R. Rutteman",
+              "PDF 首页出现与目标年份一致的年份（2012）"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-117",
+        "doi": "10.1126/science.aaw8988",
+        "title": "Impact-resistant nacre-like transparent materials",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openalex",
+            "pdf_url": "https://research.dial.uclouvain.be/bitstreams/5c5fbf4a-1218-4c75-b12b-324ee574d9d8/download",
+            "identity_match_basis": "pdf_text_title_exact+author",
+            "identity_confidence": "medium",
+            "version_type": "preprint",
+            "license": "other-oa",
+            "doi_match": false,
+            "title_match": true,
+            "author_match": true,
+            "year_match": false,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Z. Yin、F. Hannard、F. Barthelat"
+            ]
+          }
+        ]
+      },
+      {
+        "paper_id": "R3-120",
+        "doi": "10.3846/jcem.2021.16013",
+        "title": "TECHNICAL FEASIBILITY STUDY MODEL OF AGED APARTMENT RENOVATION APPLYING ANALYTIC HIERARCHY PROCESS",
+        "round3_result_state": "landing_only",
+        "round4_result_state": "free_pdf",
+        "providers": [
+          "doaj",
+          "openaire_graph",
+          "openalex"
+        ],
+        "verified_entries": [
+          {
+            "provider": "openalex",
+            "pdf_url": "https://journals.vilniustech.lt/index.php/JCEM/article/download/16013/10928",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "published_pdf",
+            "license": "cc-by",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3846/jcem.2021.16013",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Junho Choi、Jaepil Choi",
+              "PDF 首页出现与目标年份一致的年份（2021）"
+            ]
+          },
+          {
+            "provider": "openaire_graph",
+            "pdf_url": "https://journals.vgtu.lt/index.php/JCEM/article/download/16013/10928",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "published_pdf",
+            "license": "CC BY",
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": true,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3846/jcem.2021.16013",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Junho Choi、Jaepil Choi",
+              "PDF 首页出现与目标年份一致的年份（2021）"
+            ]
+          },
+          {
+            "provider": "doaj",
+            "pdf_url": "https://journals.vilniustech.lt/index.php/JCEM/article/download/16013/10928",
+            "identity_match_basis": "pdf_text_doi_exact",
+            "identity_confidence": "high",
+            "version_type": "version_of_record",
+            "license": null,
+            "doi_match": true,
+            "title_match": true,
+            "author_match": true,
+            "year_match": true,
+            "source_metadata_match": false,
+            "verification_evidence": [
+              "PDF 正文提取到目标 DOI：10.3846/jcem.2021.16013",
+              "PDF 正文标题与目标标题标准化后完全一致",
+              "PDF 首页出现目标作者信息：Junho Choi、Jaepil Choi",
+              "PDF 首页出现与目标年份一致的年份（2021）"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "round3_baseline": {
+    "strict_paper_count": 52,
+    "strict_paper_ids": [
+      "F50-001",
+      "F50-003",
+      "F50-005",
+      "F50-006",
+      "F50-011",
+      "F50-014",
+      "F50-015",
+      "F50-017",
+      "F50-019",
+      "F50-022",
+      "F50-030",
+      "F50-035",
+      "F50-037",
+      "F50-040",
+      "F50-041",
+      "F50-042",
+      "F50-045",
+      "F50-046",
+      "F50-047",
+      "F50-050",
+      "R3-001",
+      "R3-011",
+      "R3-020",
+      "R3-032",
+      "R3-036",
+      "R3-042",
+      "R3-043",
+      "R3-046",
+      "R3-048",
+      "R3-055",
+      "R3-069",
+      "R3-071",
+      "R3-073",
+      "R3-074",
+      "R3-079",
+      "R3-082",
+      "R3-085",
+      "R3-092",
+      "R3-093",
+      "R3-100",
+      "R3-104",
+      "R3-114",
+      "R3-115",
+      "R3-116",
+      "R3-123",
+      "R3-125",
+      "R3-128",
+      "R3-135",
+      "R3-136",
+      "R3-141",
+      "R3-142",
+      "R3-150"
+    ]
+  },
+  "round4_result": {
+    "strict_paper_count": 72,
+    "strict_paper_ids": [
+      "F50-001",
+      "F50-003",
+      "F50-006",
+      "F50-014",
+      "F50-015",
+      "F50-017",
+      "F50-019",
+      "F50-022",
+      "F50-030",
+      "F50-035",
+      "F50-036",
+      "F50-037",
+      "F50-040",
+      "F50-041",
+      "F50-042",
+      "F50-044",
+      "F50-045",
+      "F50-047",
+      "F50-050",
+      "R3-001",
+      "R3-002",
+      "R3-007",
+      "R3-008",
+      "R3-010",
+      "R3-011",
+      "R3-013",
+      "R3-014",
+      "R3-016",
+      "R3-019",
+      "R3-020",
+      "R3-031",
+      "R3-032",
+      "R3-035",
+      "R3-036",
+      "R3-037",
+      "R3-038",
+      "R3-041",
+      "R3-042",
+      "R3-043",
+      "R3-046",
+      "R3-048",
+      "R3-050",
+      "R3-055",
+      "R3-056",
+      "R3-060",
+      "R3-062",
+      "R3-069",
+      "R3-071",
+      "R3-072",
+      "R3-073",
+      "R3-074",
+      "R3-078",
+      "R3-079",
+      "R3-082",
+      "R3-085",
+      "R3-092",
+      "R3-093",
+      "R3-100",
+      "R3-104",
+      "R3-114",
+      "R3-115",
+      "R3-116",
+      "R3-117",
+      "R3-120",
+      "R3-123",
+      "R3-125",
+      "R3-128",
+      "R3-135",
+      "R3-136",
+      "R3-141",
+      "R3-142",
+      "R3-150"
+    ],
+    "net_change": 20
+  }
+}

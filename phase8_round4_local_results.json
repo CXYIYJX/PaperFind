@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-12-22T13:04:09.410505+00:00",
+  "test_type": "本地自动化回归测试（Mock/本地数据库；不冒充线上结果）",
+  "command": ".venv\\Scripts\\python.exe -m pytest -q（完整本地回归，MockTransport/临时 SQLite；不冒充线上结果）",
+  "passed": 200,
+  "failed": 0,
+  "duration_seconds": 116.95,
+  "log_file": "data/phase8_round4_local_pytest.txt",
+  "new_round4_tests_file": "tests/test_phase8_round4.py",
+  "dataset_sha256": "f8c22696d1716bd19108176334b83520f845756ed7874b8f56d96146f3a8ff0c",
+  "round4_today_commit_note": "代码已部署并经线上 API 复测；本文件仅记录本地 pytest 结果。"
+}

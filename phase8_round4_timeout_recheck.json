@@ -1,0 +1,116 @@
+{
+  "checked_at": "2026-12-22T13:01:32Z",
+  "reason": "主测试中 6 篇 DOI 全文发现请求在客户端 180s 读超时（title/keyword/non_doi 均 200）；主测试完成后按原 DOI 参数逐篇重新请求一次，最长 300s，仅替换 doi_fulltext 字段；原始首次记录保存在 phase8_round4_online_results.initial.json。",
+  "ids": [
+    "F50-037",
+    "F50-039",
+    "F50-044",
+    "F50-046",
+    "F50-047",
+    "F50-049"
+  ],
+  "results": [
+    {
+      "id": "F50-037",
+      "doi": "10.3390/jcp5020015",
+      "initial_error": "ReadTimeout: The read operation timed out",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "elapsed_ms": 1116.1,
+          "error": null
+        }
+      ],
+      "initial_strict": false,
+      "final_strict": true,
+      "result_state": "free_pdf",
+      "verified_pdf_count": 3
+    },
+    {
+      "id": "F50-039",
+      "doi": "10.3233/bme-171629",
+      "initial_error": "ReadTimeout: The read operation timed out",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "elapsed_ms": 652.3,
+          "error": null
+        }
+      ],
+      "initial_strict": false,
+      "final_strict": false,
+      "result_state": "pdf_unverified",
+      "verified_pdf_count": 0
+    },
+    {
+      "id": "F50-044",
+      "doi": "10.1002/adhm.202501014",
+      "initial_error": "ReadTimeout: The read operation timed out",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "elapsed_ms": 1265.8,
+          "error": null
+        }
+      ],
+      "initial_strict": false,
+      "final_strict": true,
+      "result_state": "free_pdf",
+      "verified_pdf_count": 3
+    },
+    {
+      "id": "F50-046",
+      "doi": "10.1080/09537325.2017.1313405",
+      "initial_error": "ReadTimeout: The read operation timed out",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "elapsed_ms": 1064.5,
+          "error": null
+        }
+      ],
+      "initial_strict": false,
+      "final_strict": false,
+      "result_state": "landing_only",
+      "verified_pdf_count": 0
+    },
+    {
+      "id": "F50-047",
+      "doi": "10.1080/00036846.2019.1588949",
+      "initial_error": "ReadTimeout: The read operation timed out",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "elapsed_ms": 1011.9,
+          "error": null
+        }
+      ],
+      "initial_strict": false,
+      "final_strict": true,
+      "result_state": "free_pdf",
+      "verified_pdf_count": 2
+    },
+    {
+      "id": "F50-049",
+      "doi": "10.1080/08839514.2018.1536105",
+      "initial_error": "ReadTimeout: The read operation timed out",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 200,
+          "elapsed_ms": 509.4,
+          "error": null
+        }
+      ],
+      "initial_strict": false,
+      "final_strict": false,
+      "result_state": "landing_only",
+      "verified_pdf_count": 0
+    }
+  ]
+}
