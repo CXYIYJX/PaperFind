@@ -23,6 +23,7 @@ from tests.helpers import PDF_BYTES, SAMPLE_DOI, SAMPLE_TITLE
         "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/sec.559",
         "https://pubs.rsc.org/en/content/articlepdf/2017/sc/c7sc03542j",
         "https://docs.lib.purdue.edu/cgi/viewcontent.cgi?article=1235&context=jpeer",
+        "https://www.jstage.jst.go.jp/article/transinf/E99.D/8/E99.D_2015EDP7493/_pdf",
         "https://journals.vgtu.lt/index.php/JCEM/article/download/16013/10928?foo=1",
     ],
 )
