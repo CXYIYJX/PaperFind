@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 OA_STATUS_LABELS = {
     "gold": "金色开放获取",
     "green": "绿色开放获取",
@@ -27,6 +29,90 @@ VERSION_TYPE_LABELS = {
     "preprint": "预印本（Preprint）",
     "unknown": "未知版本（Unknown Version）",
 }
+
+PDF_DOCUMENT_TYPE_LABELS = {
+    "full_paper": "完整论文",
+    "conference_abstract": "会议摘要",
+    "preprint": "预印本",
+    "accepted_manuscript": "作者接收稿",
+    "published_version": "正式出版版本",
+    "unknown": "无法确定内容类型",
+}
+
+LICENSE_STATUS_LABELS = {
+    "license_confirmed": "许可证已确认",
+    "open_access_status_known": "已确认公开开放，许可证信息不完整",
+    "license_unknown": "许可证无法确认",
+    "restricted": "存在明确访问或许可限制",
+    "unknown": "其他情况无法判断",
+}
+
+_CONFERENCE_TEXT_PATTERN = re.compile(
+    r"\b(?:EGU\s*\d*|general assembly|conference abstract|conference proceedings|symposium|workshop|proceedings)\b",
+    re.IGNORECASE,
+)
+
+
+def pdf_document_type_label(document_type: str | None) -> str:
+    return PDF_DOCUMENT_TYPE_LABELS.get(document_type or "unknown", PDF_DOCUMENT_TYPE_LABELS["unknown"])
+
+
+def license_status_label(status: str | None) -> str:
+    return LICENSE_STATUS_LABELS.get(status or "unknown", LICENSE_STATUS_LABELS["unknown"])
+
+
+def classify_pdf_document_type(
+    *,
+    page_count: int | None,
+    text: str | None,
+    version_type: str | None = None,
+) -> tuple[str, bool, bool]:
+    """Classify content/version type without treating 1-page abstracts as full papers.
+
+    Returns (document_type, is_full_paper, is_conference_abstract).
+    """
+
+    body = str(text or "")
+    if page_count is not None and page_count <= 1:
+        if _CONFERENCE_TEXT_PATTERN.search(body) or re.search(r"\babstract\b", body[:2500], re.IGNORECASE):
+            return "conference_abstract", False, True
+        return "unknown", False, False
+    vt = (version_type or "").lower()
+    if vt in {"published_pdf", "version_of_record"}:
+        return "published_version", True, False
+    if vt == "accepted_manuscript":
+        return "accepted_manuscript", True, False
+    if vt == "preprint":
+        return "preprint", True, False
+    if page_count is not None and page_count >= 2:
+        return "full_paper", True, False
+    return "unknown", False, False
+
+
+def license_status_for(
+    *,
+    license_category: str | None,
+    license_text: str | None = None,
+    verification_status: str | None = None,
+    is_open_access: bool | None = None,
+    is_verified_pdf: bool = False,
+    access_restriction: str | None = None,
+) -> str:
+    """Separate confirmed licenses from merely accessible open pages."""
+
+    category = (license_category or "unknown").lower()
+    raw = (license_text or "").strip()
+    if category == "all_rights_reserved" or verification_status == "restricted" or (access_restriction or "").strip():
+        return "restricted"
+    if category not in {"", "unknown"} and (raw or category in {"cc0", "public_domain"}):
+        return "license_confirmed"
+    if category not in {"", "unknown"}:
+        return "license_confirmed"
+    if is_open_access is True or is_verified_pdf or verification_status == "verified":
+        return "open_access_status_known"
+    if raw or license_category:
+        return "license_unknown"
+    return "unknown"
 
 VERIFICATION_STATUS_LABELS = {
     "verified": "已验证 PDF（文件有效且论文身份确认）",

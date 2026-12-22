@@ -13,9 +13,13 @@ from app.services.cache import TTLCache
 from app.services.clock import utc_now_iso
 from app.services.fulltext.base import FullTextSource, RawLocation
 from app.services.labels import (
+    classify_pdf_document_type,
     host_type_label,
+    license_status_for,
+    license_status_label,
     normalize_license_category,
     oa_status_label,
+    pdf_document_type_label,
     verification_status_from_check,
     verification_status_label,
     version_group_label,
@@ -79,6 +83,10 @@ class _CandidateState:
     verification_evidence: list[str] = field(default_factory=list)
     file_size: int | None = None
     access_restriction: str | None = None
+    page_count: int | None = None
+    document_type: str = "unknown"
+    is_full_paper: bool = False
+    is_conference_abstract: bool = False
 
 
 def _raw_score(raw: RawLocation) -> int:
@@ -237,7 +245,17 @@ def build_versions(candidates: list[PdfSource]) -> list[dict[str, Any]]:
                 "access_restriction": candidate.access_restriction,
                 "license_category": candidate.license_category,
                 "license_category_label": candidate.license_category_label,
+                "license_status": candidate.license_status,
+                "license_status_label": candidate.license_status_label,
+                "license_evidence": candidate.license or candidate.source_url or candidate.landing_page_url,
                 "is_redistributable": candidate.is_redistributable,
+                "page_count": candidate.page_count,
+                "document_type": candidate.document_type,
+                "document_type_label": candidate.document_type_label,
+                "is_full_paper": candidate.is_full_paper,
+                "is_conference_abstract": candidate.is_conference_abstract,
+                "doi_relation": candidate.doi_relation,
+                "version_relation": candidate.version_relation,
                 "preview_path": candidate.preview_path,
                 "download_path": candidate.download_path,
                 "last_checked_at": candidate.last_checked_at,
@@ -422,6 +440,10 @@ class FullTextAggregator:
         state.verification_evidence = list(getattr(result, "verification_evidence", None) or [])
         state.file_size = getattr(result, "file_size", None)
         state.access_restriction = getattr(result, "access_restriction", None)
+        state.page_count = getattr(result, "page_count", None)
+        state.document_type = str(getattr(result, "document_type", None) or "unknown")
+        state.is_full_paper = bool(getattr(result, "is_full_paper", False))
+        state.is_conference_abstract = bool(getattr(result, "is_conference_abstract", False))
 
     async def _safe_resolve_candidates(self, landing_url: str | None) -> list[str]:
         if not landing_url:
@@ -609,7 +631,7 @@ class FullTextAggregator:
             state.direct_access = False
             state.verification_status = "unverified"
 
-        def sort_key(state: _CandidateState) -> tuple[int, int, int, int, int, str]:
+        def sort_key(state: _CandidateState) -> tuple[int, int, int, int, int, int, str]:
             if state.check_status == "verified_pdf" and state.direct_access:
                 group = 0
             elif state.check_status == "unverified_pdf":
@@ -620,6 +642,7 @@ class FullTextAggregator:
                 group = 3
             # Prefer verified PDF > Version of Record/Published PDF > accepted > preprint > unknown.
             verification_rank = 0 if state.verification_status == "verified" else 1
+            content_rank = 1 if state.document_type == "conference_abstract" else 0
             version_rank = {
                 "published_pdf": 0,
                 "version_of_record": 1,
@@ -628,7 +651,7 @@ class FullTextAggregator:
                 "unknown": 4,
             }.get(state.version_type, 4)
             license_rank = 0 if state.raw.license else 1
-            return (group, verification_rank, version_rank, license_rank, -state.score, (state.pdf_url or state.landing_page_url or "").lower())
+            return (group, verification_rank, content_rank, version_rank, license_rank, -state.score, (state.pdf_url or state.landing_page_url or "").lower())
 
         states.sort(key=sort_key)
 
@@ -670,6 +693,39 @@ class FullTextAggregator:
             license_category, license_category_text, is_redistributable = normalize_license_category(
                 raw.license, access_restriction=state.access_restriction
             )
+            license_status = license_status_for(
+                license_category=license_category,
+                license_text=raw.license,
+                verification_status=verification_status,
+                is_open_access=raw.is_open_access,
+                is_verified_pdf=verified,
+                access_restriction=state.access_restriction,
+            )
+            if state.is_conference_abstract or state.document_type == "conference_abstract":
+                doc_type, doc_full_paper, doc_conference_abstract = "conference_abstract", False, True
+            elif state.version_type in {"published_pdf", "version_of_record"} and state.is_full_paper:
+                doc_type, doc_full_paper, doc_conference_abstract = "published_version", True, False
+            elif state.version_type == "accepted_manuscript" and state.is_full_paper:
+                doc_type, doc_full_paper, doc_conference_abstract = "accepted_manuscript", True, False
+            elif state.version_type == "preprint" and state.is_full_paper:
+                doc_type, doc_full_paper, doc_conference_abstract = "preprint", True, False
+            elif state.is_full_paper:
+                doc_type, doc_full_paper, doc_conference_abstract = "full_paper", True, False
+            else:
+                doc_type, doc_full_paper, doc_conference_abstract = (state.document_type or "unknown"), False, False
+            if doc_type == "unknown" and state.version_type == "unknown" and state.page_count is not None and state.page_count >= 2:
+                doc_type, doc_full_paper, doc_conference_abstract = "full_paper", True, False
+            target_doi = normalize_doi(raw.paper_id.split("doi:", 1)[1] if str(raw.paper_id).startswith("doi:") else None)
+            extracted_doi_norm = normalize_doi(state.extracted_doi)
+            if state.doi_match:
+                doi_relation = "target_doi_exact"
+            elif extracted_doi_norm and target_doi and extracted_doi_norm != target_doi:
+                doi_relation = "different_version_doi" if (state.title_match or state.author_match) else "doi_conflict"
+            elif extracted_doi_norm:
+                doi_relation = "pdf_doi_only"
+            else:
+                doi_relation = "no_doi_in_pdf"
+            version_relation = "conference_abstract_of_work" if doc_type == "conference_abstract" else ("same_work_variant" if verified else "unknown")
             candidates.append(
                 PdfSource(
                     provider=raw.provider,
@@ -728,7 +784,17 @@ class FullTextAggregator:
                     access_restriction=state.access_restriction,
                     license_category=license_category,
                     license_category_label=license_category_text,
+                    license_status=license_status,
+                    license_status_label=license_status_label(license_status),
+                    license_evidence=raw.license or raw.source_url or raw.landing_page_url,
                     is_redistributable=is_redistributable,
+                    page_count=state.page_count,
+                    document_type=doc_type,
+                    document_type_label=pdf_document_type_label(doc_type),
+                    is_full_paper=doc_full_paper,
+                    is_conference_abstract=doc_conference_abstract,
+                    doi_relation=doi_relation,
+                    version_relation=version_relation,
                     file_size=state.file_size,
                     repository_name=raw.repository_name or raw.host_name,
                     institution_name=raw.institution_name,

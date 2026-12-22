@@ -856,10 +856,11 @@
   function renderPdfHero(candidate, data) {
     const hero = make("article", { className: "pdf-hero", attrs: { "aria-label": "推荐免费全文" } });
     const top = make("div", { className: "pdf-hero__top" }, [
-      make("span", { className: "tag tag--recommended", text: "推荐全文" }),
+      make("span", { className: "tag tag--recommended", text: candidate.is_conference_abstract ? "会议摘要（非完整论文）" : "推荐全文" }),
       tag("已验证 PDF", "ok"),
       tag(candidate.version_label || "版本未知", "neutral"),
-    ]);
+      candidate.document_type_label ? tag(candidate.document_type_label, candidate.is_conference_abstract ? "warn" : "neutral") : null,
+    ].filter(Boolean));
     const sourceLine = candidate.host_name
       ? `${candidate.provider_label} · ${candidate.host_name}`
       : `${candidate.provider_label} · 开放获取来源`;
@@ -872,6 +873,8 @@
         text: [
           candidate.host_type_label,
           candidate.oa_status_label,
+          `内容类型：${candidate.document_type_label || "无法确定内容类型"}`,
+          `许可证状态：${candidate.license_status_label || "其他情况无法判断"}`,
           candidate.license ? `许可：${shortLicense(candidate.license)}` : null,
         ]
           .filter(Boolean)
@@ -882,8 +885,12 @@
     const metaItems = [
       metaItem("来源名称", sourceLine),
       metaItem("论文版本", candidate.version_label || "其他公开版本"),
+      metaItem("内容类型", candidate.document_type_label || "无法确定内容类型"),
       metaItem("开放获取状态", candidate.oa_status_label || "开放获取状态未知"),
-      metaItem("可直接访问", "是，已验证 PDF", { ok: true }),
+      metaItem("许可证状态", candidate.license_status_label || "其他情况无法判断", {
+        title: candidate.license_evidence || candidate.license || "来源未标注许可证",
+      }),
+      metaItem("可直接访问", candidate.is_conference_abstract ? "是，已验证 PDF（会议摘要，非完整论文）" : "是，已验证 PDF", { ok: true }),
     ];
     if (candidate.published_date) {
       metaItems.push(metaItem("发表日期", String(candidate.published_date)));
@@ -953,8 +960,11 @@
       tag(CHECK_LABELS[checkStatus] || "检查状态未知", variant),
     ]);
 
-    const accessText = verified ? "是，已验证 PDF" : candidate.check_status === "unverified_pdf" ? "PDF 文件有效，但论文身份待确认" : "否";
-    const licenseText = candidate.license ? shortLicense(candidate.license) : "未标注";
+    const accessText = verified
+      ? (candidate.is_conference_abstract ? "是，已验证 PDF（会议摘要，非完整论文）" : "是，已验证 PDF")
+      : candidate.check_status === "unverified_pdf" ? "PDF 文件有效，但论文身份待确认" : "否";
+    const licenseText = candidate.license ? shortLicense(candidate.license) : "未标注（不代表非法，仅许可证信息不足）";
+    const licenseStatusText = candidate.license_status_label || "其他情况无法判断";
     const identityText = candidate.identity_status === "match"
       ? `${identityConfidenceLabel(candidate.identity_confidence)}${candidate.identity_match_basis ? " · " + candidate.identity_match_basis : ""}`
       : candidate.check_status === "unverified_pdf"
@@ -963,12 +973,17 @@
     const metaItems = [
       sourceMetaItem("来源名称", `${candidate.provider_label || candidate.provider}${candidate.host_name ? " · " + candidate.host_name : ""}`),
       sourceMetaItem("论文版本", candidate.version_label || "其他公开版本"),
+      sourceMetaItem("内容类型", candidate.document_type_label || "无法确定内容类型", { title: candidate.document_type || "" }),
       sourceMetaItem("开放获取状态", candidate.oa_status_label || "开放获取状态未知"),
       sourceMetaItem("可直接访问", accessText, { title: candidate.check_message || "" }),
       sourceMetaItem("论文身份", identityText, { title: (candidate.identity_evidence || []).join("；") || candidate.check_message || "" }),
       sourceMetaItem("最后检查", formatDateTime(candidate.last_checked_at)),
-      sourceMetaItem("许可证", licenseText, { title: candidate.license || "来源未标注许可证" }),
+      sourceMetaItem("许可证", licenseText, { title: candidate.license_evidence || candidate.license || "来源未标注许可证" }),
+      sourceMetaItem("许可证状态", licenseStatusText, { title: candidate.license_evidence || candidate.license || "许可证信息不足" }),
     ];
+    if (candidate.is_conference_abstract) {
+      metaItems.push(sourceMetaItem("完整性提示", "该文件为会议摘要/短文，不能当作完整论文全文"));
+    }
     if (Array.isArray(candidate.identity_evidence) && candidate.identity_evidence.length) {
       metaItems.push(sourceMetaItem("身份核验依据", candidate.identity_evidence.slice(0, 3).join("；")));
     }
@@ -1424,9 +1439,14 @@
           tag(file.verification_status_label || file.verification_status || "尚未完成验证", statusVariant(file.verification_status)),
         ]);
         const details = [
-          file.version_evidence ? `版本识别依据：${file.version_evidence}` : null,
-          file.license ? `许可证：${shortLicense(file.license)}` : "许可证：未标注",
+          `内容类型：${file.document_type_label || "无法确定内容类型"}`,
+          file.is_conference_abstract ? "完整性提示：会议摘要/短文，不能当作完整论文全文" : null,
+          `许可证状态：${file.license_status_label || "其他情况无法判断"}`,
+          file.license ? `许可证证据：${shortLicense(file.license)}` : "许可证证据：未标注（不代表非法，仅信息不足）",
           file.license_note ? `许可/访问限制：${file.license_note}` : null,
+          file.version_evidence ? `版本识别依据：${file.version_evidence}` : null,
+          file.doi_relation ? `DOI 关系：${file.doi_relation}` : null,
+          file.version_relation ? `版本关系：${file.version_relation}` : null,
           file.embargo ? `禁发期：${file.embargo}` : null,
           file.published_date ? `公开日期：${file.published_date}` : null,
           file.identity_confidence && file.identity_confidence !== "none"
@@ -1730,6 +1750,9 @@
     if (item.pdf_verified === true) extraBadges.push(tag("已验证 PDF 可访问", "ok"));
     if (item.is_public_fulltext === true) extraBadges.push(tag("有公开全文版本", "info"));
     if (item.license_category_label) extraBadges.push(tag(item.license_category_label, "neutral"));
+    if (item.license_status_label && item.license_status !== "license_confirmed") {
+      extraBadges.push(tag(item.license_status_label, item.license_status === "restricted" ? "warn" : "neutral"));
+    }
     if (extraBadges.length) badges.append(...extraBadges);
 
     let pdfMetaNode = null;
@@ -1737,6 +1760,7 @@
       const parts = [];
       if (item.pdf_source) parts.push(`PDF 来源：${item.pdf_source}`);
       if (item.pdf_version_label) parts.push(`版本：${item.pdf_version_label}`);
+      if (item.license_status_label) parts.push(`许可证状态：${item.license_status_label}`);
       if (item.license_category_label) parts.push(`许可：${item.license_category_label}`);
       else if (item.license) parts.push(`许可：${shortLicense(item.license)}`);
       if (item.pdf_verified === true) parts.push("真实 PDF 检查：通过");

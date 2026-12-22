@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
 from html.parser import HTMLParser
 from typing import Any, AsyncIterator, Iterable
-from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, quote, urlencode, urljoin, urlsplit, urlunsplit
 
 import httpx
 
@@ -19,7 +19,10 @@ from app.services.cache import TTLCache
 from app.services.clock import utc_now_iso
 from app.services.fulltext.matching import extract_dois, normalize_doi, normalize_title
 from app.services.http_client import HttpClient
-from app.services.labels import verification_status_from_check
+from app.services.labels import (
+    classify_pdf_document_type,
+    verification_status_from_check,
+)
 from app.services.pdf_identity import (
     PdfIdentityResult,
     PdfTextExtraction,
@@ -143,6 +146,11 @@ class PdfCheckResult:
     year_match: bool = False
     source_metadata_match: bool = False
     verification_evidence: list[str] = field(default_factory=list)
+    # Final audit fixes: content/document type (full paper vs conference abstract)
+    page_count: int | None = None
+    document_type: str = "unknown"
+    is_full_paper: bool = False
+    is_conference_abstract: bool = False
 
     @property
     def verified(self) -> bool:
@@ -184,6 +192,10 @@ class PdfCheckResult:
             "year_match": self.year_match,
             "source_metadata_match": self.source_metadata_match,
             "verification_evidence": list(self.verification_evidence or self.identity_evidence),
+            "page_count": self.page_count,
+            "document_type": self.document_type,
+            "is_full_paper": self.is_full_paper,
+            "is_conference_abstract": self.is_conference_abstract,
             "file_size": self.file_size,
             "structure_checked": self.structure_checked,
             "has_eof": self.has_eof,
@@ -434,7 +446,7 @@ class PdfService:
             else ""
         )
         digest = hashlib.sha256((canonicalize_url(url) + scope).encode("utf-8")).hexdigest()
-        return f"pdf:check:v10:{digest}"
+        return f"pdf:check:v11:{digest}"
 
     def _auth_url(self, url: str) -> str:
         """Attach provider credentials server-side; never expose them in tokens."""
@@ -530,6 +542,10 @@ class PdfService:
         year_match: bool = False,
         source_metadata_match: bool = False,
         verification_evidence: list[str] | None = None,
+        page_count: int | None = None,
+        document_type: str = "unknown",
+        is_full_paper: bool = False,
+        is_conference_abstract: bool = False,
     ) -> PdfCheckResult:
         pdf_valid = is_pdf if is_pdf is not None else bool(
             verified or status in {"verified_pdf", "unverified_pdf", "restricted", "mismatch"}
@@ -574,6 +590,10 @@ class PdfService:
             year_match=year_match,
             source_metadata_match=source_metadata_match,
             verification_evidence=list(verification_evidence or identity_evidence or []),
+            page_count=page_count,
+            document_type=document_type,
+            is_full_paper=bool(is_full_paper),
+            is_conference_abstract=bool(is_conference_abstract),
         )
 
     @staticmethod
@@ -766,6 +786,10 @@ class PdfService:
                         eof_checked=bool(cached_data.get("eof_checked")),
                         dangerous_action_found=bool(cached_data.get("dangerous_action_found")),
                         blocked_reason=cached_data.get("blocked_reason"),
+                        page_count=cached_data.get("page_count"),
+                        document_type=str(cached_data.get("document_type") or "unknown"),
+                        is_full_paper=bool(cached_data.get("is_full_paper")),
+                        is_conference_abstract=bool(cached_data.get("is_conference_abstract")),
                     )
                     self._check_cache.set(mem_key, restored)
                     return restored
@@ -1080,6 +1104,12 @@ class PdfService:
                     extraction = PdfTextExtraction(status=extraction_status, error=fetch_error or "未取得 PDF 正文用于身份核验")
                 else:
                     extraction = extract_pdf_first_pages(data, max_pages=3, max_chars=45000)
+                first_page_text = extraction.text_pages[0] if extraction.text_pages else ""
+                document_type, is_full_paper, is_conference_abstract = classify_pdf_document_type(
+                    page_count=extraction.page_count if extraction.status != "error" else None,
+                    text=first_page_text,
+                    version_type="unknown",
+                )
                 identity = identify_pdf_identity(
                     extraction=extraction,
                     expected_doi=expected_doi,
@@ -1123,6 +1153,10 @@ class PdfService:
                     "year_match": identity.year_match,
                     "source_metadata_match": identity.source_metadata_match,
                     "verification_evidence": list(identity.verification_evidence or identity.evidence),
+                    "page_count": extraction.page_count if extraction.status != "error" else None,
+                    "document_type": document_type,
+                    "is_full_paper": is_full_paper,
+                    "is_conference_abstract": is_conference_abstract,
                 }
                 if identity.status == "mismatch":
                     return self._result(
@@ -1215,12 +1249,142 @@ class PdfService:
         except OSError:
             return self._result("unreachable", "无法连接到 PDF 来源站点。", verification_status="unavailable")
 
+    async def _resolve_mit_dspace(self, page_url: str) -> list[str]:
+        """Resolve official MIT DSpace 7 PDF bitstreams through the public REST API.
+
+        DSpace 7 landing pages are Angular shells protected by human verification
+        for some server-side clients, while the public REST API and the official
+        bitstream content endpoint remain openly accessible. We only follow links
+        returned by dspace.mit.edu itself (no scraping bypass, no auth headers).
+        """
+
+        raw = str(page_url or "").strip()
+        if not raw:
+            return []
+        parts = urlsplit(raw)
+        host = (parts.hostname or "").lower()
+        path = parts.path or ""
+        handle: str | None = None
+        item_uuid: str | None = None
+        if host in {"hdl.handle.net", "handle.net", "dspace.mit.edu"}:
+            m = re.search(r"/(1721\.1/[0-9.]+)", path)
+            if m:
+                handle = m.group(1).strip("/")
+            m_entity = re.search(r"/entities/publication/([0-9a-fA-F-]{36})", path)
+            if m_entity:
+                item_uuid = m_entity.group(1)
+            m_item = re.search(r"/server/api/core/items/([0-9a-fA-F-]{36})", path)
+            if m_item:
+                item_uuid = m_item.group(1)
+        if not handle and not item_uuid:
+            return []
+
+        allowed_host = "dspace.mit.edu"
+        api_base = f"https://{allowed_host}/server/api"
+
+        def _safe_api_href(value: str | None) -> str | None:
+            if not value:
+                return None
+            candidate = clean_http_url(str(value))
+            if not candidate:
+                return None
+            p = urlsplit(candidate)
+            if p.scheme != "https" or (p.hostname or "").lower() != allowed_host:
+                return None
+            return candidate
+
+        try:
+            if handle:
+                pid_url = f"{api_base}/pid/find?id={quote('hdl:' + handle, safe='')}"
+            else:
+                pid_url = f"{api_base}/core/items/{item_uuid}"
+            await ensure_public_url(pid_url, resolve_dns=self.resolve_dns)
+            response = await self.http.get(
+                pid_url,
+                headers={"Accept": "application/hal+json, application/json"},
+                timeout=self.check_timeout,
+            )
+            if response.status_code != 200:
+                return []
+            item = response.json()
+            if not isinstance(item, dict):
+                return []
+            links = item.get("_links") if isinstance(item.get("_links"), dict) else {}
+            bundles_href = _safe_api_href((links.get("bundles") or {}).get("href"))
+            if not bundles_href and item.get("uuid"):
+                bundles_href = f"{api_base}/core/items/{item['uuid']}/bundles"
+            if not bundles_href:
+                return []
+            bundles_resp = await self.http.get(
+                bundles_href,
+                headers={"Accept": "application/hal+json, application/json"},
+                timeout=self.check_timeout,
+            )
+            if bundles_resp.status_code != 200:
+                return []
+            bundles_payload = bundles_resp.json() if isinstance(bundles_resp.json(), dict) else {}
+            bundles = ((bundles_payload.get("_embedded") or {}).get("bundles") or [])
+            ordered_bundles = sorted(
+                [b for b in bundles if isinstance(b, dict)],
+                key=lambda b: 0 if str(b.get("name") or "").upper() == "ORIGINAL" else 1,
+            )
+            found_pdf: list[str] = []
+            found_other: list[str] = []
+            for bundle in ordered_bundles[:4]:
+                if found_pdf:
+                    break
+                bundle_name = str(bundle.get("name") or "").upper()
+                blinks = bundle.get("_links") if isinstance(bundle.get("_links"), dict) else {}
+                bitstreams_href = _safe_api_href((blinks.get("bitstreams") or {}).get("href"))
+                if not bitstreams_href:
+                    continue
+                bs_resp = await self.http.get(
+                    bitstreams_href,
+                    headers={"Accept": "application/hal+json, application/json"},
+                    timeout=self.check_timeout,
+                )
+                if bs_resp.status_code != 200:
+                    continue
+                try:
+                    bs_payload = bs_resp.json()
+                except Exception:
+                    continue
+                bitstreams = ((bs_payload.get("_embedded") or {}).get("bitstreams") or []) if isinstance(bs_payload, dict) else []
+                for bitstream in bitstreams:
+                    if not isinstance(bitstream, dict):
+                        continue
+                    b_links = bitstream.get("_links") if isinstance(bitstream.get("_links"), dict) else {}
+                    content_href = _safe_api_href((b_links.get("content") or {}).get("href"))
+                    if not content_href and bitstream.get("uuid"):
+                        content_href = f"{api_base}/core/bitstreams/{bitstream['uuid']}/content"
+                    if not content_href:
+                        continue
+                    name = str(bitstream.get("name") or "").lower()
+                    if name.endswith(".pdf") or "pdf" in str(bitstream.get("mimeType") or "").lower():
+                        if content_href not in found_pdf:
+                            found_pdf.append(content_href)
+                    elif content_href not in found_other:
+                        found_other.append(content_href)
+                if bundle_name == "ORIGINAL" and found_pdf:
+                    break
+            if found_pdf:
+                return found_pdf[:4]
+            # Only return non-.pdf-named bitstreams when no PDF-named object exists; the
+            # verifier still checks %PDF- header, structure and identity before acceptance.
+            return found_other[:2]
+        except Exception:  # noqa: BLE001 - official API fallback must never break discovery
+            return []
+
     async def resolve_pdf_candidates(self, landing_url: str) -> list[str]:
         """Try to discover an explicitly exposed PDF link from a public OA landing page."""
 
         cleaned = clean_http_url(landing_url)
         if not cleaned:
             return []
+
+        dspace_candidates = await self._resolve_mit_dspace(cleaned)
+        if dspace_candidates:
+            return dspace_candidates
 
         headers = {
             "Range": "bytes=0-524287",
@@ -1281,6 +1445,9 @@ class PdfService:
                     fallback_url = final_url
 
             if fallback_url:
+                dspace_candidates = await self._resolve_mit_dspace(fallback_url)
+                if dspace_candidates:
+                    return dspace_candidates
                 return await self._resolve_elifesciences(fallback_url)
             return []
         except (UnsafeURLError, URLResolutionError, RedirectError, httpx.HTTPError, OSError):

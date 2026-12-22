@@ -102,7 +102,7 @@ class SearchService:
 
     @staticmethod
     def _doi_cache_key(doi: str) -> str:
-        return f"search:doi:v10:{doi.lower()}"
+        return f"search:doi:v11:{doi.lower()}"
 
     async def _record_safely(self, event: dict[str, Any]) -> None:
         try:
@@ -525,7 +525,7 @@ class SearchService:
                 for candidate in pdf_sources
             ):
                 return "pdf_unverified"
-            failed_statuses = {"blocked", "restricted", "unreachable", "timeout", "not_pdf", "invalid_pdf", "mismatch"}
+            failed_statuses = {"blocked", "restricted", "unreachable", "timeout", "not_pdf", "invalid_pdf", "mismatch", "unavailable"}
             if all(getattr(candidate, "check_status", None) in failed_statuses for candidate in pdf_sources):
                 return "no_free_fulltext"
             return "landing_only"

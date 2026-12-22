@@ -95,7 +95,17 @@ class PdfSource(BaseModel):
     access_restriction: str | None = None
     license_category: str | None = None
     license_category_label: str | None = None
+    license_status: str = "unknown"
+    license_status_label: str = "其他情况无法判断"
+    license_evidence: str | None = None
     is_redistributable: bool = False
+    page_count: int | None = None
+    document_type: str = "unknown"
+    document_type_label: str = "无法确定内容类型"
+    is_full_paper: bool = False
+    is_conference_abstract: bool = False
+    doi_relation: str | None = None
+    version_relation: str | None = None
     file_size: int | None = None
     repository_name: str | None = None
     institution_name: str | None = None
@@ -165,7 +175,17 @@ class FulltextVersionFile(BaseModel):
     access_restriction: str | None = None
     license_category: str | None = None
     license_category_label: str | None = None
+    license_status: str = "unknown"
+    license_status_label: str = "其他情况无法判断"
+    license_evidence: str | None = None
     is_redistributable: bool = False
+    page_count: int | None = None
+    document_type: str = "unknown"
+    document_type_label: str = "无法确定内容类型"
+    is_full_paper: bool = False
+    is_conference_abstract: bool = False
+    doi_relation: str | None = None
+    version_relation: str | None = None
     preview_path: str | None = None
     download_path: str | None = None
     last_checked_at: str | None = None
@@ -307,6 +327,8 @@ class PaperSearchItem(BaseModel):
     license: str | None = None
     license_category: str | None = None
     license_category_label: str | None = None
+    license_status: str | None = None
+    license_status_label: str | None = None
     pdf_version_type: str | None = None
     is_public_fulltext: bool = False
     sources: list[str] = Field(default_factory=list)

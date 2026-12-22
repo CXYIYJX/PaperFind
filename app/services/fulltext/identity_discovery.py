@@ -18,7 +18,10 @@ from app.services.fulltext.matching import (
 )
 from app.services.labels import (
     license_category_label,
+    license_status_for,
+    license_status_label,
     normalize_license_category,
+    pdf_document_type_label,
     verification_status_from_check,
     verification_status_label,
     version_label,
@@ -456,6 +459,10 @@ class IdentityFulltextService:
                 extracted_journal = result.extracted_journal
                 pdf_text_extracted = result.pdf_text_extracted
                 text_extraction_status = result.text_extraction_status
+                page_count = result.page_count
+                document_type = result.document_type
+                is_full_paper = result.is_full_paper
+                is_conference_abstract = result.is_conference_abstract
             else:
                 verification_status = "unverified"
                 check_status = "landing_page_only"
@@ -486,8 +493,34 @@ class IdentityFulltextService:
                 extracted_journal = None
                 pdf_text_extracted = False
                 text_extraction_status = "not_attempted"
+                page_count = None
+                document_type = "unknown"
+                is_full_paper = False
+                is_conference_abstract = False
             license_category, license_text, is_redistributable = normalize_license_category(
                 raw.license, access_restriction=access_restriction
+            )
+            if is_conference_abstract or document_type == "conference_abstract":
+                resolved_doc_type, resolved_full, resolved_conf = "conference_abstract", False, True
+            elif version_type in {"published_pdf", "version_of_record"} and is_full_paper:
+                resolved_doc_type, resolved_full, resolved_conf = "published_version", True, False
+            elif version_type == "accepted_manuscript" and is_full_paper:
+                resolved_doc_type, resolved_full, resolved_conf = "accepted_manuscript", True, False
+            elif version_type == "preprint" and is_full_paper:
+                resolved_doc_type, resolved_full, resolved_conf = "preprint", True, False
+            elif is_full_paper or (document_type == "full_paper"):
+                resolved_doc_type, resolved_full, resolved_conf = "full_paper", True, False
+            elif page_count is not None and page_count >= 2 and verified:
+                resolved_doc_type, resolved_full, resolved_conf = "full_paper", True, False
+            else:
+                resolved_doc_type, resolved_full, resolved_conf = "unknown", False, False
+            license_status = license_status_for(
+                license_category=license_category,
+                license_text=raw.license,
+                verification_status=verification_status,
+                is_open_access=raw.is_open_access if raw.is_open_access is not None else True,
+                is_verified_pdf=verified,
+                access_restriction=access_restriction,
             )
             return {
                 "source_name": raw.provider_label,
@@ -503,7 +536,15 @@ class IdentityFulltextService:
                 "license": raw.license,
                 "license_category": license_category,
                 "license_category_label": license_category_label(license_category),
+                "license_status": license_status,
+                "license_status_label": license_status_label(license_status),
+                "license_evidence": raw.license or raw.source_url or raw.landing_page_url,
                 "is_redistributable": is_redistributable,
+                "page_count": page_count,
+                "document_type": resolved_doc_type,
+                "document_type_label": pdf_document_type_label(resolved_doc_type),
+                "is_full_paper": resolved_full,
+                "is_conference_abstract": resolved_conf,
                 "verification_status": verification_status,
                 "verification_status_label": verification_status_label(verification_status),
                 "check_status": check_status,
@@ -541,6 +582,7 @@ class IdentityFulltextService:
             candidates.sort(
                 key=lambda item: (
                     0 if item.get("is_verified_pdf") else 1,
+                    1 if item.get("is_conference_abstract") else 0,
                     0 if item.get("pdf_url") else 1,
                     item.get("source_name") or "",
                 )

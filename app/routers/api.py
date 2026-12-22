@@ -26,7 +26,13 @@ from app.schemas import (
     MultiSearchResponse,
     SearchResponse,
 )
-from app.services.labels import normalize_license_category, provider_label
+from app.services.labels import (
+    license_status_for,
+    license_status_label,
+    normalize_license_category,
+    pdf_document_type_label,
+    provider_label,
+)
 from app.services.metadata_diagnostics import (
     METADATA_SOURCE_KEYS,
     build_metadata_source_diagnostics,
@@ -36,7 +42,7 @@ from app.services.rate_limit import SlidingWindowRateLimiter
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api")
-SOURCE_STATUS_CACHE_KEY = "sources:status:v12"
+SOURCE_STATUS_CACHE_KEY = "sources:status:v13"
 
 
 def _metadata_diagnostics_for_persistence(diagnostics: list) -> list:
@@ -404,7 +410,7 @@ async def search_multi(
         "subject": subject,
         "sort": sort,
     }
-    cache_key = "search:multi:v10:" + hashlib.sha256(
+    cache_key = "search:multi:v11:" + hashlib.sha256(
         json.dumps(
             {
                 "mode": mode.strip().lower(),
@@ -582,10 +588,21 @@ async def verify_pdf_deep(request: Request, payload: PdfVerifyRequest) -> dict:
     license_category, license_category_text, is_redistributable = normalize_license_category(
         payload.license_info, access_restriction=result.access_restriction
     )
+    license_status = license_status_for(
+        license_category=license_category,
+        license_text=payload.license_info,
+        verification_status=result.verification_status,
+        is_open_access=bool(result.verified),
+        is_verified_pdf=bool(result.verified),
+        access_restriction=result.access_restriction,
+    )
     return {
         "url": payload.url,
         "license_category": license_category,
         "license_category_label": license_category_text,
+        "license_status": license_status,
+        "license_status_label": license_status_label(license_status),
+        "license_evidence": payload.license_info,
         "is_redistributable": is_redistributable,
         "status": result.status,
         "verification_status": result.verification_status,
@@ -611,6 +628,11 @@ async def verify_pdf_deep(request: Request, payload: PdfVerifyRequest) -> dict:
         "extracted_journal": result.extracted_journal,
         "pdf_text_extracted": result.pdf_text_extracted,
         "text_extraction_status": result.text_extraction_status,
+        "page_count": result.page_count,
+        "document_type": result.document_type,
+        "document_type_label": pdf_document_type_label(result.document_type),
+        "is_full_paper": result.is_full_paper,
+        "is_conference_abstract": result.is_conference_abstract,
         "http_status": result.http_status,
         "content_type": result.content_type,
         "file_size": result.file_size,

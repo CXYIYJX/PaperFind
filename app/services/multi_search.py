@@ -30,6 +30,8 @@ from app.services.crossref import CrossrefService
 from app.services.labels import (
     document_type_label,
     license_category_label,
+    license_status_for,
+    license_status_label,
     match_type_label,
     normalize_document_type,
     normalize_license_category,
@@ -1340,6 +1342,13 @@ class MultiSearchService:
         if version is None and paper.arxiv_id:
             version = "submittedVersion"
         license_category, license_cat_label, _redistributable = normalize_license_category(paper.oa_license)
+        license_status = license_status_for(
+            license_category=license_category,
+            license_text=paper.oa_license,
+            verification_status="verified" if paper.pdf_verified is True else None,
+            is_open_access=paper.is_oa,
+            is_verified_pdf=paper.pdf_verified is True,
+        )
         match_type = paper.match_type or "keyword"
         relevance = paper.relevance_score if paper.relevance_score is not None else paper.relevance
         version_type = MultiSearchService._version_type(paper)
@@ -1384,6 +1393,8 @@ class MultiSearchService:
             license=paper.oa_license,
             license_category=license_category,
             license_category_label=license_cat_label,
+            license_status=license_status,
+            license_status_label=license_status_label(license_status),
             is_public_fulltext=MultiSearchService._public_fulltext(paper),
             sources=list(paper.sources),
             landing_page_url=landing,

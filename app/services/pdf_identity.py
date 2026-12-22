@@ -235,29 +235,111 @@ def _token_set(text: str) -> set[str]:
     return {token for token in re.split(r"[^\w]+", text, flags=re.UNICODE) if token}
 
 
-def _title_evidence(target_title: str | None, page_texts: list[str]) -> tuple[float, bool, list[str]]:
+def _analyze_title(target_title: str | None, page_texts: list[str]) -> tuple[float, bool, bool, list[str]]:
+    """Return (token coverage, exact_title, embedded_in_longer_title, evidence).
+
+    A title is only treated as "exact" when it appears as a standalone title line /
+    contiguous title-line block (or as a whole-token sequence at a line boundary).
+    Finding a short target title inside a longer different title (e.g. "Advances in
+    natural language processing" inside "Recent Advances in Natural Language
+    Processing via ...") is explicitly *not* an exact title match.
+    """
+
     target_norm = normalize_title(target_title)
     if not target_norm:
-        return 0.0, False, []
+        return 0.0, False, False, []
     page_norms = [normalize_title(text) for text in page_texts if text]
     combined_norm = " ".join(page_norms)
     if not combined_norm:
-        return 0.0, False, []
-    compact_pages = [re.sub(r"\s+", "", norm) for norm in page_norms]
-    compact_target = re.sub(r"\s+", "", target_norm)
-    if any(compact_target and compact_target in compact_page for compact_page in compact_pages):
-        return 1.0, True, ["PDF 正文标题与目标标题标准化后完全一致"]
-    target_tokens = [token for token in target_norm.split() if len(token) >= 3 and token not in _TITLE_STOPWORDS]
-    if not target_tokens:
-        target_tokens = [token for token in target_norm.split() if len(token) >= 2]
-    if not target_tokens:
-        return 0.0, False, []
+        return 0.0, False, False, []
+
+    target_tokens = target_norm.split()
+    exact = False
+    embedded_longer = False
+    # 1) Standalone title line or wrapped title across consecutive lines in the first page.
+    first_lines = []
+    for line in (page_texts[0] if page_texts else "").splitlines():
+        norm_line = normalize_title(line)
+        if norm_line:
+            first_lines.append(norm_line)
+    first_lines = first_lines[:20]
+    for start in range(len(first_lines)):
+        for width in range(1, min(6, len(first_lines) - start) + 1):
+            window = " ".join(first_lines[start:start + width]).strip()
+            if window == target_norm:
+                exact = True
+                break
+        if exact:
+            break
+
+    # 2) Whole-token sequence: accept only at a line boundary (target at line start/end);
+    #    reject sequences embedded in a longer title line with extra words on both sides.
+    if not exact:
+        for page_text in page_texts[:2]:
+            for line in str(page_text or "").splitlines():
+                norm_line = normalize_title(line)
+                if not norm_line:
+                    continue
+                tokens = norm_line.split()
+                n = len(target_tokens)
+                for idx in range(0, max(0, len(tokens) - n) + 1):
+                    if tokens[idx:idx + n] == target_tokens:
+                        before = tokens[:idx]
+                        after = tokens[idx + n:]
+                        if not before and (not after or len(after) <= 12):
+                            # target title starts the line; trailing text may be authors/year on same line
+                            exact = True
+                            break
+                        if len(before) <= 3 and after and before[-1] in {"title", "article"}:
+                            exact = True
+                            break
+                        # Extra non-boilerplate words before and after -> embedded in a longer title.
+                        if before or after:
+                            embedded_longer = True
+                if exact:
+                    break
+            if exact:
+                break
+
+    # 3) Compact substring only counts as exact when it is not embedded inside longer
+    #    alphanumeric words (e.g. "recentadvances...").
+    if not exact:
+        compact_target = re.sub(r"\s+", "", target_norm)
+        for page_text in page_texts[:2]:
+            compact_page = re.sub(r"\s+", "", normalize_title(page_text))
+            pos = compact_page.find(compact_target) if compact_target else -1
+            if pos >= 0:
+                before_ch = compact_page[pos - 1] if pos > 0 else ""
+                after_ch = compact_page[pos + len(compact_target)] if pos + len(compact_target) < len(compact_page) else ""
+                if not (before_ch.isalnum() and after_ch.isalnum()):
+                    # boundary-safe compact occurrence; guard against a longer title line
+                    if not before_ch.isalnum() and not after_ch.isalnum():
+                        exact = True
+                        break
+                else:
+                    embedded_longer = True
+
+    tokens_for_coverage = [t for t in target_tokens if len(t) >= 3 and t not in _TITLE_STOPWORDS]
+    if not tokens_for_coverage:
+        tokens_for_coverage = [t for t in target_tokens if len(t) >= 2]
+    if not tokens_for_coverage:
+        return (1.0 if exact else 0.0), exact, embedded_longer, ["PDF 正文标题与目标标题标准化后完全一致"] if exact else []
     page_tokens = _token_set(combined_norm)
-    unique_target = list(dict.fromkeys(target_tokens))
+    unique_target = list(dict.fromkeys(tokens_for_coverage))
     matched = [token for token in unique_target if token in page_tokens]
     coverage = len(matched) / len(unique_target)
-    evidence = [f"PDF 正文标题词覆盖 {len(matched)}/{len(unique_target)} 个目标标题词"]
-    return round(coverage, 4), False, evidence
+    if exact:
+        evidence = ["PDF 正文标题行与目标标题标准化后完全一致"]
+    elif embedded_longer:
+        evidence = [f"PDF 标题词覆盖 {len(matched)}/{len(unique_target)} 个目标标题词，但目标标题仅作为更长标题的一部分出现"]
+    else:
+        evidence = [f"PDF 正文标题词覆盖 {len(matched)}/{len(unique_target)} 个目标标题词"]
+    return round(coverage, 4), exact, embedded_longer, evidence
+
+
+def _title_evidence(target_title: str | None, page_texts: list[str]) -> tuple[float, bool, list[str]]:
+    score, exact, _embedded, evidence = _analyze_title(target_title, page_texts)
+    return score, exact, evidence
 
 
 def _author_evidence(target_authors: Iterable[str] | None, page_text: str, page_norm: str) -> tuple[list[str], list[str]]:
@@ -364,7 +446,7 @@ def identify_pdf_identity(
     target_doi_found = bool(target_doi and target_doi in found_dois)
     extracted_doi = target_doi if target_doi_found else (prominent_dois[0] if prominent_dois else (found_dois[0] if found_dois else None))
 
-    title_score, title_exact, title_evidence = _title_evidence(target_title, page_texts)
+    title_score, title_exact, title_embedded_longer, title_evidence = _analyze_title(target_title, page_texts)
     authors_matched, author_evidence = _author_evidence(authors, combined_raw, combined_norm or first_norm)
     detected_years = _detect_years(combined_raw)
     year_found = bool(
@@ -411,7 +493,7 @@ def identify_pdf_identity(
             text_extracted=True,
             text_extraction_status=extraction.status,
             doi_match=bool(target_doi_found),
-            title_match=bool(target_title and (title_exact or title_score >= 0.70)),
+            title_match=bool(target_title and (title_exact or (title_score >= 0.70 and not title_embedded_longer))),
             author_match=bool(authors_matched),
             year_match=bool(year_found),
             source_metadata_match=bool(source_metadata_match),
@@ -445,14 +527,15 @@ def identify_pdf_identity(
     has_author_or_year = bool(authors_matched) or year_found
     if title_exact or title_score >= 0.85:
         if target_title and not authors and expected_year is None:
-            # No auxiliary metadata was supplied; a rare long exact title is still strong evidence.
-            return result(
-                "match",
-                confidence="high" if title_exact else "medium",
-                score=title_score,
-                reason="PDF 正文标题与目标标题高度一致（未提供作者/年份辅助信息）",
-                basis="pdf_text_title_only",
-            )
+            # No auxiliary metadata was supplied; only a standalone exact title is strong enough.
+            if title_exact and not title_embedded_longer:
+                return result(
+                    "match",
+                    confidence="high",
+                    score=title_score,
+                    reason="PDF 正文标题与目标标题完全一致（未提供作者/年份辅助信息）",
+                    basis="pdf_text_title_only",
+                )
         if authors_matched:
             confidence = "high" if (title_exact or title_score >= 0.95) and (year_found or expected_year is None) else "medium"
             return result(
@@ -462,13 +545,28 @@ def identify_pdf_identity(
                 reason="PDF 正文标题与目标一致，且出现目标作者信息",
                 basis="pdf_text_title_exact+author" if title_exact else "pdf_text_title_similar+author",
             )
+        # Title + year alone is NEVER sufficient. Without author confirmation an
+        # embedded title fragment (e.g. a survey mentioning a shorter title) is a
+        # conflicting different-paper signal; otherwise the identity stays unverified.
+        if title_embedded_longer and authors:
+            evidence.insert(
+                0,
+                "PDF 标题是更长不同标题的一部分，且未出现目标作者（疑似不同论文/综述）",
+            )
+            return result(
+                "mismatch",
+                confidence="high",
+                score=min(title_score, 0.25),
+                reason="PDF 标题仅作为更长标题的一部分出现，且未出现目标作者，判定为不同论文",
+                basis="pdf_text_title_embedded_author_conflict",
+            )
         if year_found and target_title:
             return result(
-                "match",
-                confidence="medium",
-                score=max(title_score, 0.9 if title_exact else title_score),
-                reason="PDF 正文标题与目标一致，且出现目标发表年份",
-                basis="pdf_text_title+year",
+                "unverified",
+                confidence="low",
+                score=title_score,
+                reason="PDF 正文出现目标标题词和年份，但未确认目标作者且缺少 DOI，身份证据不足",
+                basis="pdf_text_title_year_no_author",
             )
         if authors or expected_year is not None:
             return result(
@@ -479,7 +577,7 @@ def identify_pdf_identity(
                 basis="pdf_text_title_only_no_author_year",
             )
 
-    if title_score >= 0.70 and authors_matched and year_found:
+    if title_score >= 0.70 and authors_matched and year_found and not title_embedded_longer:
         return result(
             "match",
             confidence="medium",
