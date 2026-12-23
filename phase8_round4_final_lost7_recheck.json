@@ -1,0 +1,240 @@
+{
+  "generated_at": "2026-12-22T17:52:51Z",
+  "base_url": "https://paperfind-production.up.railway.app",
+  "items": [
+    {
+      "id": "F50-006",
+      "doi": "10.28925/2663-4023.2019.4.8589",
+      "title": "BLOCKCHAIN AS A COMPONENT OF INFORMATION SECURITY",
+      "old_verified_urls": [
+        "https://csecurity.kubg.edu.ua/index.php/journal/article/download/84/93",
+        "https://www.csecurity.kubg.edu.ua/index.php/journal/article/download/84/93"
+      ],
+      "checks": [
+        {
+          "url": "https://csecurity.kubg.edu.ua/index.php/journal/article/download/84/93",
+          "http_status": 200,
+          "elapsed_s": 3.61,
+          "verified": true,
+          "status": "verified_pdf",
+          "verification_status": "verified",
+          "identity_status": "match",
+          "identity_basis": "pdf_text_doi_exact",
+          "http_remote_status": 200,
+          "content_type": "application/pdf",
+          "message": "已通过 PDF 可靠性检查。"
+        },
+        {
+          "url": "https://www.csecurity.kubg.edu.ua/index.php/journal/article/download/84/93",
+          "http_status": 200,
+          "elapsed_s": 2.9,
+          "verified": true,
+          "status": "verified_pdf",
+          "verification_status": "verified",
+          "identity_status": "match",
+          "identity_basis": "pdf_text_doi_exact",
+          "http_remote_status": 200,
+          "content_type": "application/pdf",
+          "message": "已通过 PDF 可靠性检查。"
+        }
+      ]
+    },
+    {
+      "id": "F50-015",
+      "doi": "10.1177/19485506241248271",
+      "title": "Meaningful Peer Social Interactions and Momentary Well-Being in Context",
+      "old_verified_urls": [
+        "https://psyarxiv.com/gu4pv/download"
+      ],
+      "checks": [
+        {
+          "url": "https://psyarxiv.com/gu4pv/download",
+          "http_status": 200,
+          "elapsed_s": 2.31,
+          "verified": false,
+          "status": "unverified_pdf",
+          "verification_status": "unverified",
+          "identity_status": "unverified",
+          "identity_basis": "pdf_text_title_only_no_author_year",
+          "http_remote_status": 206,
+          "content_type": "application/pdf",
+          "message": "PDF 文件有效，但论文身份证据不足，未计为已验证全文：PDF 正文标题与目标一致，但未能确认作者或年份，身份证据不足。"
+        }
+      ]
+    },
+    {
+      "id": "F50-047",
+      "doi": "10.1080/00036846.2019.1588949",
+      "title": "Do pensions foster education? An empirical perspective",
+      "old_verified_urls": [
+        "https://diposit.ub.edu/bitstreams/8ab8411c-7e4e-465c-bfdb-9921704c20b6/download"
+      ],
+      "checks": [
+        {
+          "url": "https://diposit.ub.edu/bitstreams/8ab8411c-7e4e-465c-bfdb-9921704c20b6/download",
+          "http_status": 200,
+          "elapsed_s": 3.85,
+          "verified": false,
+          "status": "unverified_pdf",
+          "verification_status": "unverified",
+          "identity_status": "unverified",
+          "identity_basis": "pdf_text_title_year_no_author",
+          "http_remote_status": 206,
+          "content_type": "application/pdf",
+          "message": "PDF 文件有效，但论文身份证据不足，未计为已验证全文：PDF 正文出现目标标题词和年份，但未确认目标作者且缺少 DOI，身份证据不足。"
+        }
+      ]
+    },
+    {
+      "id": "R3-007",
+      "doi": "10.3390/buildings6040050",
+      "title": "Optimized Load Shedding Approach for Grid-Connected DC Microgrid Systems under Realistic Constraints",
+      "old_verified_urls": [
+        "https://www.mdpi.com/2075-5309/6/4/50/pdf?version=1481290964",
+        "https://mdpi-res.com/d_attachment/buildings/buildings-06-00050/article_deploy/buildings-06-00050.pdf?version=1481290964",
+        "https://www.mdpi.com/2075-5309/6/4/50/pdf",
+        "https://hal.science/hal-01955011/document",
+        "https://hal.science/hal-01955011v1/document"
+      ],
+      "checks": [
+        {
+          "url": "https://www.mdpi.com/2075-5309/6/4/50/pdf?version=1481290964",
+          "http_status": 200,
+          "elapsed_s": 17.94,
+          "verified": true,
+          "status": "verified_pdf",
+          "verification_status": "verified",
+          "identity_status": "match",
+          "identity_basis": "pdf_text_doi_exact",
+          "http_remote_status": 206,
+          "content_type": "application/pdf",
+          "message": "已通过 PDF 可靠性检查。"
+        },
+        {
+          "url": "https://mdpi-res.com/d_attachment/buildings/buildings-06-00050/article_deploy/buildings-06-00050.pdf?version=1481290964",
+          "http_status": 200,
+          "elapsed_s": 1.34,
+          "verified": true,
+          "status": "verified_pdf",
+          "verification_status": "verified",
+          "identity_status": "match",
+          "identity_basis": "pdf_text_doi_exact",
+          "http_remote_status": 206,
+          "content_type": "application/pdf",
+          "message": "已通过 PDF 可靠性检查。"
+        },
+        {
+          "url": "https://www.mdpi.com/2075-5309/6/4/50/pdf",
+          "http_status": 200,
+          "elapsed_s": 6.38,
+          "verified": true,
+          "status": "verified_pdf",
+          "verification_status": "verified",
+          "identity_status": "match",
+          "identity_basis": "pdf_text_doi_exact",
+          "http_remote_status": 206,
+          "content_type": "application/pdf",
+          "message": "已通过 PDF 可靠性检查。"
+        }
+      ]
+    },
+    {
+      "id": "R3-016",
+      "doi": "10.1063/1.5110305",
+      "title": "Thermoelectrically cooled THz quantum cascade laser operating up to 210 K",
+      "old_verified_urls": [
+        "https://lup.lub.lu.se/search/files/68787770/bosco_APL2019_AcceptedManus.pdf",
+        "https://arxiv.org/pdf/1911.06582v1",
+        "https://arxiv.org/pdf/1911.06582",
+        "https://www.research-collection.ethz.ch/bitstreams/4188350f-05c7-4c12-b499-69af2b0d2fbb/download"
+      ],
+      "checks": [
+        {
+          "url": "https://lup.lub.lu.se/search/files/68787770/bosco_APL2019_AcceptedManus.pdf",
+          "http_status": 200,
+          "elapsed_s": 3.95,
+          "verified": true,
+          "status": "verified_pdf",
+          "verification_status": "verified",
+          "identity_status": "match",
+          "identity_basis": "pdf_text_doi_exact",
+          "http_remote_status": 200,
+          "content_type": "application/pdf",
+          "message": "已通过 PDF 可靠性检查。"
+        },
+        {
+          "url": "https://arxiv.org/pdf/1911.06582v1",
+          "http_status": 200,
+          "elapsed_s": 0.84,
+          "verified": false,
+          "status": "unverified_pdf",
+          "verification_status": "unverified",
+          "identity_status": "unverified",
+          "identity_basis": "pdf_text_title_year_no_author",
+          "http_remote_status": 206,
+          "content_type": "application/pdf",
+          "message": "PDF 文件有效，但论文身份证据不足，未计为已验证全文：PDF 正文出现目标标题词和年份，但未确认目标作者且缺少 DOI，身份证据不足。"
+        },
+        {
+          "url": "https://arxiv.org/pdf/1911.06582",
+          "http_status": 200,
+          "elapsed_s": 1.12,
+          "verified": false,
+          "status": "unverified_pdf",
+          "verification_status": "unverified",
+          "identity_status": "unverified",
+          "identity_basis": "pdf_text_title_year_no_author",
+          "http_remote_status": 206,
+          "content_type": "application/pdf",
+          "message": "PDF 文件有效，但论文身份证据不足，未计为已验证全文：PDF 正文出现目标标题词和年份，但未确认目标作者且缺少 DOI，身份证据不足。"
+        }
+      ]
+    },
+    {
+      "id": "R3-019",
+      "doi": "10.1093/comnet/cnab036",
+      "title": "Pearson correlations on complex networks",
+      "old_verified_urls": [
+        "https://pure.itu.dk/ws/files/86377701/nvd_corr.pdf"
+      ],
+      "checks": [
+        {
+          "url": "https://pure.itu.dk/ws/files/86377701/nvd_corr.pdf",
+          "http_status": 200,
+          "elapsed_s": 1.92,
+          "verified": false,
+          "status": "unverified_pdf",
+          "verification_status": "unverified",
+          "identity_status": "unverified",
+          "identity_basis": "pdf_text_title_year_no_author",
+          "http_remote_status": 206,
+          "content_type": "application/pdf",
+          "message": "PDF 文件有效，但论文身份证据不足，未计为已验证全文：PDF 正文出现目标标题词和年份，但未确认目标作者且缺少 DOI，身份证据不足。"
+        }
+      ]
+    },
+    {
+      "id": "R3-038",
+      "doi": "10.34133/2020/9515747",
+      "title": "Implementation of 10-Bit Phase Modulation for Phase-Only LCOS Devices Using Deep Learning",
+      "old_verified_urls": [
+        "https://www.repository.cam.ac.uk/bitstreams/2ce167a1-b8c1-420a-a030-83f639b3f048/download"
+      ],
+      "checks": [
+        {
+          "url": "https://www.repository.cam.ac.uk/bitstreams/2ce167a1-b8c1-420a-a030-83f639b3f048/download",
+          "http_status": 200,
+          "elapsed_s": 10.6,
+          "verified": false,
+          "status": "timeout",
+          "verification_status": "unavailable",
+          "identity_status": "unverified",
+          "identity_basis": null,
+          "http_remote_status": null,
+          "content_type": null,
+          "message": "检查 PDF 链接超时。"
+        }
+      ]
+    }
+  ]
+}

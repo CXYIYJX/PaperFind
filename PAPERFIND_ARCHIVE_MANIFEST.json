@@ -1,0 +1,339 @@
+{
+  "generated_at": "2026-12-23T02:39:36Z",
+  "project": "PaperFind",
+  "archive_name": "paperfind-phase8-final",
+  "git": {
+    "branch": "main",
+    "head_before_archive_commit": "05cd5ca3a5cdb8ca618d74936203a09175d0a2f8",
+    "business_commit": "faa05d59d47dd8fa1e50916c8ecccc5a9b8fb888",
+    "summary_commit": "05cd5ca3a5cdb8ca618d74936203a09175d0a2f8",
+    "stable_tag": "paperfind-phase8-final",
+    "backup_branch": "backup/phase8-final",
+    "working_tree_note": "存在历史阶段未跟踪审计/中间文件，未纳入稳定标签；本次不删除用户文件",
+    "remote_push_note": "To avoid triggering Railway auto-deploy and changing the live Deployment ID again, archive commit is kept on local main + backup/phase8-final/tag; origin/main remains 05cd5ca; only tag/backup branch pushed to origin."
+  },
+  "deployment": {
+    "baseline": {
+      "commit": "faa05d5",
+      "deployment_id": "f8262fd1-6c5b-47de-a2ea-8224c13f30c5",
+      "status": "REMOVED (archival check)"
+    },
+    "current_latest": {
+      "commit": "05cd5ca",
+      "deployment_id": "aaa1242c-8056-49f3-bc50-6267794ce432",
+      "status": "SUCCESS",
+      "note": "仅新增 phase8_round4_final_summary.md 文档；业务代码与 faa05d5 一致"
+    },
+    "alembic_revision": "0005_phase8",
+    "database": "PostgreSQL connected=true (from /api/system/status)",
+    "redis": "connected=true (from /api/system/status)"
+  },
+  "fixed_test_dataset": {
+    "path": "phase8_round4_papers_200.json",
+    "papers": 200,
+    "sha256_local_crlf": "f8c22696d1716bd19108176334b83520f845756ed7874b8f56d96146f3a8ff0c",
+    "sha256_lf_canonical": "8075d8b3d38a3dffa994e47b66c030ead213c26862ed22eedc306287c1823470"
+  },
+  "required_files": [
+    {
+      "path": "phase8_round4_final_release_report.md",
+      "exists": true,
+      "size_bytes": 21841,
+      "sha256": "f691b377302d843cfc33a65102c9200a549596fcab08bd51be2121bb6f562dbc",
+      "mime_or_type": "markdown",
+      "parse_ok": true,
+      "parse_detail": ""
+    },
+    {
+      "path": "phase8_round4_final_deployment.md",
+      "exists": true,
+      "size_bytes": 5429,
+      "sha256": "d25a85b4951bc97ff4029a1f744362fc85680474239f70ff3d524687efce7955",
+      "mime_or_type": "markdown",
+      "parse_ok": true,
+      "parse_detail": ""
+    },
+    {
+      "path": "phase8_round4_final_paper_by_paper.csv",
+      "exists": true,
+      "size_bytes": 113081,
+      "sha256": "2c3c959ad68bae8c07a1947f89a6195be1bf762104570ca22bda931f419f1c7a",
+      "mime_or_type": "csv",
+      "parse_ok": true,
+      "parse_detail": "rows=200, columns=45"
+    },
+    {
+      "path": "phase8_round4_final_metrics.json",
+      "exists": true,
+      "size_bytes": 48181,
+      "sha256": "00357307f720b2a17047865f8e78055d85284453e20f881cd52934e11bcb7129",
+      "mime_or_type": "json",
+      "parse_ok": true,
+      "parse_detail": "strict=70, verified_entries=173, unique_urls=133"
+    },
+    {
+      "path": "phase8_round4_final_online_results.json",
+      "exists": true,
+      "size_bytes": 8605876,
+      "sha256": "69ba85a3021393ca0ce6ae264da8af3fceaf4b152a9702f9ce8116432838b998",
+      "mime_or_type": "json",
+      "parse_ok": true,
+      "parse_detail": "records=200, completed=200, first_pass_records_with_non_200_endpoint=8 (raw preserved; see recheck/reconciled)"
+    },
+    {
+      "path": "phase8_round4_final_reconciled_results.json",
+      "exists": true,
+      "size_bytes": 8710092,
+      "sha256": "34aef00a121715da8b3d039b667199965a04e1a70ef77dd663b36a1f2d1d4b45",
+      "mime_or_type": "json",
+      "parse_ok": true,
+      "parse_detail": "records=200, strict_identity_free_fulltext_papers=70"
+    },
+    {
+      "path": "phase8_round4_final_recheck.json",
+      "exists": true,
+      "size_bytes": 254214,
+      "sha256": "a55f1b9b9997e068964efbdb14155790bafd24671dcc5d41ed365faefaf1e990",
+      "mime_or_type": "json",
+      "parse_ok": true,
+      "parse_detail": "bad_records=8, retried_records=8"
+    },
+    {
+      "path": "phase8_round4_final_source_diagnostics.json",
+      "exists": true,
+      "size_bytes": 86586,
+      "sha256": "24bfefb1e3610cd6fa932ecc7f950d83044733e61a5d95ed0dfc8bd1c428cb6e",
+      "mime_or_type": "json",
+      "parse_ok": true,
+      "parse_detail": "http_status=200, top_keys=11"
+    },
+    {
+      "path": "phase8_round4_final_lost7_recheck.json",
+      "exists": true,
+      "size_bytes": 9612,
+      "sha256": "7105af61b94484496f133e67a9f9f99d295e2ba8137d7d5f43c8fc0197d82ffc",
+      "mime_or_type": "json",
+      "parse_ok": true,
+      "parse_detail": "items=7"
+    },
+    {
+      "path": "phase8_round4_final_r3_035_verify.json",
+      "exists": true,
+      "size_bytes": 1168,
+      "sha256": "aba04e87364effb38f12f80f78d8c913c2f6f999dfa633bfec2f141844e676df",
+      "mime_or_type": "json",
+      "parse_ok": true,
+      "parse_detail": "http_status=200, verified=False, identity_status=mismatch"
+    },
+    {
+      "path": "phase8_round4_papers_200.json",
+      "exists": true,
+      "size_bytes": 350822,
+      "sha256": "f8c22696d1716bd19108176334b83520f845756ed7874b8f56d96146f3a8ff0c",
+      "mime_or_type": "json",
+      "parse_ok": true,
+      "parse_detail": "papers=200",
+      "sha256_lf_canonical": "8075d8b3d38a3dffa994e47b66c030ead213c26862ed22eedc306287c1823470"
+    }
+  ],
+  "required_files_all_ok": true,
+  "archive_meta_documents": [
+    {
+      "path": "PAPERFIND_PHASE8_FINAL.md",
+      "exists": true,
+      "size_bytes": 13810,
+      "sha256": "41a2be4f63c22b804db6a794a61b8d2c9cfd72a6f618e628ec126b2692b99fec"
+    },
+    {
+      "path": "PAPERFIND_PROJECT_STRUCTURE.md",
+      "exists": true,
+      "size_bytes": 19960,
+      "sha256": "a9359bfd504b31f73c80661e55a980af9e40345b2709616b6db45aeca49fa1ba"
+    },
+    {
+      "path": "PAPERFIND_API_CATALOG.md",
+      "exists": true,
+      "size_bytes": 12500,
+      "sha256": "4e4a479e334d8f1cb397f84069b8b477ee4351ff3cdcfddfbb2c107c5be3ca54"
+    },
+    {
+      "path": "PAPERFIND_DATABASE_SCHEMA.md",
+      "exists": true,
+      "size_bytes": 18904,
+      "sha256": "9a58e82ed085a8a8f6fc99a5476f45c410635e9efc37b2e549485a079b977b50"
+    },
+    {
+      "path": "PAPERFIND_DATA_SOURCE_CATALOG.md",
+      "exists": true,
+      "size_bytes": 8141,
+      "sha256": "4df01bad8e08d963d6ed051dedd4f524857ae1c7bb6b834a0b3c681767343ed1"
+    },
+    {
+      "path": "PAPERFIND_TECHNICAL_DEBT.md",
+      "exists": true,
+      "size_bytes": 8043,
+      "sha256": "88abf9da207f343f8ddc9d5109b2fa5367b4ae5c257b321a8bcc50b7d2c2d3cc"
+    },
+    {
+      "path": "PAPERFIND_PHASE8_FINAL_CHECKLIST.md",
+      "exists": true,
+      "size_bytes": 12435,
+      "sha256": "45f7150849eca3050b87202273cceb099d260bdf276ef5362204790d94a99a08"
+    },
+    {
+      "path": "phase8_round4_final_summary.md",
+      "exists": true,
+      "size_bytes": 2923,
+      "sha256": "3cc2d88c9866d7e8a1114f66b4490be689ffcb94789c1881dee7a1cf4c917f41"
+    }
+  ],
+  "key_metrics": {
+    "doi_metadata": "200/200",
+    "title_top10": "200/200",
+    "keyword_top10": "90/200",
+    "non_doi_matched_target_doi": "193/200",
+    "fulltext_candidates": "199/200",
+    "pdf_candidate_papers": "145/200",
+    "verified_candidate_entries": 173,
+    "unique_pdf_urls": 133,
+    "strict_identity_free_fulltext": "70/200 (35.0%)",
+    "full_paper_strict_identity": "70/200 (35.0%)",
+    "regression_50": "20/50 (40.0%)",
+    "new_150": "50/150 (33.3%)",
+    "local_pytest": "208 passed (133.23s)",
+    "lost7_single_link_recheck": {
+      "verified_recoverable": [
+        "F50-006",
+        "R3-007",
+        "R3-016"
+      ],
+      "unverified_identity_insufficient": [
+        "F50-015",
+        "F50-047",
+        "R3-019"
+      ],
+      "unavailable": [
+        "R3-038"
+      ],
+      "note": "实际JSON仅3篇verified可恢复，与任务书所述6篇不一致，以原始记录为准"
+    }
+  },
+  "health_check_file": "data/archive_health_check.json (local ignored runtime evidence; summary embedded above)",
+  "health_check_summary": {
+    "generated_at": "2026-12-23T02:31:24Z",
+    "base_url": "https://paperfind-production.up.railway.app",
+    "checks": [
+      {
+        "name": "health",
+        "method": "GET",
+        "path": "/health",
+        "http_status": 200,
+        "elapsed_ms": 907.4,
+        "bytes": 55
+      },
+      {
+        "name": "sources_status",
+        "method": "GET",
+        "path": "/api/sources/status",
+        "http_status": 200,
+        "elapsed_ms": 4514.8,
+        "bytes": 64480
+      },
+      {
+        "name": "homepage",
+        "method": "GET",
+        "path": "/",
+        "http_status": 200,
+        "elapsed_ms": 515.2,
+        "bytes": 22500
+      },
+      {
+        "name": "static_css",
+        "method": "GET",
+        "path": "/static/css/style.css",
+        "http_status": 200,
+        "elapsed_ms": 396.8,
+        "bytes": 70852
+      },
+      {
+        "name": "static_js_main",
+        "method": "GET",
+        "path": "/static/js/main.js",
+        "http_status": 200,
+        "elapsed_ms": 501.5,
+        "bytes": 113116
+      },
+      {
+        "name": "static_pdfjs",
+        "method": "GET",
+        "path": "/static/vendor/pdfjs/pdf.min.js",
+        "http_status": 200,
+        "elapsed_ms": 915.3,
+        "bytes": 320004
+      },
+      {
+        "name": "search_doi",
+        "method": "GET",
+        "path": "/api/search",
+        "http_status": 200,
+        "elapsed_ms": 599.8,
+        "bytes": 27505
+      },
+      {
+        "name": "search_multi_title",
+        "method": "GET",
+        "path": "/api/search/multi",
+        "http_status": 200,
+        "elapsed_ms": 6682.8,
+        "bytes": 19805
+      },
+      {
+        "name": "pdf_verify",
+        "method": "POST",
+        "path": "/api/pdf/verify",
+        "http_status": 200,
+        "elapsed_ms": 746.5,
+        "bytes": 2134
+      }
+    ],
+    "system_status": {
+      "http_status": 200,
+      "environment": "production",
+      "database": {
+        "configured": true,
+        "connected": true,
+        "dialect": "postgresql",
+        "migration_revision": "0005_phase8",
+        "persistence_enabled": true
+      },
+      "redis": {
+        "configured": true,
+        "connected": true,
+        "backend": "redis",
+        "fallback": false,
+        "hits": 1,
+        "misses": 5,
+        "sets": 4,
+        "deletes": 1,
+        "errors": 0,
+        "last_error": null
+      },
+      "ai": {
+        "configured": false,
+        "mode": "extractive_fallback",
+        "model": null
+      },
+      "fulltext_worker": {
+        "enabled": true,
+        "running": true,
+        "worker_id": "worker-rep-aaa1242c-d6d4e8d34bf-f502ffab",
+        "poll_seconds": 2.0,
+        "max_attempts": 3,
+        "timeout_seconds": 120,
+        "processed_in_process": 0,
+        "failed_in_process": 0,
+        "last_error": null
+      }
+    }
+  }
+}

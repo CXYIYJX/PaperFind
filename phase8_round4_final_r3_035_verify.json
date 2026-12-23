@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-22T17:54:07Z",
+  "http_status": 200,
+  "elapsed_s": 2.04,
+  "request": {
+    "url": "https://arxiv.org/pdf/2111.01243v1",
+    "expected_doi": "10.1126/science.aaa8685",
+    "expected_title": "Advances in natural language processing",
+    "expected_authors": [
+      "Julia Hirschberg",
+      "Christopher D. Manning"
+    ],
+    "expected_year": 2015
+  },
+  "response": {
+    "verified": false,
+    "status": "mismatch",
+    "verification_status": "mismatch",
+    "identity_status": "mismatch",
+    "identity_basis": "pdf_text_title_embedded_author_conflict",
+    "title_match": false,
+    "author_match": false,
+    "year_match": true,
+    "doi_match": false,
+    "document_type": "full_paper",
+    "document_type_label": "完整论文",
+    "is_full_paper": true,
+    "license_status": "license_unknown",
+    "license_status_label": "许可证无法确认",
+    "extracted_title": "Advances in natural language processing",
+    "extracted_authors": [],
+    "page_count": 49,
+    "message": "PDF 与目标论文身份不匹配：PDF 标题仅作为更长标题的一部分出现，且未出现目标作者，判定为不同论文。"
+  }
+}
