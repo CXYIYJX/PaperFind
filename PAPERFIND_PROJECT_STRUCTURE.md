@@ -79,7 +79,7 @@ PaperFind/
 | 层次 | 真实技术/位置 | 说明 |
 |---|---|---|
 | 后端框架 | Python 3.13 + FastAPI 0.168.3 + Uvicorn 0.58.0 | `Dockerfile` 使用 `python:3.13-slim`；`app/main.py` 应用工厂；禁用 `/docs`/`/openapi.json` |
-| 模板/前端 | Jinja2 3.1.6 + 原生 HTML/CSS/JavaScript | 20 个模板、18 个业务 JS 模块；无前端构建工具链；响应式 CSS |
+| 模板/前端 | Jinja2 3.1.6 + 原生 HTML/CSS/JavaScript | 18 个模板、17 个业务 JS 模块；无前端构建工具链；响应式 CSS |
 | PDF 阅读器 | Mozilla PDF.js 3.11.174 自托管 | `app/static/vendor/pdfjs/`（pdf.min.js/worker/cmaps/standard_fonts） |
 | 全文提取 | PyMuPDF 1.26.7 | `pdf_extractor.py`；逐页/章节/分块；扫描版标 `needs_ocr`；后台队列 `fulltext_jobs` |
 | 数据库 | PostgreSQL（Railway）+ SQLAlchemy 2.1.10 + psycopg 3.3.10 | 线上 `/api/system/status`：`dialect=postgresql`、`connected=true` |
@@ -123,7 +123,7 @@ PaperFind/
 ## 5. 数据库、API 与数据源（详见独立文档）
 
 - 数据库：45 张 ORM 模型表、5 个迁移版本，详见 `PAPERFIND_DATABASE_SCHEMA.md`。
-- API：123 个 API/健康检查端点 + 21 个页面路由，详见 `PAPERFIND_API_CATALOG.md`。
+- API：103 个 API/健康检查端点（102 个 /api 端点 + /health）+ 21 个页面路由（合计 124 条路由），详见 `PAPERFIND_API_CATALOG.md`。
 - 数据源：Crossref/OpenAlex/PubMed/arXiv/Semantic Scholar/OpenAIRE/Europe PMC/DOAJ/CORE 元数据与 16+ 全文适配器/官方解析，详见 `PAPERFIND_DATA_SOURCE_CATALOG.md`。
 
 ## 6. PDF 验证完整流程（真实代码）

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T02:39:36Z",
+  "generated_at": "2026-12-23T02:41:43Z",
   "project": "PaperFind",
   "archive_name": "paperfind-phase8-final",
   "git": {
@@ -10,7 +10,9 @@
     "stable_tag": "paperfind-phase8-final",
     "backup_branch": "backup/phase8-final",
     "working_tree_note": "存在历史阶段未跟踪审计/中间文件，未纳入稳定标签；本次不删除用户文件",
-    "remote_push_note": "To avoid triggering Railway auto-deploy and changing the live Deployment ID again, archive commit is kept on local main + backup/phase8-final/tag; origin/main remains 05cd5ca; only tag/backup branch pushed to origin."
+    "remote_push_note": "To avoid triggering Railway auto-deploy and changing the live Deployment ID again, archive commit is kept on local main + backup/phase8-final/tag; origin/main remains 05cd5ca; only tag/backup branch pushed to origin.",
+    "archive_commit": "6451d1511806ce91c3004e9ea6411a4bd449e6b3",
+    "docs_correction_note": "The archive commit 6451d15 contains minor documentation count typos (API endpoint/template/JS counts); corrected in a follow-up documentation commit on main/backup branch. The stable tag paperfind-phase8-final is not overwritten per archive rules and still points to 6451d15 (business code unchanged)."
   },
   "deployment": {
     "baseline": {
@@ -147,14 +149,14 @@
     {
       "path": "PAPERFIND_PROJECT_STRUCTURE.md",
       "exists": true,
-      "size_bytes": 19960,
-      "sha256": "a9359bfd504b31f73c80661e55a980af9e40345b2709616b6db45aeca49fa1ba"
+      "size_bytes": 20221,
+      "sha256": "88d199dc591dd3e0dd3db2e8b57a33f7ca131f25703ec331efa034f2f7c6b208"
     },
     {
       "path": "PAPERFIND_API_CATALOG.md",
       "exists": true,
-      "size_bytes": 12500,
-      "sha256": "4e4a479e334d8f1cb397f84069b8b477ee4351ff3cdcfddfbb2c107c5be3ca54"
+      "size_bytes": 12723,
+      "sha256": "fa83434d54af0321a24bc54c520d52ab5d881b7a2f8abdb0190e3eb9f309ada4"
     },
     {
       "path": "PAPERFIND_DATABASE_SCHEMA.md",
@@ -177,8 +179,8 @@
     {
       "path": "PAPERFIND_PHASE8_FINAL_CHECKLIST.md",
       "exists": true,
-      "size_bytes": 12435,
-      "sha256": "45f7150849eca3050b87202273cceb099d260bdf276ef5362204790d94a99a08"
+      "size_bytes": 12632,
+      "sha256": "2c6c97ffbae177889422c772b8c4f0eb5f5c0d03e32ed41a3bea48313f502c4f"
     },
     {
       "path": "phase8_round4_final_summary.md",

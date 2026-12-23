@@ -1,6 +1,6 @@
 # PaperFind API 接口目录（第八阶段封版）
 
-- 来源：`app/main.py` 路由挂载 + `app/routers/*.py` 实际装饰器（共 123 个 API/健康检查端点和 21 个页面路由）。
+- 来源：`app/main.py` 路由挂载 + `app/routers/*.py` 实际装饰器（共 103 个 API/健康检查端点（102 个 /api 端点 + /health）和 21 个页面路由（合计 124 条路由））。
 - 所有 `/api/*` 接口由 FastAPI 提供；鉴权基于登录会话 Cookie + 后端 RBAC 权限检查，前端隐藏按钮不作为权限依据。
 - 入站限流为进程内滑动窗口（单 uvicorn worker）：搜索类默认 20/min、PDF 类 30/min、认证类 10/min、文献库类 120/min、AI 类 20/min（可由环境变量覆盖）。
 - 响应错误统一为 `{"error":{"code","message","details?"}}`；PDF 错误页面仅在 `/api/pdf/*` 且请求接受 HTML 时返回 HTML。
